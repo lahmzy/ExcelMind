@@ -2,20 +2,34 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
-	const authToken = req.cookies.get("token")?.value;
+  const authToken = req.cookies.get("token")?.value;
 
-    const publicPaths = ["/login", "/signup"];
+  const publicPaths = [
+    "/login",
+    "/sign-up",
+    "/admin/sign-up",
+    "/admin/login",
+    "/admin/forgot-password",
+    "/admin/reset-password",
+    "/admin/reset-success",
+    "/admin/forgot-password-otp",
+    "/admin/dashboard",
+    "/admin/academic/admissions",
+    "/admin/user-management/staff",
+  ];
 
-	if (!authToken && !publicPaths.includes(req.nextUrl.pathname)) {
-		return NextResponse.redirect(new URL("/login", req.url));
-	}
+  if (!authToken && !publicPaths.includes(req.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/admin/login", req.url));
+  }
 
-	if (authToken && publicPaths.includes(req.nextUrl.pathname)) {
-		return NextResponse.redirect(new URL("/dashboard", req.url));
-	}
-	return NextResponse.next();
+  if (authToken && publicPaths.includes(req.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/dashboard", req.url));
+  }
+  return NextResponse.next();
 }
 
 export const config = {
-	matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg)).*)",
+  ],
 };

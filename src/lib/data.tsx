@@ -1,0 +1,77 @@
+import { Grid, GraduationCap, Users, ClipboardList, Mail } from "lucide-react";
+
+interface MenuItem {
+  title: string;
+  link: string;
+}
+
+interface Menu {
+  key: string;
+  icon: React.ElementType;
+  title: string;
+  link: string;
+  items: MenuItem[];
+}
+
+export const adminMenuList: Menu[] = [
+  {
+    key: "dashboard",
+    icon: Grid,
+    title: "Dashboard",
+    link: "/admin/dashboard",
+    items: [],
+  },
+  {
+    key: "academic",
+    icon: GraduationCap,
+    title: "Academic",
+    link: "/academic",
+    items: [
+      { title: "Admissions", link: "/admin/academic/admissions" },
+      { title: "Attendance", link: "/academic/attendance" },
+      { title: "Payments", link: "/academic/payments" },
+      { title: "Result Management", link: "/academic/result-management" },
+      { title: "Document Center", link: "/academic/document-center" },
+      { title: "Settings", link: "/academic/settings" },
+    ],
+  },
+  {
+    key: "userManagement",
+    icon: Users,
+    title: "User Management",
+    link: "/user-management",
+    items: [
+      { title: "Students", link: "/user-management/students" },
+      { title: "Staff", link: "/admin/user-management/staff" },
+      { title: "Parents", link: "/user-management/parents" },
+    ],
+  },
+  {
+    key: "hrAdmin",
+    icon: ClipboardList,
+    title: "HR Administration",
+    link: "/hr-administration",
+    items: [
+      { title: "Staff Records", link: "/hr-administration/staff-records" },
+      { title: "Payroll Setup", link: "/hr-administration/payroll-setup" },
+      {
+        title: "Performance Review",
+        link: "/hr-administration/performance-review",
+      },
+      {
+        title: "Leave Management",
+        link: "/hr-administration/leave-management",
+      },
+    ],
+  },
+  {
+    key: "communication",
+    icon: Mail,
+    title: "Communication",
+    link: "/communication",
+    items: [
+      { title: "Announcements", link: "/communication/announcements" },
+      { title: "Events", link: "/communication/events" },
+    ],
+  },
+];

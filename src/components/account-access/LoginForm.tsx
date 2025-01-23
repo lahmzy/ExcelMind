@@ -1,0 +1,96 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { CustomInput } from "../CustomInput";
+import { Button } from "../ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../ui/form";
+import Link from "next/link";
+
+const FormSchema = z.object({
+  email: z.string().email(),
+  password: z.string(),
+});
+
+type FormType = z.infer<typeof FormSchema>;
+const LoginForm = () => {
+  const form = useForm<FormType>({
+    defaultValues: {
+      password: "",
+      email: "",
+    },
+    resolver: zodResolver(FormSchema),
+  });
+
+  function onSubmit(val: FormType) {
+    console.log(val);
+  }
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="space-y-4 mb-6">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">
+                  School email address
+                </FormLabel>
+                <FormControl>
+                  <CustomInput {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div>
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">
+                    Password
+                  </FormLabel>
+                  <FormControl>
+                    <CustomInput
+                      {...field}
+                      type="password"
+                      placeholder="*******"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Link
+              href="/admin/forgot-password"
+              className="font-bold text-xs text-primary-blue-200 mt-2"
+            >
+              Forgot Password
+            </Link>
+          </div>
+        </div>
+        <div className="">
+          <Button
+            type="submit"
+            className="bg-[#094989] h-auto text-white w-full py-[14px] text-sm lg:text-base font-medium"
+          >
+            Sign me in
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+};
+
+export default LoginForm;

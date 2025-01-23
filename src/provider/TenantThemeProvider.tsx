@@ -1,3 +1,5 @@
+"use client";
+
 import React, { PropsWithChildren } from "react";
 
 const TenantThemeProvider = ({ children }: PropsWithChildren) => {
@@ -11,10 +13,10 @@ const TenantThemeProvider = ({ children }: PropsWithChildren) => {
 		},
 	};
 	const style = `
-        :root:{
-        --primary: ${tenant?.theme.primary}
-        --secondary: ${tenant?.theme.secondary}
-    `;
+	    :root:{
+	    --primary: ${tenant?.theme.primary}
+	    --secondary: ${tenant?.theme.secondary}
+	`;
 	return (
 		<>
 			<style jsx global>
