@@ -8,14 +8,19 @@
 	--bluish: #cfe5fc;
 	--accent-yellow-100: #fbe4bb;
 	--accent-yellow-300: #503504;
-	--accent-orange-100: #FCE8E3;
+	--accent-orange-100: #fce8e3;
 	--accent-orange-200: #eb6449;
+
+	--primary-blue-100: #cfe5fc;
 	--primary-blue-200: #107fef;
+
 	--black: #302f37;
 	--grey-100: #f2f5f8;
 	--grey-200: #dbe5f0;
 	--grey-400: #8999a9;
 	--grey-500: #566676;
+	--error-red: #db4a35;
+	--button: #094989;
 }
 
 body {
@@ -78,7 +83,6 @@ body {
 	}
 }
 
-
 @layer base {
 	* {
 		@apply border-border;
@@ -105,12 +109,6 @@ body {
 	}
 
 	.admin_container {
-	   @apply px-2 lg:px-10 pb-8;
+		@apply px-2 lg:px-10 pb-8;
 	}
-
-
-
-	
-
-
 }

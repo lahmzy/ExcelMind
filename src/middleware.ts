@@ -16,6 +16,7 @@ export function middleware(req: NextRequest) {
     "/admin/dashboard",
     "/admin/academic/admissions",
     "/admin/user-management/staff",
+    "/admin/school-setup",
   ];
 
   if (!authToken && !publicPaths.includes(req.nextUrl.pathname)) {

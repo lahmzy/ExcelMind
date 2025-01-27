@@ -40,7 +40,6 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 const SignUpForm = () => {
 	const { addUser, updateStep } = useAdminAuthStore();
-
 	const [country, setCountry] = useState("");
 
 	const form = useForm<FormType>({

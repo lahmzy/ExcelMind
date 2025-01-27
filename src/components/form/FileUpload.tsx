@@ -1,0 +1,221 @@
+import React, { useCallback, useState } from "react";
+import {
+  Control,
+  FieldValues,
+  Path,
+  ControllerRenderProps,
+} from "react-hook-form";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { cn } from "@/lib/utils";
+import { ImageIcon, X } from "lucide-react";
+import Image from "next/image";
+
+interface FileUploadProps<T extends FieldValues> {
+  name: Path<T>;
+  label?: string;
+  control: Control<T>;
+  className?: string;
+  accept?: string;
+  maxSize?: number; // in MB
+  onFileSelect?: (file: File | null) => void;
+}
+
+const FileUpload = <T extends FieldValues>({
+  name,
+  label,
+  control,
+  className,
+  accept = "image/jpeg,image/jpg,image/png",
+  maxSize = 5, // 5MB default
+  onFileSelect,
+}: FileUploadProps<T>) => {
+  const [isDragging, setIsDragging] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const validateFile = (file: File): string | null => {
+    // Check file type
+    if (!accept.split(",").some((type) => file.type === type)) {
+      return "File type not supported";
+    }
+
+    // Check file size
+    if (file.size > maxSize * 1024 * 1024) {
+      return `File size should be less than ${maxSize}MB`;
+    }
+
+    return null;
+  };
+
+  const handleFile = useCallback(
+    (file: File | null, field: ControllerRenderProps<T, Path<T>>) => {
+      if (!file) {
+        field.onChange(null);
+        setPreview(null);
+        setFileName(null);
+        onFileSelect?.(null);
+        return;
+      }
+
+      const error = validateFile(file);
+      if (error) {
+        field.onChange(null);
+        setPreview(null);
+        setFileName(null);
+        onFileSelect?.(null);
+        return;
+      }
+
+      // Create preview for images
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+
+      setFileName(file.name);
+      field.onChange(file);
+      onFileSelect?.(file);
+    },
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [accept, maxSize, onFileSelect]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent, field: ControllerRenderProps<T, Path<T>>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+
+      const file = e.dataTransfer.files[0];
+      handleFile(file, field);
+    },
+    [handleFile]
+  );
+
+  const handleChange = useCallback(
+    (
+      e: React.ChangeEvent<HTMLInputElement>,
+      field: ControllerRenderProps<T, Path<T>>
+    ) => {
+      const file = e.target.files?.[0] || null;
+      handleFile(file, field);
+    },
+    [handleFile]
+  );
+
+  const handleRemove = useCallback(
+    (field: ControllerRenderProps<T, Path<T>>) => {
+      handleFile(null, field);
+    },
+    [handleFile]
+  );
+
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          {label && (
+            <FormLabel className="mb-2 font-medium text-xs lg:text-base text-gray-500">
+              {label}
+            </FormLabel>
+          )}
+          <FormControl>
+            <div className="relative">
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-lg transition-colors",
+                  isDragging ? "border-blue-500 bg-blue-50" : "border-gray-200",
+                  className
+                )}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, field)}
+              >
+                <label className="flex flex-col items-center justify-center gap-2 p-6 cursor-pointer">
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept={accept}
+                    onChange={(e) => handleChange(e, field)}
+                  />
+
+                  {preview ? (
+                    <div className="relative ">
+                      <Image
+                        src={preview}
+                        alt="Preview"
+                        className="w-full h-full object-cover rounded-md"
+                        width={1000}
+                        height={1000}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(field)}
+                        className="absolute -top-2 -right-2 p-1 rounded-full bg-red-500 text-white hover:bg-red-600"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <ImageIcon className="h-8 w-8 text-gray-400" />
+                  )}
+
+                  {!preview && (
+                    <>
+                      <p className="text-sm text-gray-500">
+                        Drag & drop or{" "}
+                        <span className="text-blue-500 hover:underline">
+                          Choose file
+                        </span>{" "}
+                        to upload
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        jpg, jpeg, png files supported
+                      </p>
+                    </>
+                  )}
+
+                  {fileName && (
+                    <p className="text-sm text-gray-600 mt-2">{fileName}</p>
+                  )}
+                </label>
+              </div>
+            </div>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+};
+
+export default FileUpload;

@@ -1,8 +1,10 @@
+
 import Header from "@/components/admin/Header";
 import Sidebar from "@/components/admin/Sidebar";
 import React, { PropsWithChildren } from "react";
 
 const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
+
   return (
     <div className="flex h-screen flex-col overflow-hidden">
       <div className="relative flex flex-1 overflow-y-hidden">

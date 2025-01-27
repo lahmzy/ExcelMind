@@ -10,9 +10,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        "custom-blue": "#094989",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        bluish: "var(--bluish)",
+		bluish: "var(--bluish)",
+		button: "var(--button)",
+		"primary-blue-100": "var(--primary-blue-100)",
         "primary-blue-200": "var(--primary-blue-200)",
 
         "accent-orange-100": "var(--accent-orange-100)",
@@ -25,6 +28,8 @@ export default {
         "grey-200": "var(--grey-200)",
         "grey-400": "var(--grey-400)",
         "grey-500": "var(--grey-500)",
+		
+		"error-red": "var(--error-red)",
 
         black: "var(--black)",
         card: {

@@ -1,5 +1,30 @@
 import { Grid, GraduationCap, Users, ClipboardList, Mail } from "lucide-react";
 
+export const SCHOOL_SETUP_STEPS = [
+  {
+    id: 1,
+    title: "Complete Onboarding",
+    complete: true,
+  },
+  {
+    id: 2,
+    title: "Complete School Profile",
+    complete: true,
+  },
+  {
+    id: 3,
+    title: "Setup Class Structure",
+  },
+  {
+    id: 4,
+    title: "Assessment Setup",
+  },
+  {
+    id: 5,
+    title: "Setup School Fees",
+  },
+];
+
 interface MenuItem {
   title: string;
   link: string;
