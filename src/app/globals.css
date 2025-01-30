@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
 :root {
 	--font-satoshi: "Satoshi", sans-serif;
 	--bluish: #cfe5fc;
@@ -13,6 +12,7 @@
 
 	--primary-blue-100: #cfe5fc;
 	--primary-blue-200: #107fef;
+	--primary-blue-300: #094989;
 
 	--black: #302f37;
 	--grey-100: #f2f5f8;

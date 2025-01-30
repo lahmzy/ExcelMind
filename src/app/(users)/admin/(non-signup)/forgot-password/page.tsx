@@ -22,7 +22,7 @@ const Page = () => {
 				<div>
 					<ForgotPasswordForm />
 				</div>
-				<hr className="text-red-200 my-3 lg:my-6" />
+				<hr className="my-3 lg:my-6" />
 				<div className="flex justify-between flex-col items-center gap-3 lg:flex-row">
 					<p className="text-center font-medium text-sm lg:text-base text-black">
 						Remember your password?

@@ -52,9 +52,9 @@ const ResendEmail = () => {
   const seconds = Math.floor((Number(count) % 60000) / 1000);
   return (
     <div className="flex items-center justify-center gap-2">
-      <span className="text-sm text-grey-500 text-center ">
+      {/* <span className="text-sm text-grey-500 text-center ">
         Didn’t receive the mail?
-      </span>{" "}
+      </span>{" "} */}
       {/* {isPending ? (
 				<>
 					<span className="flex items-center">
