@@ -1,5 +1,5 @@
+import Header from "@/components/admin/signup/Header";
 import BackButton from "@/components/BackButton";
-import Header from "@/components/signup/Header";
 import { Button } from "@/components/ui/button";
 import React from "react";
 

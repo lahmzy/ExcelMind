@@ -81,7 +81,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
 					<FormField
 						name={`fields.${index}.class`}
 						control={control}
-						render={({ field }) => (
+						render={({  }) => (
 							<FormItem>
 								<FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
 									Student Class
@@ -119,7 +119,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
 													<CommandGroup>
 														{[]?.map((state) => (
 															<CommandItem
-															// key={state.isoCode}
+															key={state}
 															// value={state.name}
 															// onSelect={() => {
 															// 	form.setValue("state", state.name);

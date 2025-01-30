@@ -1,5 +1,5 @@
-import LoginForm from "@/components/account-access/LoginForm";
-import Header from "@/components/signup/Header";
+import LoginForm from "@/components/admin/account-access/LoginForm";
+import Header from "@/components/admin/signup/Header";
 import Link from "next/link";
 
 const Login = () => {

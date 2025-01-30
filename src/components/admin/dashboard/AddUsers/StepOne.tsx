@@ -10,6 +10,7 @@ import { X } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
 	const { setSelector, setStep } = useAdminCreateUserStore();
 	return (

@@ -15,11 +15,13 @@ export function middleware(req: NextRequest) {
 		"/admin/forgot-password-otp",
 		"/admin/dashboard",
 		"/admin/academic/admissions",
+		"/admin/academic/settings",
 		"/admin/user-management/staff",
 		"/admin/school-setup",
 		"/teacher/sign-in",
 		"/teacher/forgot-password",
 		"/teacher/reset-password",
+
 	];
 
 	if (!authToken && !publicPaths.includes(req.nextUrl.pathname)) {

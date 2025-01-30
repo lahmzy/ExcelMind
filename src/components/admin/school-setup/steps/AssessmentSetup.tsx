@@ -9,7 +9,7 @@ import PlusIcon from "@/components/icons/PlusIcon";
 import InputField from "@/components/form/InputField";
 
 type AssessmentStructureType = {
-  step: string;
+  step: number;
 };
 
 const FormSchema = z.object({
@@ -43,9 +43,7 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
     defaultValues: {
       assessmentTypes: [{ type: "", totalScore: "", applicableClasses: "" }],
       gradingScales: [{ grade: "", scoreRange: "", remarks: "" }],
-      compulsorySubjects: [
-        { subject: "", applicableClasses: "", passMark: "" },
-      ],
+      compulsorySubjects: [{ subject: "", applicableClasses: "", passMark: "" }],
     },
     resolver: zodResolver(FormSchema),
   });
@@ -92,11 +90,7 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
           <h1 className="font-semibold opacity-80">Assessment Structure</h1>
 
           <Form {...form}>
-            <form
-              id="assessmentStructureForm"
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="border space-y-12"
-            >
+            <form id="assessmentStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-12">
               {/* Assessment Type Section */}
               <section className="bg-white">
                 <div className="p-5 font-semibold">
@@ -117,11 +111,7 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
                         placeholder="e.g. Mid-term Exam"
                         control={form.control}
                       />
-                      <InputField
-                        name={`assessmentTypes.${index}.totalScore`}
-                        placeholder="e.g. 30"
-                        control={form.control}
-                      />
+                      <InputField name={`assessmentTypes.${index}.totalScore`} placeholder="e.g. 30" control={form.control} />
                       <InputField
                         name={`assessmentTypes.${index}.applicableClasses`}
                         placeholder="e.g. All classes"
@@ -173,21 +163,9 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
                 {gradingFields.map((field, index) => (
                   <div key={field.id} className="bg-white mb-6 p-5 relative">
                     <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] p-5 rounded-md w-[95%]">
-                      <InputField
-                        name={`gradingScales.${index}.grade`}
-                        placeholder="e.g. A+"
-                        control={form.control}
-                      />
-                      <InputField
-                        name={`gradingScales.${index}.scoreRange`}
-                        placeholder="e.g. 70 - 100"
-                        control={form.control}
-                      />
-                      <InputField
-                        name={`gradingScales.${index}.remarks`}
-                        placeholder="e.g. Excellent"
-                        control={form.control}
-                      />
+                      <InputField name={`gradingScales.${index}.grade`} placeholder="e.g. A+" control={form.control} />
+                      <InputField name={`gradingScales.${index}.scoreRange`} placeholder="e.g. 70 - 100" control={form.control} />
+                      <InputField name={`gradingScales.${index}.remarks`} placeholder="e.g. Excellent" control={form.control} />
                     </div>
 
                     <button
@@ -204,9 +182,7 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
                 <div className="p-5 border-t">
                   <button
                     type="button"
-                    onClick={() =>
-                      appendGrading({ grade: "", scoreRange: "", remarks: "" })
-                    }
+                    onClick={() => appendGrading({ grade: "", scoreRange: "", remarks: "" })}
                     className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
                   >
                     <PlusIcon />
@@ -240,11 +216,7 @@ const AssessmentStructure = ({ step }: AssessmentStructureType) => {
                         placeholder="e.g. JSS1"
                         control={form.control}
                       />
-                      <InputField
-                        name={`compulsorySubjects.${index}.passMark`}
-                        placeholder="e.g. 50"
-                        control={form.control}
-                      />
+                      <InputField name={`compulsorySubjects.${index}.passMark`} placeholder="e.g. 50" control={form.control} />
                     </div>
 
                     <button

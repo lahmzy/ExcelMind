@@ -5,7 +5,6 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Form } from "@/components/ui/form";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, X } from "lucide-react";
@@ -32,6 +31,7 @@ const TeachersFileUpload = () => {
 		type: "",
 	});
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [progress, setProgress] = useState(100);
 
 	const form = useForm<FormType>({

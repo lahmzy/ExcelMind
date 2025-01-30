@@ -1,7 +1,6 @@
+import { Button } from "@/components/ui/button";
 import useLocalStorage from "@/hooks/useLocalStorage";
-// import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
 
 const ResendEmail = () => {
   // const searchParams = useSearchParams();
@@ -24,6 +23,8 @@ const ResendEmail = () => {
       }
     }, 1000);
     return () => clearInterval(timeInterval);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startInterval]);
 
   function resend() {
@@ -69,11 +70,7 @@ const ResendEmail = () => {
 							${seconds.toString().padStart(2, "0")}`}
         </span>
       ) : (
-        <Button
-          onClick={resend}
-          variant="link"
-          className="py-0 px-0 h-auto text-primary-blue-200 text-xs lg:text-sm"
-        >
+        <Button onClick={resend} variant="link" className="py-0 px-0 h-auto text-primary-blue-200 text-xs lg:text-sm">
           Resend
         </Button>
       )}

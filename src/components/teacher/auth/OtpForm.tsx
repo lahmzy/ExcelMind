@@ -1,5 +1,5 @@
+import ResendEmail from "@/components/admin/signup/ResendEmail";
 import FormButton from "@/components/form/FormButton";
-import ResendEmail from "@/components/signup/ResendEmail";
 import {
 	Form,
 	FormControl,

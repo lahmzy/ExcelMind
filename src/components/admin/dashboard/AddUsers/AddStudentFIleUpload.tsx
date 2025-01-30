@@ -5,15 +5,12 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Form } from "@/components/ui/form";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, X } from "lucide-react";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import UploadForm from "./UploadForm";
-import UploadProgress from "./UploadProgress";
 import UserFileUpload from "./UserFileUpload";
 
 const FormSchema = z.object({
@@ -34,6 +31,7 @@ const AddStudentFIleUpload = () => {
 		type: "",
 	});
 
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [progress, setProgress] = useState(100);
 
 	const form = useForm<FormType>({

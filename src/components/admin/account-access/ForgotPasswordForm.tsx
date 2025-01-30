@@ -2,10 +2,16 @@
 
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Form, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
-import { CustomInput } from "../CustomInput";
-import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { CustomInput } from "@/components/CustomInput";
+import { Button } from "@/components/ui/button";
 
 const ForgotPasswordForm = () => {
   const form = useForm({});

@@ -1,6 +1,6 @@
-import PasswordResetForm from "@/components/account-access/PasswordResetForm";
+import PasswordResetForm from "@/components/admin/account-access/PasswordResetForm";
+import Header from "@/components/admin/signup/Header";
 import BackButton from "@/components/BackButton";
-import Header from "@/components/signup/Header";
 import React from "react";
 
 const Page = () => {

@@ -16,7 +16,7 @@ import DatePicker from "@/components/form/DatePicker";
 import FileUpload from "@/components/form/FileUpload";
 
 type SchoolProfileType = {
-  step: string;
+  step: number;
 };
 
 const FormSchema = z.object({

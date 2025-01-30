@@ -1,8 +1,8 @@
 import React from "react";
-import { Button } from "../ui/button";
 import Image from "next/image";
 import ResendEmail from "./ResendEmail";
 import useAdminAuthStore from "@/store/admin-auth-store";
+import { Button } from "@/components/ui/button";
 
 const ConfirmEmail = () => {
 	const { updateStep, resetUser } = useAdminAuthStore();

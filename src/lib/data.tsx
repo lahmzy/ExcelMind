@@ -53,11 +53,11 @@ export const adminMenuList: Menu[] = [
     link: "/academic",
     items: [
       { title: "Admissions", link: "/admin/academic/admissions" },
-      { title: "Attendance", link: "/academic/attendance" },
-      { title: "Payments", link: "/academic/payments" },
-      { title: "Result Management", link: "/academic/result-management" },
-      { title: "Document Center", link: "/academic/document-center" },
-      { title: "Settings", link: "/academic/settings" },
+      { title: "Attendance", link: "/admin/academic/attendance" },
+      { title: "Payments", link: "/admin/academic/payments" },
+      { title: "Result Management", link: "/admin/academic/result-management" },
+      { title: "Document Center", link: "/admin/academic/document-center" },
+      { title: "Settings", link: "/admin/academic/settings" },
     ],
   },
   {

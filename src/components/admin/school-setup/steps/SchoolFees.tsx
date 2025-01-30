@@ -11,7 +11,7 @@ import StepTracker from "../StepTracker";
 
 // Types and Schema definitions remain the same
 type SchoolFeesType = {
-  step: string;
+  step: number;
 };
 
 const FormSchema = z.object({
@@ -133,18 +133,12 @@ const SchoolFees = ({ step }: SchoolFeesType) => {
             <h1 className="font-semibold opacity-80">Fees Setup</h1>
 
             <div className="flex items-center text-sm gap-4 justify-between w-fit bg-white rounded-full shadow-sm border-2 border-white">
-              <div className="text-gray-900 text-sm lg:text-base pl-4 pr-2">
-                Current academic session:
-              </div>
+              <div className="text-gray-900 text-sm lg:text-base pl-4 pr-2">Current academic session:</div>
 
               <div className="flex p-2 font-medium rounded-full items-center gap-2 bg-[#FCE8E3]">
-                <span className="px-4 py-1 rounded-full text-gray-900">
-                  2025/2026
-                </span>
+                <span className="px-4 py-1 rounded-full text-gray-900">2025/2026</span>
                 <span className="text-red-500">•</span>
-                <span className="text-gray-900 px-4 py-1 rounded-full">
-                  Term 1
-                </span>
+                <span className="text-gray-900 px-4 py-1 rounded-full">Term 1</span>
               </div>
             </div>
           </div>
@@ -200,27 +194,15 @@ const SchoolFees = ({ step }: SchoolFeesType) => {
 
 export default SchoolFees;
 
-const FeeSection = ({
-  type,
-  fields,
-  control,
-  onAppend,
-  onRemove,
-}: FeeSectionProps) => {
-  const title =
-    type === "juniorSecondary"
-      ? "Junior secondary school"
-      : "Senior secondary school";
+const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionProps) => {
+  const title = type === "juniorSecondary" ? "Junior secondary school" : "Senior secondary school";
 
   return (
     <section className="bg-white rounded-lg p-6 space-y-6">
       <h2 className="text-lg font-semibold">{title}</h2>
 
       {fields.map((field, index) => (
-        <div
-          key={field.id}
-          className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative"
-        >
+        <div key={field.id} className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative">
           <div className="space-y-4">
             {/* Applicable Classes */}
             <div className="w-full">
@@ -255,12 +237,7 @@ const FeeSection = ({
               <div>
                 <label className="text-sm mb-2 block">Due Date</label>
                 <div className="relative">
-                  <InputField
-                    name={`${type}.${index}.dueDate`}
-                    control={control}
-                    type="date"
-                    className="bg-white pr-10"
-                  />
+                  <InputField name={`${type}.${index}.dueDate`} control={control} type="date" className="bg-white pr-10" />
                   <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
                 </div>
               </div>
@@ -301,9 +278,7 @@ const FeeSection = ({
                   {...control.register(`${type}.${index}.allowInstallment`)}
                   className="rounded border-gray-300"
                 />
-                <span className="text-sm">
-                  Allow payment by installment (applied on total fees)
-                </span>
+                <span className="text-sm">Allow payment by installment (applied on total fees)</span>
               </label>
 
               <label className="flex items-center gap-2">
@@ -312,9 +287,7 @@ const FeeSection = ({
                   {...control.register(`${type}.${index}.disableAfterDueDate`)}
                   className="rounded border-gray-300"
                 />
-                <span className="text-sm">
-                  Disable fees after period for payment passes
-                </span>
+                <span className="text-sm">Disable fees after period for payment passes</span>
               </label>
             </div>
           </div>

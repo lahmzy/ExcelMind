@@ -10,7 +10,7 @@ import PlusIcon from "@/components/icons/PlusIcon";
 import InputField from "@/components/form/InputField";
 
 type ClassStructureType = {
-  step: string;
+  step: number;
 };
 
 const FormSchema = z.object({
@@ -76,10 +76,7 @@ const ClassStructure = ({ step }: ClassStructureType) => {
 
   const handleAddJuniorClassArm = (classIndex: number) => {
     const classArms = form.getValues(`juniorSecondary.${classIndex}.classArms`);
-    form.setValue(`juniorSecondary.${classIndex}.classArms`, [
-      ...classArms,
-      "",
-    ]);
+    form.setValue(`juniorSecondary.${classIndex}.classArms`, [...classArms, ""]);
   };
 
   const handleDeleteJuniorClassArm = (classIndex: number, armIndex: number) => {
@@ -105,16 +102,10 @@ const ClassStructure = ({ step }: ClassStructureType) => {
 
   const handleAddSecondaryClassArm = (classIndex: number) => {
     const classArms = form.getValues(`secondarySchool.${classIndex}.classArms`);
-    form.setValue(`secondarySchool.${classIndex}.classArms`, [
-      ...classArms,
-      "",
-    ]);
+    form.setValue(`secondarySchool.${classIndex}.classArms`, [...classArms, ""]);
   };
 
-  const handleDeleteSecondaryClassArm = (
-    classIndex: number,
-    armIndex: number
-  ) => {
+  const handleDeleteSecondaryClassArm = (classIndex: number, armIndex: number) => {
     const classArms = form.getValues(`secondarySchool.${classIndex}.classArms`);
     if (classArms.length > 1) {
       form.setValue(
@@ -135,11 +126,7 @@ const ClassStructure = ({ step }: ClassStructureType) => {
           <h1 className="font-semibold opacity-80">Class Structure</h1>
 
           <Form {...form}>
-            <form
-              id="classStructureForm"
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="border space-y-12"
-            >
+            <form id="classStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-12">
               {/* Junior Secondary School Section */}
               <section className="bg-white">
                 <div className="flex gap-3 p-5 font-semibold bg-white">
@@ -165,41 +152,27 @@ const ClassStructure = ({ step }: ClassStructureType) => {
 
                       {/* Class Arms Fields */}
                       <div className="flex-col flex justify-center gap-4">
-                        {form
-                          .watch(`juniorSecondary.${classIndex}.classArms`)
-                          .map((arm, armIndex) => (
-                            <div
-                              key={armIndex}
-                              className="flex gap-2 items-center justify-between"
-                            >
-                              <div className="w-full flex-grow">
-                                <InputField
-                                  name={`juniorSecondary.${classIndex}.classArms.${armIndex}`}
-                                  placeholder="e.g. Gold"
-                                  control={form.control}
-                                />
-                              </div>
-
-                              {/* Delete Class Arm Button */}
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleDeleteJuniorClassArm(
-                                    classIndex,
-                                    armIndex
-                                  )
-                                }
-                                className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
-                                disabled={
-                                  form.watch(
-                                    `juniorSecondary.${classIndex}.classArms`
-                                  ).length === 1
-                                }
-                              >
-                                <TrashIcon />
-                              </button>
+                        {form.watch(`juniorSecondary.${classIndex}.classArms`).map((arm, armIndex) => (
+                          <div key={armIndex} className="flex gap-2 items-center justify-between">
+                            <div className="w-full flex-grow">
+                              <InputField
+                                name={`juniorSecondary.${classIndex}.classArms.${armIndex}`}
+                                placeholder="e.g. Gold"
+                                control={form.control}
+                              />
                             </div>
-                          ))}
+
+                            {/* Delete Class Arm Button */}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteJuniorClassArm(classIndex, armIndex)}
+                              className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
+                              disabled={form.watch(`juniorSecondary.${classIndex}.classArms`).length === 1}
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        ))}
 
                         {/* Add Class Arm Button */}
                         <button
@@ -262,41 +235,27 @@ const ClassStructure = ({ step }: ClassStructureType) => {
 
                       {/* ClassArms Fields */}
                       <div className="flex-col flex justify-center gap-4">
-                        {form
-                          .watch(`secondarySchool.${classIndex}.classArms`)
-                          .map((stream, streamIndex) => (
-                            <div
-                              key={streamIndex}
-                              className="flex gap-2 items-center justify-between"
-                            >
-                              <div className="w-full flex-grow">
-                                <InputField
-                                  name={`secondarySchool.${classIndex}.classArms.${streamIndex}`}
-                                  placeholder="e.g. Science"
-                                  control={form.control}
-                                />
-                              </div>
-
-                              {/* Delete Stream Button */}
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleDeleteSecondaryClassArm(
-                                    classIndex,
-                                    streamIndex
-                                  )
-                                }
-                                className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
-                                disabled={
-                                  form.watch(
-                                    `secondarySchool.${classIndex}.classArms`
-                                  ).length === 1
-                                }
-                              >
-                                <TrashIcon />
-                              </button>
+                        {form.watch(`secondarySchool.${classIndex}.classArms`).map((stream, streamIndex) => (
+                          <div key={streamIndex} className="flex gap-2 items-center justify-between">
+                            <div className="w-full flex-grow">
+                              <InputField
+                                name={`secondarySchool.${classIndex}.classArms.${streamIndex}`}
+                                placeholder="e.g. Science"
+                                control={form.control}
+                              />
                             </div>
-                          ))}
+
+                            {/* Delete Stream Button */}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSecondaryClassArm(classIndex, streamIndex)}
+                              className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
+                              disabled={form.watch(`secondarySchool.${classIndex}.classArms`).length === 1}
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        ))}
 
                         {/* Add Stream Button */}
                         <button

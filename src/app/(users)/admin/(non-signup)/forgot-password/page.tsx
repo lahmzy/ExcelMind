@@ -1,6 +1,6 @@
-import ForgotPasswordForm from "@/components/account-access/ForgotPasswordForm";
+import ForgotPasswordForm from "@/components/admin/account-access/ForgotPasswordForm";
+import Header from "@/components/admin/signup/Header";
 import BackButton from "@/components/BackButton";
-import Header from "@/components/signup/Header";
 import Link from "next/link";
 
 const Page = () => {

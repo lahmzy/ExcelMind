@@ -1,4 +1,4 @@
-import StepControlButton from "@/components/signup/StepControlButton";
+import StepControlButton from "@/components/admin/signup/StepControlButton";
 import Testimonials from "@/components/Testimonials";
 import Image from "next/image";
 import React, { PropsWithChildren } from "react";

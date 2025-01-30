@@ -1,10 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { CustomInput } from "../CustomInput";
-import { Button } from "../ui/button";
+import { CustomInput } from "@/components/CustomInput";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -12,8 +9,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../ui/form";
+} from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const FormSchema = z.object({
   email: z.string().email(),
@@ -80,6 +80,7 @@ const LoginForm = () => {
             </Link>
           </div>
         </div>
+
         <div className="">
           <Button
             type="submit"
