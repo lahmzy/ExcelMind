@@ -93,10 +93,10 @@ export const adminMenuList: Menu[] = [
     key: "communication",
     icon: Mail,
     title: "Communication",
-    link: "/communication",
+    link: "/admin/communication",
     items: [
-      { title: "Announcements", link: "/communication/announcements" },
-      { title: "Events", link: "/communication/events" },
+      { title: "Announcements", link: "/admin/communication/announcements" },
+      { title: "Events", link: "/admin/communication/events" },
     ],
   },
 ];
