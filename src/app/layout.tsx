@@ -3,6 +3,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 import ApolloClientProvider from "@/provider/ApolloProvider";
 import TenantThemeProvider from "@/provider/TenantThemeProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 const Satoshi = localFont({
   src: [
@@ -76,6 +77,19 @@ export default function RootLayout({
       <body className={Satoshi.variable}>
         <ApolloClientProvider>
           <TenantThemeProvider>{children}</TenantThemeProvider>
+          <Toaster
+            duration={5000}
+            position="top-right"
+            closeButton
+            toastOptions={{
+              classNames: {
+                error: "bg-red-500 text-white",
+                success: "bg-[#094989] text-white",
+                warning: "text-yellow-400",
+                info: "bg-blue-400",
+              },
+            }}
+          />
         </ApolloClientProvider>
       </body>
     </html>
