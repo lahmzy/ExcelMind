@@ -33,7 +33,7 @@ const InputField = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem>
           {label && (
-            <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-grey-500">
+            <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">
               {label}
             </FormLabel>
           )}
