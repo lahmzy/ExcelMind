@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useCallback } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import useAdminAuthStore from "@/store/admin-auth-store";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import { RESEND_VERIFICATION_OTP, VERIFY_OTP } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { RESEND_ORG_OWNER_VERIFICATION_OTP, VERIFY_ORG_OWNER_OTP } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useRouter } from "next/navigation";
 
 const FormSchema = z.object({
   otp: z.string().min(6, { message: "Your one-time password must be 6 characters." }),
@@ -20,21 +21,23 @@ const OTP_DURATION = 600;
 
 const VerifyOTPForm = () => {
   const { data } = useAdminAuthStore();
-  const [timeLeft, setTimeLeft] = useState<number>(OTP_DURATION);
-  const [resend, { loading: resendLoading }] = useMutation(RESEND_VERIFICATION_OTP);
-  const [verifyOTP, { loading }] = useMutation(VERIFY_OTP);
+  // const [timeLeft, setTimeLeft] = useState<number>(OTP_DURATION);
+  const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_OWNER_VERIFICATION_OTP);
+  const [verifyOTP, { loading }] = useMutation(VERIFY_ORG_OWNER_OTP);
+
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: { otp: "" },
   });
 
-  const formatTimeRemaining = useCallback((seconds: number): string => {
-    if (seconds <= 0) return "Expired";
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
-  }, []);
+  // const formatTimeRemaining = useCallback((seconds: number): string => {
+  //   if (seconds <= 0) return "Expired";
+  //   const minutes = Math.floor(seconds / 60);
+  //   const remainingSeconds = seconds % 60;
+  //   return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+  // }, []);
 
   const handleResendOtp = useCallback(async () => {
     try {
@@ -46,13 +49,12 @@ const VerifyOTPForm = () => {
         },
       });
 
-      if (response?.data?.resendVerificationOtp?.status === "success") {
-        setTimeLeft(OTP_DURATION);
+      if (response?.data?.resendOrgOwnerVerificationOtp?.status === "success") {
         localStorage.setItem("otpEndTime", (Date.now() + OTP_DURATION * 1000).toString());
-        toast.success(response?.data?.resendVerificationOtp?.message);
+        toast.success(response?.data?.resendOrgOwnerVerificationOtp?.message);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.error("Failed to resend OTP. Please try again.");
     }
   }, [data.user?.email, resend]);
@@ -71,31 +73,33 @@ const VerifyOTPForm = () => {
 
         toast.success(response?.data?.verifyOtp?.message);
         localStorage.setItem("otpEndTime", (Date.now() + OTP_DURATION * 1000).toString());
-        setTimeLeft(OTP_DURATION);
-        // router.push("/admin/signup/password");
+        // setTimeLeft(OTP_DURATION);
+        router.push("/admin/signup/login");
       } catch (error) {
         console.log(error);
         toast.error("Invalid OTP. Please try again.");
       }
     },
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [data.user?.email, verifyOTP]
   );
 
-  useEffect(() => {
-    const storedEndTime = localStorage.getItem("otpEndTime");
-    if (storedEndTime) {
-      const remainingTime = Math.floor((parseInt(storedEndTime) - Date.now()) / 1000);
-      setTimeLeft(remainingTime > 0 ? remainingTime : 0);
-    }
+  // useEffect(() => {
+  //   const storedEndTime = localStorage.getItem("otpEndTime");
+  //   if (storedEndTime) {
+  //     const remainingTime = Math.floor((parseInt(storedEndTime) - Date.now()) / 1000);
+  //     // setTimeLeft(remainingTime > 0 ? remainingTime : 0);
+  //   }
 
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+  //   const timer = setInterval(() => {
+  //     setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+  //   }, 1000);
 
-    return () => clearInterval(timer);
-  }, []);
+  //   return () => clearInterval(timer);
+  // }, []);
 
-  const isExpired = timeLeft <= 0;
+  // const isExpired = timeLeft <= 0;
 
   return (
     <div>
@@ -130,21 +134,22 @@ const VerifyOTPForm = () => {
             )}
           />
 
-          <div className="mt-4 my-2 text-center">
+          {/* <div className="mt-4 my-2 text-center">
             <p className="text-xs lg:text-sm font-medium text-grey-500">
               Code expires in{" "}
               <span className={`${timeLeft <= 60 ? "text-red-500" : "text-[#000]"} font-bold`}>
                 {formatTimeRemaining(timeLeft)}
               </span>
             </p>
-          </div>
+          </div> */}
 
           <Button
             type="submit"
             className="bg-[#094989] h-auto text-white w-full py-[14px] text-sm lg:text-base font-medium"
-            disabled={loading || isExpired}
+            // disabled={loading || isExpired}
           >
-            {loading ? "Verifying..." : isExpired ? "Code Expired" : "Continue"}
+            {/* {loading ? "Verifying..." : isExpired ? "Code Expired" : "Continue"} */}
+            {loading ? "Verifying..." : "Continue"}
           </Button>
         </form>
       </Form>

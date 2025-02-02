@@ -1,9 +1,45 @@
 import { gql } from "@apollo/client";
 
+export const LOGIN = gql`
+  mutation Login($loginInput: LoginInput!) {
+    login(loginInput: $loginInput) {
+      data {
+        accessToken
+        user {
+          email
+          id
+          isAccountVerified
+          lastLogin
+          organizationId
+          role
+        }
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const UPDATE_PASSWORD = gql`
+  mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
+    updatePassword(updatePasswordInput: $updatePasswordInput) {
+      message
+      status
+    }
+  }
+`;
+
+export const RESET_PASSWORD_REQUEST = gql`
+  mutation ResetPasswordRequest($resetPasswordInput: OTPRequestInput!) {
+    resetPasswordRequest(resetPasswordInput: $resetPasswordInput) {
+      status
+      message
+    }
+  }
+`;
+
 export const CREATE_ORGANIZATION = gql`
-  mutation CreateOrganization(
-    $createOrganizationInput: CreateOrganizationInput!
-  ) {
+  mutation CreateOrganization($createOrganizationInput: CreateOrganizationInput!) {
     createOrganization(createOrganizationInput: $createOrganizationInput) {
       status
       message
@@ -11,20 +47,20 @@ export const CREATE_ORGANIZATION = gql`
   }
 `;
 
-export const VERIFY_OTP = gql`
-  mutation VerifyOtp($otpInput: OtpInput!) {
-    verifyOtp(otpInput: $otpInput) {
+export const VERIFY_ORG_OWNER_OTP = gql`
+  mutation VerifyOrgOwnerOtp($otpInput: OtpInput!) {
+    verifyOrgOwnerOtp(otpInput: $otpInput) {
       message
       status
     }
   }
 `;
 
-export const RESEND_VERIFICATION_OTP = gql`
-  mutation ResendVerificationOtp($resendOtpInput: ResendOTPInput!) {
-    resendVerificationOtp(resendOtpInput: $resendOtpInput) {
-      message
+export const RESEND_ORG_OWNER_VERIFICATION_OTP = gql`
+  mutation ResendOrgOwnerVerificationOtp($resendOtpInput: ResendOTPInput!) {
+    resendOrgOwnerVerificationOtp(resendOtpInput: $resendOtpInput) {
       status
+      message
     }
   }
 `;
