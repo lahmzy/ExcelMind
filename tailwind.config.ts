@@ -19,6 +19,9 @@ export default {
         "primary-blue-200": "var(--primary-blue-200)",
         "primary-blue-300": "var(--primary-blue-300)",
 
+        "primary-teal-100": "var(--primary-teal-100)",
+        "primary-teal-300": "var(--primary-teal-300)",
+
         "accent-orange-100": "var(--accent-orange-100)",
         "accent-orange-200": "var(--accent-orange-200)",
 
@@ -27,6 +30,7 @@ export default {
 
         "grey-100": "var(--grey-100)",
         "grey-200": "var(--grey-200)",
+        "grey-300": "var(--grey-300)",
         "grey-400": "var(--grey-400)",
         "grey-500": "var(--grey-500)",
 
