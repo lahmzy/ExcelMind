@@ -1,5 +1,5 @@
-import Announcements from "@/components/admin/commnunications/announcements/Announcements";
-import Header from "@/components/admin/commnunications/announcements/Header";
+import Announcements from "@/components/admin/communications/announcements/Announcements";
+import Header from "@/components/admin/communications/announcements/Header";
 
 const Announcement = () => {
   return (

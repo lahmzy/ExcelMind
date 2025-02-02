@@ -14,6 +14,9 @@
   --primary-blue-200: #107fef;
   --primary-blue-300: #094989;
 
+  --primary-teal-100: #d4f4f7;
+  --primary-teal-300: #24b7c9;
+
   --success-green: #4bb543;
 
   --warning-yellow: #f8a60a;
@@ -21,6 +24,7 @@
   --black: #302f37;
   --grey-100: #f2f5f8;
   --grey-200: #dbe5f0;
+  --grey-300: #cddbea;
   --grey-400: #8999a9;
   --grey-500: #566676;
   --error-red: #db4a35;

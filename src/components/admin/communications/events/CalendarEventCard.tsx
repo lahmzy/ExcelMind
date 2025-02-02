@@ -1,0 +1,67 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { EllipsisVertical } from "lucide-react";
+import moment from "moment";
+import Image from "next/image";
+import React from "react";
+
+interface Props {
+  isOngoing?: boolean;
+  isPast?: boolean;
+}
+const CalendarEventCard = ({ isOngoing, isPast }: Props) => {
+  return (
+    <Card
+      className={cn(
+        "w-full border-t-0 rounded-none border-r-0 border-b-0 shadow-none max-w-[645px] px-4 border-l-2 border-primary-teal-300", isPast && "border-grey-300"
+      )}
+    >
+      <CardHeader className="flex flex-row justify-between gap-4 pb-2 px-0 pt-0">
+        <div className="flex items-center gap-4">
+          <div className="space-y-[6px]">
+            {isOngoing && (
+              <div className="flex items-center gap-[6px]">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    opacity="0.2"
+                    d="M5.98486 11C8.74629 11 10.9849 8.76142 10.9849 6C10.9849 3.23858 8.74629 1 5.98486 1C3.22344 1 0.984863 3.23858 0.984863 6C0.984863 8.76142 3.22344 11 5.98486 11Z"
+                    fill="#24B7C9"
+                  />
+                  <path
+                    d="M5.99977 8.11281C7.16785 8.11281 8.11477 7.16589 8.11477 5.99781C8.11477 4.82973 7.16785 3.88281 5.99977 3.88281C4.83168 3.88281 3.88477 4.82973 3.88477 5.99781C3.88477 7.16589 4.83168 8.11281 5.99977 8.11281Z"
+                    fill="#24B7C9"
+                  />
+                </svg>
+                <span className="font-medium text-xs text-black">Today</span>
+              </div>
+            )}
+            <p className="font-medium text-base text-black">School Live Choir</p>
+            <p className="font-medium text-xs text-grey-500">{`${moment().format("HH:mm A")} - ${moment().format("HH:mm A")}`}</p>
+          </div>
+        </div>
+        <div className="ml-auto">
+          <EllipsisVertical color="#566676" size={20} />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-2 pb-0 px-0">
+        <p className="text-sm text-black leading-[18.9px]">
+          This is to remind all parents that the school resumes on the 6th of September, 2024 and you are required to pay all the
+          fees on or before the 24th
+        </p>
+        <div className="flex gap-2 items-center">
+          <Image src="/icons/location.png" alt="location pin" width={16} height={16} className="size-4" />
+          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">School Auditorium</span>
+        </div>
+        <div className="flex gap-2 items-center">
+          <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />
+          <Badge className="bg-grey-100 rounded-[5px] p-1 px-2">
+            <span className="font-medium text-[10px] text-grey-500">JSS 1 - GOLD</span>
+          </Badge>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default CalendarEventCard;

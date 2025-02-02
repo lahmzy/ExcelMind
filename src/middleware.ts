@@ -19,6 +19,7 @@ export function middleware(req: NextRequest) {
     "/admin/user-management/staff",
     "/admin/school-setup",
     "/admin/communication/announcements",
+    "/admin/communication/events",
     "/teacher/sign-in",
     "/teacher/forgot-password",
     "/teacher/reset-password",
