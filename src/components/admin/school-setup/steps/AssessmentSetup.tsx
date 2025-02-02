@@ -1,3 +1,5 @@
+"use client";
+
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 import { z } from "zod";

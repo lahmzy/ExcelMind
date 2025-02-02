@@ -1,3 +1,5 @@
+"use client";
+
 import ClassIcon from "@/components/icons/ClassIcon";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
