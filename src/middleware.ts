@@ -1,40 +1,94 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { ACCESS_TOKEN_KEYWORD, USERTYPE_TOKEN_KEYWORD } from "./lib/constant";
+
+// Define user types enum
+export enum USERTYPE {
+  OWNER = "owner",
+  TEACHER = "teacher",
+  STUDENT = "student",
+}
+
+// Define route configurations
+const PUBLIC_PATHS = [
+  "/admin/login",
+  "/admin/sign-up",
+  "/admin/forgot-password",
+  "/admin/reset-password",
+  "/admin/reset-success",
+  "/admin/forgot-password-otp",
+  "/teacher/sign-in",
+  "/teacher/forgot-password",
+  "/teacher/reset-password",
+  "/",
+];
+
+const USER_TYPE_ROUTES: Record<string, string[]> = {
+  [USERTYPE.OWNER]: ["/admin"],
+  [USERTYPE.TEACHER]: ["/teacher"],
+  [USERTYPE.STUDENT]: ["/student"],
+};
+
+const LOGIN_ROUTES: Record<string, string> = {
+  "/admin": "/admin/login",
+  "/teacher": "/teacher/sign-in",
+  "/student": "/student/login",
+};
+
+const DASHBOARD_ROUTES: Record<string, string> = {
+  [USERTYPE.OWNER]: "/admin/dashboard",
+  [USERTYPE.TEACHER]: "/teacher/dashboard",
+  [USERTYPE.STUDENT]: "/student/dashboard",
+};
 
 export function middleware(req: NextRequest) {
-  const authToken = req.cookies.get("token")?.value;
+  const authToken = req.cookies.get(ACCESS_TOKEN_KEYWORD)?.value;
+  const userType = req.cookies.get(USERTYPE_TOKEN_KEYWORD)?.value as USERTYPE;
+  const currentPath = req.nextUrl.pathname;
 
-  const publicPaths = [
-    "/login",
-    "/sign-up",
-    "/admin/sign-up",
-    "/admin/login",
-    "/admin/forgot-password",
-    "/admin/reset-password",
-    "/admin/reset-success",
-    "/admin/forgot-password-otp",
-    "/admin/dashboard",
-    "/admin/academic/admissions",
-    "/admin/academic/settings",
-    "/admin/user-management/staff",
-    "/admin/school-setup",
-    "/admin/communication/announcements",
-    "/admin/communication/events",
-    "/teacher/sign-in",
-    "/teacher/forgot-password",
-    "/teacher/reset-password",
-  ];
+  // Check if current path is public
+  const isPublicPath = PUBLIC_PATHS.includes(currentPath);
 
-  if (!authToken && !publicPaths.includes(req.nextUrl.pathname)) {
+  // Handle authenticated users trying to access public pages
+  if (authToken && isPublicPath) {
+    const dashboardRoute = DASHBOARD_ROUTES[userType];
+    if (dashboardRoute) {
+      return NextResponse.redirect(new URL(dashboardRoute, req.url));
+    }
+  }
+
+  // If path is public and user is not authenticated, allow access
+  if (isPublicPath) {
+    return NextResponse.next();
+  }
+
+  // If user is not authenticated, redirect to appropriate login
+  if (!authToken) {
+    // Find the appropriate login route based on the path prefix
+    for (const [routePrefix, loginPath] of Object.entries(LOGIN_ROUTES)) {
+      if (currentPath.startsWith(routePrefix)) {
+        return NextResponse.redirect(new URL(loginPath, req.url));
+      }
+    }
+    // Default to main login if no specific route matches
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
 
-  if (authToken && publicPaths.includes(req.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+  // Check if user has access to the current path
+  const allowedRoutes = USER_TYPE_ROUTES[userType];
+  if (allowedRoutes?.some((route) => currentPath.startsWith(route))) {
+    return NextResponse.next();
   }
-  return NextResponse.next();
+
+  // If user doesn't have access to this path, redirect to their dashboard
+  const dashboardRoute = DASHBOARD_ROUTES[userType];
+  if (dashboardRoute) {
+    return NextResponse.redirect(new URL(dashboardRoute, req.url));
+  }
+
+  return NextResponse.redirect(new URL("/admin/login", req.url));
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|webp|svg)).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|images|icons|favicon.ico|.*\\.svg$).*)"],
 };

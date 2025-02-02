@@ -1,17 +1,8 @@
+"use client";
+
 import React, { useCallback, useState } from "react";
-import {
-  Control,
-  FieldValues,
-  Path,
-  ControllerRenderProps,
-} from "react-hook-form";
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "@/components/ui/form";
+import { Control, FieldValues, Path, ControllerRenderProps } from "react-hook-form";
+import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import { ImageIcon, X } from "lucide-react";
 import Image from "next/image";
@@ -118,10 +109,7 @@ const FileUpload = <T extends FieldValues>({
   );
 
   const handleChange = useCallback(
-    (
-      e: React.ChangeEvent<HTMLInputElement>,
-      field: ControllerRenderProps<T, Path<T>>
-    ) => {
+    (e: React.ChangeEvent<HTMLInputElement>, field: ControllerRenderProps<T, Path<T>>) => {
       const file = e.target.files?.[0] || null;
       handleFile(file, field);
     },
@@ -141,11 +129,7 @@ const FileUpload = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          {label && (
-            <FormLabel className="mb-2 font-medium text-xs lg:text-base text-gray-500">
-              {label}
-            </FormLabel>
-          )}
+          {label && <FormLabel className="mb-2 font-medium text-xs lg:text-base text-gray-500">{label}</FormLabel>}
           <FormControl>
             <div className="relative">
               <div
@@ -160,12 +144,7 @@ const FileUpload = <T extends FieldValues>({
                 onDrop={(e) => handleDrop(e, field)}
               >
                 <label className="flex flex-col items-center justify-center gap-2 p-6 cursor-pointer">
-                  <input
-                    type="file"
-                    className="hidden"
-                    accept={accept}
-                    onChange={(e) => handleChange(e, field)}
-                  />
+                  <input type="file" className="hidden" accept={accept} onChange={(e) => handleChange(e, field)} />
 
                   {preview ? (
                     <div className="relative ">
@@ -192,21 +171,13 @@ const FileUpload = <T extends FieldValues>({
                   {!preview && (
                     <>
                       <p className="text-sm text-gray-500">
-                        Drag & drop or{" "}
-                        <span className="text-blue-500 hover:underline">
-                          Choose file
-                        </span>{" "}
-                        to upload
+                        Drag & drop or <span className="text-blue-500 hover:underline">Choose file</span> to upload
                       </p>
-                      <p className="text-xs text-gray-400">
-                        jpg, jpeg, png files supported
-                      </p>
+                      <p className="text-xs text-gray-400">jpg, jpeg, png files supported</p>
                     </>
                   )}
 
-                  {fileName && (
-                    <p className="text-sm text-gray-600 mt-2">{fileName}</p>
-                  )}
+                  {fileName && <p className="text-sm text-gray-600 mt-2">{fileName}</p>}
                 </label>
               </div>
             </div>

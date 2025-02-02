@@ -1,0 +1,5 @@
+export const ACCESS_TOKEN_KEYWORD = "excelmindAccessToken";
+export const REFRESH_TOKEN_KEYWORD = "excelmindRefreshtoken";
+export const USERTYPE_TOKEN_KEYWORD = "userType";
+export const USER_ID_KEYWORD = "userId";
+export const EXCELMIND_USER = "excelmindUser";
