@@ -20,7 +20,7 @@ type SchoolProfileType = {
 };
 
 const FormSchema = z.object({
-  logo: z.instanceof(File).optional().nullable(),
+  logo: z.any(),
   schoolName: z.string().min(2, "'School Name' is required"),
   email: z.string().email("'Email' is invalid"),
   country: z.string().min(2, "'Country' is required"),
@@ -103,11 +103,7 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
         <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
           <div className="p-4 lg:p-8 space-y-8">
             <Form {...form}>
-              <form
-                id="schoolProfileForm"
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-6"
-              >
+              <form id="schoolProfileForm" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="space-y-2">
                   <h2 className="text-sm font-medium text-gray-500">Logo</h2>
                   <FileUpload<FormType>
@@ -119,12 +115,7 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                   />
                 </div>
 
-                <InputField
-                  label="School Name"
-                  name="schoolName"
-                  placeholder="Type in your school name"
-                  control={form.control}
-                />
+                <InputField label="School Name" name="schoolName" placeholder="Type in your school name" control={form.control} />
 
                 <InputField
                   label="School Email"
@@ -135,31 +126,17 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                 />
 
                 <div className="grid grid-cols-2 w-full gap-6">
-                  <CountrySelector
-                    label="Country"
-                    name="country"
-                    control={form.control}
-                    onCountrySelect={handleCountrySelect}
-                  />
+                  <CountrySelector label="Country" name="country" control={form.control} onCountrySelect={handleCountrySelect} />
 
-                  <StateSelector
-                    label="State"
-                    name="state"
-                    states={states}
-                    control={form.control}
-                  />
+                  <StateSelector label="State" name="state" states={states} control={form.control} />
                 </div>
 
                 <div className="space-y-6">
-                  <h2 className="text-base font-medium text-gray-900">
-                    Academic session
-                  </h2>
+                  <h2 className="text-base font-medium text-gray-900">Academic session</h2>
 
                   <div className="grid grid-cols-3 gap-6">
                     <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-gray-500">
-                        Session year
-                      </h3>
+                      <h3 className="text-sm font-medium text-gray-500">Session year</h3>
                       <SelectField<FormType>
                         name="sessionYear"
                         control={form.control}
@@ -169,31 +146,19 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-gray-500">
-                        Start date
-                      </h3>
-                      <DatePicker
-                        name="sessionStartDate"
-                        control={form.control}
-                      />
+                      <h3 className="text-sm font-medium text-gray-500">Start date</h3>
+                      <DatePicker name="sessionStartDate" control={form.control} />
                     </div>
 
                     <div className="space-y-2">
-                      <h3 className="text-sm font-medium text-gray-500">
-                        End date
-                      </h3>
-                      <DatePicker
-                        name="sessionEndDate"
-                        control={form.control}
-                      />
+                      <h3 className="text-sm font-medium text-gray-500">End date</h3>
+                      <DatePicker name="sessionEndDate" control={form.control} />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 space-y-6">
                     <div className="col-span-2 space-y-2">
-                      <h3 className="text-sm font-medium text-gray-500">
-                        No of terms
-                      </h3>
+                      <h3 className="text-sm font-medium text-gray-500">No of terms</h3>
                       <SelectField<FormType>
                         name="numberOfTerms"
                         control={form.control}
@@ -206,33 +171,18 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                     {/* Dynamic Term Fields */}
                     <div className="col-span-3 w-full space-y-10">
                       {Array.from({ length: numberOfTerms }).map((_, index) => (
-                        <div
-                          key={index}
-                          className="bg-gray-50 p-6 rounded-lg space-y-6"
-                        >
-                          <h3 className="text-sm font-medium text-gray-900">
-                            Term {index + 1}
-                          </h3>
+                        <div key={index} className="bg-gray-50 p-6 rounded-lg space-y-6">
+                          <h3 className="text-sm font-medium text-gray-900">Term {index + 1}</h3>
 
                           <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                              <h4 className="text-sm font-medium text-gray-500">
-                                Start date
-                              </h4>
-                              <DatePicker
-                                name={`terms.${index}.startDate`}
-                                control={form.control}
-                              />
+                              <h4 className="text-sm font-medium text-gray-500">Start date</h4>
+                              <DatePicker name={`terms.${index}.startDate`} control={form.control} />
                             </div>
 
                             <div className="space-y-2">
-                              <h4 className="text-sm font-medium text-gray-500">
-                                End date
-                              </h4>
-                              <DatePicker
-                                name={`terms.${index}.endDate`}
-                                control={form.control}
-                              />
+                              <h4 className="text-sm font-medium text-gray-500">End date</h4>
+                              <DatePicker name={`terms.${index}.endDate`} control={form.control} />
                             </div>
                           </div>
                         </div>

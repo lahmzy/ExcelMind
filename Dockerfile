@@ -20,6 +20,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Update corepack and pnpm before building
+RUN npm install -g corepack@latest
+RUN corepack prepare pnpm@latest --activate # Or a specific pnpm version if you need
 
 RUN \
   if [ -f yarn.lock ]; then yarn run build; \
