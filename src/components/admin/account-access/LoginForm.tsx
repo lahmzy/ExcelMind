@@ -34,7 +34,6 @@ const LoginForm = () => {
     onCompleted: (data) => {
       userCookieSetter({
         accessToken: data.login.data.accessToken,
-        user: data.login.data.user,
         user_type: data.login.data.user.role,
       });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import client from "@/app/lib/apollo-client";
+import client from "@/lib/apollo-client";
 import { ApolloProvider } from "@apollo/client";
 import React, { PropsWithChildren } from "react";
 

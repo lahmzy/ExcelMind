@@ -1,19 +1,33 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
 const SchoolProfile = () => {
+  const { user, isLoading } = useCurrentUser();
+
+  if (isLoading) return <p>Loading...</p>;
+
   return (
     <Card className="max-w-2xl">
       <CardContent className="">
-        {/* Header with school logo and name */}
         <div className="flex items-center gap-4 mb-8 border-b p-5">
-          <div className="w-16 h-16 bg-blue-100 rounded-full"></div>
+          <Image
+            src={user?.avatarUrl || "/images/avatar.png"}
+            alt="School Logo"
+            width={64}
+            height={64}
+            className="rounded-full"
+          />
+
           <div>
-            <h2 className="text-lg font-semibold">Edulyn College</h2>
+            <h2 className="text-lg font-semibold capitalize">{user?.schoolName || "NA"}</h2>
             <p className="text-sm text-gray-600">Lagos, Nigeria</p>
             <a href="https://www.edulynschool.com" className="text-sm text-blue-600 hover:underline">
-              www.edulynschool.com
+              {user?.email || "edulynschool.com"}
             </a>
           </div>
         </div>
@@ -22,7 +36,7 @@ const SchoolProfile = () => {
         <div className="space-y-6 p-6">
           <div>
             <h3 className="text-sm text-gray-500 mb-1">School Name</h3>
-            <p className="font-medium">Edulyn College</p>
+            <p className="font-medium capitalize">{user?.schoolName || "NA"}</p>
           </div>
 
           <div>
@@ -37,7 +51,7 @@ const SchoolProfile = () => {
 
           <div>
             <h3 className="text-sm text-gray-500 mb-1">School Email</h3>
-            <p className="font-medium">edulynsupport@gmail.com</p>
+            <p className="font-medium">{user?.email || "NA"}</p>
           </div>
 
           <div>

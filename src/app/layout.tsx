@@ -3,7 +3,7 @@ import ApolloClientProvider from "@/provider/ApolloProvider";
 import TenantThemeProvider from "@/provider/TenantThemeProvider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "./globals.css";
+import "../theme/globals.css";
 
 const Satoshi = localFont({
   src: [

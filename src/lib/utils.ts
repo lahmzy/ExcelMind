@@ -11,7 +11,7 @@ interface UserData {
   email?: string;
 }
 
-export function userCookieSetter({ accessToken, user, user_type }: { accessToken: string; user: UserData; user_type: string }) {
+export function userCookieSetter({ accessToken, user, user_type }: { accessToken: string; user?: UserData; user_type: string }) {
   setCookie(EXCELMIND_USER, user);
   setCookie(USERTYPE_TOKEN_KEYWORD, user_type);
   setCookie(ACCESS_TOKEN_KEYWORD, accessToken);

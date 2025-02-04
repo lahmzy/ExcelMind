@@ -1,9 +1,17 @@
 import ClassIcon from "@/components/icons/ClassIcon";
 import ManageClassesIcon from "@/components/icons/ManageClasses";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import Link from "next/link";
 import React from "react";
 
 const ClassStructure = () => {
+  const { classLevels, isLoading, error } = useClassLevels();
+
+  if (isLoading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error.message}</div>;
+
+  console.log("classLevels", classLevels);
+
   return (
     <div className="space-y-8 pb-10 max-w-4xl">
       <div className="flex justify-end">
