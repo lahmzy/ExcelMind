@@ -13,7 +13,7 @@ function DayContent({ date, ...props }: DayContentProps) {
     <div
       className={cn(
         eventDays.includes(date.toISOString()) ? "bg-primary-teal-300 text-white !rounded-full" : "bg-transparent text-black",
-        "w-full h-full flex justify-center items-center rounded"
+        "w-full h-full flex justify-center items-center rounded",
       )}
       {...props}
     >

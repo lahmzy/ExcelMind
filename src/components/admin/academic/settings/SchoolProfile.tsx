@@ -1,6 +1,6 @@
-import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import React from "react";
 
 const SchoolProfile = () => {
   return (
@@ -64,9 +64,9 @@ const SchoolProfile = () => {
               <h4 className="text-sm text-gray-500 mb-1">Password</h4>
               <div className="flex items-center justify-between">
                 <p className="font-medium">********</p>
-                <Button variant="link" className="text-blue-600 hover:text-blue-800">
+                <Link href="/admin/academic/settings/change-password" className="text-blue-600 hover:text-blue-800">
                   Change password
-                </Button>
+                </Link>
               </div>
             </div>
           </div>

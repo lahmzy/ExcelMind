@@ -1,8 +1,7 @@
 import PasswordResetOTP from "@/components/admin/account-access/PasswordResetOTP";
 import Header from "@/components/admin/signup/Header";
 import BackButton from "@/components/BackButton";
-import React from "react";
-import { Suspense } from "react";
+import React, { Suspense } from "react";
 
 const Page = () => {
   return (

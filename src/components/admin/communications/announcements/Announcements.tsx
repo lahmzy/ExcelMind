@@ -13,7 +13,6 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
   ),
 });
 
-
 const Announcements = () => {
   const isEmpty = false;
   return (

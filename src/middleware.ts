@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { ACCESS_TOKEN_KEYWORD, USERTYPE_TOKEN_KEYWORD } from "./lib/constant";
 
 // Define user types enum

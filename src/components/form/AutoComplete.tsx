@@ -43,20 +43,20 @@ const AutoComplete = <T extends FieldValues>({ name, tagClassName, data, label, 
                       key={index}
                       className={cn(
                         "bg-[#F48C0633] border border-[#F48C06] rounded-[100px] px-2 py-1 text-xs text-black flex items-center gap-2",
-                        tagClassName
+                        tagClassName,
                       )}
                     >
                       {option.title}
-                        <button
+                      <button
                         type="button"
                         onClick={() => {
                           const newValue = field.value.filter((_: unknown, i: number) => i !== index);
                           field.onChange(newValue);
                         }}
                         className="text-[#506375] "
-                        >
+                      >
                         &times;
-                        </button>
+                      </button>
                     </p>
                   ))
                 }

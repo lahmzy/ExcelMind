@@ -1,4 +1,4 @@
 export interface APIResponse {
-    message: string;
-    status: string;
+  message: string;
+  status: string;
 }

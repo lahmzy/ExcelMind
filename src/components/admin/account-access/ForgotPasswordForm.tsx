@@ -1,16 +1,16 @@
 "use client";
 
-import React from "react";
-import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
-import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
-import { useMutation } from "@apollo/client";
+import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
-import { z } from "zod";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import React from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 
 const FormSchema = z.object({
   email: z.string().email(),
@@ -26,27 +26,26 @@ const ForgotPasswordForm = () => {
     resolver: zodResolver(FormSchema),
   });
   const router = useRouter();
-  const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST);
 
-  async function onSubmit(val: FormType) {
-    try {
-      const response = await resetPasswordRequest({
-        variables: {
-          resetPasswordInput: {
-            email: val.email,
-          },
+  const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+      toast.success(data.resetPasswordRequest.message);
+      router.push(`/admin/forgot-password-otp?email=${form.getValues().email}`);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val: FormType) => {
+    await resetPasswordRequest({
+      variables: {
+        resetPasswordInput: {
+          email: val.email,
         },
-      });
-
-      if (response.data?.resetPasswordRequest?.status === "success") {
-        toast.success(response.data.resetPasswordRequest.message);
-      }
-
-      router.push(`/admin/forgot-password-otp?email=${val.email}`);
-    } catch (err) {
-      console.log(err);
-    }
-  }
+      },
+    });
+  };
 
   return (
     <Form {...form}>

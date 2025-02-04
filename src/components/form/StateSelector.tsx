@@ -1,24 +1,11 @@
-import React from "react";
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "../ui/form";
-import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
-import { Button } from "../ui/button";
-import {
-  Command,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-} from "../ui/command";
-import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Check, ChevronDown } from "lucide-react";
+import React from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
+import { Button } from "../ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface State {
   name: string;
@@ -48,9 +35,7 @@ const StateSelector = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-grey-500">
-            {label}
-          </FormLabel>
+          <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-grey-500">{label}</FormLabel>
           <Popover>
             <PopoverTrigger asChild>
               <FormControl>
@@ -58,24 +43,18 @@ const StateSelector = <T extends FieldValues>({
                   variant="outline"
                   role="combobox"
                   className={cn(
-                    "flex h-auto justify-between p-3 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium text-base rounded-[5px] border-grey-200"
+                    "flex h-auto justify-between p-3 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium text-base rounded-[5px] border-grey-200",
                   )}
                   disabled={disabled}
                 >
-                  <span>
-                    {field.value
-                      ? states.find((state) => state.name === field.value)?.name
-                      : placeholder}
-                  </span>
+                  <span>{field.value ? states.find((state) => state.name === field.value)?.name : placeholder}</span>
                   <ChevronDown className="ml-2 h-4 w-4 shrink-0" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="p-0">
               <Command>
-                <CommandInput
-                  placeholder={`Search ${label.toLowerCase()}...`}
-                />
+                <CommandInput placeholder={`Search ${label.toLowerCase()}...`} />
                 <CommandList>
                   <CommandEmpty>No state found.</CommandEmpty>
                   <CommandGroup>
@@ -87,14 +66,7 @@ const StateSelector = <T extends FieldValues>({
                           field.onChange(state.name); // Set the field value in React Hook Form
                         }}
                       >
-                        <Check
-                          className={cn(
-                            "mr-2 h-4 w-4",
-                            field.value === state.name
-                              ? "opacity-100"
-                              : "opacity-0"
-                          )}
-                        />
+                        <Check className={cn("mr-2 h-4 w-4", field.value === state.name ? "opacity-100" : "opacity-0")} />
                         {state.name}
                       </CommandItem>
                     ))}

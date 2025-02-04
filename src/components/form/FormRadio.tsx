@@ -34,7 +34,7 @@ const FormRadio = <T extends FieldValues>({ control, name, options, labelClassNa
                   <FormLabel
                     className={cn(
                       "font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]",
-                      labelClassName
+                      labelClassName,
                     )}
                   >
                     <span className="flex flex-1  items-center gap-3 min-w-[100px]">
@@ -52,7 +52,7 @@ const FormRadio = <T extends FieldValues>({ control, name, options, labelClassNa
                       checked={field.value === item.value}
                       className={cn(
                         "size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400 checked:bg-primary-300",
-                        checkBoxClassName
+                        checkBoxClassName,
                       )}
                     />
                   </FormLabel>

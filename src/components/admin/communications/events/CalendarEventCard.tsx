@@ -14,7 +14,8 @@ const CalendarEventCard = ({ isOngoing, isPast }: Props) => {
   return (
     <Card
       className={cn(
-        "w-full border-t-0 rounded-none border-r-0 border-b-0 shadow-none max-w-[645px] px-4 border-l-2 border-primary-teal-300", isPast && "border-grey-300"
+        "w-full border-t-0 rounded-none border-r-0 border-b-0 shadow-none max-w-[645px] px-4 border-l-2 border-primary-teal-300",
+        isPast && "border-grey-300",
       )}
     >
       <CardHeader className="flex flex-row justify-between gap-4 pb-2 px-0 pt-0">

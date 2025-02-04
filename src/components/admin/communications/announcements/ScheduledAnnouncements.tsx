@@ -1,6 +1,6 @@
 import React from "react";
-import ScheduledCard from "./ScheduledCard";
 import AnnouncementSidebar from "./AnnouncementSidebar";
+import ScheduledCard from "./ScheduledCard";
 
 const ScheduledAnnouncements = () => {
   return (

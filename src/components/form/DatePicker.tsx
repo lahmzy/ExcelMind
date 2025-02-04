@@ -1,12 +1,12 @@
 // components/form/DatePicker.tsx
-import React from "react";
-import { Control, FieldValues, Path } from "react-hook-form";
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import React from "react";
+import { Control, FieldValues, Path } from "react-hook-form";
 
 interface DatePickerProps<T extends FieldValues> {
   name: Path<T>;
@@ -42,7 +42,7 @@ const DatePicker = <T extends FieldValues>({
                     className={cn(
                       "flex flex-1 h-auto  items-center text-left font-medium text-gray-700 placeholder:text-gray-400 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white border-grey-200 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:text-base rounded-md border-gray-300",
                       !field.value && "text-gray-400",
-                      className
+                      className,
                     )}
                   >
                     {field.value ? format(field.value, "MM/dd/yyyy") : <span>{placeholder}</span>}

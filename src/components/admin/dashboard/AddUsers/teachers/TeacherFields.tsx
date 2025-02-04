@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { FormType } from "./AddTeacherManual";
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 interface Props {
   index: number;
@@ -113,7 +113,7 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                               >
                                 <Check
                                   className={cn(
-                                    "mr-2 h-4 w-4"
+                                    "mr-2 h-4 w-4",
                                     // field.value === state.name
                                     // 	? "opacity-100"
                                     // 	: "opacity-0"
@@ -208,7 +208,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                     >
                                       <Check
                                         className={cn(
-                                          "mr-2 h-4 w-4"
+                                          "mr-2 h-4 w-4",
                                           // field.value === state.name
                                           // 	? "opacity-100"
                                           // 	: "opacity-0"
@@ -270,7 +270,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                     >
                                       <Check
                                         className={cn(
-                                          "mr-2 h-4 w-4"
+                                          "mr-2 h-4 w-4",
                                           // field.value === state.name
                                           // 	? "opacity-100"
                                           // 	: "opacity-0"

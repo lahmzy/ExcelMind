@@ -1,15 +1,15 @@
 "use client";
 
+import InputField from "@/components/form/InputField";
 import ClassIcon from "@/components/icons/ClassIcon";
+import PlusIcon from "@/components/icons/PlusIcon";
+import TrashIcon from "@/components/icons/TrashIcon";
+import { Form } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
-import { z } from "zod";
-import TrashIcon from "@/components/icons/TrashIcon";
-import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form } from "@/components/ui/form";
-import PlusIcon from "@/components/icons/PlusIcon";
-import InputField from "@/components/form/InputField";
 
 type ClassStructureType = {
   step: number;
@@ -20,14 +20,14 @@ const FormSchema = z.object({
     z.object({
       className: z.string().min(2, "'Class Name' is required"),
       classArms: z.array(z.string().min(2, "'Class Arm' is required")),
-    })
+    }),
   ),
 
   secondarySchool: z.array(
     z.object({
       className: z.string().min(2, "'Class Name' is required"),
       classArms: z.array(z.string().min(2, "Class Arm is required")),
-    })
+    }),
   ),
 });
 
@@ -86,7 +86,7 @@ const ClassStructure = ({ step }: ClassStructureType) => {
     if (classArms.length > 1) {
       form.setValue(
         `juniorSecondary.${classIndex}.classArms`,
-        classArms.filter((_, i) => i !== armIndex)
+        classArms.filter((_, i) => i !== armIndex),
       );
     }
   };
@@ -112,7 +112,7 @@ const ClassStructure = ({ step }: ClassStructureType) => {
     if (classArms.length > 1) {
       form.setValue(
         `secondarySchool.${classIndex}.classArms`,
-        classArms.filter((_, i) => i !== armIndex)
+        classArms.filter((_, i) => i !== armIndex),
       );
     }
   };

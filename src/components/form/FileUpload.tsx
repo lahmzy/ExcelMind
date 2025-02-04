@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
-import { Control, FieldValues, Path, ControllerRenderProps } from "react-hook-form";
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import { ImageIcon, X } from "lucide-react";
 import Image from "next/image";
+import React, { useCallback, useState } from "react";
+import { Control, ControllerRenderProps, FieldValues, Path } from "react-hook-form";
 
 interface FileUploadProps<T extends FieldValues> {
   name: Path<T>;
@@ -93,7 +93,7 @@ const FileUpload = <T extends FieldValues>({
     },
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accept, maxSize, onFileSelect]
+    [accept, maxSize, onFileSelect],
   );
 
   const handleDrop = useCallback(
@@ -105,7 +105,7 @@ const FileUpload = <T extends FieldValues>({
       const file = e.dataTransfer.files[0];
       handleFile(file, field);
     },
-    [handleFile]
+    [handleFile],
   );
 
   const handleChange = useCallback(
@@ -113,14 +113,14 @@ const FileUpload = <T extends FieldValues>({
       const file = e.target.files?.[0] || null;
       handleFile(file, field);
     },
-    [handleFile]
+    [handleFile],
   );
 
   const handleRemove = useCallback(
     (field: ControllerRenderProps<T, Path<T>>) => {
       handleFile(null, field);
     },
-    [handleFile]
+    [handleFile],
   );
 
   return (
@@ -136,7 +136,7 @@ const FileUpload = <T extends FieldValues>({
                 className={cn(
                   "border-2 border-dashed rounded-lg transition-colors",
                   isDragging ? "border-blue-500 bg-blue-50" : "border-gray-200",
-                  className
+                  className,
                 )}
                 onDragEnter={handleDragEnter}
                 onDragLeave={handleDragLeave}

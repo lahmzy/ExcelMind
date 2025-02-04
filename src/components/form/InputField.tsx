@@ -1,12 +1,6 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import React from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "@/components/ui/form";
 import { CustomInput } from "../CustomInput";
 
 interface InputFieldProps<T extends FieldValues> {
@@ -32,19 +26,10 @@ const InputField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          {label && (
-            <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">
-              {label}
-            </FormLabel>
-          )}
+          {label && <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">{label}</FormLabel>}
 
           <FormControl>
-            <CustomInput
-              {...field}
-              type={type}
-              className={className}
-              placeholder={placeholder}
-            />
+            <CustomInput {...field} type={type} className={className} placeholder={placeholder} />
           </FormControl>
           <FormMessage />
         </FormItem>

@@ -1,16 +1,13 @@
-import React from "react";
 import ArrowLeftIcon from "@/components/icons/ArrowLeftIcon";
 import { useRouter } from "next/navigation";
+import React from "react";
 
 interface StepHeaderProps {
   formId?: string;
   isSubmitting?: boolean;
 }
 
-const StepHeader: React.FC<StepHeaderProps> = ({
-  formId,
-  isSubmitting = false,
-}) => {
+const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false }) => {
   const router = useRouter();
 
   return (
@@ -24,10 +21,7 @@ const StepHeader: React.FC<StepHeaderProps> = ({
       </button>
 
       <div className="flex gap-3 lg:gap-6 items-center font-medium">
-        <button
-          type="button"
-          className="bg-white text-custom-blue px-5 py-2 rounded-md border border-gray-200"
-        >
+        <button type="button" className="bg-white text-custom-blue px-5 py-2 rounded-md border border-gray-200">
           Cancel
         </button>
 

@@ -1,19 +1,19 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import StepTracker from "../StepTracker";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import InputField from "@/components/form/InputField";
-import { Form } from "@/components/ui/form";
 import CountrySelector from "@/components/form/CountrySelector";
-import StateSelector from "@/components/form/StateSelector";
-import SelectField from "@/components/form/SelectField";
-import { useState } from "react";
-import { State } from "country-state-city";
-import StepHeader from "../StepHeader";
 import DatePicker from "@/components/form/DatePicker";
 import FileUpload from "@/components/form/FileUpload";
+import InputField from "@/components/form/InputField";
+import SelectField from "@/components/form/SelectField";
+import StateSelector from "@/components/form/StateSelector";
+import { Form } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { State } from "country-state-city";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import StepHeader from "../StepHeader";
+import StepTracker from "../StepTracker";
 
 type SchoolProfileType = {
   step: number;
@@ -33,7 +33,7 @@ const FormSchema = z.object({
     z.object({
       startDate: z.date({ required_error: "Term start date is required" }),
       endDate: z.date({ required_error: "Term end date is required" }),
-    })
+    }),
   ),
 });
 

@@ -1,21 +1,9 @@
 // components/form/SelectField.tsx
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import React from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
 
 interface Option {
   value: string;
@@ -47,11 +35,7 @@ const SelectField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          {label && (
-            <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">
-              {label}
-            </FormLabel>
-          )}
+          {label && <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">{label}</FormLabel>}
 
           <Select
             onValueChange={(value) => {
@@ -65,7 +49,7 @@ const SelectField = <T extends FieldValues>({
                 className={cn(
                   "flex h-auto text-gray-700 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white focus-visible:ring-[1px] focus:border-0 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium lg:text-base rounded-md border-gray-300",
                   !field.value && "text-gray-400",
-                  className
+                  className,
                 )}
               >
                 <SelectValue placeholder={placeholder} />
@@ -74,11 +58,7 @@ const SelectField = <T extends FieldValues>({
 
             <SelectContent>
               {options.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="font-medium"
-                >
+                <SelectItem key={option.value} value={option.value} className="font-medium">
                   {option.label}
                 </SelectItem>
               ))}
