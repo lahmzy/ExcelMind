@@ -5,7 +5,7 @@ import Header from "@/components/admin/Header";
 import Sidebar from "@/components/admin/Sidebar";
 import { ALT_LAYOUT_CONFIG } from "@/lib/data";
 import { usePathname } from "next/navigation";
-import React, { PropsWithChildren } from "react";
+import React, { PropsWithChildren, Suspense } from "react";
 
 const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
   const pathname = usePathname();
@@ -33,7 +33,9 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
 
         <div className="flex h-full flex-1 flex-col">
           <Header />
-          <main className="flex flex-1 flex-col overflow-y-auto">{children}</main>
+          <main className="flex flex-1 flex-col overflow-y-auto">
+            <Suspense>{children}</Suspense>
+          </main>
         </div>
       </div>
     </div>

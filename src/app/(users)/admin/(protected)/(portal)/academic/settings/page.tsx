@@ -43,7 +43,15 @@ const SettingsPage = () => {
   };
 
   return (
-    <Suspense>
+    <section className="space-y-6">
+      <div className="space-y-2 p-6">
+        <h1 className="text-2xl font-semibold">Settings</h1>
+        <p className="text-gray-600">
+          Customize your school&apos;s structure, fees, and assessments to match your academic model.
+        </p>
+      </div>
+      
+      
       <section className="space-y-6">
         <div className="space-y-2 p-6">
           <h1 className="text-2xl font-semibold">Settings</h1>
@@ -73,8 +81,8 @@ const SettingsPage = () => {
             </TabsContent>
           ))}
         </Tabs>
+    </section>
       </section>
-    </Suspense>
   );
 };
 
