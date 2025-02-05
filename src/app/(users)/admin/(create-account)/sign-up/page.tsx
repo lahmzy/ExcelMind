@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const SignUp = () => {
   return (
-    <div className="py-14 px-6 lg:bg-none lg:h-screen bg-bluish lg:bg-white bg-no-repeat bg-[url('/images/wave.png')] bg-bottom bg-[length:100%_283px] lg:bg-[length:100%_50%]">
+    <div className="py-14 h-full px-6 lg:bg-none lg:h-screen bg-bluish lg:bg-white bg-no-repeat bg-[url('/images/wave.png')] bg-bottom bg-[length:100%_283px] lg:bg-[length:100%_50%]">
       <div className="w-full rounded-[10px] bg-white p-5 max-w-[498px] mx-auto">
         <Header />
         <div className="mt-[72px] mb-12">

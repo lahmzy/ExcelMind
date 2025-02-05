@@ -1,12 +1,39 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CREATE_STUDENTS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { ChevronLeft, X } from "lucide-react";
+import { useMutation } from "@apollo/client";
+import { X } from "lucide-react";
 import React from "react";
+import { toast } from "sonner";
+import StepControl from "./StepControl";
 import StudentPreviewList from "./StudentPreviewList";
 
 const StudentsPreview = ({}) => {
-  const { setStep } = useAdminCreateUserStore();
+  const { setStep, students, selector } = useAdminCreateUserStore();
+  const [createStudent, { loading, error, data }] = useMutation(CREATE_STUDENTS);
+
+  console.log({ loading, error, data });
+
+  async function submit(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    try {
+      const result = await createStudent({
+        variables: {
+          createStudentsInput: students,
+        },
+      });
+
+      console.log(result);
+      if (result.data?.resetPasswordRequest?.status === "success") {
+        toast.success(result.data.resetPasswordRequest.message);
+        // clearStudents();
+        setStep(4);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
   return (
     <DialogContent
       showCloseButton={false}
@@ -20,12 +47,12 @@ const StudentsPreview = ({}) => {
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
           <div className="flex gap-4">
-            <Button className="size-8 border border-[#d9d8de] bg-white p-2 rounded-full">
-              <ChevronLeft color="#302F37" size={10} />
-            </Button>
+            <StepControl />
             <div className="">
               <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Preview Students Data</DialogTitle>
-              <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">Manual entry</DialogDescription>
+              <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">
+                {selector === "manual" ? "Manual entry" : ".CSV/.XLS Upload"}
+              </DialogDescription>
             </div>
           </div>
           <hr className="mt-4 mb-6" />
@@ -38,7 +65,7 @@ const StudentsPreview = ({}) => {
             Close
           </DialogClose>
           <Button
-            onClick={() => setStep(4)}
+            onClick={submit}
             className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
           >
             Add students(s)

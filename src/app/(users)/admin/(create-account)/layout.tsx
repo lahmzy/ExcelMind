@@ -6,11 +6,7 @@ import React, { PropsWithChildren } from "react";
 const Layout = ({ children }: PropsWithChildren) => {
   return (
     <div className="min-h-screen lg:h-screen relative flex">
-      <div className="bg-bluish pt-[65px] h-full basis-2/5 hidden lg:flex flex-col lg:max-w-[618px] w-full ">
-        <div className="lg:absolute left-12 top-[35px] max-w-[327px] mx-auto mb-6">
-          <StepControlButton />
-        </div>
-
+      <div className="bg-bluish pt-[65px] h-full lg:basis-2/5 hidden lg:flex flex-col lg:max-w-[618px] w-full ">
         <Image
           src="/images/virtual_class.png"
           width={382.98}
@@ -40,6 +36,9 @@ const Layout = ({ children }: PropsWithChildren) => {
         </div>
       </div>
       <div className="bg-white flex-1">{children}</div>
+      <div className="absolute lg:left-12 top-[15px] left-6 lg:top-[35px] max-w-[327px] mx-auto mb-6">
+        <StepControlButton />
+      </div>
     </div>
   );
 };

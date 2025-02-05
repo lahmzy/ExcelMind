@@ -90,7 +90,7 @@ const VerifyOTPForm = () => {
                         <InputOTPSlot
                           key={i}
                           index={i}
-                          className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                          className="lg:w-[60px] lg:h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
                         />
                       ))}
                     </InputOTPGroup>

@@ -1,64 +1,15 @@
+import { GET_CLASSES } from "@/hooks/graphql/mutations/admin/add-users/queries";
+import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import { useQuery } from "@apollo/client";
 import React from "react";
 import DataTable, { TableColumn } from "react-data-table-component";
 
-const data = [
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    class: "SS3-Gold",
-    parentName: "Johnson Adamson",
-    parentEmail: "jadams@mail.com",
-  },
-];
-
-type TableType = (typeof data)[0];
+type TableType = CreateStudent;
 
 const columns: TableColumn<TableType>[] = [
   {
     name: "Full name",
-    selector: (row: TableType) => row.fullname,
+    selector: (row: TableType) => row.fullName,
   },
   {
     name: "Email",
@@ -66,24 +17,35 @@ const columns: TableColumn<TableType>[] = [
   },
   {
     name: "Class",
-    selector: (row: TableType) => row.class,
+    selector: (row: TableType) => row.classLevelId,
+    cell: (row: TableType) => <ClassLevelIDToName id={row.classLevelId} />,
   },
   {
-    name: "Parent's Name",
-    selector: (row: TableType) => row.parentName,
+    name: "Admission Number",
+    selector: (row: TableType) => row.admissionNumber,
   },
   {
-    name: "Parent's Email",
-    selector: (row: TableType) => row.email,
+    name: "Parent's Phone Number",
+    selector: (row: TableType) => row.parentContact,
   },
 ];
 
+function ClassLevelIDToName({ id }: { id: string }) {
+  const { loading, data } = useQuery(GET_CLASSES, {
+    nextFetchPolicy: "cache-first",
+  });
+
+  console.log({ data, loading });
+
+  return <span>{id}</span>;
+}
 const StudentPreviewList = () => {
+  const { students } = useAdminCreateUserStore();
   return (
     <div>
       <DataTable
         columns={columns}
-        data={[...data, ...data]}
+        data={students}
         responsive
         fixedHeader
         fixedHeaderScrollHeight="408px"

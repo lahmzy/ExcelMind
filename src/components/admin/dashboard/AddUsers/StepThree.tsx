@@ -1,4 +1,3 @@
-import React from "react";
 import StudentsPreview from "./StudentsPreview";
 import TeachersPreview from "./teachers/TeachersPreview";
 

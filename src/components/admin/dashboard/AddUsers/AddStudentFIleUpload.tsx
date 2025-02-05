@@ -2,10 +2,12 @@ import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, X } from "lucide-react";
-import React, { useState } from "react";
+import { X } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import * as XLSX from "xlsx";
 import { z } from "zod";
+import StepControl from "./StepControl";
 import UserFileUpload from "./UserFileUpload";
 
 const FormSchema = z.object({
@@ -15,7 +17,9 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentFIleUpload = () => {
-  const { setStep } = useAdminCreateUserStore();
+  const { setStep, setStudents, students } = useAdminCreateUserStore();
+  const [error, setError] = useState<string | null>();
+  console.log({ error });
 
   const [fileInfo, setFileInfo] = useState({
     name: "",
@@ -24,7 +28,7 @@ const AddStudentFIleUpload = () => {
   });
 
    
-  const [progress, setProgress] = useState(100);
+  const [progress] = useState(100);
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -37,8 +41,39 @@ const AddStudentFIleUpload = () => {
   function handleFiles(file: File) {
     if (file) {
       setFileInfo({ name: file.name, type: file.type, size: file.size });
+      const reader = new FileReader();
+
+      reader.onload = (event) => {
+        try {
+          if (event.target) {
+            const arrayBuffer = event.target.result as ArrayBuffer;
+            const data = new Uint8Array(arrayBuffer);
+            const workbook = XLSX.read(data, { type: "array" });
+            const wsname = workbook.SheetNames[0];
+            const ws = workbook.Sheets[wsname];
+            const parsedData = XLSX.utils.sheet_to_json(ws) as CreateStudent[];
+
+            if (parsedData.length === 0) {
+              setError("The file is empty or contains no valid data.");
+              return;
+            }
+            setStudents(parsedData);
+            console.log("calling users");
+          }
+        } catch (error) {
+          setError("An Error occurred while parsing the file. Please check the file format and try again.");
+          console.log(error);
+        }
+      };
+
+      reader.onerror = () => {
+        setError("An error occurred while reading the file. Please try again.");
+      };
+      reader.readAsArrayBuffer(file);
     }
   }
+
+  console.log({ students });
   return (
     <DialogContent
       showCloseButton={false}
@@ -52,9 +87,7 @@ const AddStudentFIleUpload = () => {
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
           <div className="flex gap-4">
-            <Button className="size-8 border border-[#d9d8de] bg-white p-2 rounded-full">
-              <ChevronLeft color="#302F37" size={10} />
-            </Button>
+            <StepControl />
             <div className="">
               <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Add students</DialogTitle>
               <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">Upload CSV/XLS</DialogDescription>
@@ -69,7 +102,7 @@ const AddStudentFIleUpload = () => {
           <DialogClose className="rounded-[5px] bg-white border border-grey-200 font-medium text-sm text-[#4A40BF] h-auto py-[15.5px] px-4">
             Close
           </DialogClose>
-          {progress === 100 && (
+          {students?.length > 0 && (
             <Button
               onClick={() => setStep(3)}
               className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"

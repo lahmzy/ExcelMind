@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 const UploadForm = ({ form, handleFiles }: { form: ReturnType<typeof useForm>; handleFiles: (files: File) => void }) => {
   const [dragging, setDragging] = useState(false);
@@ -11,6 +12,13 @@ const UploadForm = ({ form, handleFiles }: { form: ReturnType<typeof useForm>; h
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files[0];
+
+    const fileType = file.name.split(".").pop()?.toLowerCase();
+    if (!["csv", "xlsx", "xls"].includes(fileType || "")) {
+      toast.error("Invalid file type. Please upload a CSV or an Excel file");
+      return;
+    }
+
     handleFiles(file);
   };
 
@@ -34,7 +42,7 @@ const UploadForm = ({ form, handleFiles }: { form: ReturnType<typeof useForm>; h
         onDragOver={handleDragOver}
         className={cn(
           "border-2 border-dashed rounded-[3.79px]  border-[#0000EE] text-center grid place-items-center ",
-          dragging && "border-active",
+          dragging && "border-active"
         )}
       >
         <div className="relative flex size-full cursor-pointer items-center px-12 py-8">

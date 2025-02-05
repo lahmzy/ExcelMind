@@ -3,31 +3,32 @@ import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/co
 import { Form } from "@/components/ui/form";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, Plus, X } from "lucide-react";
-import React from "react";
+import { Plus, X } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import ManualForm from "./ManualForm";
+import StepControl from "./StepControl";
 
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      name: z.string(),
+      fullName: z.string(),
       email: z.string().email(),
-      parentsNumber: z.string(),
-      class: z.string(),
+      parentContact: z.string(),
+      classLevelId: z.string(),
       admissionNumber: z.string(),
-    }),
+    })
   ),
 });
 
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentManual = () => {
-  const { setStep } = useAdminCreateUserStore();
+  const { setStep, setStudents } = useAdminCreateUserStore();
+
   const form = useForm<FormType>({
     defaultValues: {
-      fields: [{ name: "", email: "", admissionNumber: "", parentsNumber: "" }],
+      fields: [{ fullName: "", email: "", admissionNumber: "", parentContact: "", classLevelId: "" }],
     },
     resolver: zodResolver(FormSchema),
     reValidateMode: "onChange",
@@ -37,6 +38,11 @@ const AddStudentManual = () => {
     control: form.control,
     name: "fields",
   });
+
+  async function onSubmit(val: FormType) {
+    setStudents(val.fields);
+    setStep(3);
+  }
 
   return (
     <DialogContent
@@ -51,9 +57,7 @@ const AddStudentManual = () => {
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
           <div className="flex gap-4">
-            <Button className="size-8 border border-[#d9d8de] bg-white p-2 rounded-full">
-              <ChevronLeft color="#302F37" size={10} />
-            </Button>
+            <StepControl />
             <div className="">
               <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Add students</DialogTitle>
               <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">Manual entry</DialogDescription>
@@ -75,11 +79,11 @@ const AddStudentManual = () => {
                   type="button"
                   onClick={() =>
                     prepend({
-                      name: "",
+                      fullName: "",
                       email: "",
                       admissionNumber: "",
-                      parentsNumber: "",
-                      class: "",
+                      parentContact: "",
+                      classLevelId: "",
                     })
                   }
                   className="h-auto bg-[#CFE5FC] w-auto px-3 py-1 flex items-center justify-center gap-2 rounded-[100px] "
@@ -95,7 +99,7 @@ const AddStudentManual = () => {
             Close
           </DialogClose>
           <Button
-            onClick={() => setStep(3)}
+            onClick={form.handleSubmit(onSubmit)}
             className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
           >
             Continue
