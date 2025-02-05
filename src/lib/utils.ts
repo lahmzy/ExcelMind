@@ -16,3 +16,12 @@ export function userCookieSetter({ accessToken, user, user_type }: { accessToken
   setCookie(USERTYPE_TOKEN_KEYWORD, user_type);
   setCookie(ACCESS_TOKEN_KEYWORD, accessToken);
 }
+
+export function moneyFormatter(val: string | number): string {
+  if (!val) return "";
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    minimumFractionDigits: 2,
+  }).format(Number(val));
+}

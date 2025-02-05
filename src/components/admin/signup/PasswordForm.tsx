@@ -19,10 +19,7 @@ const FormSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters long")
-      .regex(
-        /^(?=.*[0-9])(?=.*[!@#$%^&*])/,
-        "Password must contain one number and one special character"
-      ),
+      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -64,9 +61,13 @@ const PasswordForm = () => {
   async function onSubmit(val: FormType) {
     try {
       const organizationData = {
-        ...user,
+        schoolName: user?.schoolName,
+        email: user?.email,
+        country: user?.country,
+        state: user?.state,
         password: val.password,
       };
+      console.log(organizationData);
 
       await createOrganization({
         variables: {
@@ -89,22 +90,16 @@ const PasswordForm = () => {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">
-                  Password
-                </FormLabel>
+                <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Password</FormLabel>
                 <CustomInput {...field} type="password" placeholder="*******" />
                 <FormDescription className="flex gap-3 bg-grey-100 rounded-[5px] px-4 py-2">
                   <span>
                     <ThumbsUp
-                      className={cn(
-                        "size-[14px] lg:size-4 text-accent-orange-200",
-                        isPasswordValid && "text-green-800"
-                      )}
+                      className={cn("size-[14px] lg:size-4 text-accent-orange-200", isPasswordValid && "text-green-800")}
                     />
                   </span>
                   <span className="text-sm leading-[15.2px] lg:text-sm font-medium lg:leading-[18.9px] text-grey-500">
-                    Passwords should be at least 8 characters, one number and a
-                    special character
+                    Passwords should be at least 8 characters, one number and a special character
                   </span>
                 </FormDescription>
                 <FormMessage />
@@ -116,9 +111,7 @@ const PasswordForm = () => {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">
-                  Confirm Password
-                </FormLabel>
+                <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Confirm Password</FormLabel>
                 <CustomInput {...field} type="password" placeholder="*******" />
                 <FormMessage />
               </FormItem>

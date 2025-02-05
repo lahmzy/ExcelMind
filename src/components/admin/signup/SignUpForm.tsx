@@ -62,6 +62,7 @@ const SignUpForm = () => {
 									<CustomInput
 										{...field}
 										placeholder="Type in your school name"
+										className="px-4"
 									/>
 								</FormControl>
 								<FormMessage />
@@ -80,6 +81,7 @@ const SignUpForm = () => {
 									<CustomInput
 										{...field}
 										placeholder="Type in your email address"
+										className="px-4"
 									/>
 								</FormControl>
 								<FormMessage />
@@ -101,7 +103,7 @@ const SignUpForm = () => {
 												variant="outline"
 												role="combobox"
 												className={cn(
-													"flex h-auto justify-between p-4 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium text-base rounded-[5px] border-grey-200"
+													"flex h-auto justify-between p-2 px-4 lg:p-3 text-sm w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium rounded-[5px] border-grey-200"
 												)}
 											>
 												<span>
@@ -165,7 +167,7 @@ const SignUpForm = () => {
 												variant="outline"
 												role="combobox"
 												className={cn(
-													"flex h-auto justify-between p-4 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium text-base rounded-[5px] border-grey-200"
+													"flex h-auto justify-between p-2 px-4 lg:p-3 text-sm w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium rounded-[5px] border-grey-200"
 												)}
 												disabled={!country}
 											>
