@@ -1,6 +1,6 @@
-import React from "react";
-import useAdminAuthStore from "@/store/admin-auth-store";
 import { Button } from "@/components/ui/button";
+import useAdminAuthStore from "@/store/admin-auth-store";
+import React from "react";
 import VerifyOTPForm from "./VerifyOTPForm";
 
 const ConfirmEmail = () => {

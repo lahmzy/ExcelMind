@@ -22,8 +22,6 @@ type FormType = z.infer<typeof FormSchema>;
 
 const LoginForm = () => {
   const router = useRouter();
-  const [loginOrganization, { loading }] = useMutation(LOGIN);
-
   const form = useForm<FormType>({
     defaultValues: {
       password: "",
@@ -32,34 +30,32 @@ const LoginForm = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  async function onSubmit(val: FormType) {
-    try {
-      const response = await loginOrganization({
-        variables: {
-          loginInput: {
-            email: val.email,
-            password: val.password,
-          },
-        },
+  const [loginOrganization, { loading }] = useMutation(LOGIN, {
+    onCompleted: (data) => {
+      userCookieSetter({
+        accessToken: data.login.data.accessToken,
+        user_type: data.login.data.user.role,
       });
 
-      if (response?.data?.login?.status === "success") {
-        userCookieSetter({
-          accessToken: response?.data?.login?.data?.accessToken as string,
-          user: response?.data?.login?.data?.user,
-          user_type: response?.data?.login?.data?.user?.role,
-        });
+      toast.success(data.login.message);
+      router.replace("/admin/dashboard");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
-        toast.success("Login successful");
-        router.replace("/admin/dashboard");
-      }
+  const onSubmit = async (val: FormType) => {
+    await loginOrganization({
+      variables: {
+        loginInput: {
+          email: val.email,
+          password: val.password,
+        },
+      },
+    });
+  };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err.message);
-      console.log(err);
-    }
-  }
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>

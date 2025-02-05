@@ -3,11 +3,7 @@ import { Bell, ChevronRight, Menu, Search } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
-type HeaderProps = {
-  step?: number;
-};
-
-export default function Header({}: HeaderProps) {
+export default function Header() {
   return (
     <header className="bg-white flex justify-between py-3 items-center px-3 lg:px-8 border-b-1 lg:border-b-2 border-gray-200">
       <div className="flex text-sm items-center gap-1 lg:gap-2 text-gray-400 font-medium">

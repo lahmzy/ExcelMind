@@ -1,20 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import InputField from "@/components/form/InputField";
 import { Button } from "@/components/ui/button";
-import { ThumbsUp } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { RESET_PASSWORD_REQUEST, UPDATE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ThumbsUp } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import InputField from "@/components/form/InputField";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { RESET_PASSWORD_REQUEST, UPDATE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { z } from "zod";
 
 const FormSchema = z
   .object({
@@ -35,6 +35,7 @@ const FormSchema = z
 type FormType = z.infer<typeof FormSchema>;
 
 const PasswordResetOTP = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
   const [isPasswordValid, setIsPasswordValid] = useState(false);
@@ -44,66 +45,54 @@ const PasswordResetOTP = () => {
       otp: "",
     },
   });
-  const router = useRouter();
   const passwordField = form.watch("password");
-  const [upadatePassword, { loading }] = useMutation(UPDATE_PASSWORD);
-  const [resetPasswordRequest, { loading: isResetLoading }] = useMutation(RESET_PASSWORD_REQUEST);
+
+  const [updatePassword, { loading }] = useMutation(UPDATE_PASSWORD, {
+    onCompleted: (data) => {
+      toast.success(data.updatePassword.message);
+      router.push("/admin/reset-success");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const [resetPasswordRequest, { loading: isResetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+      toast.success(data.resetPasswordRequest.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   useEffect(() => {
     if (passwordField) {
       const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])/;
       const isValid = regex.test(passwordField);
       setIsPasswordValid(isValid);
-      console.log("Password valid:", isValid);
     }
   }, [passwordField]);
 
-  async function onSubmit(val: FormType) {
-    try {
-      const response = await upadatePassword({
-        variables: {
-          updatePasswordInput: {
-            email,
-            otpCode: val.otp,
-            password: val.password,
-          },
+  const onSubmit = async (val: FormType) => {
+    await updatePassword({
+      variables: {
+        updatePasswordInput: {
+          email,
+          otpCode: val.otp,
+          password: val.password,
         },
-      });
+      },
+    });
+  };
 
-      if (response.data?.updatePassword?.status === "success") {
-        toast.success(response.data.updatePassword.message);
-        router.push("/admin/reset-success");
-      }
-
-      router.push("/admin/forgot-password-otp");
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err.message);
-      console.log(err);
-    }
-  }
-
-  async function resendOTP() {
-    try {
-      const response = await resetPasswordRequest({
-        variables: {
-          resetPasswordInput: {
-            email,
-          },
-        },
-      });
-
-      if (response.data?.resetPasswordRequest?.status === "success") {
-        toast.success(response.data.resetPasswordRequest.message);
-      }
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err.message);
-      console.log(err);
-    }
-  }
+  const resendOTP = async () => {
+    await resetPasswordRequest({
+      variables: {
+        resetPasswordInput: { email },
+      },
+    });
+  };
 
   return (
     <div>

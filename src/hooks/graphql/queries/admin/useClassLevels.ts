@@ -1,0 +1,52 @@
+import { gql, useQuery } from "@apollo/client";
+
+interface ClassArm {
+  id: string;
+  name: string;
+}
+
+interface ClassLevel {
+  arms: ClassArm[];
+  className: string;
+  id: string;
+}
+
+interface ClassLevelsResponse {
+  data: ClassLevel[];
+  message: string;
+  status: string;
+}
+
+interface GetClassLevelsResponse {
+  getClassLevels: ClassLevelsResponse;
+}
+
+export const GET_CLASS_LEVELS = gql`
+  query GetClassLevels {
+    getClassLevels {
+      data {
+        arms {
+          id
+          name
+        }
+        className
+        id
+      }
+      message
+      status
+    }
+  }
+`;
+
+export function useClassLevels() {
+  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS);
+
+  return {
+    classLevels: data?.getClassLevels.data ?? [],
+    message: data?.getClassLevels.message,
+    status: data?.getClassLevels.status,
+    isLoading: loading,
+    error,
+    refetch,
+  };
+}

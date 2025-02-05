@@ -1,23 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
 import { adminMenuList } from "@/lib/data";
+import { ChevronDown } from "lucide-react";
+import React, { useEffect, useState } from "react";
 
-import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 
 const Sidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>(
-    {}
-  );
+  const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const newExpandedState: Record<string, boolean> = Object.fromEntries(
-      adminMenuList.map((menu) => [menu.key, false])
-    );
+    const newExpandedState: Record<string, boolean> = Object.fromEntries(adminMenuList.map((menu) => [menu.key, false]));
 
     adminMenuList.forEach((menu) => {
       if (pathname === menu.link) {
@@ -45,12 +41,7 @@ const Sidebar = () => {
     <section className="w-64 min-h-screen bg-white border-r border-gray-200 p-4 space-y-10">
       {/* logo */}
       <div className="space-y-3 text-em-black ">
-        <Image
-          src={"/icons/dummy_logo.svg"}
-          width={50}
-          height={50}
-          alt="logo"
-        />
+        <Image src={"/icons/dummy_logo.svg"} width={50} height={50} alt="logo" />
 
         <article>
           <h1 className="font-bold pb-1">Edulyn College</h1>
@@ -63,15 +54,9 @@ const Sidebar = () => {
         {adminMenuList.map((menu) => (
           <div key={menu.key} className="mt-4">
             <button
-              onClick={() =>
-                menu.items.length > 0
-                  ? toggleMenu(menu.key)
-                  : router.push(menu.link)
-              }
+              onClick={() => (menu.items.length > 0 ? toggleMenu(menu.key) : router.push(menu.link))}
               className={`flex items-center justify-between text-sm font-medium w-full p-2 rounded-lg cursor-pointer ${
-                isActiveRoute(menu.link)
-                  ? "text-em-black  bg-[#E7F9FB]"
-                  : "text-gray-500 hover:bg-[#F3F9FE]"
+                isActiveRoute(menu.link) ? "text-em-black  bg-[#E7F9FB]" : "text-gray-500 hover:bg-[#F3F9FE]"
               }`}
             >
               <div className="flex items-center space-x-2">
@@ -82,9 +67,7 @@ const Sidebar = () => {
               {menu.items.length > 0 && (
                 <ChevronDown
                   size={16}
-                  className={`transform transition-transform ${
-                    expandedMenus[menu.key] ? "rotate-180" : ""
-                  }`}
+                  className={`transform transition-transform ${expandedMenus[menu.key] ? "rotate-180" : ""}`}
                 />
               )}
             </button>
@@ -95,9 +78,7 @@ const Sidebar = () => {
                   <div
                     key={item.title}
                     className={`pl-4 py-2 cursor-pointer text-sm font-medium transition-colors ${
-                      isActiveRoute(item.link)
-                        ? "text-blue-600 "
-                        : "text-gray-500 hover:text-blue-600"
+                      isActiveRoute(item.link) ? "text-blue-600 " : "text-gray-500 hover:text-blue-600"
                     }`}
                     onClick={() => router.push(item.link)}
                   >

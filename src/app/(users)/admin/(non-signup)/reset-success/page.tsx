@@ -14,13 +14,9 @@ const Page = () => {
 
         <div className="">
           <div className="mt-4 lg:mt-12 space-y-5 text-center">
-            <h1 className=" text-xl text-[#302F37] font-semibold">
-              Password reset successfully
-            </h1>
+            <h1 className=" text-xl text-[#302F37] font-semibold">Password reset successfully</h1>
 
-            <p className="text-[#566676] font-medium">
-              Use the new password when signing in this time
-            </p>
+            <p className="text-[#566676] font-medium">Use the new password when signing in this time</p>
 
             <Button className="bg-[#094989] h-auto text-white w-full py-[14px] text-sm lg:text-base font-medium">
               Take me to sign in page

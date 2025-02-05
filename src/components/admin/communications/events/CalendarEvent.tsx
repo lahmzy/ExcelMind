@@ -17,7 +17,7 @@ const CalendarEvent = ({ isPast, date }: Props) => {
         <Badge
           className={cn(
             "w-fit uppercase font-medium text-white text-base py-2 px-3 rounded-[5px] bg-primary-teal-300",
-            isPast && "bg-grey-300 text-grey-400"
+            isPast && "bg-grey-300 text-grey-400",
           )}
         >
           {moment(date).format("MMMM DD, YYYY - dddd")}

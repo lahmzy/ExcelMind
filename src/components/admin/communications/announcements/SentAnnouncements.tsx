@@ -1,6 +1,6 @@
 import React from "react";
-import SentCard from "./SentCard";
 import AnnouncementSidebar from "./AnnouncementSidebar";
+import SentCard from "./SentCard";
 
 const SentAnnouncements = () => {
   return (

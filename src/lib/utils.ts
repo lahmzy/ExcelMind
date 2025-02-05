@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { setCookie } from "cookies-next";
+import { twMerge } from "tailwind-merge";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
 export function cn(...inputs: ClassValue[]) {
@@ -11,7 +11,7 @@ interface UserData {
   email?: string;
 }
 
-export function userCookieSetter({ accessToken, user, user_type }: { accessToken: string; user: UserData; user_type: string }) {
+export function userCookieSetter({ accessToken, user, user_type }: { accessToken: string; user?: UserData; user_type: string }) {
   setCookie(EXCELMIND_USER, user);
   setCookie(USERTYPE_TOKEN_KEYWORD, user_type);
   setCookie(ACCESS_TOKEN_KEYWORD, accessToken);

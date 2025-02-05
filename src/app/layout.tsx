@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import localFont from "next/font/local";
+import { Toaster } from "@/components/ui/sonner";
 import ApolloClientProvider from "@/provider/ApolloProvider";
 import TenantThemeProvider from "@/provider/TenantThemeProvider";
-import { Toaster } from "@/components/ui/sonner";
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import "../theme/globals.css";
 
 const Satoshi = localFont({
   src: [

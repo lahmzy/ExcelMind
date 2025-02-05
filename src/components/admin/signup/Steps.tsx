@@ -25,29 +25,17 @@ const Steps = () => {
                 alt="icon"
                 width={35}
                 height={27}
-                className={cn(
-                  "w-[35px] h-[27px] mr-[10px] opacity-0",
-                  step === index && "opacity-100"
-                )}
+                className={cn("w-[35px] h-[27px] mr-[10px] opacity-0", step === index && "opacity-100")}
               />
             </div>
 
-            <div
-              className={cn(
-                "h-[2px] w-full bg-grey-200",
-                index <= step && "bg-primary-blue-200"
-              )}
-            ></div>
+            <div className={cn("h-[2px] w-full bg-grey-200", index <= step && "bg-primary-blue-200")}></div>
           </div>
         ))}
       </div>
       <div className="flex justify-between items-center">
         <p className="font-medium text-sm text-black">{stepList[step].title}</p>
-        {step === 0 && (
-          <p className="font-medium text-xs text-grey-400">
-            All fields should be filled
-          </p>
-        )}
+        {step === 0 && <p className="font-medium text-xs text-grey-400">All fields should be filled</p>}
       </div>
     </div>
   );

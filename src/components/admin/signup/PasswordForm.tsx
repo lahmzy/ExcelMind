@@ -2,17 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import useAdminAuthStore from "@/store/admin-auth-store";
-import { ThumbsUp } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useMutation } from "@apollo/client";
-import { CREATE_ORGANIZATION } from "@/hooks/graphql/mutations/admin/auth/mutations";
-import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
+import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { CREATE_ORGANIZATION } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { cn } from "@/lib/utils";
+import useAdminAuthStore from "@/store/admin-auth-store";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ThumbsUp } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
 const FormSchema = z
   .object({
@@ -30,14 +31,23 @@ const FormSchema = z
 type FormType = z.infer<typeof FormSchema>;
 
 const PasswordForm = () => {
-  const [createOrganization, { loading }] = useMutation(CREATE_ORGANIZATION);
-
   const {
-    addUser,
     data: { step, user },
     updateStep,
   } = useAdminAuthStore();
   const [isPasswordValid, setIsPasswordValid] = useState(false);
+
+  const [createOrganization, { loading }] = useMutation(CREATE_ORGANIZATION, {
+    onCompleted: (data) => {
+      const successMessage = data.createOrganization.message;
+      toast.success(successMessage);
+      updateStep(step + 1);
+    },
+    onError: (error) => {
+      console.error("Organization creation failed:", error.message);
+      toast.error(error.message);
+    },
+  });
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -52,34 +62,23 @@ const PasswordForm = () => {
   useEffect(() => {
     if (passwordField) {
       const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])/;
-      const isValid = regex.test(passwordField);
-      setIsPasswordValid(isValid);
-      console.log("Password valid:", isValid);
+      setIsPasswordValid(regex.test(passwordField));
     }
   }, [passwordField]);
 
-  async function onSubmit(val: FormType) {
-    try {
-      const organizationData = {
-        schoolName: user?.schoolName,
-        email: user?.email,
-        country: user?.country,
-        state: user?.state,
-        password: val.password,
-      };
-      console.log(organizationData);
-
-      await createOrganization({
-        variables: {
-          createOrganizationInput: organizationData,
+  const onSubmit = async (val: FormType) => {
+    await createOrganization({
+      variables: {
+        createOrganizationInput: {
+          email: user?.email,
+          schoolName: user?.schoolName,
+          country: user?.country,
+          state: user?.state,
+          password: val.password,
         },
-      });
-      addUser(val);
-      updateStep(step + 1);
-    } catch (err) {
-      console.log(err);
-    }
-  }
+      },
+    });
+  };
 
   return (
     <Form {...form}>
@@ -106,6 +105,7 @@ const PasswordForm = () => {
               </FormItem>
             )}
           />
+
           <FormField
             control={form.control}
             name="confirmPassword"

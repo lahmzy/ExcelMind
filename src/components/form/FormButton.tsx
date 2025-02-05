@@ -1,6 +1,6 @@
+import { cn } from "@/lib/utils";
 import React from "react";
 import { Button, ButtonProps } from "../ui/button";
-import { cn } from "@/lib/utils";
 
 const FormButton = ({ children, className, ...rest }: ButtonProps) => {
   return (

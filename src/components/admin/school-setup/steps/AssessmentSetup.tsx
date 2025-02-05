@@ -1,14 +1,14 @@
 "use client";
 
+import InputField from "@/components/form/InputField";
+import PlusIcon from "@/components/icons/PlusIcon";
+import TrashIcon from "@/components/icons/TrashIcon";
+import { Form } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
-import { z } from "zod";
-import TrashIcon from "@/components/icons/TrashIcon";
-import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form } from "@/components/ui/form";
-import PlusIcon from "@/components/icons/PlusIcon";
-import InputField from "@/components/form/InputField";
 
 type AssessmentStructureType = {
   step: number;
@@ -20,21 +20,21 @@ const FormSchema = z.object({
       type: z.string().min(2, "'Assessment Type' is required"),
       totalScore: z.string().min(1, "'Total Score' is required"),
       applicableClasses: z.string().min(2, "'Applicable Classes' is required"),
-    })
+    }),
   ),
   gradingScales: z.array(
     z.object({
       grade: z.string().min(1, "'Grade' is required"),
       scoreRange: z.string().min(1, "'Score Range' is required"),
       remarks: z.string().min(2, "'Remarks' is required"),
-    })
+    }),
   ),
   compulsorySubjects: z.array(
     z.object({
       subject: z.string().min(2, "'Subject' is required"),
       applicableClasses: z.string().min(2, "'Applicable Classes' is required"),
       passMark: z.string().min(1, "'Pass Mark' is required"),
-    })
+    }),
   ),
 });
 

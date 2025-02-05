@@ -1,7 +1,62 @@
+import Link from "next/link";
 import React from "react";
 
+const GlobeIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+      fill="#E2E8F0"
+      stroke="#64748B"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path d="M2 12H22" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M12 2C14.5013 4.73835 15.9228 8.29203 16 12C15.9228 15.708 14.5013 19.2616 12 22C9.49872 19.2616 8.07725 15.708 8 12C8.07725 8.29203 9.49872 4.73835 12 2Z"
+      stroke="#64748B"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const DomainConfig = () => {
-  return <div>DomainConfig</div>;
+  return (
+    <div className="space-y-8 pb-10 w-1/2">
+      <div className="max-w-3xl border rounded-lg">
+        <div className="bg-white rounded-xl p-6 space-y-6">
+          <h2 className="font-semibold text-gray-900">Your Current Domain</h2>
+
+          <div className="space-y-6">
+            {/* Domain Name Section */}
+            <div className="flex justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-blue-50 p-2 rounded-lg">
+                  <GlobeIcon />
+                </div>
+                <span className="font-medium text-gray-900">ExcelMind&apos; Domain</span>
+              </div>
+
+              <Link
+                href="/admin/academic/settings/domain-configuration"
+                className=" px-3 py-2 text-sm border border-gray-200 rounded-md hover:bg-gray-50"
+              >
+                <span>Change</span>
+              </Link>
+            </div>
+
+            {/* URL Section */}
+            <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+              <p className="text-gray-600 text-sm">Your school URL:</p>
+              <p className="text-gray-900 font-medium">www.edulyncollege.excelmind.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default DomainConfig;

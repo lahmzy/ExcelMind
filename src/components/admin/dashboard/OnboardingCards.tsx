@@ -1,11 +1,11 @@
 "use client";
 
 import UsersIcon from "@/components/icons/UsersIcon";
+import useSchoolSetupStore from "@/store/school-setup-store";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import StudentUploadModal from "./AddUsers/StudentUploadModal";
 import TeacherUploadModal from "./AddUsers/TeacherUploadModal";
-import useSchoolSetupStore from "@/store/school-setup-store";
-import { useRouter } from "next/navigation";
 
 export default function OnboardingCards() {
   const { updateStep } = useSchoolSetupStore();

@@ -5,14 +5,6 @@ export const LOGIN = gql`
     login(loginInput: $loginInput) {
       data {
         accessToken
-        user {
-          email
-          id
-          isAccountVerified
-          lastLogin
-          organizationId
-          role
-        }
       }
       message
       status
@@ -57,10 +49,10 @@ export const VERIFY_ORG_OWNER_OTP = gql`
 `;
 
 export const RESEND_ORG_OWNER_VERIFICATION_OTP = gql`
-  mutation ResendOrgOwnerVerificationOtp($resendOtpInput: ResendOTPInput!) {
+  mutation ResendOrgOwnerVerificationOtp($resendOtpInput: OTPRequestInput!) {
     resendOrgOwnerVerificationOtp(resendOtpInput: $resendOtpInput) {
-      status
       message
+      status
     }
   }
 `;

@@ -17,7 +17,7 @@ const EventCard = ({ isOngoing, isPast }: Props) => {
           <div
             className={cn(
               "w-[50px] uppercase rounded-[5px] text-xs leading-[16.3px] px-3 py-2 text-white bg-primary-teal-300 text-center",
-              isPast && "bg-grey-300 text-grey-400"
+              isPast && "bg-grey-300 text-grey-400",
             )}
           >
             {moment().format("MMM D")}

@@ -1,16 +1,7 @@
 "use client";
 
 export default function useLocalStorage() {
-  function setItem(
-    key: string,
-    value:
-      | string
-      | number
-      | boolean
-      | null
-      | object
-      | Array<string | number | boolean | object>
-  ) {
+  function setItem(key: string, value: string | number | boolean | null | object | Array<string | number | boolean | object>) {
     localStorage.setItem(key, JSON.stringify(value));
   }
 

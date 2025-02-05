@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
-import { Search, Bell } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 import Image from "next/image";
+import React from "react";
 
 const Header = () => {
   return (

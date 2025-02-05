@@ -1,13 +1,13 @@
 "use client";
 
-import { z } from "zod";
-import { useForm, useFieldArray, Control } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Form } from "@/components/ui/form";
 import InputField from "@/components/form/InputField";
-import { CalendarIcon } from "lucide-react";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
+import { Form } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CalendarIcon } from "lucide-react";
+import { Control, useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
@@ -28,7 +28,7 @@ const FormSchema = z.object({
       description: z.string().optional(),
       allowInstallment: z.boolean().default(false),
       disableAfterDueDate: z.boolean().default(false),
-    })
+    }),
   ),
   secondarySchool: z.array(
     z.object({
@@ -41,7 +41,7 @@ const FormSchema = z.object({
       description: z.string().optional(),
       allowInstallment: z.boolean().default(false),
       disableAfterDueDate: z.boolean().default(false),
-    })
+    }),
   ),
 });
 
