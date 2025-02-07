@@ -1,12 +1,13 @@
+import History from "@/components/admin/academic/payments/history/History";
 import Overview from "@/components/admin/academic/payments/overview/Overview";
+import StudentsTable from "@/components/admin/academic/payments/students/StudentsTable";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import React from "react";
 
 const tabs = [
   { id: "overview", label: "Overview", component: <Overview /> },
-  { id: "students-payment", label: "Students Payment", component: <div>Class Structure Content</div> },
-  { id: "transaction-history", label: "Transaction History", component: <div>Assessments Content</div> },
+  { id: "students-payment", label: "Students Payment", component: <StudentsTable /> },
+  { id: "transaction-history", label: "Transaction History", component: <History /> },
 ];
 const Payment = () => {
   return (

@@ -2,10 +2,12 @@
 
 import { Dialog, DialogOverlay, DialogTrigger } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import React, { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect } from "react";
 import StepFour from "./StepFour";
 import StepOne from "./StepOne";
 import StepThree from "./StepThree";
+import CloseDialogConfirmation from "./teachers/CloseDialogConfirmation";
+import TeacherStepOne from "./teachers/TeacherStepOne";
 import TeacherStepTwo from "./teachers/TeacherStepTwo";
 
 interface Props extends PropsWithChildren {
@@ -19,7 +21,7 @@ const cards = [
     description:
       "Add teachers names, emails and subjects. You also set the permissions allowed by teachers. Crosscheck for errors before adding them.",
     icon: "/icons/document.svg",
-    buttonText: "Add student manually",
+    buttonText: "Add teachers manually",
   },
   {
     id: 2,
@@ -32,17 +34,31 @@ const cards = [
 ];
 
 const TeacherUploadModal = ({ children }: Props) => {
-  const { step } = useAdminCreateUserStore();
+  const { step, showConfirmTeacherModal, showTeacherModal, setShowTeacherModal, setShowConfirmTeacherModal } =
+    useAdminCreateUserStore();
+
+  useEffect(() => {
+    return () => {
+      setShowConfirmTeacherModal(false);
+      setShowTeacherModal(false);
+    };
+  }, []);
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen === false) return;
+    setShowTeacherModal(newOpen);
+  };
 
   return (
-    <Dialog>
+    <Dialog open={showTeacherModal} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay className="bg-[#000]/90">
         <>
-          {step === 1 && <StepOne cards={cards} title="Add teachers" />}
+          {step === 1 && <TeacherStepOne cards={cards} />}
           {step === 2 && <TeacherStepTwo />}
           {step === 3 && <StepThree isTeacher />}
           {step === 4 && <StepFour />}
+          {showConfirmTeacherModal && <CloseDialogConfirmation />}
         </>
       </DialogOverlay>
     </Dialog>

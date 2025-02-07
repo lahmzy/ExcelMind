@@ -2,11 +2,12 @@
 
 import { Dialog, DialogOverlay, DialogTrigger } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { PropsWithChildren } from "react";
-import StepFour from "./StepFour";
+import { PropsWithChildren, useEffect } from "react";
 import StepOne from "./StepOne";
 import StepThree from "./StepThree";
 import StepTwo from "./StepTwo";
+import CloseDialogConfirmation from "./teachers/CloseDialogConfirmation";
+import TeacherStepFour from "./teachers/TeacherStepFour";
 
 interface Props extends PropsWithChildren {
   contentClassName?: string;
@@ -31,16 +32,29 @@ const cards = [
   },
 ];
 const StudentUploadModal = ({ children }: Props) => {
-  const { step } = useAdminCreateUserStore();
+   const { step, showConfirmStudentModal, showStudentModal, setShowStudentModal, setShowConfirmStudentModal } = useAdminCreateUserStore();
+
+   useEffect(() => {
+     return () => {
+       setShowConfirmStudentModal(false);
+       setShowStudentModal(false);
+     };
+   }, []);
+
+   const handleOpenChange = (newOpen: boolean) => {
+     if (newOpen === false) return;
+     setShowStudentModal(newOpen);
+   };
 
   return (
-    <Dialog>
+    <Dialog open={showStudentModal} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay className="bg-[#000]/90">
         <>{step === 1 && <StepOne cards={cards} title="Add students" />}</>
         {step === 2 && <StepTwo />}
         {step === 3 && <StepThree />}
-        {step === 4 && <StepFour />}
+        {step === 4 && <TeacherStepFour />}
+        {showConfirmStudentModal && <CloseDialogConfirmation />}
       </DialogOverlay>
     </Dialog>
   );

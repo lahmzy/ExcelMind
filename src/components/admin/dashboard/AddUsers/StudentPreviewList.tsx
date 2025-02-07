@@ -1,48 +1,48 @@
-import { GET_CLASSES } from "@/hooks/graphql/mutations/admin/add-users/queries";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { useQuery } from "@apollo/client";
-import React from "react";
 import DataTable, { TableColumn } from "react-data-table-component";
 
-type TableType = CreateStudent;
-
-const columns: TableColumn<TableType>[] = [
+const columns: TableColumn<CreateStudent>[] = [
   {
     name: "Full name",
-    selector: (row: TableType) => row.fullName,
+    selector: (row: CreateStudent) => row.fullName,
   },
   {
     name: "Email",
-    selector: (row: TableType) => row.email,
+    selector: (row: CreateStudent) => row.email,
   },
   {
     name: "Class",
-    selector: (row: TableType) => row.classLevelId,
-    cell: (row: TableType) => <ClassLevelIDToName id={row.classLevelId} />,
+    selector: (row: CreateStudent) => row.classLevelId,
+    cell: (row: CreateStudent) => <ClassLevelIDToName id={row.classLevelId} />,
   },
   {
     name: "Admission Number",
-    selector: (row: TableType) => row.admissionNumber,
+    selector: (row: CreateStudent) => row.admissionNumber,
   },
   {
     name: "Parent's Phone Number",
-    selector: (row: TableType) => row.parentContact,
+    selector: (row: CreateStudent) => row.parentContact,
   },
 ];
 
 function ClassLevelIDToName({ id }: { id: string }) {
-  const { loading, data } = useQuery(GET_CLASSES, {
-    nextFetchPolicy: "cache-first",
-  });
-
-  console.log({ data, loading });
-
-  return <span>{id}</span>;
+  const { classLevels } = useClassLevels();
+  console.log({ id })
+  const selectedClass = classLevels?.find(item => item.id === id)
+  return <span>{selectedClass?.className ?? ""}</span>;
 }
 const StudentPreviewList = () => {
   const { students } = useAdminCreateUserStore();
   return (
     <div>
+      <div className="flex justify-end mb-3">
+        <p className=" font-medium text-base text-grey-400">
+          <span className="text-black mr-1">
+          {students?.length}
+        </span>
+          Students Added</p>
+      </div>
       <DataTable
         columns={columns}
         data={students}

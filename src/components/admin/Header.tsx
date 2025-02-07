@@ -3,6 +3,8 @@
 import { Bell, Search } from "lucide-react";
 import Image from "next/image";
 import React from "react";
+import { AlertDialog } from "../ui/alert-dialog";
+import HeaderProfile from "./HeaderProfile";
 
 const Header = () => {
   return (
@@ -27,13 +29,9 @@ const Header = () => {
         </div>
 
         <div className="relative flex items-center justify-center w-10 h-10 bg-gray-100 rounded-full cursor-pointer">
-          <Image
-            src="/icons/dummy_logo.svg"
-            alt="Profile"
-            className="w-full h-full object-cover rounded-full"
-            width={50}
-            height={50}
-          />
+          <AlertDialog>
+            <HeaderProfile />
+          </AlertDialog>
         </div>
       </div>
     </header>

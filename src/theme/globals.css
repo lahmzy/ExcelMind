@@ -14,7 +14,7 @@
   --primary-blue-200: #107fef;
   --primary-blue-300: #094989;
 
-  --primary-light-blue-100: #CAE4F4;
+  --primary-light-blue-100: #cae4f4;
 
   --primary-teal-100: #d4f4f7;
   --primary-teal-300: #24b7c9;
@@ -121,4 +121,8 @@ body {
   .admin_container {
     @apply px-2 lg:px-10 pb-8;
   }
+}
+
+.iti__search-input {
+  padding: 4px;
 }

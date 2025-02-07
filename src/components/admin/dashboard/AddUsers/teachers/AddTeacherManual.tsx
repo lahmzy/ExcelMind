@@ -1,18 +1,21 @@
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, Plus, X } from "lucide-react";
-import React from "react";
+import { Plus } from "lucide-react";
+import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+import StepControl from "../StepControl";
+import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
+import TeacherDialogCloseX from "./TeacherDialogCloseX";
 import TeacherFields from "./TeacherFields";
 
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      name: z.string(),
+      fullName: z.string(),
       email: z.string().email(),
       classTeacher: z.string(),
       subjects: z.array(
@@ -28,12 +31,13 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddTeacherManual = () => {
-  const { setStep } = useAdminCreateUserStore();
+  const { setStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
+
   const form = useForm<FormType>({
     defaultValues: {
       fields: [
         {
-          name: "",
+          fullName: "",
           email: "",
           classTeacher: "",
           subjects: [{ subject: "", class: "" }],
@@ -44,10 +48,21 @@ const AddTeacherManual = () => {
     reValidateMode: "onChange",
   });
 
-  const { fields, remove, prepend } = useFieldArray({
+  const { fields, remove, prepend, replace } = useFieldArray({
     control: form.control,
     name: "fields",
   });
+
+  useEffect(() => {
+    if (teachers?.length > 0) {
+      replace(teachers.map((teacher) => ({ ...teacher })));
+    }
+  }, [teachers, replace]);
+
+  function onSubmit(val: FormType) {
+    setTeachers(val.fields);
+    setStep(3);
+  }
 
   return (
     <DialogContent
@@ -55,16 +70,12 @@ const AddTeacherManual = () => {
       className={"bg-transparent gap-4 p-0 border-none shadow-none w-full max-w-[1200px] max-h-[95vh] overflow-y-auto"}
     >
       <div className="flex justify-end ">
-        <DialogClose className="bg-white rounded-full size-10 flex justify-center items-center">
-          <X size={20} color="#506375" />
-        </DialogClose>
+        <TeacherDialogCloseX />
       </div>
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
           <div className="flex gap-4">
-            <Button className="size-8 border border-[#d9d8de] bg-white p-2 rounded-full">
-              <ChevronLeft color="#302F37" size={10} />
-            </Button>
+            <StepControl />
             <div className="">
               <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Add students</DialogTitle>
               <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">Manual entry</DialogDescription>
@@ -86,7 +97,7 @@ const AddTeacherManual = () => {
                   type="button"
                   onClick={() =>
                     prepend({
-                      name: "",
+                      fullName: "",
                       email: "",
                       classTeacher: "",
                       subjects: [{ class: "", subject: "" }],
@@ -101,11 +112,9 @@ const AddTeacherManual = () => {
           </Form>
         </div>
         <div className="flex justify-end gap-[10px] mt-6">
-          <DialogClose className="rounded-[5px] bg-white border border-grey-200 font-medium text-sm text-[#4A40BF] h-auto py-[15.5px] px-4">
-            Close
-          </DialogClose>
+          <TeacherDialogCloseButton />
           <Button
-            onClick={() => setStep(3)}
+            onClick={form.handleSubmit(onSubmit)}
             className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
           >
             Continue

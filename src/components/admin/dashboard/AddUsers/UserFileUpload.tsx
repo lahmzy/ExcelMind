@@ -4,15 +4,17 @@ import { useForm } from "react-hook-form";
 import UploadForm from "./UploadForm";
 import UploadProgress from "./UploadProgress";
 
+
+
 const UserFileUpload = ({
   form,
   fileInfo,
-  progress,
   handleFiles,
+  setFileInfo
 }: {
   form: ReturnType<typeof useForm>;
-  fileInfo: { name: string; size: number };
-  progress: number;
+  fileInfo: FileInfo | null;
+  setFileInfo: React.Dispatch<React.SetStateAction<FileInfo | null>>
   handleFiles: (file: File) => void;
 }) => {
   return (
@@ -20,7 +22,7 @@ const UserFileUpload = ({
       <Form {...form}>
         <form className="">
           {fileInfo?.name ? (
-            <UploadProgress progress={progress} fileName={fileInfo.name} fileSize={fileInfo.size} />
+            <UploadProgress setFileInfo={setFileInfo} progress={100} fileName={fileInfo.name} fileSize={fileInfo.size} />
           ) : (
             <UploadForm handleFiles={handleFiles} form={form} />
           )}

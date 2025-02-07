@@ -17,9 +17,10 @@ interface Props {
   progress: number;
   fileName: string;
   fileSize: number;
+  setFileInfo: React.Dispatch<React.SetStateAction<FileInfo|null>>
 }
 
-const UploadProgress = ({ progress, fileName, fileSize }: Props) => {
+const UploadProgress = ({ progress, setFileInfo, fileName, fileSize }: Props) => {
   return (
     <div className="border border-grey-200 rounded-[10px] py-3 px-4">
       <div className="flex justify-between mb-4">
@@ -30,7 +31,7 @@ const UploadProgress = ({ progress, fileName, fileSize }: Props) => {
             <p>{formatFileSize(fileSize)}</p>
           </div>
         </div>
-        <X size={10} color="#506375" />
+        <X size={10} onClick={() => setFileInfo(null)} color="#506375" />
       </div>
       {progress < 100 && (
         <div className="">

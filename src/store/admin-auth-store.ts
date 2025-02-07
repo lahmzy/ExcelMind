@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 interface IUser {
   schoolName: string;
@@ -55,6 +55,7 @@ const useAdminAuthStore = create<Store>()(
     }),
     {
       name: "admin-auth-storage",
+      storage: createJSONStorage(() => sessionStorage),
     },
   ),
 );
