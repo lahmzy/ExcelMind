@@ -1,13 +1,16 @@
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
+import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+import DialogCloseButton from "./DialogCloseButton";
 import ManualForm from "./ManualForm";
 import StepControl from "./StepControl";
+import DialogCloseX from "./teachers/TeacherDialogCloseX";
 
 const FormSchema = z.object({
   fields: z.array(
@@ -17,14 +20,15 @@ const FormSchema = z.object({
       parentContact: z.string(),
       classLevelId: z.string(),
       admissionNumber: z.string(),
-    })
+    }),
   ),
 });
 
+// prettier-ignore
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentManual = () => {
-  const { setStep, setStudents } = useAdminCreateUserStore();
+  const { setStep, setStudents, clearStudents, students } = useAdminCreateUserStore();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -34,10 +38,16 @@ const AddStudentManual = () => {
     reValidateMode: "onChange",
   });
 
-  const { fields, remove, prepend } = useFieldArray({
+  const { fields, remove, prepend, replace } = useFieldArray({
     control: form.control,
     name: "fields",
   });
+
+  useEffect(() => {
+    if (students.length > 0) {
+      replace(students.map((student) => ({ ...student })));
+    }
+  }, [students, replace]);
 
   async function onSubmit(val: FormType) {
     setStudents(val.fields);
@@ -50,9 +60,7 @@ const AddStudentManual = () => {
       className={"bg-transparent gap-4 p-0 border-none shadow-none w-full max-w-[1200px] max-h-[95vh] overflow-y-auto"}
     >
       <div className="flex justify-end ">
-        <DialogClose className="bg-white rounded-full size-10 flex justify-center items-center">
-          <X size={20} color="#506375" />
-        </DialogClose>
+        <DialogCloseX />
       </div>
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
@@ -95,9 +103,7 @@ const AddStudentManual = () => {
           </Form>
         </div>
         <div className="flex justify-end gap-[10px] mt-6">
-          <DialogClose className="rounded-[5px] bg-white border border-grey-200 font-medium text-sm text-[#4A40BF] h-auto py-[15.5px] px-4">
-            Close
-          </DialogClose>
+          <DialogCloseButton />
           <Button
             onClick={form.handleSubmit(onSubmit)}
             className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"

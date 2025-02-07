@@ -1,11 +1,19 @@
 import { cn } from "@/lib/utils";
+import { Loader } from "lucide-react";
 import React from "react";
 import { Button, ButtonProps } from "../ui/button";
 
-const FormButton = ({ children, className, ...rest }: ButtonProps) => {
+interface Props extends ButtonProps {
+  isLoading?: boolean;
+}
+const FormButton = ({ isLoading, children, className, ...rest }: Props) => {
   return (
-    <Button {...rest} className={cn("py-[14px] w-full h-auto text-base font-medium text-white bg-[#094989]", className)}>
-      {children}
+    <Button
+      {...rest}
+      className={cn("py-[14px] w-full h-auto text-base font-medium text-white bg-[#094989]", className)}
+      disabled={isLoading}
+    >
+      {isLoading ? <Loader className="animate-spin" /> : children}
     </Button>
   );
 };

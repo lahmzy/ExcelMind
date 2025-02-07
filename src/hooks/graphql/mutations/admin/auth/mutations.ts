@@ -5,6 +5,14 @@ export const LOGIN = gql`
     login(loginInput: $loginInput) {
       data {
         accessToken
+        user {
+          email
+          firstName
+          isAccountVerified
+          organizationId
+          role
+          userId
+        }
       }
       message
       status

@@ -34,6 +34,7 @@ const PasswordForm = () => {
   const {
     data: { step, user },
     updateStep,
+    resetUser,
   } = useAdminAuthStore();
   const [isPasswordValid, setIsPasswordValid] = useState(false);
 
@@ -90,7 +91,7 @@ const PasswordForm = () => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Password</FormLabel>
-                <CustomInput {...field} type="password" placeholder="*******" />
+                <CustomInput {...field} type="password" placeholder="*******" className="text-black" />
                 <FormDescription className="flex gap-3 bg-grey-100 rounded-[5px] px-4 py-2">
                   <span>
                     <ThumbsUp
@@ -112,7 +113,7 @@ const PasswordForm = () => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Confirm Password</FormLabel>
-                <CustomInput {...field} type="password" placeholder="*******" />
+                <CustomInput {...field} type="password" placeholder="*******" className="text-black" />
                 <FormMessage />
               </FormItem>
             )}

@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { X } from "lucide-react";
 import Image from "next/image";
-import React from "react";
+import DialogCloseButton from "./DialogCloseButton";
+import TeacherDialogCloseX from "./teachers/TeacherDialogCloseX";
+import DialogCloseX from "./DialogCloseX";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
@@ -11,9 +12,7 @@ const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]"}>
       <div className="flex justify-end ">
-        <DialogClose className="bg-white rounded-full size-10 flex justify-center items-center">
-          <X size={20} color="#506375" />
-        </DialogClose>
+        <DialogCloseX />
       </div>
       <div className="bg-white rounded-lg px-8 py-12">
         <div className="">
@@ -63,9 +62,7 @@ const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
             </div>
           </div>
           <div className="flex justify-end">
-            <DialogClose className="rounded-[5px] bg-white border border-grey-200 font-medium text-sm text-[#4A40BF] h-auto py-[15.5px] px-4">
-              Close
-            </DialogClose>
+            <DialogCloseButton />
           </div>
         </>
       </div>

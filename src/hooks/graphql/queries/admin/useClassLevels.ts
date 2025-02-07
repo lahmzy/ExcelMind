@@ -5,7 +5,7 @@ interface ClassArm {
   name: string;
 }
 
-interface ClassLevel {
+export interface ClassLevel {
   arms: ClassArm[];
   className: string;
   id: string;

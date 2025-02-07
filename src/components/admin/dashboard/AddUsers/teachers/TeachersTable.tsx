@@ -1,102 +1,80 @@
+import { CreateTeacher } from "@/app/lib/admin";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import React from "react";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import React, { useState } from "react";
 import DataTable, { TableColumn } from "react-data-table-component";
+import EnrollmentOptions from "./EnrollmentOptions";
 
-const data = [
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-  {
-    fullname: "Joshua Adamson",
-    email: "joshuamsad@mail.com",
-    subjects: "Chemistry, Biology, Mathematics",
-    assignedClasses: "JSS1-Gold, JSS 2 - Silver",
-    classTeacher: "JSS1-Gold",
-    canEnroll: true,
-  },
-];
+type TableType = CreateTeacher;
 
-type TableType = (typeof data)[0];
-
-const columns: TableColumn<TableType>[] = [
+const subjects = [
   {
-    name: "Full name",
-    selector: (row: TableType) => row.fullname,
+    id: "1",
+    title: "Mathematics",
   },
   {
-    name: "Email",
-    selector: (row: TableType) => row.email,
+    id: "2",
+    title: "English",
   },
   {
-    name: "Subjects Teaching",
-    selector: (row: TableType) => row.subjects,
-  },
-  {
-    name: "Assigned Classes",
-    selector: (row: TableType) => row.assignedClasses,
-  },
-  {
-    name: "Class Teacher for",
-    selector: (row: TableType) => row.classTeacher,
-  },
-  {
-    name: "Enrollment Permission",
-    cell: (row) => (
-      <select name="permission" id="permission" className="border-none outline-transparent" value={String(row.canEnroll)}>
-        <option value="true">Can Enroll</option>
-        <option value="false">Cannot Enroll</option>
-      </select>
-    ),
+    id: "3",
+    title: "Yoruba",
   },
 ];
 
 const TeachersTable = () => {
+  const { clearTeachers, setTeachers, teachers } = useAdminCreateUserStore();
+
+  const { classesWithArms } = useClassWithArms();
+
+  const columns: TableColumn<TableType>[] = [
+    {
+      name: "Full name",
+      selector: (row: TableType) => row.fullName,
+    },
+    {
+      name: "Email",
+      selector: (row: TableType) => row.email,
+    },
+    {
+      name: "Subjects Teaching",
+      cell: (row: TableType) => (
+        <p>
+          {row.subjects
+            .map((item) => {
+              const subject = subjects.find((sub) => sub?.id === item.subject);
+              return subject?.title || item.subject;
+            })
+            .join(", ")}
+        </p>
+      ),
+    },
+    {
+      name: "Assigned Classes",
+      cell: (row: TableType) => (
+        <p>
+          {row.subjects
+            .map((item) => {
+              const classWithArm = classesWithArms.find((cls) => cls.armId === item.class);
+              return classWithArm ? classWithArm.armTitle : item.class;
+            })
+            .join(", ")}
+        </p>
+      ),
+    },
+    {
+      name: "Class Teacher for",
+      selector: (row: TableType) => row.classTeacher,
+      cell: (row: TableType) => <p>{classesWithArms.find((item) => item.armId === row.classTeacher)?.armTitle}</p>,
+    },
+    {
+      name: "Enrollment Permission",
+      cell: (row: TableType) => <EnrollmentOptions row={row} />,
+    },
+  ];
+
   return (
     <div>
       <div className="flex justify-between gap-4 flex-wrap mb-[15px]">
@@ -107,12 +85,12 @@ const TeachersTable = () => {
           </Label>
         </div>
         <p className="text-black font-medium">
-          20 <span className="text-grey-400">Teachers Added</span>
+          {teachers?.length ?? 0} <span className="text-grey-400">Teachers Added</span>
         </p>
       </div>
       <DataTable
         columns={columns}
-        data={[...data, ...data]}
+        data={teachers ?? []}
         responsive
         fixedHeader
         fixedHeaderScrollHeight="408px"

@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { FormType } from "./AddTeacherManual";
+import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { useMemo } from "react";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 interface Props {
   index: number;
@@ -14,14 +17,19 @@ interface Props {
   remove: (index: number) => void;
   form: ReturnType<typeof useForm<FormType>>;
 }
+
+
 const TeacherFields = ({ index, control, remove, form }: Props) => {
+  
+  const { classesWithArms } = useClassWithArms()
+  
   return (
     <div className="flex gap-3 ">
       <div className="flex-1 bg-grey-100 py-6 px-8 rounded-[10px] space-y-4">
         <div className="flex justify-end font-bold text-sm text-right">Teacher {index + 1}</div>
-        <div className="grid gap-x-3 gap-y-4">
+        <div className="grid sm:grid-cols-2 gap-x-3 gap-y-4">
           <FormField
-            name={`fields.${index}.name`}
+            name={`fields.${index}.fullName`}
             control={control}
             render={({ field }) => (
               <FormItem>
@@ -71,14 +79,11 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
           <FormField
             name={`fields.${index}.classTeacher`}
             control={control}
-            render={({}) => (
+            render={({field}) => (
               <FormItem>
                 <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class Teacher For</FormLabel>
                 <FormControl>
-                  {/* <Input
-										className="border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
-										{...field}
-									/> */}
+                  
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -87,12 +92,12 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                           role="combobox"
                           className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                         >
-                          {/* {field.value
-															? states?.find(
-																	(state) => state.name === field.value
-															  )?.name
-															: "Select state..."} */}
-                          <span className="text-grey-400 text-sm">Select class</span>
+                         
+                          <span className="text-grey-400 text-sm"> {field.value
+															? classesWithArms?.find(
+																	(classLevel) => classLevel.armId === field.value
+															  )?.armTitle
+															: "Select class..."}</span>
                           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
@@ -103,23 +108,23 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                         <CommandList>
                           <CommandEmpty>No class found.</CommandEmpty>
                           <CommandGroup>
-                            {[]?.map((state) => (
+                            {classesWithArms?.map((levels) => (
                               <CommandItem
-                                key={state}
-                                // value={state.name}
-                                // onSelect={() => {
-                                // 	form.setValue("state", state.name);
-                                // }}
+                                key={levels.armId}
+                                value={levels.armId}
+                                onSelect={() => {
+                                	field.onChange(levels.armId)
+                                }}
                               >
                                 <Check
                                   className={cn(
                                     "mr-2 h-4 w-4",
-                                    // field.value === state.name
-                                    // 	? "opacity-100"
-                                    // 	: "opacity-0"
+                                    field.value === levels.armId
+                                    	? "opacity-100"
+                                    	: "opacity-0"
                                   )}
                                 />
-                                {/* {state.name} */}
+                                {levels.armTitle}
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -153,11 +158,29 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
 
 export default TeacherFields;
 
+const data = [
+  {
+    id: "1",
+    title: "Mathematics",
+  },
+  {
+    id: "2",
+    title: "English",
+  },
+  {
+    id: "3",
+    title: "Yoruba",
+  },
+];
+
 function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
   const { append, fields, remove } = useFieldArray({
     control,
     name: `fields.${index}.subjects`,
   });
+
+  const { classesWithArms } = useClassWithArms()
+
   return (
     <div className="">
       <div className="space-y-3">
@@ -168,7 +191,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                 <FormField
                   name={`fields.${index}.subjects.${i}.subject`}
                   control={control}
-                  render={({}) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
                         Subject Teaching
@@ -182,12 +205,13 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                 role="combobox"
                                 className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                               >
-                                {/* {field.value
-															? states?.find(
-																	(state) => state.name === field.value
-															  )?.name
-															: "Select state..."} */}
-                                <span className="text-grey-400 text-sm">e.g. Mathematics</span>
+                                
+                                <span className="text-grey-400 text-sm">{
+                                  field.value
+															? data?.find(
+																	(data) => data.id === field.value
+															  )?.title
+															: "e.g. Mathematics"}</span>
                                 <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                               </Button>
                             </FormControl>
@@ -196,25 +220,25 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                             <Command className="w-full">
                               <CommandInput placeholder="Search class..." />
                               <CommandList>
-                                <CommandEmpty>No class found.</CommandEmpty>
+                                <CommandEmpty>No subject found.</CommandEmpty>
                                 <CommandGroup>
-                                  {[]?.map((state) => (
+                                  {data?.map((level) => (
                                     <CommandItem
-                                      key={state}
-                                      // value={state.name}
-                                      // onSelect={() => {
-                                      // 	form.setValue("state", state.name);
-                                      // }}
+                                      key={level.id}
+                                      value={level.id}
+                                      onSelect={() => {
+                                        field.onChange(level.id);
+                                      }}
                                     >
                                       <Check
                                         className={cn(
                                           "mr-2 h-4 w-4",
-                                          // field.value === state.name
-                                          // 	? "opacity-100"
-                                          // 	: "opacity-0"
+                                          field.value === level.id
+                                          	? "opacity-100"
+                                          	: "opacity-0"
                                         )}
                                       />
-                                      {/* {state.name} */}
+                                      {level.title}
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>
@@ -232,7 +256,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                 <FormField
                   name={`fields.${index}.subjects.${i}.class`}
                   control={control}
-                  render={({}) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
                       <FormControl>
@@ -244,12 +268,12 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                 role="combobox"
                                 className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                               >
-                                {/* {field.value
-															? states?.find(
-																	(state) => state.name === field.value
-															  )?.name
-															: "Select state..."} */}
-                                <span className="text-grey-400 text-sm">Select Class</span>
+                                
+                                <span className="text-grey-400 text-sm">{field.value
+															? classesWithArms?.find(
+																	(level) => level.armId === field.value
+															  )?.armTitle
+															: "Select Class"}</span>
                                 <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                               </Button>
                             </FormControl>
@@ -260,23 +284,23 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                               <CommandList>
                                 <CommandEmpty>No class found.</CommandEmpty>
                                 <CommandGroup>
-                                  {[]?.map((state) => (
+                                  {classesWithArms?.map((level) => (
                                     <CommandItem
-                                      key={state}
-                                      // value={state.name}
-                                      // onSelect={() => {
-                                      // 	form.setValue("state", state.name);
-                                      // }}
+                                      key={level.armId}
+                                      value={level.armId}
+                                      onSelect={() => {
+                                      	field.onChange(level.armId)
+                                      }}
                                     >
                                       <Check
                                         className={cn(
                                           "mr-2 h-4 w-4",
-                                          // field.value === state.name
-                                          // 	? "opacity-100"
-                                          // 	: "opacity-0"
+                                          field.value === level.armId
+                                          	? "opacity-100"
+                                          	: "opacity-0"
                                         )}
                                       />
-                                      {/* {state.name} */}
+                                      {level.armTitle}
                                     </CommandItem>
                                   ))}
                                 </CommandGroup>
