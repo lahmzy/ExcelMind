@@ -1,9 +1,10 @@
+"use client"
+
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import Image from "next/image";
 import DialogCloseButton from "./DialogCloseButton";
-import TeacherDialogCloseX from "./teachers/TeacherDialogCloseX";
 import DialogCloseX from "./DialogCloseX";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

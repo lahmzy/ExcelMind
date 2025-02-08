@@ -1,4 +1,3 @@
-import { CreateTeacher } from "@/app/lib/admin";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";

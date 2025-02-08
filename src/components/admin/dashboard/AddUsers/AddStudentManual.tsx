@@ -1,3 +1,5 @@
+"use client"
+
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
@@ -28,7 +30,7 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentManual = () => {
-  const { setStep, setStudents, clearStudents, students } = useAdminCreateUserStore();
+  const { setStep, setStudents, students } = useAdminCreateUserStore();
 
   const form = useForm<FormType>({
     defaultValues: {

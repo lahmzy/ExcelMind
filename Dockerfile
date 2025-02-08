@@ -4,15 +4,11 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Add pnpm installation for dependency stage
-RUN corepack enable pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
-COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+COPY package.json pnpm-lock.yaml* ./
+RUN [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile || \
+    (echo "pnpm-lock.yaml not found" && exit 1)
 
 FROM node:20-alpine@sha256:c0a3badbd8a0a760de903e00cedbca94588e609299820557e72cba2a53dbaa2c AS builder
 WORKDIR /app

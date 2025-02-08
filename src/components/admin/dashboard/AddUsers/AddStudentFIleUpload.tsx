@@ -39,11 +39,6 @@ const AddStudentFIleUpload = () => {
     reValidateMode: "onChange",
   });
 
-  function closeModal() {
-    setStep(1);
-    clearStudents();
-  }
-
   function handleFiles(file: File) {
     if (file) {
       setFileInfo({ name: file.name, type: file.type, size: file.size });

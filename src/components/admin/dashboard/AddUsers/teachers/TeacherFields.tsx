@@ -3,13 +3,11 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { cn } from "@/lib/utils";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { FormType } from "./AddTeacherManual";
-import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { useMemo } from "react";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 interface Props {
   index: number;
@@ -18,11 +16,9 @@ interface Props {
   form: ReturnType<typeof useForm<FormType>>;
 }
 
-
 const TeacherFields = ({ index, control, remove, form }: Props) => {
-  
-  const { classesWithArms } = useClassWithArms()
-  
+  const { classesWithArms } = useClassWithArms();
+
   return (
     <div className="flex gap-3 ">
       <div className="flex-1 bg-grey-100 py-6 px-8 rounded-[10px] space-y-4">
@@ -79,11 +75,10 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
           <FormField
             name={`fields.${index}.classTeacher`}
             control={control}
-            render={({field}) => (
+            render={({ field }) => (
               <FormItem>
                 <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class Teacher For</FormLabel>
                 <FormControl>
-                  
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -92,12 +87,12 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                           role="combobox"
                           className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                         >
-                         
-                          <span className="text-grey-400 text-sm"> {field.value
-															? classesWithArms?.find(
-																	(classLevel) => classLevel.armId === field.value
-															  )?.armTitle
-															: "Select class..."}</span>
+                          <span className="text-grey-400 text-sm">
+                            {" "}
+                            {field.value
+                              ? classesWithArms?.find((classLevel) => classLevel.armId === field.value)?.armTitle
+                              : "Select class..."}
+                          </span>
                           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
@@ -113,16 +108,11 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                                 key={levels.armId}
                                 value={levels.armId}
                                 onSelect={() => {
-                                	field.onChange(levels.armId)
+                                  field.onChange(levels.armId);
                                 }}
                               >
                                 <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value === levels.armId
-                                    	? "opacity-100"
-                                    	: "opacity-0"
-                                  )}
+                                  className={cn("mr-2 h-4 w-4", field.value === levels.armId ? "opacity-100" : "opacity-0")}
                                 />
                                 {levels.armTitle}
                               </CommandItem>
@@ -179,7 +169,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
     name: `fields.${index}.subjects`,
   });
 
-  const { classesWithArms } = useClassWithArms()
+  const { classesWithArms } = useClassWithArms();
 
   return (
     <div className="">
@@ -191,7 +181,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                 <FormField
                   name={`fields.${index}.subjects.${i}.subject`}
                   control={control}
-                  render={({field}) => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
                         Subject Teaching
@@ -205,13 +195,9 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                 role="combobox"
                                 className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                               >
-                                
-                                <span className="text-grey-400 text-sm">{
-                                  field.value
-															? data?.find(
-																	(data) => data.id === field.value
-															  )?.title
-															: "e.g. Mathematics"}</span>
+                                <span className="text-grey-400 text-sm">
+                                  {field.value ? data?.find((data) => data.id === field.value)?.title : "e.g. Mathematics"}
+                                </span>
                                 <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                               </Button>
                             </FormControl>
@@ -231,12 +217,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                       }}
                                     >
                                       <Check
-                                        className={cn(
-                                          "mr-2 h-4 w-4",
-                                          field.value === level.id
-                                          	? "opacity-100"
-                                          	: "opacity-0"
-                                        )}
+                                        className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
                                       />
                                       {level.title}
                                     </CommandItem>
@@ -256,7 +237,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                 <FormField
                   name={`fields.${index}.subjects.${i}.class`}
                   control={control}
-                  render={({field}) => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
                       <FormControl>
@@ -268,12 +249,11 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                 role="combobox"
                                 className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                               >
-                                
-                                <span className="text-grey-400 text-sm">{field.value
-															? classesWithArms?.find(
-																	(level) => level.armId === field.value
-															  )?.armTitle
-															: "Select Class"}</span>
+                                <span className="text-grey-400 text-sm">
+                                  {field.value
+                                    ? classesWithArms?.find((level) => level.armId === field.value)?.armTitle
+                                    : "Select Class"}
+                                </span>
                                 <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                               </Button>
                             </FormControl>
@@ -289,16 +269,11 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
                                       key={level.armId}
                                       value={level.armId}
                                       onSelect={() => {
-                                      	field.onChange(level.armId)
+                                        field.onChange(level.armId);
                                       }}
                                     >
                                       <Check
-                                        className={cn(
-                                          "mr-2 h-4 w-4",
-                                          field.value === level.armId
-                                          	? "opacity-100"
-                                          	: "opacity-0"
-                                        )}
+                                        className={cn("mr-2 h-4 w-4", field.value === level.armId ? "opacity-100" : "opacity-0")}
                                       />
                                       {level.armTitle}
                                     </CommandItem>

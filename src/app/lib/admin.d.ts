@@ -1,5 +1,3 @@
-import { FieldValues } from "react-hook-form";
-
 type CreateStudent = {
   fullName: string;
   email: string;
@@ -21,12 +19,4 @@ type FileInfo = {
   type: string;
 };
 
-interface InputFieldProps<T extends FieldValues> {
-  name: Path<T>;
-  label?: string;
-  placeholder?: string;
-  control: Control<T>;
-  type?: string;
-  className?: string;
-  labelClassName?: string;
-}
+
