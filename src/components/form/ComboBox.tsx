@@ -1,4 +1,4 @@
-import { InputFieldProps } from "@/app/lib/admin";
+import { InputFieldProps } from "@/app/lib/types";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
