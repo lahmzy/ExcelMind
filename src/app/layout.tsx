@@ -3,6 +3,7 @@ import ApolloClientProvider from "@/provider/ApolloProvider";
 import TenantThemeProvider from "@/provider/TenantThemeProvider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import NextTopLoader from "nextjs-toploader";
 import "../theme/globals.css";
 
 const Satoshi = localFont({
@@ -76,6 +77,8 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={Satoshi.variable}>
         <ApolloClientProvider>
+          <NextTopLoader color="#094989" />
+
           <TenantThemeProvider>{children}</TenantThemeProvider>
           <Toaster
             duration={5000}

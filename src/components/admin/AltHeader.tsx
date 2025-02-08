@@ -16,7 +16,7 @@ interface AltHeaderProps {
 
 export default function AltHeader({ breadcrumbs = [] }: AltHeaderProps) {
   return (
-    <header className="bg-white flex justify-between py-3 items-center px-3 lg:px-8 border-b-1 lg:border-b-2 border-gray-200">
+    <header className="bg-white flex justify-between py-3 items-center px-3 lg:px-16 border-b-1 lg:border-b-2 border-gray-200">
       <div className="flex text-sm items-center gap-1 lg:gap-2 text-gray-400 font-medium">
         <BuildingIcon />
         <ChevronRight className="h-5 w-4 font-bold" />

@@ -5,20 +5,28 @@ import React from "react";
 interface StepHeaderProps {
   formId?: string;
   isSubmitting?: boolean;
+  name?: string;
+  submitText?: string;
+  customLink?: string;
+  loading?: boolean;
 }
 
-const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false }) => {
+const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, name, submitText, customLink }) => {
   const router = useRouter();
 
   return (
     <div className="flex justify-between px-2">
-      <button
-        onClick={() => router.back()}
-        type="button"
-        className="bg-white rounded-[50%] h-10 lg:h-12 w-10 lg:w-12 flex-center border border-gray-200"
-      >
-        <ArrowLeftIcon className="w-4 lg:w-6" />
-      </button>
+      <div className="flex-center gap-5">
+        <button
+          onClick={() => (customLink ? router.push(customLink) : router.back())}
+          type="button"
+          className="bg-white rounded-[50%] h-10 lg:h-12 w-10 lg:w-12 flex-center border border-gray-200"
+        >
+          <ArrowLeftIcon className="w-4 lg:w-6" />
+        </button>
+
+        {name && <span className="hidden lg:block font-semibold">{name}</span>}
+      </div>
 
       <div className="flex gap-3 lg:gap-6 items-center font-medium">
         <button type="button" className="bg-white text-custom-blue px-5 py-2 rounded-md border border-gray-200">
@@ -32,7 +40,7 @@ const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false })
           className="bg-custom-blue text-white px-3 lg:px-5 py-2 rounded-md"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Submitting..." : "Save and go to next step"}
+          {isSubmitting ? "Submitting..." : submitText ? submitText : "Save and go to next step"}
         </button>
       </div>
     </div>

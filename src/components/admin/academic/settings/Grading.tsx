@@ -16,7 +16,7 @@ const Grading = () => {
     <div className="space-y-8 pb-10 w-2/3 ">
       <div className="flex justify-end">
         <Link
-          href="/admin/academic/settings/manage-classes"
+          href="/admin/academic/settings/manage-assessment"
           className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-md hover:bg-gray-50"
         >
           <ManageClassesIcon />

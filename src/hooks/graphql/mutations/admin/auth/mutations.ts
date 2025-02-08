@@ -6,9 +6,16 @@ export const LOGIN = gql`
       data {
         accessToken
         user {
+          avatarUrl
+          country
           email
           firstName
           isAccountVerified
+          lastName
+          organizationId
+          role
+          schoolName
+          state
           organizationId
           role
           userId

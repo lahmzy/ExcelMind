@@ -19,7 +19,7 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
     return (
       <div className="min-h-screen bg-gray-50">
         <AltHeader breadcrumbs={breadcrumbs} />
-        <div className="max-w-3xl mx-auto py-8">{children}</div>
+        <div className="py-8">{children}</div>
       </div>
     );
   }
