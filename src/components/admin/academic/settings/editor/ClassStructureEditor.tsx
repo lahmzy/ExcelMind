@@ -1,7 +1,7 @@
 "use client";
 
 import StepHeader from "@/components/admin/school-setup/StepHeader";
-import ClassForm from "@/components/admin/school-setup/steps/setup-forms/ClassForm";
+import ClassForm from "@/components/admin/setup-forms/ClassForm";
 import { CREATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { ClassFormData } from "@/types/class_structure";
 import { useMutation } from "@apollo/client";

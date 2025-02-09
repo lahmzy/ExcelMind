@@ -1,11 +1,11 @@
 "use client";
 
-import { adminMenuList } from "@/lib/data";
 import { ChevronDown } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { adminMenuList } from "./admin-constants";
 
 const Sidebar = () => {
   const router = useRouter();
