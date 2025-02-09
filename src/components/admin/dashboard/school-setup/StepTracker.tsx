@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import { SCHOOL_SETUP_STEPS } from "../admin-constants";
+import { SCHOOL_SETUP_STEPS } from "../../admin-constants";
 
 function StepTracker({ step }: { step: number }) {
   return (

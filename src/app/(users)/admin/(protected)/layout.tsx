@@ -33,7 +33,7 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
 
         <div className="flex h-full flex-1 flex-col">
           <Header />
-          <main className="flex flex-1 flex-col overflow-y-auto">
+        <main className="flex flex-1 flex-col overflow-y-auto">
             <Suspense>{children}</Suspense>
           </main>
         </div>

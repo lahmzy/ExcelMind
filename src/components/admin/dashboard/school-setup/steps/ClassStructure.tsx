@@ -3,9 +3,9 @@ import useSchoolSetupStore from "@/store/school-setup-store";
 import { ClassFormData } from "@/types/class_structure";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import ClassForm from "../../setup-forms/ClassForm";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
+import ClassForm from "@/components/admin/setup-forms/ClassForm";
 
 const ClassStructure = ({ step }: { step: number }) => {
   const { updateStep } = useSchoolSetupStore();

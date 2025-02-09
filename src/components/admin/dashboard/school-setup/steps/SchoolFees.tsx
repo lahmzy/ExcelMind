@@ -1,7 +1,6 @@
 "use client";
 
-import useSchoolSetupStore from "@/store/school-setup-store";
-import SchoolFeesForm, { FormType } from "../../setup-forms/SchoolFeesForm";
+import SchoolFeesForm, { FormType } from "@/components/admin/setup-forms/SchoolFeesForm";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 

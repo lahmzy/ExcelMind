@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import AssessmentForm from "../../setup-forms/AssesmentForm";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
+import AssessmentForm from "@/components/admin/setup-forms/AssesmentForm";
 
 type AssessmentStructureType = {
   step: number;

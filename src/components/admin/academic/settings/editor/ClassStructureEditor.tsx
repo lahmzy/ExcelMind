@@ -1,6 +1,6 @@
 "use client";
 
-import StepHeader from "@/components/admin/school-setup/StepHeader";
+import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import ClassForm from "@/components/admin/setup-forms/ClassForm";
 import { CREATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { ClassFormData } from "@/types/class_structure";

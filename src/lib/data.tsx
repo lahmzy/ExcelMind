@@ -6,6 +6,10 @@ type BreadcrumbItem = {
 };
 
 export const ALT_LAYOUT_CONFIG: Record<string, BreadcrumbItem[]> = {
+  "school-setup": [
+    { label: "School Profile", path: "/admin/dashboard" },
+    { label: "Complete School Profile", path: "/admin/dashboard/school-setup", isActive: true },
+  ],
   "change-password": [
     { label: "School Profile", path: "/admin/academic/settings" },
     { label: "Change password", path: "/admin/settings/change-password", isActive: true },
