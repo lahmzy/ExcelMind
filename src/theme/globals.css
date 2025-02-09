@@ -105,6 +105,9 @@ body {
   .container {
     @apply mx-auto px-4;
   }
+
+
+  .flex-center {
     @apply flex justify-center items-center;
   }
 
@@ -122,7 +125,9 @@ body {
   .admin_container {
     @apply px-2 lg:px-10 pb-8;
   }
+
 }
+
 .iti__search-input {
   padding: 4px;
 }
