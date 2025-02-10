@@ -11,9 +11,10 @@ interface StepHeaderProps {
   submitText?: string;
   customLink?: string;
   loading?: boolean;
+  stepHeaderTitle?: string
 }
 
-const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, name, submitText, customLink }) => {
+const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, name, submitText, customLink,stepHeaderTitle }) => {
   const router = useRouter();
 
   return (
