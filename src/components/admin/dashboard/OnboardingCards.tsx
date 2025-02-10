@@ -23,7 +23,7 @@ export default function OnboardingCards() {
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {
-            router.push("/admin/school-setup");
+            router.push("/admin/dashboard/school-setup");
             updateStep(3);
           },
         },
@@ -32,7 +32,7 @@ export default function OnboardingCards() {
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {
-            router.push("/admin/school-setup");
+            router.push("/admin/dashboard/school-setup");
             updateStep(2);
           },
         },
@@ -41,7 +41,7 @@ export default function OnboardingCards() {
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {
-            router.push("/admin/school-setup");
+            router.push("/admin/dashboard/school-setup");
             updateStep(3);
           },
         },
@@ -50,7 +50,7 @@ export default function OnboardingCards() {
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {
-            router.push("/admin/school-setup");
+            router.push("/admin/dashboard/school-setup");
             updateStep(4);
           },
         },
@@ -59,7 +59,7 @@ export default function OnboardingCards() {
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {
-            router.push("/admin/school-setup");
+            router.push("/admin/dashboard/school-setup");
             updateStep(5);
           },
         },

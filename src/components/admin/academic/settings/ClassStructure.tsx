@@ -8,9 +8,6 @@ const ClassStructure = () => {
   const { classLevels, isLoading, error } = useClassLevels();
 
   if (isLoading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
-
-  console.log("classLevels", classLevels);
 
   return (
     <div className="space-y-8 pb-10 max-w-4xl">
