@@ -6,7 +6,7 @@ import React from "react";
 import { AlertDialog } from "../ui/alert-dialog";
 import HeaderProfile from "./HeaderProfile";
 
-const Header = () => {
+const   Header = () => {
   return (
     <header className="px-2 lg:px-10 flex items-center justify-between p-4 border-b border-gray-200 bg-white">
       {/* Search Bar */}

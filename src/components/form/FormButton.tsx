@@ -9,9 +9,9 @@ interface Props extends ButtonProps {
 const FormButton = ({ isLoading, children, className, ...rest }: Props) => {
   return (
     <Button
-      {...rest}
       className={cn("py-[14px] w-full h-auto text-base font-medium text-white bg-[#094989]", className)}
       disabled={isLoading}
+      {...rest}
     >
       {isLoading ? <Loader className="animate-spin" /> : children}
     </Button>

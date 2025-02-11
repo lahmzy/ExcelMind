@@ -17,9 +17,9 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
   const breadcrumbs = getBreadcrumbs(pathname);
   if (breadcrumbs) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 flex flex-col">
         <AltHeader breadcrumbs={breadcrumbs} />
-        <div className="py-8">{children}</div>
+        <div className="py-8 flex-1 bg-grey-100 h-full">{children}</div>
       </div>
     );
   }
@@ -33,7 +33,7 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
 
         <div className="flex h-full flex-1 flex-col">
           <Header />
-        <main className="flex flex-1 flex-col overflow-y-auto">
+          <main className="flex flex-1 flex-col overflow-y-auto">
             <Suspense>{children}</Suspense>
           </main>
         </div>
