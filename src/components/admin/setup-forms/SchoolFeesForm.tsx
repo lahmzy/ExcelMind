@@ -1,9 +1,11 @@
 "use client";
 
+import AutoComplete from "@/components/form/AutoComplete";
 import InputField from "@/components/form/InputField";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { Form } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
@@ -19,6 +21,7 @@ const FormSchema = z.object({
       duration: z.string().min(1, "Duration is required"),
       category: z.string().min(1, "Category is required"),
       description: z.string().optional(),
+      classLevelIds: z.array(z.string()),
       allowInstallment: z.boolean().default(false),
       disableAfterDueDate: z.boolean().default(false),
     }),
@@ -32,6 +35,7 @@ const FormSchema = z.object({
       duration: z.string().min(1, "Duration is required"),
       category: z.string().min(1, "Category is required"),
       description: z.string().optional(),
+      classLevelIds: z.array(z.string()),
       allowInstallment: z.boolean().default(false),
       disableAfterDueDate: z.boolean().default(false),
     }),
@@ -55,6 +59,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
           dueDate: "",
           duration: "",
           category: "",
+          classLevelIds: [],
           description: "",
           allowInstallment: false,
           disableAfterDueDate: false,
@@ -69,6 +74,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
           duration: "",
           category: "",
           description: "",
+          classLevelIds: [],
           allowInstallment: false,
           disableAfterDueDate: false,
         },
@@ -111,6 +117,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
               duration: "",
               category: "",
               description: "",
+              classLevelIds: [],
               allowInstallment: false,
               disableAfterDueDate: false,
             })
@@ -131,6 +138,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
               duration: "",
               category: "",
               description: "",
+              classLevelIds: [],
               allowInstallment: false,
               disableAfterDueDate: false,
             })
@@ -165,6 +173,17 @@ interface FeeSectionProps {
   onRemove: (index: number) => void;
 }
 
+const data = [
+  { title: "Parents with unpaid fees", id: 1 },
+  {
+    title: "Parents with outstanding balances",
+    id: 2,
+  },
+  {
+    title: "Parents of top-performing students",
+    id: 3,
+  },
+];
 const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionProps) => {
   const title = type === "juniorSecondary" ? "Junior secondary school" : "Senior secondary school";
 
@@ -177,23 +196,38 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
           <div className="space-y-4">
             {/* Applicable Classes */}
             <div className="w-full">
-              <InputField
-                name={`${type}.${index}.applicableClasses`}
+              <AutoComplete
                 control={control}
+                data={[
+                  { title: "JSS 1A", value: "1", id: "1" },
+                  { title: "JSS 2A", value: "2", id: "2" },
+                  { title: "JSS 3A", value: "3", id: "3" },
+                ]}
+                name={`${type}.${index}.classLevelIds`}
+                label="Applicable Classes"
                 placeholder="Select classes"
-                className="bg-white"
+                className="bg-white px-5 py-2 lg:p-3"
+                inputStyles={{
+                  padding: "8px !important",
+                  "@media (min-width: 1024px)": {
+                    paddingBlock: "12px !important",
+                    paddingInline: "5px !important",
+                  },
+                }}
               />
             </div>
 
             {/* Fee Name and Amount */}
-            <div className="grid grid-cols-2 gap-4">
-              <InputField
-                name={`${type}.${index}.feeName`}
-                control={control}
-                label="Name of fees"
-                placeholder="e.g. Tuition"
-                className="bg-white"
-              />
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <InputField
+                  name={`${type}.${index}.feeName`}
+                  control={control}
+                  label="Name of fees"
+                  placeholder="e.g. Tuition"
+                  className="bg-white"
+                />
+              </div>
               <InputField
                 name={`${type}.${index}.amount`}
                 control={control}
@@ -243,7 +277,33 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
 
             {/* Toggles */}
             <div className="space-y-2">
-              <label className="flex items-center gap-2">
+              <FormField
+                control={control}
+                name={`${type}.${index}.allowInstallment`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
+                    <FormLabel className="text-sm font-normal">Allow payment by installment (applied on total fees)</FormLabel>
+
+                    <FormControl>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={control}
+                name={`${type}.${index}.disableAfterDueDate`}
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
+                    <FormLabel className="text-sm font-normal">Disable fees after period for payment passes</FormLabel>
+
+                    <FormControl>
+                      <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {/* <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   {...control.register(`${type}.${index}.allowInstallment`)}
@@ -259,7 +319,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
                   className="rounded border-gray-300"
                 />
                 <span className="text-sm">Disable fees after period for payment passes</span>
-              </label>
+              </label> */}
             </div>
           </div>
 

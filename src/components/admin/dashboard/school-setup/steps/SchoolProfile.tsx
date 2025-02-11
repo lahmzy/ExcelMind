@@ -6,14 +6,21 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
+import Modal from "@/components/modal/Modal";
+import { Dialog } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
+import useOnboardingSteps from "@/hooks/useOnboardingSteps";
+import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { State } from "country-state-city";
-import { useState } from "react";
+import { Country, State } from "country-state-city";
+import { InfoCircle } from "iconsax-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
+
+const countries = Country.getAllCountries();
 
 type SchoolProfileType = {
   step: number;
@@ -39,9 +46,12 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-const SchoolProfile = ({ step }: SchoolProfileType) => {
+const SchoolProfile = () => {
   const [country, setCountry] = useState("");
   const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
+  const user = useUserInfo();
+
+  const { steps } = useOnboardingSteps();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -55,6 +65,18 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
     },
     resolver: zodResolver(FormSchema),
   });
+
+  const sessionYear = form.watch("sessionYear");
+
+  useEffect(() => {
+    if (user?.userId) {
+      if (user.country) {
+        const selectedCountry = countries.find((country) => country.name === user.country);
+        setCountry(selectedCountry?.isoCode ?? "");
+      }
+      form.reset({ country: user.country, state: user.state, email: user.email, schoolName: user?.schoolName });
+    }
+  }, [user]);
 
   const states = State.getStatesOfCountry(country);
 
@@ -98,7 +120,7 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
       <StepHeader formId="schoolProfileForm" />
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <StepTracker step={step} />
+        <StepTracker steps={steps} />
 
         <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
           <div className="p-4 lg:p-8 space-y-8">
@@ -137,12 +159,20 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                   <div className="grid grid-cols-3 gap-6">
                     <div className="space-y-2">
                       <h3 className="text-sm font-medium text-gray-500">Session year</h3>
-                      <SelectField<FormType>
-                        name="sessionYear"
-                        control={form.control}
-                        options={sessionYearOptions}
-                        placeholder="e.g 2024/2025"
-                      />
+                      <div className="">
+                        <SelectField<FormType>
+                          name="sessionYear"
+                          control={form.control}
+                          options={sessionYearOptions}
+                          placeholder="e.g 2024/2025"
+                        />
+                        {sessionYear && (
+                          <p className="text-xs mt-1 flex items-start text-primary-blue-200 gap-1">
+                            <InfoCircle size="14" color="#107FEF" />
+                            {`You have selected ${sessionYear} session. This cannot be changed after submitting`}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     <div className="space-y-2">
@@ -156,7 +186,7 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 space-y-6">
+                  <div className="flex gap-6 space-y-6">
                     <div className="col-span-2 space-y-2">
                       <h3 className="text-sm font-medium text-gray-500">No of terms</h3>
                       <SelectField<FormType>
@@ -165,13 +195,14 @@ const SchoolProfile = ({ step }: SchoolProfileType) => {
                         options={termOptions}
                         onChange={handleTermsChange}
                         placeholder="Select number of terms"
+                        className="sm:min-w-[199px]"
                       />
                     </div>
 
                     {/* Dynamic Term Fields */}
-                    <div className="col-span-3 w-full space-y-10">
+                    <div className="flex-1 w-full bg-grey-100 rounded-[10px] space-y-4 p-4">
                       {Array.from({ length: numberOfTerms }).map((_, index) => (
-                        <div key={index} className="bg-gray-50 p-6 rounded-lg space-y-6">
+                        <div key={index} className=" rounded-lg space-y-6">
                           <h3 className="text-sm font-medium text-gray-900">Term {index + 1}</h3>
 
                           <div className="grid grid-cols-2 gap-6">

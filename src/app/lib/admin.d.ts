@@ -19,4 +19,17 @@ type FileInfo = {
   type: string;
 };
 
-
+type Admin = {
+  avatarUrl: string;
+  country: string;
+  email: string;
+  firstName: string | null;
+  isAccountVerified: boolean;
+  lastName: string | null;
+  organizationId: string;
+  role: string;
+  schoolName: string;
+  state: string;
+  userId: string;
+  __typename: string;
+};

@@ -4,21 +4,14 @@ type ClassArm = {
 
 type ClassLevel = {
   className: string;
-  arms: ClassArm[];
+  arms: string[];
 };
 
 type ClassStructureInput = {
-  structureType: "JSS" | "SSS";
+  structureType: string;
   classLevels: ClassLevel[];
 };
 
 export type ClassFormData = {
-  juniorSecondary: {
-    className: string;
-    classArms: string[];
-  }[];
-  secondarySchool: {
-    className: string;
-    classArms: string[];
-  }[];
+  classStructure: ClassStructureInput[];
 };

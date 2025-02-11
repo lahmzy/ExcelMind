@@ -1,6 +1,16 @@
 "use client";
 
 import ArrowLeftIcon from "@/components/icons/ArrowLeftIcon";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogOverlay,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import useSchoolSetupStore from "@/store/school-setup-store";
 import { useRouter } from "next/navigation";
 import React from "react";
 
@@ -15,6 +25,7 @@ interface StepHeaderProps {
 
 const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, name, submitText, customLink }) => {
   const router = useRouter();
+  const { updateStep } = useSchoolSetupStore();
 
   return (
     <div className="flex justify-between px-2">
@@ -31,9 +42,33 @@ const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, n
       </div>
 
       <div className="flex gap-3 lg:gap-6 items-center font-medium">
-        <button type="button" className="bg-white text-custom-blue px-5 py-2 rounded-md border border-gray-200">
-          Cancel
-        </button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button type="button" className="bg-white text-custom-blue px-5 py-2 rounded-md border border-gray-200">
+              Cancel
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogOverlay className="bg-[#000]/90">
+            <AlertDialogContent>
+              <div className="mb-6">
+                <p className="font-semibold text-lg text-black leading-[24.51px] mb-2">Are you sure you want to quit?</p>
+                <p className="text-grey-500 text-base leading-[21.79px] ">Your progress won’t be saved</p>
+              </div>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="text-custom-blue h-auto py-[15.5px] px-4 rounded-[5px]">No, Wait</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    updateStep(1);
+                    router.replace("/admin/dashboard");
+                  }}
+                  className="bg-primary-blue-300 text-white h-auto py-[15.5px] px-4 rounded-[5px]"
+                >
+                  Yes Cancel
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialogOverlay>
+        </AlertDialog>
 
         {/* Submit Button */}
         <button

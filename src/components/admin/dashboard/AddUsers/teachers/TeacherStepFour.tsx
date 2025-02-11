@@ -1,17 +1,23 @@
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import useSchoolSetupStore from "@/store/school-setup-store";
 import Image from "next/image";
 import React from "react";
 import DialogCloseX from "./TeacherDialogCloseX";
 
 const TeacherStepFour = () => {
   const { setStep, teachers, clearTeachers } = useAdminCreateUserStore();
+  const { isStudentComplete, setIsTeacherComplete, updateCompletedSteps } = useSchoolSetupStore();
   const { user } = useCurrentUser();
 
   function handleNextStep(e: React.MouseEvent) {
     e.preventDefault();
     clearTeachers();
+    setIsTeacherComplete(true);
+    if (isStudentComplete) {
+      updateCompletedSteps(1);
+    }
     setStep(1);
   }
   return (

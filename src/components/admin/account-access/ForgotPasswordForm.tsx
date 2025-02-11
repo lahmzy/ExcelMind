@@ -30,7 +30,9 @@ const ForgotPasswordForm = () => {
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
       toast.success(data.resetPasswordRequest.message);
-      router.push(`/admin/forgot-password-otp?email=${form.getValues().email}`);
+      const url = new URL('/admin/forgot-password-otp', window.location.origin);
+      url.searchParams.set('email', form.getValues().email);
+      router.push(url.toString());
     },
     onError: (error) => {
       toast.error(error.message);
