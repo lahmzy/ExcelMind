@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
+import useUserInfo from "@/hooks/useUserInfo";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { adminMenuList } from "./admin-constants";
@@ -11,6 +12,7 @@ const Sidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({});
+  const user = useUserInfo();
 
   useEffect(() => {
     const newExpandedState: Record<string, boolean> = Object.fromEntries(adminMenuList.map((menu) => [menu.key, false]));
@@ -41,11 +43,11 @@ const Sidebar = () => {
     <section className="w-64 min-h-screen bg-white border-r border-gray-200 p-4 space-y-10">
       {/* logo */}
       <div className="space-y-3 text-em-black ">
-        <Image src={"/icons/dummy_logo.svg"} width={50} height={50} alt="logo" />
+        <Image src={user?.avatarUrl ?? "/icons/dummy_logo.svg"} width={50} height={50} alt="logo" />
 
         <article>
-          <h1 className="font-bold pb-1">Edulyn College</h1>
-          <p className=" text-sm">Lagos, Nigeria</p>
+          <h1 className="font-bold pb-1">{user?.schoolName ?? ""}</h1>
+          <p className=" text-sm">{`${user?.state ? user?.state + ", " : ""} ${user?.country ?? ""}`}</p>
         </article>
       </div>
 

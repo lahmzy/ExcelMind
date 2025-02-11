@@ -55,6 +55,8 @@ const HeaderProfile = () => {
             <AlertDialogCancel className="text-custom-blue h-auto py-[15.5px] px-4 rounded-[5px]">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
+                localStorage.removeItem("admin-school-setup");
+                localStorage.removeItem("admin-school-setup");
                 deleteCookie(EXCELMIND_USER);
                 deleteCookie(USERTYPE_TOKEN_KEYWORD);
                 deleteCookie(ACCESS_TOKEN_KEYWORD);

@@ -24,22 +24,7 @@ export const ClassStructureEditor = () => {
 
   const handleSubmit = async (formData: ClassFormData) => {
     const transformedData = {
-      createClassStructureInput: [
-        {
-          structureType: "JSS",
-          classLevels: formData.juniorSecondary.map((level) => ({
-            className: level.className,
-            arms: level.classArms.map((arm) => ({ name: arm })),
-          })),
-        },
-        {
-          structureType: "SSS",
-          classLevels: formData.secondarySchool.map((level) => ({
-            className: level.className,
-            arms: level.classArms.map((arm) => ({ name: arm })),
-          })),
-        },
-      ],
+      createClassStructureInput: formData.classStructure,
     };
 
     await createClassStructure({

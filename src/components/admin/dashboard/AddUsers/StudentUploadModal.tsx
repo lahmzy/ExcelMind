@@ -8,6 +8,7 @@ import StepThree from "./StepThree";
 import StepTwo from "./StepTwo";
 import CloseDialogConfirmation from "./teachers/CloseDialogConfirmation";
 import TeacherStepFour from "./teachers/TeacherStepFour";
+import StepFour from "./StepFour";
 
 interface Props extends PropsWithChildren {
   contentClassName?: string;
@@ -53,7 +54,7 @@ const StudentUploadModal = ({ children }: Props) => {
         <>{step === 1 && <StepOne cards={cards} title="Add students" />}</>
         {step === 2 && <StepTwo />}
         {step === 3 && <StepThree />}
-        {step === 4 && <TeacherStepFour />}
+        {step === 4 && <StepFour />}
         {showConfirmStudentModal && <CloseDialogConfirmation />}
       </DialogOverlay>
     </Dialog>

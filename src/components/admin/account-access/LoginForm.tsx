@@ -35,6 +35,7 @@ const LoginForm = () => {
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,
+        user: data?.login.data.user,
       });
 
       toast.success(data.login.message);
@@ -67,7 +68,7 @@ const LoginForm = () => {
               <FormItem>
                 <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">School email address</FormLabel>
                 <FormControl>
-                  <CustomInput {...field} />
+                  <CustomInput {...field} placeholder="Type in your email address" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
