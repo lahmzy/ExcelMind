@@ -13,7 +13,7 @@ interface Props extends PropsWithChildren {
 function Modal({ contentProps, cardClassName, children }: Props) {
   const { className, ...rest } = contentProps || {};
   return (
-    <DialogOverlay className="bg-[#000]/90">
+    <DialogOverlay  className="bg-[#000]/90">
       <DialogContent
         showCloseButton={false}
         className={cn("bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]", className)}

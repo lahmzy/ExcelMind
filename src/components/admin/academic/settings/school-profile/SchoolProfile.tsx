@@ -5,6 +5,7 @@ import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import SchoolProfileHeader from "./SchoolProfileHeader";
 
 const SchoolProfile = () => {
   const { user, isLoading } = useCurrentUser();
@@ -15,23 +16,7 @@ const SchoolProfile = () => {
   return (
     <Card className="max-w-2xl">
       <CardContent className="">
-        <div className="flex items-center gap-4 mb-8 border-b p-5">
-          <Image
-            src={user?.avatarUrl || "/images/avatar.png"}
-            alt="School Logo"
-            width={64}
-            height={64}
-            className="rounded-full"
-          />
-
-          <div>
-            <h2 className="text-lg font-semibold capitalize">{user?.schoolName || "NA"}</h2>
-            <p className="text-sm text-gray-600">Lagos, Nigeria</p>
-            <a href="https://www.edulynschool.com" className="text-sm text-blue-600 hover:underline">
-              {user?.email || "edulynschool.com"}
-            </a>
-          </div>
-        </div>
+        <SchoolProfileHeader user={user || null} />
 
         {/* School Information */}
         <div className="space-y-6 p-6">
