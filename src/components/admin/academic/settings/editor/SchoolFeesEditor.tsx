@@ -36,7 +36,7 @@ const SchoolFeesEditor = () => {
         />
 
         <section className="bg-[#DBE5F0] p-7 rounded-lg shadow-sm space-y-6 max-w-6xl mx-auto">
-          <h1 className="text-lg font-medium">Assessment Structure</h1>
+          <h1 className="text-lg font-medium">Fees Setup</h1>
           <SchoolFeesForm onSubmit={handleSubmit} />
         </section>
       </div>

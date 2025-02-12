@@ -1,6 +1,7 @@
 "use client";
 
 import AutoComplete from "@/components/form/AutoComplete";
+import DatePicker from "@/components/form/DatePicker";
 import InputField from "@/components/form/InputField";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
@@ -8,36 +9,28 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/
 import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon } from "lucide-react";
-import { Control, useFieldArray, useForm } from "react-hook-form";
+import { useCallback } from "react";
+import { Control, useFieldArray, UseFieldArrayAppend, UseFieldArrayRemove, useForm } from "react-hook-form";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  juniorSecondary: z.array(
+  fields: z.array(
     z.object({
-      applicableClasses: z.string().min(2, "Applicable classes are required"),
-      feeName: z.string().min(2, "Fee name is required"),
-      amount: z.string().min(1, "Amount is required"),
-      dueDate: z.string().min(1, "Due date is required"),
-      duration: z.string().min(1, "Duration is required"),
-      category: z.string().min(1, "Category is required"),
-      description: z.string().optional(),
-      classLevelIds: z.array(z.string()),
-      allowInstallment: z.boolean().default(false),
-      disableAfterDueDate: z.boolean().default(false),
-    }),
-  ),
-  secondarySchool: z.array(
-    z.object({
-      applicableClasses: z.string().min(2, "Applicable classes are required"),
-      feeName: z.string().min(2, "Fee name is required"),
-      amount: z.string().min(1, "Amount is required"),
-      dueDate: z.string().min(1, "Due date is required"),
-      duration: z.string().min(1, "Duration is required"),
-      category: z.string().min(1, "Category is required"),
-      description: z.string().optional(),
-      classLevelIds: z.array(z.string()),
-      allowInstallment: z.boolean().default(false),
-      disableAfterDueDate: z.boolean().default(false),
+      name: z.string(),
+      fees: z.array(
+        z.object({
+          applicableClasses: z.string().min(2, "Applicable classes are required"),
+          feeName: z.string().min(2, "Fee name is required"),
+          amount: z.string().min(1, "Amount is required"),
+          dueDate: z.string().min(1, "Due date is required"),
+          duration: z.string().min(1, "Duration is required"),
+          category: z.string().min(1, "Category is required"),
+          description: z.string().optional(),
+          classLevelIds: z.array(z.string()),
+          allowInstallment: z.boolean().default(false),
+          disableAfterDueDate: z.boolean().default(false),
+        }),
+      ),
     }),
   ),
 });
@@ -51,100 +44,74 @@ interface SchoolFeesFormProps {
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const form = useForm<FormType>({
     defaultValues: {
-      juniorSecondary: [
+      fields: [
         {
-          applicableClasses: "All Junior Secondary School Classes",
-          feeName: "",
-          amount: "",
-          dueDate: "",
-          duration: "",
-          category: "",
-          classLevelIds: [],
-          description: "",
-          allowInstallment: false,
-          disableAfterDueDate: false,
-        },
-      ],
-      secondarySchool: [
-        {
-          applicableClasses: "All Senior Secondary School Classes",
-          feeName: "",
-          amount: "",
-          dueDate: "",
-          duration: "",
-          category: "",
-          description: "",
-          classLevelIds: [],
-          allowInstallment: false,
-          disableAfterDueDate: false,
-        },
-      ],
-    },
-    resolver: zodResolver(FormSchema),
-  });
-
-  const {
-    fields: juniorFields,
-    append: appendJunior,
-    remove: removeJunior,
-  } = useFieldArray({
-    control: form.control,
-    name: "juniorSecondary",
-  });
-
-  const {
-    fields: secondaryFields,
-    append: appendSecondary,
-    remove: removeSecondary,
-  } = useFieldArray({
-    control: form.control,
-    name: "secondarySchool",
-  });
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FeeSection
-          type="juniorSecondary"
-          fields={juniorFields}
-          control={form.control}
-          onAppend={() =>
-            appendJunior({
+          name: "",
+          fees: [
+            {
               applicableClasses: "All Junior Secondary School Classes",
               feeName: "",
               amount: "",
               dueDate: "",
               duration: "",
               category: "",
-              description: "",
               classLevelIds: [],
+              description: "",
               allowInstallment: false,
               disableAfterDueDate: false,
-            })
-          }
-          onRemove={removeJunior}
-        />
+            },
+          ],
+        },
+      ],
+    },
+    resolver: zodResolver(FormSchema),
+  });
 
-        <FeeSection
-          type="secondarySchool"
-          fields={secondaryFields}
-          control={form.control}
-          onAppend={() =>
-            appendSecondary({
-              applicableClasses: "All Senior Secondary School Classes",
-              feeName: "",
-              amount: "",
-              dueDate: "",
-              duration: "",
-              category: "",
-              description: "",
-              classLevelIds: [],
-              allowInstallment: false,
-              disableAfterDueDate: false,
-            })
-          }
-          onRemove={removeSecondary}
-        />
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "fields",
+  });
+
+  const formValues = form.getValues();
+
+  function appendNewFee(index: number) {
+    const currentValues = [...form.getValues().fields];
+    currentValues[index].fees.push({
+      applicableClasses: "All Junior Secondary School Classes",
+      feeName: "",
+      amount: "",
+      dueDate: "",
+      duration: "",
+      category: "",
+      classLevelIds: [],
+      description: "",
+      allowInstallment: false,
+      disableAfterDueDate: false,
+    });
+    form.reset({ fields: currentValues });
+  }
+
+  function removeFee(index: number, feeIndex: number) {
+    const currentValues = [...form.getValues().fields];
+    currentValues[index].fees.splice(feeIndex, 1);
+    form.reset({ fields: currentValues });
+  }
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {fields.map((_, groupIndex) => (
+          <FeeSection
+            key={groupIndex}
+            index={groupIndex}
+            fields={fields}
+            control={form.control}
+            appendField={() => appendNewFee(groupIndex)}
+            onRemove={removeFee}
+            // appendField={nestedFields[groupIndex].append}
+            // removeField={nestedFields[groupIndex].remove}
+            // onAppend={() => appendToGroup(groupIndex)}
+          />
+        ))}
       </form>
     </Form>
   );
@@ -153,7 +120,6 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
 export default SchoolFeesForm;
 
 interface FeeField {
-  id: string;
   applicableClasses: string;
   feeName: string;
   amount: string;
@@ -166,11 +132,11 @@ interface FeeField {
 }
 
 interface FeeSectionProps {
-  type: "juniorSecondary" | "secondarySchool";
-  fields: FeeField[];
+  fields: { name: string; fees: FeeField[] }[];
   control: Control<FormType>;
-  onAppend: () => void;
-  onRemove: (index: number) => void;
+  onRemove: (index: number, fieldIndex: number) => void;
+  index: number;
+  appendField: UseFieldArrayAppend<FormType>;
 }
 
 const data = [
@@ -184,17 +150,14 @@ const data = [
     id: 3,
   },
 ];
-const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionProps) => {
-  const title = type === "juniorSecondary" ? "Junior secondary school" : "Senior secondary school";
-
+const FeeSection = ({ index, fields, control, onRemove, appendField }: FeeSectionProps) => {
+  const title = index === 0 ? "Junior secondary school" : "Senior secondary school";
   return (
     <section className="bg-white rounded-lg p-6 space-y-6">
       <h2 className="text-lg font-semibold">{title}</h2>
-
-      {fields.map((field, index) => (
-        <div key={field.id} className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative">
+      {fields[index].fees?.map((val, fieldIndex) => (
+        <div key={fieldIndex} className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative">
           <div className="space-y-4">
-            {/* Applicable Classes */}
             <div className="w-full">
               <AutoComplete
                 control={control}
@@ -203,7 +166,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
                   { title: "JSS 2A", value: "2", id: "2" },
                   { title: "JSS 3A", value: "3", id: "3" },
                 ]}
-                name={`${type}.${index}.classLevelIds`}
+                name={`fields.${index}.fees.${fieldIndex}.classLevelIds`}
                 label="Applicable Classes"
                 placeholder="Select classes"
                 className="bg-white px-5 py-2 lg:p-3"
@@ -221,7 +184,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
             <div className="flex gap-4">
               <div className="flex-1">
                 <InputField
-                  name={`${type}.${index}.feeName`}
+                  name={`fields.${index}.fees.${fieldIndex}.feeName`}
                   control={control}
                   label="Name of fees"
                   placeholder="e.g. Tuition"
@@ -229,7 +192,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
                 />
               </div>
               <InputField
-                name={`${type}.${index}.amount`}
+                name={`fields.${index}.fees.${fieldIndex}.amount`}
                 control={control}
                 label="Amount in Naira (₦)"
                 placeholder="20,000"
@@ -239,16 +202,20 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
 
             {/* Due Date, Duration and Category */}
             <div className="grid grid-cols-3 gap-4">
-              <div>
+              <div className="flex flex-col justify-between ">
                 <label className="text-sm mb-2 block">Due Date</label>
-                <div className="relative">
-                  <InputField name={`${type}.${index}.dueDate`} control={control} type="date" className="bg-white pr-10" />
-                  <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                </div>
+                <DatePicker
+                  name={`fields.${index}.fees.${fieldIndex}.dueDate`}
+                  control={control}
+                  className="flex-1 border-grey-200 rounded-[5px] text-sm"
+                />
+
+                {/* <InputField name={`fields.${index}.fees.${fieldIndex}.dueDate`} control={control} type="date" className="bg-white pr-10" />
+                  <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" /> */}
               </div>
 
               <InputField
-                name={`${type}.${index}.duration`}
+                name={`fields.${index}.fees.${fieldIndex}.duration`}
                 control={control}
                 label="Duration of fees"
                 placeholder="e.g. Termly"
@@ -256,7 +223,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
               />
 
               <InputField
-                name={`${type}.${index}.category`}
+                name={`fields.${index}.fees.${fieldIndex}.category`}
                 control={control}
                 label="Category"
                 placeholder="Mandatory fees"
@@ -267,7 +234,7 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
             {/* Description */}
             <div>
               <InputField
-                name={`${type}.${index}.description`}
+                name={`fields.${index}.fees.${fieldIndex}.description`}
                 control={control}
                 label="Description of Fees (Optional)"
                 placeholder="e.g. This fee is for all students of Junior Secondary School"
@@ -279,11 +246,10 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
             <div className="space-y-2">
               <FormField
                 control={control}
-                name={`${type}.${index}.allowInstallment`}
+                name={`fields.${index}.fees.${fieldIndex}.allowInstallment`}
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
                     <FormLabel className="text-sm font-normal">Allow payment by installment (applied on total fees)</FormLabel>
-
                     <FormControl>
                       <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
                     </FormControl>
@@ -292,11 +258,10 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
               />
               <FormField
                 control={control}
-                name={`${type}.${index}.disableAfterDueDate`}
+                name={`fields.${index}.fees.${fieldIndex}.disableAfterDueDate`}
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
                     <FormLabel className="text-sm font-normal">Disable fees after period for payment passes</FormLabel>
-
                     <FormControl>
                       <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
                     </FormControl>
@@ -324,10 +289,10 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
           </div>
 
           {/* Delete Fee Button */}
-          {fields.length > 1 && (
+          {fields[index].fees.length > 1 && (
             <button
               type="button"
-              onClick={() => onRemove(index)}
+              onClick={() => onRemove(index, fieldIndex)}
               className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 -right-10"
             >
               <TrashIcon />
@@ -335,11 +300,24 @@ const FeeSection = ({ type, fields, control, onAppend, onRemove }: FeeSectionPro
           )}
         </div>
       ))}
-
       {/* Add Fee Button */}
       <button
         type="button"
-        onClick={onAppend}
+        // onClick={onAppend}
+        onClick={() =>
+          appendField({
+            applicableClasses: "All Senior Secondary School Classes",
+            feeName: "",
+            amount: "",
+            dueDate: "",
+            duration: "",
+            category: "",
+            description: "",
+            classLevelIds: [],
+            allowInstallment: false,
+            disableAfterDueDate: false,
+          })
+        }
         className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
       >
         <PlusIcon />

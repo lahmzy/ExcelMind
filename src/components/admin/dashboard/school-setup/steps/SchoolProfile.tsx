@@ -6,11 +6,10 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
-import Modal from "@/components/modal/Modal";
-import { Dialog } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useUserInfo from "@/hooks/useUserInfo";
+import useSchoolSetupStore from "@/store/school-setup-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
@@ -52,6 +51,7 @@ const SchoolProfile = () => {
   const user = useUserInfo();
 
   const { steps } = useOnboardingSteps();
+  const { updateStep, updateCompletedSteps } = useSchoolSetupStore();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -113,6 +113,8 @@ const SchoolProfile = () => {
 
   function onSubmit(val: FormType) {
     console.log("Form Values:", val);
+    updateCompletedSteps(2);
+    updateStep(3);
   }
 
   return (

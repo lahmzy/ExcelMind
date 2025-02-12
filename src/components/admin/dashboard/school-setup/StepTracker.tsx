@@ -1,6 +1,9 @@
+import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { cn } from "@/lib/utils";
 import useSchoolSetupStore from "@/store/school-setup-store";
-import { TickCircle } from "iconsax-react";
+
+import { ArrowRight, TickCircle } from "iconsax-react";
 import { Circle } from "lucide-react";
 import Image from "next/image";
 
@@ -13,13 +16,13 @@ interface List {
 }
 function StepTracker({ steps }: { steps: any[] }) {
   const { step, completedSteps } = useSchoolSetupStore();
-  console.log({ step });
+  const { user } = useCurrentUser();
+
   return (
     <div className="rounded-lg bg-white p-6 shadow-md space-y-8 h-fit">
-      <div className="grid grid-cols-6">
-        <Image src="/icons/dummy_logo.svg" alt="Profile" width={50} height={50} className="" />
-
-        <div className="w-full col-span-5">
+      <div className="flex gap-4 items-center">
+        <Image src={user?.avatarUrl ?? "/icons/dummy_logo.svg"} alt="Profile" width={50} height={50} className="" />
+        <div className="flex-1">
           <h3 className="text-base font-medium">{steps?.[0].title}</h3>
 
           <div className="flex justify-between gap-5 pt-2 items-center w-full">
@@ -30,26 +33,29 @@ function StepTracker({ steps }: { steps: any[] }) {
               ></div>
             </div>
 
-            <p className="text-xs text-gray-500 whitespace-nowrap">{`${(completedSteps.length / 5) * 100}% completed`}</p>
+            <p className="text-xs text-gray-500 whitespace-nowrap">{`${(completedSteps.length / 5) * 100}% Completed`}</p>
           </div>
         </div>
       </div>
 
       <hr className="h-[1.2px] bg-[#DBE5F0]" />
 
-      <ul className="mt-4 space-y-6 text-gray-700">
+      <ul className="mt-4 space-y-6 text-gray-700 ">
         {steps?.[0].checklist!.map((item: List, index: number) => (
-          <li key={index} className="flex items-center space-x-2 cursor-pointer" onClick={item.onClick}>
-            {completedSteps.includes(item.id) ? <TickCircle color="#4BB543" size={20} /> : <Circle size={20} color="#CDDBEA" />}
-            <span
-              className={cn(
-                "",
-                completedSteps.includes(item.id) ? "text-gray-700" : "text-gray-400",
-                // item.id === Number(step) && "font-bold !text-[#302F37]",
-              )}
+          <li key={index} className="w-full  cursor-pointer">
+            <Button
+              className="flex w-full items-center h-auto min-h-[32px] p-0 justify-start bg-transparent rounded-none hover:bg-transparent"
+              onClick={item.onClick}
+              disabled={item.id !== Number(step)}
             >
-              {item.text}
-            </span>
+              {completedSteps.includes(item.id) ? <TickCircle color="#4BB543" size={20} /> : <Circle size={20} color="#CDDBEA" />}
+              <span className={cn("ml-2 text-black", completedSteps.includes(item.id) && "text-gray-400")}>{item.text}</span>
+              {item.id === Number(step) && (
+                <div className="ml-auto size-[30px] rounded-full bg-primary-blue-100 flex justify-center items-center">
+                  <ArrowRight color="#107FEF" size={14} />
+                </div>
+              )}
+            </Button>
           </li>
         ))}
       </ul>

@@ -59,6 +59,9 @@ export const VERIFY_ORG_OWNER_OTP = gql`
     verifyOrgOwnerOtp(otpInput: $otpInput) {
       message
       status
+      data {
+        domainUrl
+      }
     }
   }
 `;

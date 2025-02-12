@@ -9,6 +9,7 @@ const StepContent = () => {
   const {
     data: { step },
   } = useAdminAuthStore();
+
   return (
     <>
       {step === 0 && <SignUpForm />}
