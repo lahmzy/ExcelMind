@@ -141,7 +141,7 @@ const ChangeSchoolPasswordForm = () => {
     {/* controlledModals */}
     <ControlledModal  open={modals.enterEmail||modals.changeEmail}  handleOpen={(state) => handleOpenModal("enterEmail", state)} content={ <SchoolForgotPasswordPopOver changeEmail={modals.changeEmail} onContinue={() => handleOpenModal("verifyEmail", true)}/>}/>
     <ControlledModal  open={modals.verifyEmail}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <VerifyEmail onContinue={() => handleOpenModal("resetPassword", true)} onPrev={() => handleOpenModal("changeEmail",true)}/>}/>
-    <ControlledModal  open={modals.resetPassword}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <SetNewPassword onContinue={() => handleOpenModal("passwordChangedSuccess", true)} />}/>
+    <ControlledModal  open={modals.resetPassword}  handleOpen={(state) => handleOpenModal("resetPassword", state)} content={ <SetNewPassword onContinue={() => handleOpenModal("passwordChangedSuccess", true)} />}/>
     <ControlledModal  open={modals.passwordChangedSuccess||modals.emailChangedSuccess}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <SuccessPopOver passwordChangedSuccess={modals.passwordChangedSuccess} />}/>
     </React.Fragment>
   );
