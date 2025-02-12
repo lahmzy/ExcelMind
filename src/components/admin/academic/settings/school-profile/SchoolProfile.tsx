@@ -17,7 +17,7 @@ const SchoolProfile = () => {
   return (
     <Card className="max-w-2xl">
       <CardContent className="">
-        <SchoolProfileHeader user={user||null} />
+        <SchoolProfileHeader user={user || null} />
 
         {/* School Information */}
         <div className="space-y-6 p-6">

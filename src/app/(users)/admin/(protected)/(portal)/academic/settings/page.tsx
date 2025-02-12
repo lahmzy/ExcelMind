@@ -5,7 +5,7 @@ import ClassStructure from "@/components/admin/academic/settings/ClassStructure"
 import DomainConfig from "@/components/admin/academic/settings/DomainConfig";
 import Fees from "@/components/admin/academic/settings/Fees";
 import Grading from "@/components/admin/academic/settings/Grading";
-import SchoolProfile from "@/components/admin/academic/settings/SchoolProfile";
+import SchoolProfile from "@/components/admin/academic/settings/school-profile/SchoolProfile";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { Suspense, useEffect, useState } from "react";
@@ -50,8 +50,7 @@ const SettingsPage = () => {
           Customize your school&apos;s structure, fees, and assessments to match your academic model.
         </p>
       </div>
-      
-      
+
       <section className="space-y-6">
         <div className="space-y-2 p-6">
           <h1 className="text-2xl font-semibold">Settings</h1>
@@ -81,8 +80,8 @@ const SettingsPage = () => {
             </TabsContent>
           ))}
         </Tabs>
-    </section>
       </section>
+    </section>
   );
 };
 
