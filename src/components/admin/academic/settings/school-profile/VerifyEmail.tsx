@@ -1,0 +1,106 @@
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React, { FC,useState,useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import ChangeSchoolPasswordSubmitButton from "./ChangeSchoolPasswordSubmitButton";
+import PopOverHeader from "./PopOverHeader";
+import { formatTime } from "@/lib/utils";
+import { CircleOff } from "lucide-react";
+import { CircleX } from "lucide-react";
+
+const FormSchema = z.object({
+  otp: z.string().min(6, {
+    message: "Your one-time password must be 6 characters.",
+  }),
+});
+type FormType = z.infer<typeof FormSchema>;
+
+interface VerifyEmailProps {
+  onContinue: () => void;
+  onPrev: () => void;
+}
+
+const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev }) => {
+  const [timeLeft, setTimeLeft] = useState(120); 
+  const [newCodeSent,setNewCodeSent] = useState(false)
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      otp: "",
+    },
+  });
+
+  useEffect(() => {
+    if (timeLeft <= 0) return; // Stop countdown when time reaches 0
+
+    const timer = setTimeout(() => {
+      setTimeLeft(timeLeft - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [timeLeft]);
+
+  const onSubmit = async (val: FormType) => {
+   console.log(val)
+   onContinue()
+  };
+
+  const resendOTP = async () => {
+    console.log("hey tresend actitve")
+    setTimeLeft(120)
+    setNewCodeSent(true)
+   
+  };
+
+
+  return (
+    <div className='bg-background px-6 pt-10 pb-8 rounded-lg'>
+      <PopOverHeader title="Verify Email" />
+      <div className="px-4 py-3 bg-gray-100 my-8 flex items-center gap-2 rounded-md  justify-between">
+        <span className="inline-block text-sm font-medium">Wrong email?</span>
+        <span onClick={onPrev} className="inline-block text-sm font-medium text-primary-blue-200 cursor-pointer">Change</span>
+      </div>
+      {newCodeSent && <div className="flex mx-auto text-center my-6  max-w-[400px] gap-6 bg-[#E4F4E3] rounded-md items-center px-4 py-3 text-black font-medium whitespace-nowrap"><p className="">A new verification code was sent to your email</p><CircleX onClick={()=> setNewCodeSent(false)}  size={20} fontSize={40} /></div>}
+      <p className="text-center">Enter the 6-digit verification code sent to Heyteacher@edulyn.com</p>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 flex flex-col gap-6 pt-6">
+          <FormField
+            control={form.control}
+            name="otp"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <InputOTP maxLength={6} {...field} className="w-full" placeholder="0">
+                    <InputOTPGroup className="w-full justify-center gap-6">
+                      {[...Array(6)].map((_, i) => (
+                        <InputOTPSlot
+                          key={i}
+                          index={i}
+                          className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                        />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
+                </FormControl>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="text-center self-center font-medium text-sm text-gray-500"> {timeLeft === 0 ? (<p className="flex text-center items-center gap-2"><CircleOff size={14} className="text-[#DB4A35]" /> Code expired<span onClick={resendOTP} className="inline-block cursor-pointer text-primary-blue-200">Resend Code</span></p>) : (<p>Code expires in: <span className="inline-block text-forground text-black">{formatTime(timeLeft)}</span></p>)}</div>
+          <footer className="flex justify-between items-center">
+            <div className="text-sm font-medium flex items-center gap-1">
+                <p>Didnt recieve code ?</p>
+                <span onClick={resendOTP} className="inline-block text-primary-blue-200 cursor-pointer">Resend</span>
+            </div>
+            <ChangeSchoolPasswordSubmitButton submitText="Verify Email" />
+          </footer>
+        </form>
+      </Form>
+    </div>
+  );
+};
+
+export default VerifyEmail;

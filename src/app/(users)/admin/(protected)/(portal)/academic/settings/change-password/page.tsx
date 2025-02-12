@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import React from "react";
+import ChangeSchoolPasswordForm from "@/components/admin/academic/settings/school-profile/ChangeSchoolPasswordForm";
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
-import ChangeSchoolPasswordForm from "@/components/admin/academic/settings/ChangeSchoolPasswordForm";
+import React from "react";
 
 const ChangePassword = () => {
   return (
@@ -10,7 +10,7 @@ const ChangePassword = () => {
       <StepHeader name="Change Password" submitText="Save Password" formId="changeSchoolPassword" />
       <ChangeSchoolPasswordForm />
     </section>
-  )
+  );
 };
 
 export default ChangePassword;
