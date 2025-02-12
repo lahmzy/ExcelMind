@@ -35,7 +35,7 @@ const VerifyOTPForm = () => {
       toast.success(data.verifyOrgOwnerOtp.message);
       resetUser();
       updateStep(0);
-      router.push("/admin/signup/login");
+      window.location.href = `${data.verifyOrgOwnerOtp.data.domainUrl}`;
     },
     onError: (error) => {
       toast.error(error.message);

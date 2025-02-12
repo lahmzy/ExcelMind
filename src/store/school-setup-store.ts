@@ -17,12 +17,17 @@ const useSchoolSetupStore = create<SchoolSetupState>()(
     (set) => ({
       isStudentComplete: false,
       isTeacherComplete: false,
-      step: 2,
+      step: 1,
       completedSteps: [],
       setIsTeacherComplete: (val) => set((state) => ({ ...state, isTeacherComplete: val })),
       setIsStudentComplete: (val) => set((state) => ({ ...state, isStudentComplete: val })),
       updateStep: (step) => set({ step }),
-      updateCompletedSteps: (val) => set((state) => ({ ...state, completedSteps: [...state.completedSteps, val] })),
+      updateCompletedSteps: (val) => set((state) => {
+        if (!state.completedSteps.includes(val)) {
+          return { ...state, completedSteps: [...state.completedSteps, val] };
+        }
+        return state;
+      }),
     }),
     { name: "admin-school-setup" },
   ),

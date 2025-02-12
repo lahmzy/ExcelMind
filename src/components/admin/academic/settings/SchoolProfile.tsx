@@ -11,7 +11,6 @@ const SchoolProfile = () => {
 
   if (isLoading) return <p>Loading...</p>;
 
-  console.log("user", user);
 
   return (
     <Card className="max-w-2xl">

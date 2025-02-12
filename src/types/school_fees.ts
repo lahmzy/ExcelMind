@@ -1,6 +1,5 @@
 export type SchoolFeeFormData = {
-  juniorSecondary: FeeField[];
-  secondarySchool: FeeField[];
+  fields: { name: string; fees: FeeField[] }[];
 };
 
 export type FeeField = {
