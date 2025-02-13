@@ -1,0 +1,179 @@
+"use client";
+import Table from "@/components/datatable/Table";
+import CustomSelect from "@/components/select/CustomSelect";
+import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import moment from "moment";
+import Image from "next/image";
+import Link from "next/link";
+import React, { useState } from "react";
+import { TableColumn } from "react-data-table-component";
+
+const classList = [
+  { label: "All", value: "all" },
+  { label: "Class 1", value: "class-1" },
+  { label: "Class 2", value: "class-2" },
+  { label: "Class 3", value: "class-3" },
+  { label: "Class 4", value: "class-4" },
+  { label: "Class 5", value: "class-5" },
+  { label: "Class 6", value: "class-6" },
+];
+const termsList = [
+  { label: "Term 1", value: "term-1" },
+  { label: "Term 2", value: "term-2" },
+];
+
+const data = [
+  { label: "Junior Secondary School", value: "j-1" },
+  { label: "Senior Secondary School", value: "s-2" },
+];
+
+type TableContent = {
+  class: string;
+  total: number;
+  teacher: string;
+  teacherProfile: string;
+  status: string;
+  lastUpdated: number;
+};
+
+const columns: TableColumn<TableContent>[] = [
+  {
+    name: "Class",
+    selector: (row: TableContent) => row.class,
+    cell: (row: TableContent) => <p className="font-bold text-sm text-black">{row.class}</p>,
+    sortable: true,
+  },
+  {
+    name: "Total Students",
+    selector: (row: TableContent) => row.total,
+    cell: (row: TableContent) => <p className="font-medium text-sm text-grey-500">{row.total}</p>,
+    sortable: true,
+  },
+  {
+    name: "Class Teacher",
+    selector: (row: TableContent) => row.teacher,
+    cell: (row: TableContent) => (
+      <div className="flex items-center gap-[5px]">
+        <Image src={row.teacherProfile} alt="profile" width={24} height={24} className="size-6 rounded-full" />
+        <p className="font-medium text-sm text-black leading-[18.9px]">{row.teacher}</p>
+      </div>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Results Status",
+    selector: (row: TableContent) => row.status,
+    cell: (row: TableContent) => <StatusBadge title={row.status} />,
+    sortable: true,
+  },
+  {
+    name: "Last Updated",
+    cell: (row: TableContent) => (
+      <p className="font-medium text-sm text-grey-500 border-grey-200 w-full border-r">
+        {moment(row.lastUpdated).format("MMM DD YYYY. HH:mm A")}
+      </p>
+    ),
+    sortable: true,
+  },
+  {
+    name: "",
+    selector: (row: TableContent) => row.class,
+    cell: (row: TableContent) => (
+      <div className="w-full flex">
+        <Link
+          href="/admin/academic/result-management"
+          className="ml-auto text-center text-sm font-medium text-custom-blue block py-[10px] px-4 rounded-[5px] border border-grey-200 bg-white"
+        >
+          View
+        </Link>
+      </div>
+    ),
+    sortable: true,
+  },
+];
+
+const tableData = [
+  {
+    class: "JSS1-GOLD",
+    total: 30,
+    teacher: "Janet Doe",
+    teacherProfile: "/images/user.png",
+    status: "Approved",
+    lastUpdated: Date.now(),
+  },
+  {
+    class: "JSS1-SILVER",
+    total: 30,
+    teacher: "Jacob Doe",
+    teacherProfile: "/images/user.png",
+    status: "Pending Review",
+    lastUpdated: Date.now(),
+  },
+  {
+    class: "JSS1-BRONZE",
+    total: 30,
+    teacher: "Jacob Jones",
+    teacherProfile: "/images/user.png",
+    status: "No Submission",
+    lastUpdated: Date.now(),
+  },
+  {
+    class: "JSS1-DIAMOND",
+    total: 30,
+    teacher: "John Jones",
+    teacherProfile: "/images/user.png",
+    status: "Pending Approval",
+    lastUpdated: Date.now(),
+  },
+];
+const ClassResultTable = () => {
+  const [value, setValue] = useState("j-1");
+  return (
+    <div>
+      <div className="flex gap-4 items-center mb-4">
+        <CustomRadio value={value} setValue={setValue} data={data} />
+        <div className="flex gap-4">
+          <CustomSelect label="Class: " options={classList} />
+          <CustomSelect label="Result Status: " options={termsList} labelClassName="min-w-20" />
+          <CustomSelect label="Term: " options={termsList} />
+        </div>
+      </div>
+      <div>
+        <Table columns={columns} data={tableData} />
+      </div>
+    </div>
+  );
+};
+function StatusBadge({ title }: { title: string }) {
+  function generateColor(title: string) {
+    if (title) {
+      switch (title.toLowerCase()) {
+        case "approved":
+          return "bg-[#4BB54333] text-success-green hover:bg-[#4BB54333]";
+        case "pending review":
+          return "bg-[#F8A60A33] text-warning-yellow hover:bg-[#F8A60A33]";
+        case "no submission":
+          return "bg-[#DB4A3533] text-error-red hover:bg-[#DB4A3533]";
+        case "pending approval":
+          return "border border-warning-yellow bg-white text-warning-yellow hover:bg-transparent";
+
+        default:
+          break;
+      }
+    }
+    return "";
+  }
+  return (
+    <Badge
+      className={cn(
+        "py-1 px-[14.5px] rounded-[5px] min-w-[130px] text-center flex justify-center font-medium text-sm",
+        generateColor(title),
+      )}
+    >
+      {title}
+    </Badge>
+  );
+}
+export default ClassResultTable;

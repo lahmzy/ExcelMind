@@ -9,7 +9,7 @@ import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
 const ClassStructure = () => {
-  const { updateStep } = useSchoolSetupStore();
+  const { updateStep, updateCompletedSteps } = useSchoolSetupStore();
   const { steps } = useOnboardingSteps();
 
   const [createClassStructure, { loading }] = useMutation(CREATE_CLASS_STRUCTURE, {
@@ -25,29 +25,32 @@ const ClassStructure = () => {
   });
 
   const handleSubmit = async (formData: ClassFormData) => {
-    const transformedData = {
-      createClassStructureInput: formData.classStructure,
-      // createClassStructureInput: [
-      //   {
-      //     structureType: "JSS",
-      //     classLevels: formData.juniorSecondary.map((level) => ({
-      //       className: level.className,
-      //       arms: level.classArms.map((arm) => ({ name: arm })),
-      //     })),
-      //   },
-      //   {
-      //     structureType: "SSS",
-      //     classLevels: formData.secondarySchool.map((level) => ({
-      //       className: level.className,
-      //       arms: level.classArms.map((arm) => ({ name: arm })),
-      //     })),
-      //   },
-      // ],
-    };
+    console.log({ formData });
+    updateCompletedSteps(3);
+    updateStep(4);
+    // const transformedData = {
+    // createClassStructureInput: formData.classStructure,
+    // createClassStructureInput: [
+    //   {
+    //     structureType: "JSS",
+    //     classLevels: formData.juniorSecondary.map((level) => ({
+    //       className: level.className,
+    //       arms: level.classArms.map((arm) => ({ name: arm })),
+    //     })),
+    //   },
+    //   {
+    //     structureType: "SSS",
+    //     classLevels: formData.secondarySchool.map((level) => ({
+    //       className: level.className,
+    //       arms: level.classArms.map((arm) => ({ name: arm })),
+    //     })),
+    //   },
+    // ],
+    // };
 
-    await createClassStructure({
-      variables: transformedData,
-    });
+    // await createClassStructure({
+    //   variables: transformedData,
+    // });
   };
 
   // updateStep(4);

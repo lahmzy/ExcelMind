@@ -7,14 +7,17 @@ import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
 import { Form } from "@/components/ui/form";
+import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useUserInfo from "@/hooks/useUserInfo";
 import useSchoolSetupStore from "@/store/school-setup-store";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
@@ -49,7 +52,7 @@ const SchoolProfile = () => {
   const [country, setCountry] = useState("");
   const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
   const user = useUserInfo();
-
+  const [createAcademicSession, { loading }] = useMutation(CREATE_ACADEMIC_SESSION);
   const { steps } = useOnboardingSteps();
   const { updateStep, updateCompletedSteps } = useSchoolSetupStore();
 
@@ -103,6 +106,8 @@ const SchoolProfile = () => {
     { value: "2024/2025", label: "2024/2025" },
     { value: "2025/2026", label: "2025/2026" },
     { value: "2026/2027", label: "2026/2027" },
+    { value: "2027/2028", label: "2027/2028" },
+    { value: "2028/2029", label: "2028/2029" },
   ];
 
   const termOptions = [
@@ -111,15 +116,41 @@ const SchoolProfile = () => {
     { value: "3", label: "3" },
   ];
 
-  function onSubmit(val: FormType) {
-    console.log("Form Values:", val);
-    updateCompletedSteps(2);
-    updateStep(3);
+  async function onSubmit(val: FormType) {
+    const sessionPayload = {
+      endDate: new Date(val.sessionEndDate).toISOString(),
+      sessionYear: val.sessionYear,
+      startDate: new Date(val.sessionStartDate).toISOString(),
+      terms: val.terms.map((item, i) => {
+        return {
+          endDate: new Date(item.endDate).toISOString(),
+          startDate: new Date(item.startDate).toISOString(),
+          name: `Term ${i + 1}`,
+          termPlacementPosition: i,
+        };
+      }),
+    };
+    const result = await createAcademicSession({
+      variables: {
+        createAcademicSessionInput: {
+          ...sessionPayload,
+        },
+      },
+    });
+
+    if (result.data.createAcademicSession?.status === "error") {
+      toast.error(result.data.createAcademicSession.message);
+    }
+    if (result.data?.createAcademicSession.status === "success") {
+      toast.success(result.data.createAcademicSession.message);
+      updateCompletedSteps(2);
+      updateStep(3);
+    }
   }
 
   return (
     <main className="space-y-6 lg:space-y-12">
-      <StepHeader formId="schoolProfileForm" />
+      <StepHeader formId="schoolProfileForm" isSubmitting={loading} />
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <StepTracker steps={steps} />

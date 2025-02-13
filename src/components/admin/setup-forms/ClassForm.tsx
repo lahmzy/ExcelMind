@@ -1,8 +1,11 @@
+import ComboBox from "@/components/form/ComboBox";
 import InputField from "@/components/form/InputField";
+import SelectField from "@/components/form/SelectField";
 import ClassIcon from "@/components/icons/ClassIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
 import { Form } from "@/components/ui/form";
+import { CLASS_STRUCTURE, CLASSES } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add } from "iconsax-react";
 import React from "react";
@@ -45,15 +48,19 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
     name: `classStructure.${index}.classLevels`,
   });
 
+  const selectedStructure = form.watch(`classStructure.${index}.structureType`);
+
   return (
     <section className="bg-white">
       <div className="flex gap-3 p-5 font-semibold bg-white items-center ">
         <ClassIcon />
         <div className="sm:min-w-[219px]">
-          <InputField
+          <SelectField
             control={control}
             name={`classStructure.${index}.structureType`}
-            className="placeholder:text-sm rounded-[5px] p-4"
+            options={CLASS_STRUCTURE}
+            className="placeholder:text-sm rounded-[5px] text-sm !p-2"
+            placeholder="Class Structure Type"
           />
         </div>
       </div>
@@ -66,11 +73,17 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
       {fields.map((field, classIndex) => (
         <div key={field.id} className="bg-white mb-6 p-5 relative">
           <div className="grid grid-cols-2 gap-4 text-sm bg-[#F2F5F8] p-5 rounded-md w-[95%]">
-            <InputField
+            <SelectField
+              control={form.control}
+              name={`classStructure.${index}.classLevels.${classIndex}.className`}
+              options={CLASSES[selectedStructure] ?? []}
+              placeholder={`e.g. JSS1" or "SS1`}
+            />
+            {/* <InputField
               name={`classStructure.${index}.classLevels.${classIndex}.className`}
               placeholder={`e.g. JSS1" or "SS1`}
               control={form.control}
-            />
+            /> */}
             <ArmsSection control={control} form={form} formIndex={index} index={classIndex} />
           </div>
 

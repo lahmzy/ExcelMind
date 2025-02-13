@@ -1,4 +1,3 @@
-
 type BreadcrumbItem = {
   label: string;
   path: string;
@@ -33,5 +32,115 @@ export const ALT_LAYOUT_CONFIG: Record<string, BreadcrumbItem[]> = {
   "manage-classes": [
     { label: "Class Structure", path: "/admin/academic/settings?tab=class-structure" },
     { label: "Add or Delete Classes", path: "/admin/settings/manage-classes", isActive: true },
+  ],
+};
+
+export const CLASS_STRUCTURE = [
+  {
+    label: "Creche",
+    value: "creche",
+  },
+  {
+    label: "Nursery school",
+    value: "nursery",
+  },
+  {
+    label: "Primary",
+    value: "primary",
+  },
+  {
+    label: "Junior secondary school",
+    value: "junior-secondary-school",
+  },
+  {
+    label: "Senior secondary school",
+    value: "senior-secondary-school",
+  },
+  {
+    label: "Kindergarten",
+    value: "kindergarten",
+  },
+];
+
+export const CLASSES: Record<string, { label: string; value: string }[]> = {
+  Creche: [
+    {
+      label: "Creche",
+      value: "creche",
+    },
+  ],
+  nursery: [
+    {
+      label: "NUR 1",
+      value: "nur-1",
+    },
+    {
+      label: "NUR 2",
+      value: "nur-2",
+    },
+  ],
+  primary: [
+    {
+      label: "PRY 1",
+      value: "pry-1",
+    },
+    {
+      label: "PRY 2",
+      value: "pry-2",
+    },
+    {
+      label: "PRY 3",
+      value: "pry-3",
+    },
+    {
+      label: "PRY 4",
+      value: "pry-4",
+    },
+    {
+      label: "PRY 5",
+      value: "pry-5",
+    },
+    {
+      label: "PRY 6",
+      value: "pry-6",
+    },
+  ],
+  "junior-secondary-school": [
+    {
+      label: "JSS 1",
+      value: "jss-1",
+    },
+    {
+      label: "JSS 2",
+      value: "jss-2",
+    },
+    {
+      label: "JSS 3",
+      value: "jss-3",
+    },
+  ],
+  "senior-secondary-school": [
+    {
+      label: "SS 1",
+      value: "ss-1",
+    },
+    {
+      label: "SS 2",
+      value: "ss-2",
+    },
+    {
+      label: "SS 3",
+      value: "ss-3",
+    },
+  ],
+  kindergarten: [
+    {
+      label: "KG 1",
+      value: "kg-1",
+    },
+    {
+      label: "KG 2",
+      value: "kg-2",
+    },
   ],
 };

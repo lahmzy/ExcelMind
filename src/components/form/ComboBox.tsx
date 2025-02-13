@@ -34,7 +34,7 @@ const ComboBox = <T extends FieldValues>({ control, name, data, className, label
                   variant="outline"
                   role="combobox"
                   className={cn(
-                    "flex h-auto justify-between py-2 text-sm lg:p-4 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-grey-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium lg:text-base rounded-[5px] border-grey-200",
+                    "flex h-auto justify-between py-2 text-sm lg:p-4 w-full border bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-grey-400 text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium lg:text-base rounded-[5px] border-grey-200",
                     className,
                   )}
                 >
