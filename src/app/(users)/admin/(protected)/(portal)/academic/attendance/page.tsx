@@ -37,8 +37,8 @@ export const Attendance = () => {
           </TabsList>
 
           {tabs.map((tab) => (
-            <TabsContent key={tab.id} value={tab.id} className="mt-6 p-6">
-              <div className="space-y-4">{tab.component}</div>
+            <TabsContent key={tab.id} value={tab.id} className=" p-6">
+              <div className="mt-7">{tab.component}</div>
             </TabsContent>
           ))}
         </Tabs>

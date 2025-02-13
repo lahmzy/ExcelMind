@@ -1,66 +1,257 @@
+import ronald from "../../../../../public/images/ronald.png"
+
 const schedule = [
-    {
-      weekday: "Mon",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
-      ],
-    },
-    {
-      weekday: "Tue",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
-      ],
-    },
-    {
-      weekday: "Wed",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
-      ],
-    },
-    {
-      weekday: "Thu",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
-      ],
-    },
-    {
-      weekday: "Fri",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
-      ],
-    },
-    {
-      weekday: "Sat",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-      ],
-    },
-    {
-      weekday: "Sun",
-      subjects: [
-        { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
-        { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
-      ],
-    },
-  ];
+  {
+    weekday: "Mon",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
+    ],
+  },
+  {
+    weekday: "Tue",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
+    ],
+  },
+  {
+    weekday: "Wed",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
+    ],
+  },
+  {
+    weekday: "Thu",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
+    ],
+  },
+  {
+    weekday: "Fri",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "11:00 AM", endTime: "12:00 PM" },
+    ],
+  },
+  {
+    weekday: "Sat",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+    ],
+  },
+  {
+    weekday: "Sun",
+    subjects: [
+      { subjectTitle: "Basic Science", startTime: "08:00 AM", endTime: "09:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "09:00 AM", endTime: "10:00 AM" },
+      { subjectTitle: "Basic Science", startTime: "10:00 AM", endTime: "11:00 AM" },
+    ],
+  },
+];
+
+export default schedule;
+
+export const jSSOptions = [
+  {
+    value: "jss-1",
+    label: "JSS 1",
+  },
+  {
+    value: "jss-2",
+    label: "JSS 2",
+  },
+  {
+    value: "jss-3",
+    label: "JSS 3",
+  },
+];
+
+export const armOption = [
+  {
+    value: "gold",
+    label: "Gold",
+  },
+  {
+    value: "silver",
+    label: "Silver",
+  },
+  {
+    value: "bronze",
+    label: "Bronze",
+  },
+];
+
+export const JssArm = [
+  {
+    value: "jss-1 gold",
+    label: "JSS 1 Gold",
+  },
+  {
+    value: "jss-2 Silver",
+    label: "JSS 2 Silver",
+  },
+  {
+    value: "jss-3 Bronze",
+    label: "JSS 3 bronze",
+  },
+];
+
+export const dateOptions = [
   
-  export default schedule;
+    {
+      value:"jan 21,2025",
+      label:"Jan 20,2025"
+   },
+   
+   {
+    value:"jan 20,2025",
+    label:"Jan 20,2025"
+ },
+ 
+ {
+  value:"jan 22,2025",
+  label:"Jan 20,2025"
+},
   
+];
+
+export const logOptions = [
+  {
+    value:"all",
+    label:"All"
+  },
+  {
+    value:"present",
+    label:"Present"
+  },
+  {
+    value:"Late",
+    label:"late"
+  },
+  {
+    value:"Absent",
+    label:"absent"
+  }
+]
+
+export const studentsAttendanceData = [
+  {
+    name: "Jacob Jones",
+    arm: "JSS1 GOLD",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Renald Richards",
+    arm: "JSS1 GOLD",
+    status: "Late",
+    classes: "30",
+    attended: "29",
+    avatar: ronald,
+  },
+  {
+    name: "Kathryn Murphy",
+    arm: "JSS1 GOLD",
+    status: "Absent",
+    classes: "30",
+    attended: "28",
+    avatar: ronald,
+  },
+  {
+    name: "Cameron Williamson",
+    arm: "JSS1 GOLD",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Kristin Watson",
+    arm: "JSS1 GOLD",
+    status: "Late",
+    classes: "30",
+    attended: "26",
+    avatar: ronald,
+  },
+  {
+    name: "Leslie Alexander",
+    arm: "JSS1 GOLD",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Jerome Bell",
+    arm: "JSS1 GOLD",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Floyd Miles",
+    arm: "JSS1 SILVER",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Brooklyn Simmons",
+    arm: "JSS1 SILVER",
+    status: "Absent",
+    classes: "30",
+    attended: "25",
+    avatar: ronald,
+  },
+  {
+    name: "Savannah Nguyen",
+    arm: "JSS1 SILVER",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Darlene Robertson",
+    arm: "JSS1 SILVER",
+    status: "Late",
+    classes: "30",
+    attended: "28",
+    avatar: ronald,
+  },
+  {
+    name: "Courtney Henry",
+    arm: "JSS1 SILVER",
+    status: "Present",
+    classes: "30",
+    attended: "30",
+    avatar: ronald,
+  },
+  {
+    name: "Wade Warren",
+    arm: "JSS1 SILVER",
+    status: "Absent",
+    classes: "30",
+    attended: "23",
+    avatar: ronald,
+  },
+];
