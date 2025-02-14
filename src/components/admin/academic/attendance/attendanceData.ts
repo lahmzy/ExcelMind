@@ -1,5 +1,20 @@
 import ronald from "../../../../../public/images/ronald.png"
 
+export const terms = [
+  {
+    value: "2025/2026 - Term 1",
+    label: "2025/2026 - Term 1"
+  },
+  {
+    value: "2025/2026 - Term 2",
+    label: "2025/2026 - Term 2"
+  },
+  {
+    value: "2025/2026 - Term 3",
+    label: "2025/2026 - Term 3"
+  }
+]
+
 const schedule = [
   {
     weekday: "Mon",
@@ -129,6 +144,21 @@ export const dateOptions = [
 },
   
 ];
+
+export const teachersDateOption = [
+  {
+    value:"001",
+    label:"Today"
+  },
+  {
+    value:"002",
+    label:"Yesterday"
+  },
+  {
+    value:"003",
+    label:"Last Week"
+  }
+]
 
 export const logOptions = [
   {

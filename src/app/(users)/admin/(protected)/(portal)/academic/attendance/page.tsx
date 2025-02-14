@@ -5,8 +5,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import TimeTable from '@/components/admin/academic/attendance/TimeTable';
 import StudentsAttendance from '@/components/admin/academic/attendance/StudentsAttendance';
 import TeachersAttendance from '@/components/admin/academic/attendance/TeachersAttendance';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { terms } from '@/components/admin/academic/attendance/attendanceData';
+import useTimetableStore from '@/store/attendance-store';
 
 export const Attendance = () => {
+
+    const {setTerm,term} = useTimetableStore()
+    console.log(term)
 
     const tabs = [
         { id: "time-table", label: "Time Table", component: <TimeTable />},
@@ -16,9 +28,23 @@ export const Attendance = () => {
     
   return (
    <section>
-    <header className='flex flex-col gap-2 px-12 pt-6'>
-        <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
-        <p className="text-[#566676] text-base font-normal leading-5">Appropriate subheading goes here</p>
+    <header className='flex justify-between items-center px-12 pt-6'>
+        <div className='flex flex-col gap-2'>
+           <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
+           <p className="text-[#566676] text-base font-normal leading-5">An Appropriate subheading goes in here</p>
+        </div>
+       
+        <Select onValueChange={(value) => setTerm(value)} defaultValue="2025/2026 - Term 1">
+          <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
+            <SelectValue className='text-em-black font-medium text-xs'  placeholder="select a term" />
+          </SelectTrigger>
+          <SelectContent className='bg-grey-100'>
+            {terms.map((item,index) => (
+              <SelectItem className='text-em-black font-medium text-xs' key={index} value={item.value}>{item.label}</SelectItem>
+            ))}
+          </SelectContent>
+       </Select>
+    
     </header>
     <main className='mt-[31px]'>
     <Tabs className="w-full" defaultValue='time-table'>
