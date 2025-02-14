@@ -1,14 +1,19 @@
-import React,{FC} from 'react'
+import React,{FC, useEffect} from 'react'
 import { Button } from '@/components/ui/button'
 import checkCircle from "../../../../../../public/icons/check-circle.svg"
 import Image from 'next/image'
 import Link from 'next/link'
+import useChangePassword from '@/store/change-school-password-store'
 
 interface SuccessPopOverProps {
  passwordChangedSuccess?:boolean
 }
 
 const SuccessPopOver:FC<SuccessPopOverProps> = ({passwordChangedSuccess}) => {
+
+   const {setEmailChange} = useChangePassword()
+
+   useEffect(()=>{setEmailChange(false)},[setEmailChange])
   return (
     <div className='flex flex-col items-center py-12'>
         <main className='flex flex-col items-center gap-3'>

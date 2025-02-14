@@ -1,4 +1,4 @@
-import React,{FC} from 'react'
+import React,{FC, useEffect} from 'react'
 import PopOverHeader from './PopOverHeader';
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
@@ -6,6 +6,8 @@ import { z } from "zod";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CustomInput } from '@/components/CustomInput';
 import ChangeSchoolPasswordSubmitButton from './ChangeSchoolPasswordSubmitButton';
+import useChangePassword from '@/store/change-school-password-store';
+import useLocalStorage from '@/hooks/useLocalStorage';
 
 interface SchoolForgotPasswordPopOverProps {
     onContinue: () => void;
@@ -21,6 +23,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const SchoolForgotPasswordPopOver:FC<SchoolForgotPasswordPopOverProps> = ({onContinue,changeEmail}) => {
 
+  const {setItem} = useLocalStorage()
   const form = useForm<FormType>({
     defaultValues: {
       email: "",
@@ -28,9 +31,12 @@ const SchoolForgotPasswordPopOver:FC<SchoolForgotPasswordPopOverProps> = ({onCon
     resolver: zodResolver(FormSchema),
   });
 
+
   const onSubmit = async (val:FormType) => {
-    console.log(val)
-    onContinue()
+    
+      setItem("email",val.email)
+      onContinue()
+   
   }
 
   return (

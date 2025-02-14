@@ -9,6 +9,8 @@ import PopOverHeader from "./PopOverHeader";
 import { formatTime } from "@/lib/utils";
 import { CircleOff } from "lucide-react";
 import { CircleX } from "lucide-react";
+import useChangePassword from "@/store/change-school-password-store";
+import useLocalStorage from "@/hooks/useLocalStorage";
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -20,11 +22,14 @@ type FormType = z.infer<typeof FormSchema>;
 interface VerifyEmailProps {
   onContinue: () => void;
   onPrev: () => void;
+  onEmailSuccess:() => void;
 }
 
-const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev }) => {
+const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev,onEmailSuccess }) => {
   const [timeLeft, setTimeLeft] = useState(120); 
+  const { setEmailChange,emailChange} = useChangePassword();
   const [newCodeSent,setNewCodeSent] = useState(false)
+  const {getItem} = useLocalStorage()
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -43,8 +48,11 @@ const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev }) => {
   }, [timeLeft]);
 
   const onSubmit = async (val: FormType) => {
-   console.log(val)
-   onContinue()
+    if(emailChange){
+      onEmailSuccess()
+    }else{
+      onContinue()
+    }
   };
 
   const resendOTP = async () => {
@@ -54,16 +62,21 @@ const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev }) => {
    
   };
 
+  const handleClick = () => {
+
+    setEmailChange(true);
+    onPrev()
+  }
 
   return (
     <div className='bg-background px-6 pt-10 pb-8 rounded-lg'>
       <PopOverHeader title="Verify Email" />
       <div className="px-4 py-3 bg-gray-100 my-8 flex items-center gap-2 rounded-md  justify-between">
         <span className="inline-block text-sm font-medium">Wrong email?</span>
-        <span onClick={onPrev} className="inline-block text-sm font-medium text-primary-blue-200 cursor-pointer">Change</span>
+        <span onClick={handleClick} className="inline-block text-sm font-medium text-primary-blue-200 cursor-pointer">Change</span>
       </div>
       {newCodeSent && <div className="flex mx-auto text-center my-6  max-w-[400px] gap-6 bg-[#E4F4E3] rounded-md items-center px-4 py-3 text-black font-medium whitespace-nowrap"><p className="">A new verification code was sent to your email</p><CircleX onClick={()=> setNewCodeSent(false)}  size={20} fontSize={40} /></div>}
-      <p className="text-center">Enter the 6-digit verification code sent to Heyteacher@edulyn.com</p>
+      <p className="text-center">Enter the 6-digit verification code sent to <span>{getItem("email")}</span></p>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 flex flex-col gap-6 pt-6">
           <FormField

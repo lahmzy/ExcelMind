@@ -5,7 +5,7 @@ import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } fr
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import React, {useState} from "react";
+import React, {useState,useEffect} from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import SchoolProfileHeader from "./SchoolProfileHeader";
@@ -13,6 +13,7 @@ import SchoolForgotPasswordPopOver from "./SchoolForgotPasswordPopOver";
 import VerifyEmail from "./VerifyEmail";
 import SetNewPassword from "./SetNewPassword";
 import SuccessPopOver from "./SuccessPopOver";
+
 
 const FormSchema = z
   .object({
@@ -83,6 +84,7 @@ const ChangeSchoolPasswordForm = () => {
     console.log(val);
   };
 
+
   return (
     <React.Fragment>
       <Form {...form}>
@@ -139,8 +141,8 @@ const ChangeSchoolPasswordForm = () => {
       </form>
     </Form>
     {/* controlledModals */}
-    <ControlledModal  open={modals.enterEmail||modals.changeEmail}  handleOpen={(state) => handleOpenModal("enterEmail", state)} content={ <SchoolForgotPasswordPopOver changeEmail={modals.changeEmail} onContinue={() => handleOpenModal("verifyEmail", true)}/>}/>
-    <ControlledModal  open={modals.verifyEmail}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <VerifyEmail onContinue={() => handleOpenModal("resetPassword", true)} onPrev={() => handleOpenModal("changeEmail",true)}/>}/>
+    <ControlledModal  open={modals.enterEmail||modals.changeEmail}  handleOpen={(state) => handleOpenModal("enterEmail", state)} content={ <SchoolForgotPasswordPopOver changeEmail={modals.changeEmail}  onContinue={() => handleOpenModal("verifyEmail", true)}/>}/>
+    <ControlledModal  open={modals.verifyEmail}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <VerifyEmail onContinue={() => handleOpenModal("resetPassword", true)} onPrev={() => handleOpenModal("changeEmail",true)} onEmailSuccess={()=>handleOpenModal("emailChangedSuccess",true)}/>}/>
     <ControlledModal  open={modals.resetPassword}  handleOpen={(state) => handleOpenModal("resetPassword", state)} content={ <SetNewPassword onContinue={() => handleOpenModal("passwordChangedSuccess", true)} />}/>
     <ControlledModal  open={modals.passwordChangedSuccess||modals.emailChangedSuccess}  handleOpen={(state) => handleOpenModal("verifyEmail", state)} content={ <SuccessPopOver passwordChangedSuccess={modals.passwordChangedSuccess} />}/>
     </React.Fragment>
