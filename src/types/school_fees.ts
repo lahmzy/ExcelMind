@@ -3,13 +3,13 @@ export type SchoolFeeFormData = {
 };
 
 export type FeeField = {
-  applicableClasses: string;
-  feeName: string;
-  amount: string;
+  name: string;
+  amount: number;
   dueDate: string;
   duration: string;
   category: string;
+  classLevelIds: string[];
   description?: string;
-  allowInstallment: boolean;
-  disableAfterDueDate: boolean;
+  allowInstallmentPayment: boolean;
+  disableFeesAfterPaymentPeriod: boolean;
 };

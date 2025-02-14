@@ -1,23 +1,24 @@
 type GradingScale = {
   grade: string;
-  scoreRange: string;
+  rangeEnd: number;
+  rangeStart: number;
   remarks: string;
 };
 
 type CompulsorySubject = {
-  subject: string;
-  applicableClasses: string;
-  passMark: string;
+  subjectName: string;
+  classLevelIds: string[];
+  passMark: number;
 };
 
 type AssessmentType = {
-  type: string;
-  totalScore: string;
-  applicableClasses: string;
+  assessmentType: string;
+  totalScore: number;
+  classLevelIds: string[];
 };
 
 export type AssessmentFormData = {
-  assessmentTypes: AssessmentType[];
+  assessmentStructures: AssessmentType[];
   gradingScales: GradingScale[];
   compulsorySubjects: CompulsorySubject[];
 };

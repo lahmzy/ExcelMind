@@ -28,7 +28,7 @@ export const CREATE_ASSESSMENT_SETUP = gql`
 `;
 
 export const CREATE_CLASS_STRUCTURE = gql`
-  mutation CreateClassStructure($createClassStructureInput: CreateClassStructureInput!) {
+  mutation CreateClassStructure($createClassStructureInput: [CreateClassStructureInput!]!) {
     createClassStructure(createClassStructureInput: $createClassStructureInput) {
       message
       status

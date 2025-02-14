@@ -19,7 +19,7 @@ const FormSchema = z.object({
       classLevels: z.array(
         z.object({
           className: z.string().min(2, "'Class Name' is required"),
-          arms: z.array(z.string().min(2, "'Class Arm' is required")),
+          arms: z.array(z.object({ name: z.string().min(1, "'Class Arm' is required") })),
         }),
       ),
     }),
@@ -79,11 +79,6 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
               options={CLASSES[selectedStructure] ?? []}
               placeholder={`e.g. JSS1" or "SS1`}
             />
-            {/* <InputField
-              name={`classStructure.${index}.classLevels.${classIndex}.className`}
-              placeholder={`e.g. JSS1" or "SS1`}
-              control={form.control}
-            /> */}
             <ArmsSection control={control} form={form} formIndex={index} index={classIndex} />
           </div>
 
@@ -101,7 +96,7 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
       <div className="p-5 border-t">
         <button
           type="button"
-          onClick={() => append({ className: "", arms: [""] })}
+          onClick={() => append({ className: "", arms: [{ name: "" }] })}
           className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-xs items-center"
         >
           <PlusIcon />
@@ -123,31 +118,17 @@ interface ArmsProps {
 
 const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) => {
   const { fields, append, remove } = useFieldArray({
-    name: `classStructure.${formIndex}.classLevels`,
     control,
+    name: `classStructure.${formIndex}.classLevels.${index}.arms`,
   });
 
-  const arms = form.watch(`classStructure.${formIndex}.classLevels.${index}.arms`) || [];
-
-  const addArm = () => {
-    const currentArms = form.getValues(`classStructure.${formIndex}.classLevels.${index}.arms`) || [];
-    form.setValue(`classStructure.${formIndex}.classLevels.${index}.arms`, [...currentArms, ""]);
-  };
-
-  const removeArm = (armIndex: number) => {
-    const currentArms = form.getValues(`classStructure.${formIndex}.classLevels.${index}.arms`) || [];
-    form.setValue(
-      `classStructure.${formIndex}.classLevels.${index}.arms`,
-      currentArms.filter((_, i) => i !== armIndex),
-    );
-  };
   return (
     <div className="flex-col flex justify-center gap-4">
-      {arms.map((_, armIndex) => (
-        <div key={armIndex} className="flex gap-2 items-center justify-between">
+      {fields.map((arm, armIndex) => (
+        <div key={arm.id} className="flex gap-2 items-center justify-between">
           <div className="w-full flex-grow">
             <InputField
-              name={`classStructure.${formIndex}.classLevels.${index}.arms.${armIndex}`}
+              name={`classStructure.${formIndex}.classLevels.${index}.arms.${armIndex}.name`}
               placeholder={`e.g. Gold or Science`}
               control={form.control}
             />
@@ -155,16 +136,20 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
 
           <button
             type="button"
-            onClick={() => removeArm(armIndex)}
+            onClick={() => remove(armIndex)}
             className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
-            disabled={arms.length === 1}
+            disabled={fields.length === 1}
           >
             <TrashIcon />
           </button>
         </div>
       ))}
 
-      <button type="button" onClick={addArm} className="bg-[#CFE5FC] hover:bg-blue-200 rounded-full p-2 w-fit mx-auto">
+      <button
+        type="button"
+        onClick={() => append({ name: "" })}
+        className="bg-[#CFE5FC] hover:bg-blue-200 rounded-full p-2 w-fit mx-auto"
+      >
         <PlusIcon className="h-4 w-4" />
       </button>
     </div>
@@ -175,7 +160,7 @@ ArmsSection.displayName = "ArmsSection";
 const ClassForm = ({ onSubmit }: ClassFormProps) => {
   const form = useForm<FormType>({
     defaultValues: {
-      classStructure: [{ structureType: "Junior Secondary School", classLevels: [{ className: "", arms: [""] }] }],
+      classStructure: [{ structureType: "Junior Secondary School", classLevels: [{ className: "", arms: [{ name: "" }] }] }],
     },
     resolver: zodResolver(FormSchema),
   });
@@ -195,7 +180,7 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
       </Form>
       <button
         type="button"
-        onClick={() => append({ structureType: "", classLevels: [{ className: "", arms: [""] }] })}
+        onClick={() => append({ structureType: "", classLevels: [{ className: "", arms: [{ name: "" }] }] })}
         className=" bg-white  ml-auto font-medium rounded-full px-4 py-2 flex gap-1 text-xs items-center"
       >
         <Add color="#107FEF" size={18} />

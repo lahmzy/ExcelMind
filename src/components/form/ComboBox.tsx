@@ -26,7 +26,9 @@ const ComboBox = <T extends FieldValues>({ control, name, data, className, label
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className={cn("mb-2 font-medium text-xs lg:text-base text-grey-500", labelClassName)}>{label}</FormLabel>
+          {label && (
+            <FormLabel className={cn("mb-2 font-medium text-xs lg:text-base text-grey-500", labelClassName)}>{label}</FormLabel>
+          )}
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>
