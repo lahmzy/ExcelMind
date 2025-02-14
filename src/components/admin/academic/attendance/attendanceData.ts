@@ -1,4 +1,5 @@
 import ronald from "../../../../../public/images/ronald.png"
+import { GuageCardProps } from "./GuageCard";
 
 export const terms = [
   {
@@ -284,4 +285,10 @@ export const studentsAttendanceData = [
     attended: "23",
     avatar: ronald,
   },
+];
+
+export const gaugeData: GuageCardProps[] = [
+  { status: "Present", amount: "100", bgColor: "green" },
+  { status: "Late", amount: "15", bgColor: "yellow" },
+  { status: "Absent", amount: "13", bgColor: "red" },
 ];

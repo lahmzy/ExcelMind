@@ -9,7 +9,7 @@ const headers = ["Student Class", "Log", "Classes Attended"];
 
 const StudentsAttendanceTable = () => {
   return (
-    <main className="max-w-[60%] mt-6">
+    <main className="max-w-[60%] mt-6 grow">
       <div className="rounded-xl border border-gray-200">
         <Table className="rounded-lg">
           <TableHeader className="bg-grey-200">
