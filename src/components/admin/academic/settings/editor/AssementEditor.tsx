@@ -26,25 +26,25 @@ export const AssessmentEditor = () => {
   const handleSubmit = async (formData: AssessmentFormData) => {
     const input = {
       createAssessmentSetupInput: {
-        gradingScales: formData.gradingScales.map((scale) => {
-          const [start, end] = scale.scoreRange.split("-").map((s) => s.trim());
-          return {
-            grade: scale.grade,
-            remarks: scale.remarks,
-            rangeStart: parseInt(start),
-            rangeEnd: parseInt(end),
-          };
-        }),
-        compulsorySubjects: formData.compulsorySubjects.map((subject) => ({
-          subjectName: subject.subject,
-          passMark: parseInt(subject.passMark),
-          classLevelIds: subject.applicableClasses.split(",").map((s) => s.trim()),
-        })),
-        assessmentStructures: formData.assessmentTypes.map((assessment) => ({
-          assessmentType: assessment.type,
-          totalScore: parseInt(assessment.totalScore),
-          classLevelIds: assessment.applicableClasses.split(",").map((s) => s.trim()),
-        })),
+        // gradingScales: formData.gradingScales.map((scale) => {
+        //   const [start, end] = scale.scoreRange.split("-").map((s) => s.trim());
+        //   return {
+        //     grade: scale.grade,
+        //     remarks: scale.remarks,
+        //     rangeStart: parseInt(start),
+        //     rangeEnd: parseInt(end),
+        //   };
+        // }),
+        // compulsorySubjects: formData.compulsorySubjects.map((subject) => ({
+        //   subjectName: subject.subject,
+        //   passMark: parseInt(subject.passMark),
+        //   classLevelIds: subject.applicableClasses.split(",").map((s) => s.trim()),
+        // })),
+        // assessmentStructures: formData.assessmentTypes.map((assessment) => ({
+        //   assessmentType: assessment.type,
+        //   totalScore: parseInt(assessment.totalScore),
+        //   classLevelIds: assessment.applicableClasses.split(",").map((s) => s.trim()),
+        // })),
       },
     };
 

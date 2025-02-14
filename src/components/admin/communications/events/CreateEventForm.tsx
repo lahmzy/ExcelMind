@@ -91,7 +91,11 @@ const CreateEventForm = () => {
               name="participants"
               label="Participants"
               placeholder="e.g School Auditorium"
-              data={[{ title: "JSS 1A" }, { title: "JSS 2A" }, { title: "JSS 3A" }]}
+              data={[
+                { title: "JSS 1A", value: "JSS 1A" },
+                { title: "JSS 2A", value: "JSS 2A" },
+                { title: "JSS 3A", value: "JSS 3A" },
+              ]}
             />
             <FormRadio control={form.control} label="Send As" name="sendAs" placeholder="Send As" options={radioOptions} />
             <SelectField

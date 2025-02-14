@@ -19,14 +19,10 @@ ENV NEXT_TELEMETRY_DISABLED 1
 ENV NEXT_OUTPUT_STANDALONE true
 ENV NEXT_OUTPUT_TRACING true
 
-RUN corepack enable pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
-RUN \
-  if [ -f yarn.lock ]; then yarn build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f pnpm-lock.yaml ]; then pnpm build; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+# Added verbose logging to see more details about the build failure
+RUN set -x && pnpm build || (echo "Build failed with error $?" && exit 1)
 
 FROM node:20-alpine@sha256:c0a3badbd8a0a760de903e00cedbca94588e609299820557e72cba2a53dbaa2c AS runner
 WORKDIR /app
@@ -35,7 +31,7 @@ ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN addgroup -S -g 1001 nodejs && \
-  adduser -S -u 1001 -G nodejs nextjs
+    adduser -S -u 1001 -G nodejs nextjs
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./

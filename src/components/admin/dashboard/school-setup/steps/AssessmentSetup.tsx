@@ -1,8 +1,13 @@
 "use client";
 
 import AssessmentForm from "@/components/admin/setup-forms/AssesmentForm";
+import { CREATE_ASSESSMENT_SETUP } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
+import useSchoolSetupStore from "@/store/school-setup-store";
+import { AssessmentFormData } from "@/types/assessment";
+import { useMutation } from "@apollo/client";
 import React from "react";
+import { toast } from "sonner";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
@@ -11,14 +16,38 @@ type AssessmentStructureType = {
 };
 
 const AssessmentStructure = () => {
-  function onSubmit() {
-    console.log("Form Values:");
-  }
   const { steps } = useOnboardingSteps();
+  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
+
+  const [createAssessmentSetup, { loading }] = useMutation(CREATE_ASSESSMENT_SETUP, {
+    onCompleted: (data) => {
+      if (data?.createAssessmentSetup.status === "success") {
+        toast.success(data.createAssessmentSetup.message || "Class structure created successfully");
+        goToStep(5);
+        updateCompletedSteps(4);
+      }
+    },
+  });
+
+  async function onSubmit(val: AssessmentFormData) {
+    try {
+      const result = await createAssessmentSetup({
+        variables: {
+          createAssessmentSetupInput: val,
+        },
+      });
+      if (result.data.createAssessmentSetup?.status === "error") {
+        toast.error(result.data.createAssessmentSetup.message);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("An error occurred while submitting the form.");
+    }
+  }
 
   return (
     <main className="space-y-6 lg:space-y-12">
-      <StepHeader formId="assessmentStructureForm" />
+      <StepHeader formId="assessmentStructureForm" isSubmitting={loading} />
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <StepTracker steps={steps} />

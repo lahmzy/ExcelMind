@@ -20,6 +20,7 @@ interface Props {
 }
 
 const Donut = ({ data, children, chartConfig, centeredLabel, centeredText, ContainerClassName }: Props) => {
+  console.log({ centeredLabel, centeredText });
   return (
     <div className="relative flex flex-wrap gap-6  md:gap-12 items-center">
       <ChartContainer className={cn("h-[200px] w-[200px] mx-auto lg:mx-0", ContainerClassName)} config={chartConfig}>
@@ -42,26 +43,14 @@ const Donut = ({ data, children, chartConfig, centeredLabel, centeredText, Conta
               content={({ viewBox }) => {
                 if (viewBox && "cx" in viewBox && "cy" in viewBox) {
                   return (
-                    <Label
-                      content={({ viewBox }) => {
-                        if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                          return (
-                            <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
-                              <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-base font-medium text-black">
-                                {centeredText ?? ""}
-                              </tspan>
-                              <tspan
-                                x={viewBox.cx}
-                                y={(viewBox.cy || 0) + 24}
-                                className="fill-muted-foreground text-xs text-center text-black"
-                              >
-                                {centeredLabel ?? ""}
-                              </tspan>
-                            </text>
-                          );
-                        }
-                      }}
-                    />
+                    <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                      <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-lg font-bold">
+                        {centeredText}
+                      </tspan>
+                      <tspan x={viewBox.cx} y={(viewBox.cy || 0) + 24} className="fill-muted-foreground">
+                        {centeredLabel}
+                      </tspan>
+                    </text>
                   );
                 }
               }}

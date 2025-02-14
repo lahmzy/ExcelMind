@@ -16,7 +16,7 @@ interface Props<T extends FieldValues> {
   className?: string;
   inputStyles?: SxProps<Theme>;
   tagClassName?: string;
-  data: { title: string; [key: string]: string | number }[];
+  data: { title: string; value: string; [key: string]: string | number }[];
 }
 
 const AutoComplete = <T extends FieldValues>({
@@ -30,9 +30,9 @@ const AutoComplete = <T extends FieldValues>({
   className,
 }: Props<T>) => {
   return (
-    <div className="">
-      <p className="mb-2 font-medium text-xs lg:text-sm text-gray-500">{label}</p>
-      <div className="">
+    <div className="h-full flex flex-col">
+      {label && <p className="mb-2 font-medium text-xs lg:text-sm text-gray-500">{label}</p>}
+      <div className="flex-1">
         <FormField
           control={control}
           name={name}
@@ -44,36 +44,42 @@ const AutoComplete = <T extends FieldValues>({
                 options={data}
                 getOptionLabel={(option) => option.title}
                 filterSelectedOptions
-                isOptionEqualToValue={(option, value) => option.id === value?.id}
+                isOptionEqualToValue={(option, value) => option.value === value?.value}
                 onChange={(_, val) => {
                   field.onChange(val);
                 }}
                 value={field.value}
                 disablePortal
-                renderTags={(value, getTagProps) =>
-                  value.map((option, index) => (
-                    <p
-                      {...getTagProps({ index })}
-                      key={index}
-                      className={cn(
-                        "bg-[#F48C0633] border border-[#F48C06] rounded-[100px] px-2 py-1 text-xs text-black flex items-center gap-2",
-                        tagClassName,
-                      )}
-                    >
-                      {option.title}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const newValue = field.value?.filter((_: unknown, i: number) => i !== index);
-                          field.onChange(newValue);
-                        }}
-                        className="text-[#506375] "
-                      >
-                        &times;
-                      </button>
-                    </p>
-                  ))
-                }
+                className="h-full"
+                sx={{
+                  "& .MuiInputBase-root": {
+                    height: "100%",
+                  },
+                }}
+                // renderTags={(value, getTagProps) =>
+                //   value.map((option, index) => (
+                //     <p
+                //       {...getTagProps({ index })}
+                //       key={index}
+                //       className={cn(
+                //         "bg-[#F48C0633] border border-[#F48C06] rounded-[100px] px-2 py-1 text-xs text-black flex items-center gap-2 mx-1",
+                //         tagClassName,
+                //       )}
+                //     >
+                //       {option.title}
+                //       <button
+                //         type="button"
+                //         onClick={() => {
+                //           const newValue = field.value?.filter((_: unknown, i: number) => i !== index);
+                //           field.onChange(newValue);
+                //         }}
+                //         className="text-[#506375] "
+                //       >
+                //         &times;
+                //       </button>
+                //     </p>
+                //   ))
+                // }
                 renderInput={(params) => (
                   <TextField
                     {...params}
@@ -89,6 +95,7 @@ const AutoComplete = <T extends FieldValues>({
                         "& input": {
                           color: "#8999a9",
                           fontSize: "14px",
+
                           ...inputStyles,
                           "&::placeholder": {
                             color: "#8999a9",

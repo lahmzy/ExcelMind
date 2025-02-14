@@ -1,22 +1,58 @@
+import AutoComplete from "@/components/form/AutoComplete";
+import ComboBox from "@/components/form/ComboBox";
 import InputField from "@/components/form/InputField";
+import SelectField from "@/components/form/SelectField";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { Form } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import { Loader2 } from "lucide-react";
+import React, { useMemo } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
+import { SCHOOL_SUBJECTS } from "@/lib/data";
+
+const remarks = [
+  {
+    label: "Excellent",
+    value: "Excellent",
+  },
+  {
+    label: "Very Good",
+    value: "Very Good",
+  },
+  {
+    label: "Good",
+    value: "Good",
+  },
+  {
+    label: "Average",
+    value: "Average",
+  },
+  {
+    label: "Poor",
+    value: "Poor",
+  },
+  {
+    label: "Fail",
+    value: "Fail",
+  },
+];
+
+
 
 const FormSchema = z.object({
-  assessmentTypes: z
+  assessmentStructures: z
     .array(
       z.object({
-        type: z.string().min(2, "'Assessment Type' is required"),
-        totalScore: z.string().min(1, "'Total Score' is required"),
-        applicableClasses: z
-          .string()
-          .min(2, "'Applicable Classes' is required")
-          .refine((val) => val.split(",").every((id) => id.trim().length > 0), "Invalid class IDs format"),
+        assessmentType: z.string().min(2, "'Assessment Type' is required"),
+        totalScore: z
+          .number()
+          .or(z.string().transform((val) => parseFloat(val)))
+          .refine((val) => !isNaN(val), "'Total Score' must be a valid number"),
+        classLevelIds: z.array(z.string().min(2, "'Applicable Classes' is required")),
       }),
     )
     .min(1, "At least one assessment type is required"),
@@ -24,7 +60,14 @@ const FormSchema = z.object({
     .array(
       z.object({
         grade: z.string().min(1, "'Grade' is required"),
-        scoreRange: z.string().min(1, "'Score Range' is required"),
+        rangeEnd: z
+          .number()
+          .or(z.string().transform((val) => parseFloat(val)))
+          .refine((val) => !isNaN(val), "'Range End' must be a valid number"),
+        rangeStart: z
+          .number()
+          .or(z.string().transform((val) => parseFloat(val)))
+          .refine((val) => !isNaN(val), "'Range Start' must be a valid number"),
         remarks: z.string().min(2, "'Remarks' is required"),
       }),
     )
@@ -32,12 +75,12 @@ const FormSchema = z.object({
   compulsorySubjects: z
     .array(
       z.object({
-        subject: z.string().min(2, "'Subject' is required"),
-        applicableClasses: z
-          .string()
-          .min(2, "'Applicable Classes' is required")
-          .refine((val) => val.split(",").every((id) => id.trim().length > 0), "Invalid class IDs format"),
-        passMark: z.string().min(1, "'Pass Mark' is required"),
+        subjectName: z.string().min(2, "'Subject' is required"),
+        classLevelIds: z.array(z.string().min(2, "'Applicable Classes' is required")),
+        passMark: z
+          .number()
+          .or(z.string().transform((val) => parseFloat(val)))
+          .refine((val) => !isNaN(val), "'Pass Mark' must be a valid number"),
       }),
     )
     .min(1, "At least one compulsory subject is required"),
@@ -50,11 +93,14 @@ interface AssessmentFormProps {
 }
 
 const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
+  const { classLevels, isLoading } = useClassLevels();
+
+  console.log({ classLevels });
   const form = useForm<FormType>({
     defaultValues: {
-      assessmentTypes: [{ type: "", totalScore: "", applicableClasses: "" }],
-      gradingScales: [{ grade: "", scoreRange: "", remarks: "" }],
-      compulsorySubjects: [{ subject: "", applicableClasses: "", passMark: "" }],
+      assessmentStructures: [{ assessmentType: "", classLevelIds: [] }],
+      gradingScales: [{ grade: "", remarks: "" }],
+      compulsorySubjects: [{ subjectName: "", classLevelIds: [] }],
     },
     resolver: zodResolver(FormSchema),
   });
@@ -65,7 +111,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     remove: removeAssessment,
   } = useFieldArray({
     control: form.control,
-    name: "assessmentTypes",
+    name: "assessmentStructures",
   });
 
   const {
@@ -86,53 +132,80 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     name: "compulsorySubjects",
   });
 
+  const classes = useMemo(() => {
+    return (
+      classLevels.map((level) => ({
+        value: level.id,
+        title: level.className,
+      })) ?? []
+    );
+  }, [classLevels]);
+
+  console.log(form.getValues());
   return (
     <Form {...form}>
-      <form id="assessmentStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-12">
+      <form id="assessmentStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-8">
         {/* Assessment Type Section */}
-        <section className="bg-white">
-          <div className="p-5 font-semibold">
-            <h1>Assessment Type</h1>
-          </div>
-
-          <div className="bg-[#DBE5F0] text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold">
+        <section className="bg-white rounded-[10px]">
+          <div className="bg-grey-100 text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold rounded-t-[10px]">
             <h1>Assessment Type</h1>
             <h1>Total Score (%)</h1>
             <h1>Applicable Classes</h1>
           </div>
 
-          {assessmentFields.map((field, index) => (
-            <div key={field.id} className="bg-white mb-6 p-5 relative">
-              <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] p-5 rounded-md w-[95%]">
-                <InputField name={`assessmentTypes.${index}.type`} placeholder="e.g. Mid-term Exam" control={form.control} />
-                <InputField
-                  name={`assessmentTypes.${index}.totalScore`}
-                  placeholder="e.g. 30"
-                  control={form.control}
-                  type="number"
-                />
-                <InputField
-                  name={`assessmentTypes.${index}.applicableClasses`}
-                  placeholder="e.g. class1,class2"
-                  control={form.control}
-                />
-              </div>
+          <div className="py-4">
+            {assessmentFields.map((field, index) => (
+              <div key={field.id} className="bg-white mb-3 px-5 relative">
+                <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md w-[95%]">
+                  <InputField
+                    name={`assessmentStructures.${index}.assessmentType`}
+                    placeholder="e.g. Mid-term Exam"
+                    control={form.control}
+                  />
+                  <InputField
+                    name={`assessmentStructures.${index}.totalScore`}
+                    placeholder="e.g. 30"
+                    control={form.control}
+                    type="number"
+                  />
+                  {isLoading ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <FormField
+                      name={`assessmentStructures.${index}.classLevelIds`}
+                      control={form.control}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormControl>
+                            <ClassListAutoComplete
+                              name={`assessmentStructures.${index}.classLevelIds`}
+                              defaultValues={field.value}
+                              onFieldChange={(val) => field.onChange(val)}
+                              className=" bg-white h-full px-5 py-2 lg:p-3"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                </div>
 
-              <button
-                type="button"
-                onClick={() => removeAssessment(index)}
-                className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                disabled={assessmentFields.length === 1}
-              >
-                <TrashIcon />
-              </button>
-            </div>
-          ))}
+                <button
+                  type="button"
+                  onClick={() => removeAssessment(index)}
+                  className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                  disabled={assessmentFields.length === 1}
+                >
+                  <TrashIcon />
+                </button>
+              </div>
+            ))}
+          </div>
 
           <div className="p-5 border-t">
             <button
               type="button"
-              onClick={() => appendAssessment({ type: "", totalScore: "", applicableClasses: "" })}
+              onClick={() => appendAssessment({ assessmentType: "", totalScore: 0, classLevelIds: [] })}
               className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
             >
               <PlusIcon />
@@ -142,97 +215,134 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
         </section>
 
         {/* Grading Scale Section */}
-        <section className="bg-white">
-          <div className="p-5 font-semibold">
+        <section>
+          <div className="mb-6 font-semibold">
             <h1>Grading Scale</h1>
           </div>
 
-          <div className="bg-[#DBE5F0] text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold">
-            <h1>Grade</h1>
-            <h1>Score Range (%)</h1>
-            <h1>Remarks</h1>
-          </div>
+          <div className="bg-white rounded-[10px]">
+            <div className="bg-grey-100 text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold rounded-t-[10px]">
+              <h1>Grade</h1>
+              <h1>Score Range (%)</h1>
+              <h1>Remarks</h1>
+            </div>
 
-          {gradingFields.map((field, index) => (
-            <div key={field.id} className="bg-white mb-6 p-5 relative">
-              <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] p-5 rounded-md w-[95%]">
-                <InputField name={`gradingScales.${index}.grade`} placeholder="e.g. A+" control={form.control} />
-                <InputField name={`gradingScales.${index}.scoreRange`} placeholder="e.g. 70-100" control={form.control} />
-                <InputField name={`gradingScales.${index}.remarks`} placeholder="e.g. Excellent" control={form.control} />
-              </div>
+            <div className="py-4 bg-white">
+              {gradingFields.map((field, index) => (
+                <div key={field.id} className="bg-white mb-3 px-5 relative">
+                  <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md w-[95%]">
+                    <InputField name={`gradingScales.${index}.grade`} placeholder="e.g. A+" control={form.control} />
+                    <div className="flex items-center gap-5">
+                      <InputField name={`gradingScales.${index}.rangeStart`} placeholder="e.g. 70" control={form.control} />
+                      <div className="w-2 h-[1px] bg-[#000]"></div>
+                      <InputField name={`gradingScales.${index}.rangeEnd`} placeholder="e.g. 100" control={form.control} />
+                    </div>
+                    <SelectField
+                      control={form.control}
+                      name={`gradingScales.${index}.remarks`}
+                      placeholder="e.g. Excellent"
+                      options={remarks}
+                    />
+                  </div>
 
+                  <button
+                    type="button"
+                    onClick={() => removeGrading(index)}
+                    className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                    disabled={gradingFields.length === 1}
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="p-5 border-t">
               <button
                 type="button"
-                onClick={() => removeGrading(index)}
-                className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                disabled={gradingFields.length === 1}
+                onClick={() => appendGrading({ grade: "", rangeEnd: 0, rangeStart: 0, remarks: "" })}
+                className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
               >
-                <TrashIcon />
+                <PlusIcon />
+                Add Grade
               </button>
             </div>
-          ))}
-
-          <div className="p-5 border-t">
-            <button
-              type="button"
-              onClick={() => appendGrading({ grade: "", scoreRange: "", remarks: "" })}
-              className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
-            >
-              <PlusIcon />
-              Add Grade
-            </button>
           </div>
         </section>
 
         {/* Compulsory Subjects Section */}
-        <section className="bg-white">
-          <div className="p-5 font-semibold">
+        <section className="">
+          <div className="mb-6 font-semibold">
             <h1>Compulsory Subjects</h1>
           </div>
 
-          <div className="bg-[#DBE5F0] text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold">
-            <h1>Compulsory Subject</h1>
-            <h1>Applicable Classes</h1>
-            <h1>Pass Mark (%)</h1>
-          </div>
+          <div className="bg-white rounded-[10px]">
+            <div className="bg-grey-100 text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold rounded-t-[10px]">
+              <h1>Compulsory Subject</h1>
+              <h1>Applicable Classes</h1>
+              <h1>Pass Mark (%)</h1>
+            </div>
+            <div className="py-4 bg-white">
+              {subjectFields.map((field, index) => (
+                <div key={field.id} className="bg-white mb-3 px-5 relative">
+                  <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md w-[95%]">
+                    <ComboBox
+                      control={form.control}
+                      data={SCHOOL_SUBJECTS}
+                      name={`compulsorySubjects.${index}.subjectName`}
+                      placeholder="e.g. Mathematics"
+                      className="lg:p-3"
+                    />
+                    {isLoading ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <FormField
+                        name={`compulsorySubjects.${index}.classLevelIds`}
+                        control={form.control}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <ClassListAutoComplete
+                                name={`compulsorySubjects.${index}.classLevelIds`}
+                                defaultValues={field.value}
+                                onFieldChange={(val) => field.onChange(val)}
+                                className=" bg-white h-full px-5 py-2 lg:p-3"
+                                placeholder="e.g. class1,class2"
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
-          {subjectFields.map((field, index) => (
-            <div key={field.id} className="bg-white mb-6 p-5 relative">
-              <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] p-5 rounded-md w-[95%]">
-                <InputField name={`compulsorySubjects.${index}.subject`} placeholder="e.g. Mathematics" control={form.control} />
-                <InputField
-                  name={`compulsorySubjects.${index}.applicableClasses`}
-                  placeholder="e.g. class1,class2"
-                  control={form.control}
-                />
-                <InputField
-                  name={`compulsorySubjects.${index}.passMark`}
-                  placeholder="e.g. 50"
-                  control={form.control}
-                  type="number"
-                />
-              </div>
+                    <InputField
+                      name={`compulsorySubjects.${index}.passMark`}
+                      placeholder="e.g. 50"
+                      control={form.control}
+                      type="number"
+                    />
+                  </div>
 
+                  <button
+                    type="button"
+                    onClick={() => removeSubject(index)}
+                    className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                    disabled={subjectFields.length === 1}
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="p-5 border-t">
               <button
                 type="button"
-                onClick={() => removeSubject(index)}
-                className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                disabled={subjectFields.length === 1}
+                onClick={() => appendSubject({ subjectName: "", classLevelIds: [], passMark: 0 })}
+                className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
               >
-                <TrashIcon />
+                <PlusIcon />
+                Add New Subject
               </button>
             </div>
-          ))}
-
-          <div className="p-5 border-t">
-            <button
-              type="button"
-              onClick={() => appendSubject({ subject: "", applicableClasses: "", passMark: "" })}
-              className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
-            >
-              <PlusIcon />
-              Add New Subject
-            </button>
           </div>
         </section>
       </form>

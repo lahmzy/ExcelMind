@@ -9,52 +9,38 @@ import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
 const ClassStructure = () => {
-  const { updateStep } = useSchoolSetupStore();
+  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
   const { steps } = useOnboardingSteps();
 
   const [createClassStructure, { loading }] = useMutation(CREATE_CLASS_STRUCTURE, {
     onCompleted: (data) => {
       if (data?.createClassStructure.status === "success") {
         toast.success(data.createClassStructure.message || "Class structure created successfully");
-        updateStep(4);
+        goToStep(4);
+        updateCompletedSteps(3);
       }
     },
-    onError: (error) => {
-      toast.error(error.message);
-    },
+    
   });
 
   const handleSubmit = async (formData: ClassFormData) => {
-    const transformedData = {
-      createClassStructureInput: formData.classStructure,
-      // createClassStructureInput: [
-      //   {
-      //     structureType: "JSS",
-      //     classLevels: formData.juniorSecondary.map((level) => ({
-      //       className: level.className,
-      //       arms: level.classArms.map((arm) => ({ name: arm })),
-      //     })),
-      //   },
-      //   {
-      //     structureType: "SSS",
-      //     classLevels: formData.secondarySchool.map((level) => ({
-      //       className: level.className,
-      //       arms: level.classArms.map((arm) => ({ name: arm })),
-      //     })),
-      //   },
-      // ],
-    };
-
-    await createClassStructure({
-      variables: transformedData,
-    });
+    try {
+      const result = await createClassStructure({
+        variables: {
+          createClassStructureInput: formData.classStructure,
+        },
+      });
+      if (result.data.createClassStructure?.status === "error") {
+        toast.error(result.data.createClassStructure.message);
+      }
+    } catch (error) {
+      console.log(error);
+    }
   };
-
-  // updateStep(4);
 
   return (
     <main className="space-y-6 lg:space-y-12">
-      <StepHeader formId="classStructureForm" />
+      <StepHeader formId="classStructureForm" isSubmitting={loading} />
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <StepTracker steps={steps} />
         <div className="col-span-1 lg:col-span-2 bg-[#DBE5F0] rounded-md shadow-sm p-6 space-y-6">
