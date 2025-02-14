@@ -15,7 +15,7 @@ import {
 import { terms } from '@/components/admin/academic/attendance/attendanceData';
 import useTimetableStore from '@/store/attendance-store';
 
-export const Attendance = () => {
+const Attendance = () => {
 
     const {setTerm,term} = useTimetableStore()
     console.log(term)
