@@ -16,29 +16,39 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const data = [
-  { title: "Parents with unpaid fees", id: 1 },
+  {
+    title: "Parents with unpaid fees",
+    value: "Parents with unpaid fees",
+    id: 1,
+  },
   {
     title: "Parents with outstanding balances",
+    value: "Parents with outstanding balances",
     id: 2,
   },
   {
     title: "Parents of top-performing students",
+    value: "Parents of top-performing students",
     id: 3,
   },
   {
     title: "Parents of students with attendance issues",
+    value: "Parents of students with attendance issues",
     id: 4,
   },
   {
     title: "Parents of students with upcoming birthdays",
+    value: "Parents of students with upcoming birthdays",
     id: 5,
   },
   {
     title: "Parents of students in extracurricular activities",
+    value: "Parents of students in extracurricular activities",
     id: 6,
   },
   {
     title: "Parents of new students",
+    value: "Parents of new students",
     id: 7,
   },
 ];

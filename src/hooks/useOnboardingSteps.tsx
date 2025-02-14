@@ -2,7 +2,7 @@ import useSchoolSetupStore from "@/store/school-setup-store";
 import { useRouter } from "next/navigation";
 
 const useOnboardingSteps = () => {
-  const { updateStep } = useSchoolSetupStore();
+  const { goToStep } = useSchoolSetupStore();
   const router = useRouter();
 
   const steps = [
@@ -18,7 +18,7 @@ const useOnboardingSteps = () => {
           complete: true,
           onClick: () => {
             router.push("/admin/dashboard");
-            updateStep(1);
+            goToStep(1);
           },
         },
         {
@@ -28,7 +28,7 @@ const useOnboardingSteps = () => {
           complete: true,
           onClick: () => {
             router.push("/admin/dashboard/school-setup");
-            updateStep(2);
+            goToStep(2);
           },
         },
         {
@@ -38,7 +38,7 @@ const useOnboardingSteps = () => {
           complete: true,
           onClick: () => {
             router.push("/admin/dashboard/school-setup");
-            updateStep(3);
+            goToStep(3);
           },
         },
         {
@@ -48,7 +48,7 @@ const useOnboardingSteps = () => {
           complete: true,
           onClick: () => {
             router.push("/admin/dashboard/school-setup");
-            updateStep(4);
+            goToStep(4);
           },
         },
         {
@@ -58,7 +58,7 @@ const useOnboardingSteps = () => {
           complete: true,
           onClick: () => {
             router.push("/admin/dashboard/school-setup");
-            updateStep(5);
+            goToStep(5);
           },
         },
       ],

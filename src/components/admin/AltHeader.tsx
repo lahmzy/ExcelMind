@@ -3,6 +3,8 @@ import { Bell, ChevronRight, Menu, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { AlertDialog } from "../ui/alert-dialog";
+import HeaderProfile from "./HeaderProfile";
 
 type BreadcrumbItem = {
   label: string;
@@ -50,13 +52,9 @@ export default function AltHeader({ breadcrumbs = [] }: AltHeaderProps) {
         </div>
 
         <div className="relative flex items-center justify-center w-10 h-10 border bg-gray-100 rounded-full cursor-pointer">
-          <Image
-            src="/icons/dummy_logo.svg"
-            alt="Profile"
-            className="w-full h-full object-cover rounded-full"
-            width={50}
-            height={50}
-          />
+          <AlertDialog>
+            <HeaderProfile />
+          </AlertDialog>
         </div>
       </div>
 
