@@ -131,7 +131,7 @@ export const dateOptions = [
   
     {
       value:"jan 21,2025",
-      label:"Jan 20,2025"
+      label:"Jan 21,2025"
    },
    
    {
@@ -141,7 +141,7 @@ export const dateOptions = [
  
  {
   value:"jan 22,2025",
-  label:"Jan 20,2025"
+  label:"Jan 22,2025"
 },
   
 ];
@@ -292,3 +292,89 @@ export const gaugeData: GuageCardProps[] = [
   { status: "Late", amount: "15", bgColor: "yellow" },
   { status: "Absent", amount: "13", bgColor: "red" },
 ];
+
+export const classInfoData = [
+  {
+    stats:"Class Attendance Rate",
+    info:"85%",
+  },
+  {
+    stats:"Total Classes Attended",
+    info:"40",
+  },
+  {
+    stats:"Total Classes Absent",
+    info:"12",
+  }
+]
+
+export type AttendanceRecord = {
+  date: string;
+  subject: string;
+  startTime: string;
+  endTime: string;
+  status: "Attended" | "Absent" | "Taught" | "Missed";
+};
+
+export const attendanceDetailTableData: AttendanceRecord[] = [
+  {
+    date: "Jan 20, 2025",
+    subject: "Basic Science",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Attended",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Basic Science",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Absent",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Basic Science",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Attended",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Basic Science",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Attended",
+  },
+];
+
+export const attendanceTeachersDetailTableData: AttendanceRecord[] = [
+  {
+    date: "Jan 20, 2025",
+    subject: "Chemistry",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Taught",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Mathematics",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Taught",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Basic Science",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Missed",
+  },
+  {
+    date: "Jan 20, 2025",
+    subject: "Mathematics",
+    startTime: "9:00 AM",
+    endTime: "9:40 AM",
+    status: "Taught",
+  },
+];
+

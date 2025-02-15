@@ -1,9 +1,11 @@
+import SheetModal from "@/components/modal/SheetModal";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import React from "react";
 import { studentsAttendanceData } from "./attendanceData";
-import { ArrowRight2 } from "iconsax-react";
-import { Button } from "@/components/ui/button";
+import DetailSheet from "./DetailSheet";
 
 const headers = ["Student Class", "Log", "Classes Attended"];
 
@@ -15,7 +17,9 @@ const StudentsAttendanceTable = () => {
           <TableHeader className="bg-grey-200">
             <TableRow>
               {headers.map((item, index) => (
-                <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>{item}</TableHead>
+                <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
+                  {item}
+                </TableHead>
               ))}
               <TableHead className="rounded-tr-xl"></TableHead>
             </TableRow>
@@ -43,9 +47,15 @@ const StudentsAttendanceTable = () => {
                     {student.status}
                   </span>
                 </TableCell>
-                <TableCell className="text-sm font-medium text-em-black py-4 text-center ">{student.classes}/<span className="text-sm font-medium text-grey-400">{student.attended}</span></TableCell>
+                <TableCell className="text-sm font-medium text-em-black py-4 text-center ">
+                  {student.classes}/<span className="text-sm font-medium text-grey-400">{student.attended}</span>
+                </TableCell>
                 <TableCell className="text-primary-blue-200 font-bold">
-                    <Button className="font-bold" variant="ghost"><span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" /></Button>
+                  <SheetModal side="right" content={<DetailSheet />}>
+                    <Button className="font-bold" variant="ghost">
+                      <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+                    </Button>
+                  </SheetModal>
                 </TableCell>
               </TableRow>
             ))}
