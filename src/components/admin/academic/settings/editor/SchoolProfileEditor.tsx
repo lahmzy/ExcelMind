@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
@@ -13,15 +13,15 @@ const SchoolProfileEditor = () => {
 
   async function onSubmit(val: SchoolProfileData) {
     const sessionPayload = {
-      endDate: new Date(val.sessionEndDate).toISOString(),
+      endDate: val.sessionDuration.to,
       sessionYear: val.sessionYear,
-      startDate: new Date(val.sessionStartDate).toISOString(),
+      startDate: val.sessionDuration.from,
       terms: val.terms.map((item, i) => {
         return {
-          endDate: new Date(item.endDate).toISOString(),
-          startDate: new Date(item.startDate).toISOString(),
+          endDate: item.duration.to,
+          startDate: item.duration.from,
           name: `Term ${i + 1}`,
-          termPlacementPosition: i,
+          termPlacementPosition: i + 1,
         };
       }),
     };

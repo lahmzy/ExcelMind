@@ -21,8 +21,8 @@ const AssessmentStructure = () => {
 
   const [createAssessmentSetup, { loading }] = useMutation(CREATE_ASSESSMENT_SETUP, {
     onCompleted: (data) => {
-      if (data?.createAssessmentSetup.status === "success") {
-        toast.success(data.createAssessmentSetup.message || "Class structure created successfully");
+      if (data?.admin_createAssessmentSetup.status === "success") {
+        toast.success(data.admin_createAssessmentSetup.message || "Class structure created successfully");
         goToStep(5);
         updateCompletedSteps(4);
       }
@@ -36,8 +36,9 @@ const AssessmentStructure = () => {
           createAssessmentSetupInput: val,
         },
       });
-      if (result.data.createAssessmentSetup?.status === "error") {
-        toast.error(result.data.createAssessmentSetup.message);
+
+      if (result.data.admin_createAssessmentSetup?.status === "error") {
+        toast.error(result.data.admin_createAssessmentSetup.message);
       }
     } catch (error) {
       console.log(error);

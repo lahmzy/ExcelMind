@@ -1,16 +1,14 @@
 import FormButton from "@/components/form/FormButton";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CREATE_STUDENTS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { useMutation } from "@apollo/client";
-import { X } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
 import DialogCloseButton from "./DialogCloseButton";
+import DialogCloseX from "./DialogCloseX";
 import StepControl from "./StepControl";
 import StudentPreviewList from "./StudentPreviewList";
-import DialogCloseX from "./teachers/TeacherDialogCloseX";
 
 const StudentsPreview = ({}) => {
   const { setStep, students, clearStudents, selector } = useAdminCreateUserStore();
@@ -27,11 +25,11 @@ const StudentsPreview = ({}) => {
         },
       });
 
-      if (result.data.createStudents?.status === "error") {
-        toast.error(result.data.createStudents.message);
+      if (result.data.admin_createStudents?.status === "error") {
+        toast.error(result.data.admin_createStudents.message);
       }
-      if (result.data?.createStudents?.status === "success") {
-        toast.success(result.data.createStudents.message);
+      if (result.data?.admin_createStudents?.status === "success") {
+        toast.success(result.data.admin_createStudents.message);
         setStep(4);
       }
     } catch (error) {

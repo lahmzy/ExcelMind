@@ -46,7 +46,7 @@ function StepTracker({ steps }: { steps: any[] }) {
             <Button
               className="flex w-full items-center h-auto min-h-[32px] p-0 justify-start bg-transparent rounded-none hover:bg-transparent"
               onClick={item.onClick}
-              // disabled={item.id !== Number(step)}
+              disabled={item.id !== Number(step)}
             >
               {completedSteps.includes(item.id) ? <TickCircle color="#4BB543" size={20} /> : <Circle size={20} color="#CDDBEA" />}
               <span className={cn("ml-2 text-black", completedSteps.includes(item.id) && "text-gray-400")}>{item.text}</span>

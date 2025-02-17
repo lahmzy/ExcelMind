@@ -4,11 +4,11 @@ import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import Image from "next/image";
 import React from "react";
-import DialogCloseX from "./teachers/TeacherDialogCloseX";
+import DialogCloseX from "./DialogCloseX";
 
 const StepFour = () => {
-  const { setStep, students, clearStudents } = useAdminCreateUserStore();
-  const { isTeacherComplete, setIsStudentComplete, updateCompletedSteps } = useSchoolSetupStore();
+  const { students, clearStudents, setShowStudentModal } = useAdminCreateUserStore();
+  const { isTeacherComplete, setIsStudentComplete, updateCompletedSteps, goToStep } = useSchoolSetupStore();
 
   const { user } = useCurrentUser();
 
@@ -17,10 +17,12 @@ const StepFour = () => {
     clearStudents();
     setIsStudentComplete(true);
     if (isTeacherComplete) {
-      updateCompletedSteps(1);
+      updateCompletedSteps(6);
     }
-    setStep(1);
+    goToStep(7);
+    setShowStudentModal(false);
   }
+
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none sm:w-full max-w-[700px]"}>
       <div className="flex justify-end ">

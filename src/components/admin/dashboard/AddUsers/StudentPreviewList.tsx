@@ -28,7 +28,7 @@ const columns: TableColumn<CreateStudent>[] = [
 
 function ClassLevelIDToName({ id }: { id: string }) {
   const { classLevels } = useClassLevels();
-  console.log({ id })
+
   const selectedClass = classLevels?.find(item => item.id === id)
   return <span>{selectedClass?.className ?? ""}</span>;
 }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -10,18 +10,18 @@ import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import DialogCloseButton from "./DialogCloseButton";
+import DialogCloseX from "./DialogCloseX";
 import ManualForm from "./ManualForm";
 import StepControl from "./StepControl";
-import DialogCloseX from "./teachers/TeacherDialogCloseX";
 
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      fullName: z.string(),
+      fullName: z.string().min(2, { message: "'Full Name' is required" }),
       email: z.string().email(),
-      parentContact: z.string(),
-      classLevelId: z.string(),
-      admissionNumber: z.string(),
+      parentContact: z.string().min(6, { message: "'Parent Contact' is required" }),
+      classLevelId: z.string().min(2, { message: "'Student Class' is required" }),
+      admissionNumber: z.string().min(1, { message: "'Admission Number' is required" }),
     }),
   ),
 });

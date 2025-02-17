@@ -1,23 +1,18 @@
 "use client";
 
 import CountrySelector from "@/components/form/CountrySelector";
-import DatePicker from "@/components/form/DatePicker";
+import DateRangePicker from "@/components/form/DateRangePicker";
 import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
 import { Form } from "@/components/ui/form";
-import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
-import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useUserInfo from "@/hooks/useUserInfo";
-import useSchoolSetupStore from "@/store/school-setup-store";
-import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 const countries = Country.getAllCountries();
@@ -33,13 +28,17 @@ const FormSchema = z.object({
   country: z.string().min(2, "'Country' is required"),
   state: z.string().min(2, "'State' is required"),
   sessionYear: z.string().min(2, "'Session Year' is required"),
-  sessionStartDate: z.date({ required_error: "'Start Date' is required" }),
-  sessionEndDate: z.date({ required_error: "'End Date' is required" }),
+  sessionDuration: z.object({
+    from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+    to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+  }),
   numberOfTerms: z.string().min(1, "'Number of Terms' is required"),
   terms: z.array(
     z.object({
-      startDate: z.date({ required_error: "Term start date is required" }),
-      endDate: z.date({ required_error: "Term end date is required" }),
+      duration: z.object({
+        from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+        to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      }),
     }),
   ),
 });
@@ -54,7 +53,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
   const user = useUserInfo();
-  
+
   const form = useForm<FormType>({
     defaultValues: {
       schoolName: "",
@@ -94,8 +93,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     const terms = Array(numTerms)
       .fill(null)
       .map(() => ({
-        startDate: new Date(),
-        endDate: new Date(),
+        duration: { from: "", to: "" },
       }));
 
     form.setValue("terms", terms);
@@ -150,7 +148,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
             <div className="space-y-6">
               <h2 className="text-base font-medium text-gray-900">Academic session</h2>
 
-              <div className="grid grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-gray-500">Session year</h3>
                   <div className="">
@@ -170,18 +168,13 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-gray-500">Start date</h3>
-                  <DatePicker name="sessionStartDate" control={form.control} />
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-gray-500">End date</h3>
-                  <DatePicker name="sessionEndDate" control={form.control} />
+                  <h3 className="text-sm font-medium text-gray-500">Session Duration</h3>
+                  <DateRangePicker control={form.control} name="sessionDuration" />
                 </div>
               </div>
 
-              <div className="flex gap-6 space-y-6">
-                <div className="col-span-2 space-y-2">
+              <div className="grid grid-cols-2 gap-6 space-y-6">
+                <div className="space-y-2">
                   <h3 className="text-sm font-medium text-gray-500">No of terms</h3>
                   <SelectField<FormType>
                     name="numberOfTerms"
@@ -194,21 +187,14 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 </div>
 
                 {/* Dynamic Term Fields */}
-                <div className="flex-1 w-full bg-grey-100 rounded-[10px] space-y-4 p-4">
+                <div className=" w-full bg-grey-100 rounded-[10px] space-y-4 p-4">
                   {Array.from({ length: numberOfTerms }).map((_, index) => (
-                    <div key={index} className=" rounded-lg space-y-6">
-                      <h3 className="text-sm font-medium text-gray-900">Term {index + 1}</h3>
+                    <div key={index} className=" rounded-lg space-y-4">
+                      <h3 className="text-sm font-bold text-gray-900">Term {index + 1}</h3>
 
-                      <div className="grid grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium text-gray-500">Start date</h4>
-                          <DatePicker name={`terms.${index}.startDate`} control={form.control} />
-                        </div>
-
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium text-gray-500">End date</h4>
-                          <DatePicker name={`terms.${index}.endDate`} control={form.control} />
-                        </div>
+                      <div className="space-y-2">
+                        <p className="text-grey-500 font-medium text-base tracking-[0%]">Term Duration</p>
+                        <DateRangePicker name={`terms.${index}.duration`} control={form.control} placeholder="start" />
                       </div>
                     </div>
                   ))}

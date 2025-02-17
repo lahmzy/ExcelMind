@@ -48,7 +48,6 @@ const SetNewPassword:FC<SetNewPasswordProps> = ({onContinue}) => {
       const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])/;
       const isValid = regex.test(passwordField);
       setIsPasswordValid(isValid);
-      console.log("Password valid:", isValid);
     }
   }, [passwordField]);
 

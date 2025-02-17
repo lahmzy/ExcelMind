@@ -18,7 +18,6 @@ import useTimetableStore from '@/store/attendance-store';
 const Attendance = () => {
 
     const {setTerm,term} = useTimetableStore()
-    console.log(term)
 
     const tabs = [
         { id: "time-table", label: "Time Table", component: <TimeTable />},

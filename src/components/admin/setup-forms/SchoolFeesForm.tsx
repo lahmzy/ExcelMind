@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
-import { Control, FormProvider, useFieldArray, UseFieldArrayAppend, useForm, useFormContext } from "react-hook-form";
+import { Control, FieldValues, FormProvider, useFieldArray, UseFieldArrayAppend, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
 
@@ -36,6 +36,20 @@ const category = [
     value: "OPTIONAL",
   },
 ];
+const installmentFrequency = [
+  {
+    label: "Weekly",
+    value: "WEEKLY",
+  },
+  {
+    label: "Bi-weekly",
+    value: "BI_WEEKLY",
+  },
+  {
+    label: "Monthly",
+    value: "MONTHLY",
+  },
+];
 
 const FormSchema = z.object({
   fields: z.array(
@@ -55,6 +69,12 @@ const FormSchema = z.object({
           classLevelIds: z.array(z.string()),
           allowInstallmentPayment: z.boolean().default(false),
           disableFeesAfterPaymentPeriod: z.boolean().default(false),
+          installmentFrequency: z.string().optional(),
+          basePayment: z
+            .number()
+            .or(z.string().transform((val) => parseFloat(val)))
+            .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
+            .optional(),
         }),
       ),
     }),
@@ -117,9 +137,6 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
     control: form.control,
     name: "fields",
   });
-
-  console.log(form.getValues());
-  console.log(form.formState.errors);
 
   return (
     <div className="lg:col-span-2 bg-[#DBE5F0] rounded-[20px] shadow-sm p-2 lg:p-6 space-y-6">
@@ -328,7 +345,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                 </button>
               </div>
               <div className="bg-white rounded-lg p-6 ">
-                <div className="space-y-2">
+                <div className="space-y-2 mb-4">
                   <FormField
                     control={control}
                     name={`fields.${index}.fees.${fieldIndex}.disableFeesAfterPaymentPeriod`}
@@ -356,6 +373,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     )}
                   />
                 </div>
+                <InstallmentForm control={control} fieldIndex={fieldIndex} index={index} />
               </div>
             </div>
           ))}
@@ -364,3 +382,39 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
     </div>
   );
 };
+
+interface Props {
+  fieldIndex: number;
+  control: Control<FieldValues>;
+  index: number;
+}
+
+function InstallmentForm({ control, index, fieldIndex }: Props) {
+  const { watch } = useFormContext();
+
+  const allowsInstallment = watch(`fields.${index}.fees.${fieldIndex}.allowInstallmentPayment`);
+
+  if (!allowsInstallment) {
+    return null;
+  }
+
+  return (
+    <div className="bg-grey-100 py-3 px-6 grid grid-cols-2 gap-4 rounded-[10px]">
+      <SelectField
+        name={`fields.${index}.fees.${fieldIndex}.installmentFrequency`}
+        control={control}
+        label="Installment Frequency"
+        placeholder="e.g. Weekly"
+        className="bg-white"
+        options={installmentFrequency}
+      />
+      <InputField
+        name={`fields.${index}.fees.${fieldIndex}.basePayment`}
+        control={control}
+        label="Base Payment (₦)"
+        placeholder="10000"
+        className="bg-white"
+      />
+    </div>
+  );
+}
