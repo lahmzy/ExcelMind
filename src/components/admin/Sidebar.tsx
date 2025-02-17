@@ -40,9 +40,9 @@ const Sidebar = () => {
   };
 
   return (
-    <section className="w-64 min-h-screen bg-white border-r border-gray-200 p-4 space-y-10">
+    <section className="w-64 min-h-screen bg-white border-r border-gray-200 p-4 space-y-10 overflow-x-hidden overflow-y-scroll default-scroll">
       {/* logo */}
-      <div className="space-y-3 text-em-black ">
+      <div className="space-y-3 text-em-black">
         <Image src={user?.avatarUrl ?? "/icons/dummy_logo.svg"} width={50} height={50} alt="logo" />
 
         <article>

@@ -46,7 +46,7 @@ const Attendance = () => {
        </Select>
     
     </header>
-    <main className='mt-[31px]'>
+    <main className='mt-[31px] pb-12'>
     <Tabs className="w-full" defaultValue='time-table'>
           <TabsList className="border-b w-full flex justify-start gap-5 bg-[#F2F5F8] rounded-none h-auto px-10">
             {tabs.map((tab) => (

@@ -4,6 +4,8 @@ import React from "react";
 import { studentsAttendanceData } from "./attendanceData";
 import { ArrowRight2 } from "iconsax-react";
 import { Button } from "@/components/ui/button";
+import SheetModal from "@/components/modal/SheetModal";
+import DetailSheet from "./DetailSheet";
 
 const headers = ["Teaher", "Log", "Classes Attended"];
 
@@ -46,7 +48,11 @@ const TeachersAttendanceTable = () => {
                 <TableCell className="text-sm font-medium text-em-black py-4 text-center ">{student.classes}/<span className="text-sm font-medium text-grey-400">{student.attended}</span></TableCell>
                 <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">0</TableCell>
                 <TableCell className="text-primary-blue-200 font-bold">
-                    <Button className="font-bold" variant="ghost"><span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" /></Button>
+                  <SheetModal side="right" content={<DetailSheet attendee="Teachers" />}>
+                    <Button className="font-bold" variant="ghost">
+                      <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+                    </Button>
+                  </SheetModal>
                 </TableCell>
               </TableRow>
             ))}
