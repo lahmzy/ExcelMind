@@ -35,7 +35,7 @@ export default function OnboardingCards() {
           <p className="text-center text-sm text-[#302F37] mb-4">{steps[1].description}</p>
           <StudentUploadModal>
             <button
-              // disabled={isStudentComplete || completedSteps?.length !== 5}
+              disabled={isStudentComplete || completedSteps?.length !== 5}
               className="rounded-md flex-center h-11 w-44 bg-[#094989] text-sm font-medium text-white hover:bg-blue-700 disabled:bg-[#EDECFE] disabled:border-[0.5px] disabled:border-primary-blue-300 disabled:text-primary-blue-300 disabled:opacity-20"
             >
               <UsersIcon className="h-5 w-5 mr-2" />
@@ -59,7 +59,7 @@ export default function OnboardingCards() {
           <p className="text-center text-sm text-[#302F37] mb-4">{steps[2].description}</p>
           <TeacherUploadModal>
             <button
-              // disabled={isTeacherComplete || completedSteps?.length !== 5 || !isStudentComplete}
+              disabled={isTeacherComplete || completedSteps?.length !== 5 || !isStudentComplete}
               className="rounded-md flex-center h-11 w-44 bg-[#094989] text-sm font-medium text-white hover:bg-blue-700 disabled:bg-[#EDECFE] disabled:border-[0.5px] disabled:border-primary-blue-300 disabled:text-primary-blue-300/5 disabled:opacity-20"
             >
               <UsersIcon className="h-5 w-5 mr-2" />

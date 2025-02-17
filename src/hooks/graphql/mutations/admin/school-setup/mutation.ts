@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const CREATE_STUDENTS = gql`
-  mutation CreateStudents($createStudentsInput: CreateStudentsInput!) {
-    createStudents(createStudentsInput: $createStudentsInput) {
+  mutation Admin_createStudents($createStudentsInput: CreateStudentsInput!) {
+    admin_createStudents(createStudentsInput: $createStudentsInput) {
       message
       status
     }
@@ -10,8 +10,8 @@ export const CREATE_STUDENTS = gql`
 `;
 
 export const CREATE_ACADEMIC_SESSION = gql`
-  mutation CreateAcademicSession($createAcademicSessionInput: CreateAcademicSessionInput!) {
-    createAcademicSession(createAcademicSessionInput: $createAcademicSessionInput) {
+  mutation Admin_createAcademicSession($createAcademicSessionInput: CreateAcademicSessionInput!) {
+    admin_createAcademicSession(createAcademicSessionInput: $createAcademicSessionInput) {
       message
       status
     }
@@ -19,8 +19,8 @@ export const CREATE_ACADEMIC_SESSION = gql`
 `;
 
 export const CREATE_ASSESSMENT_SETUP = gql`
-  mutation CreateAssessmentSetup($createAssessmentSetupInput: CreateAssessmentSetupInput!) {
-    createAssessmentSetup(createAssessmentSetupInput: $createAssessmentSetupInput) {
+  mutation Admin_createAssessmentSetup($createAssessmentSetupInput: CreateAssessmentSetupInput!) {
+    admin_createAssessmentSetup(createAssessmentSetupInput: $createAssessmentSetupInput) {
       message
       status
     }
@@ -28,8 +28,8 @@ export const CREATE_ASSESSMENT_SETUP = gql`
 `;
 
 export const CREATE_CLASS_STRUCTURE = gql`
-  mutation CreateClassStructure($createClassStructureInput: [CreateClassStructureInput!]!) {
-    createClassStructure(createClassStructureInput: $createClassStructureInput) {
+  mutation Admin_createClassStructure($createClassStructureInput: [CreateClassStructureInput!]!) {
+    admin_createClassStructure(createClassStructureInput: $createClassStructureInput) {
       message
       status
     }
@@ -37,8 +37,8 @@ export const CREATE_CLASS_STRUCTURE = gql`
 `;
 
 export const CREATE_SCHOOL_FEES_SETUP = gql`
-  mutation CreateSchoolFeesSetup($createSchoolFeesSetupInput: CreateSchoolFeesSetupInput!) {
-    createSchoolFeesSetup(createSchoolFeesSetupInput: $createSchoolFeesSetupInput) {
+  mutation Admin_createAssessmentSetup($createSchoolFeesSetupInput: CreateSchoolFeesSetupInput!) {
+    admin_createSchoolFeesSetup(createSchoolFeesSetupInput: $createSchoolFeesSetupInput) {
       message
       status
     }

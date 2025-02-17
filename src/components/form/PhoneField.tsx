@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import "intl-tel-input/styles";
 import dynamic from "next/dynamic";
 import { Control, FieldValues, Path } from "react-hook-form";
-import { FormControl, FormField, FormItem, FormLabel } from "../ui/form";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 
 const IntlTelInput = dynamic(() => import("intl-tel-input/reactWithUtils"), {
   loading: () => <p>...</p>,
@@ -43,6 +43,7 @@ const PhoneField = <T extends FieldValues>({ name, label, placeholder, control, 
               />
             </div>
           </FormControl>
+          <FormMessage />
         </FormItem>
       )}
     />

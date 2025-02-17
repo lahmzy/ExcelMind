@@ -14,8 +14,8 @@ const ClassStructure = () => {
 
   const [createClassStructure, { loading }] = useMutation(CREATE_CLASS_STRUCTURE, {
     onCompleted: (data) => {
-      if (data?.createClassStructure.status === "success") {
-        toast.success(data.createClassStructure.message || "Class structure created successfully");
+      if (data?.admin_createClassStructure.status === "success") {
+        toast.success(data.admin_createClassStructure.message || "Class structure created successfully");
         goToStep(4);
         updateCompletedSteps(3);
       }
@@ -30,8 +30,8 @@ const ClassStructure = () => {
           createClassStructureInput: formData.classStructure,
         },
       });
-      if (result.data.createClassStructure?.status === "error") {
-        toast.error(result.data.createClassStructure.message);
+      if (result.data.admin_createClassStructure?.status === "error") {
+        toast.error(result.data.admin_createClassStructure.message);
       }
     } catch (error) {
       console.log(error);

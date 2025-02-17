@@ -165,7 +165,6 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
     resolver: zodResolver(FormSchema),
   });
 
-  console.log(form.getValues());
   const { append, fields, remove } = useFieldArray({
     name: "classStructure",
     control: form.control,

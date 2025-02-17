@@ -7,8 +7,6 @@ import React from "react";
 const ClassStructure = () => {
   const { classLevels, isLoading, error } = useClassLevels();
 
-  console.log({ classLevels });
-
   if (isLoading) return <div>Loading...</div>;
 
   return (

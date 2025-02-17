@@ -5,26 +5,29 @@ import { CREATE_SCHOOL_FEES_SETUP } from "@/hooks/graphql/mutations/admin/school
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import { useMutation } from "@apollo/client";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
 const SchoolFees = () => {
+  const router = useRouter();
   const { steps } = useOnboardingSteps();
-  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
+  const { updateCompletedSteps, goToStep } = useSchoolSetupStore();
 
   const [createSchoolFeesSetup, { loading }] = useMutation(CREATE_SCHOOL_FEES_SETUP, {
     onCompleted: (data) => {
-      if (data?.createSchoolFeesSetup.status === "success") {
-        toast.success(data.createSchoolFeesSetup.message || "School fees setup created successfully");
-        goToStep(1);
+      if (data?.admin_createSchoolFeesSetup.status === "success") {
+        toast.success(data.admin_createSchoolFeesSetup.message || "School fees setup created successfully");
         updateCompletedSteps(5);
+        
+        router.push("/admin/dashboard");
       }
     },
   });
 
   async function onSubmit(val: FormType) {
-    console.log("Form Values:", val);
     const payload = val.fields.flatMap((item) => item.fees);
     try {
       const result = await createSchoolFeesSetup({
@@ -35,8 +38,8 @@ const SchoolFees = () => {
         },
       });
 
-      if (result.data.createSchoolFeesSetup?.status === "error") {
-        toast.error(result.data.createSchoolFeesSetup.message);
+      if (result.data.admin_createSchoolFeesSetup?.status === "error") {
+        toast.error(result.data.admin_createSchoolFeesSetup.message);
       }
     } catch (error) {
       console.log(error);

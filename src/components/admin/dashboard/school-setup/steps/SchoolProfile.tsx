@@ -24,13 +24,17 @@ const FormSchema = z.object({
   country: z.string().min(2, "'Country' is required"),
   state: z.string().min(2, "'State' is required"),
   sessionYear: z.string().min(2, "'Session Year' is required"),
-  sessionStartDate: z.date({ required_error: "'Start Date' is required" }),
-  sessionEndDate: z.date({ required_error: "'End Date' is required" }),
+  sessionDuration: z.object({
+    from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+    to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+  }),
   numberOfTerms: z.string().min(1, "'Number of Terms' is required"),
   terms: z.array(
     z.object({
-      startDate: z.date({ required_error: "Term start date is required" }),
-      endDate: z.date({ required_error: "Term end date is required" }),
+      duration: z.object({
+        from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+        to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      }),
     }),
   ),
 });
@@ -44,15 +48,15 @@ const SchoolProfile = () => {
 
   async function onSubmit(val: FormType) {
     const sessionPayload = {
-      endDate: new Date(val.sessionEndDate).toISOString(),
+      endDate: val.sessionDuration.to,
+      startDate: val.sessionDuration.from,
       sessionYear: val.sessionYear,
-      startDate: new Date(val.sessionStartDate).toISOString(),
       terms: val.terms.map((item, i) => {
         return {
-          endDate: new Date(item.endDate).toISOString(),
-          startDate: new Date(item.startDate).toISOString(),
+          endDate: item.duration.to,
+          startDate: item.duration.from,
           name: `Term ${i + 1}`,
-          termPlacementPosition: i,
+          termPlacementPosition: i + 1,
         };
       }),
     };
@@ -64,11 +68,11 @@ const SchoolProfile = () => {
       },
     });
 
-    if (result.data.createAcademicSession?.status === "error") {
-      toast.error(result.data.createAcademicSession.message);
+    if (result.data.admin_createAcademicSession?.status === "error") {
+      toast.error(result.data.admin_createAcademicSession.message);
     }
-    if (result.data?.createAcademicSession.status === "success") {
-      toast.success(result.data.createAcademicSession.message);
+    if (result.data?.admin_createAcademicSession.status === "success") {
+      toast.success(result.data.admin_createAcademicSession.message);
       updateCompletedSteps(2);
       goToStep(3);
     }

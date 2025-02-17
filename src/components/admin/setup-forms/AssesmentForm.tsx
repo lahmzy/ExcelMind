@@ -95,7 +95,6 @@ interface AssessmentFormProps {
 const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
   const { classLevels, isLoading } = useClassLevels();
 
-  console.log({ classLevels });
   const form = useForm<FormType>({
     defaultValues: {
       assessmentStructures: [{ assessmentType: "", classLevelIds: [] }],
@@ -141,7 +140,6 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     );
   }, [classLevels]);
 
-  console.log(form.getValues());
   return (
     <Form {...form}>
       <form id="assessmentStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-8">
