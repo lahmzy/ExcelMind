@@ -9,7 +9,7 @@ const Messages = () => {
   const [activeFilter, setActiveFilter] = useState<"all" | "unread">("all");
 
   return (
-    <div className="border-grey-200 p-6 w-[420px] rounded-[10px] border ">
+    <div className="border-grey-200 p-6 w-[420px] rounded-[10px] border self-start">
       <header className="flex flex-col gap-4">
         <div className="justify-between items-center flex">
           <h2 className="text-em-black font-bold text-lg">Messages</h2>
@@ -37,7 +37,7 @@ const Messages = () => {
             Unread
           </Button>
         </div>
-        <main className="bg-background flex flex-col gap-2 max-h-[600px] default-scroll overflow-y-scroll">
+        <main className="bg-background flex flex-col max-h-[600px] default-scroll overflow-y-scroll">
           {messages.map((item) => (
             <MessagesCard key={item.id} {...item} />
           ))}
