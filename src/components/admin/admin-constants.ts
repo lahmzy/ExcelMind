@@ -1,4 +1,5 @@
-import { ClipboardList, GraduationCap, Grid, Mail, Users } from "lucide-react";
+import { ClipboardList, GraduationCap, Grid, Mail, Users, MessageSquareMore } from "lucide-react";
+import { Message } from "iconsax-react";
 
 export const SCHOOL_SETUP_STEPS = [
   {
@@ -98,5 +99,12 @@ export const adminMenuList: Menu[] = [
       { title: "Announcements", link: "/admin/communication/announcements" },
       { title: "Events", link: "/admin/communication/events" },
     ],
+  },
+  {
+    key: "message",
+    icon: MessageSquareMore,
+    title: "Message",
+    link: "/admin/message",
+    items: [],
   },
 ];
