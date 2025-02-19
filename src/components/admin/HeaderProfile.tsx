@@ -6,15 +6,15 @@ import { Image as ImageIcon, LogoutCurve, Setting2 } from "iconsax-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogOverlay,
-    AlertDialogTitle,
-    AlertDialogTrigger,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
@@ -55,8 +55,6 @@ const HeaderProfile = () => {
             <AlertDialogCancel className="text-custom-blue h-auto py-[15.5px] px-4 rounded-[5px]">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                localStorage.removeItem("admin-school-setup");
-                localStorage.removeItem("admin-school-setup");
                 deleteCookie(EXCELMIND_USER);
                 deleteCookie(USERTYPE_TOKEN_KEYWORD);
                 deleteCookie(ACCESS_TOKEN_KEYWORD);
