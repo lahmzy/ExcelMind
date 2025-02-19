@@ -51,7 +51,7 @@ const StudentsAttendanceTable = () => {
                   {student.classes}/<span className="text-sm font-medium text-grey-400">{student.attended}</span>
                 </TableCell>
                 <TableCell className="text-primary-blue-200 font-bold">
-                  <SheetModal side="right" content={<DetailSheet />}>
+                  <SheetModal className="lg:min-w-[649px]" side="right" content={<DetailSheet />}>
                     <Button className="font-bold" variant="ghost">
                       <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                     </Button>

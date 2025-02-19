@@ -3,6 +3,7 @@ import Image from "next/image";
 import React from "react";
 import dammyNuel from "../../../../public/images/nuel.png";
 import { AttachSquare,Send2,EmojiHappy, More  } from "iconsax-react";
+import { directMessages } from "./messagesData";
 
 const DirectMessages = () => {
   return (
@@ -20,8 +21,28 @@ const DirectMessages = () => {
         </div>
         <More className="rotate-90 transform" size={16} color="#000" />
       </header>
-      <main className="bg-grey-100 min-h-[634px] py-6 px-4 border-t border-t-grey-200"></main>
-      <footer className="p-4 flex justify-between items-center">
+      <main className="bg-grey-100 min-h-[634px] py-6 px-4 ">
+      {directMessages.map((msg, index) => {
+          const isSent = msg.sender === "me";
+          const isFirstOfGroup = index === 0 || directMessages[index - 1].sender !== msg.sender;
+
+          return (
+            <div key={msg.id} className={`flex ${isSent ? "justify-start" : "justify-end"}`}>
+              <div
+                className={`
+                  max-w-[70%] p-3 rounded-lg
+                  ${isSent ? "bg-background text-black font-medium text-xs px-3 py-2 my-1 whitespace-nowrap" : "bg-[#0E3147] text-background px-3 py-2 my-1"} 
+                  ${isFirstOfGroup ? (isSent ? "rounded-tl-none" : "rounded-tr-none") : ""}
+                `}
+              >
+                {msg.text}
+                <span className="block text-xs text-gray-500 mt-1 text-right">{msg.timestamp}</span>
+              </div>
+            </div>
+          );
+        })}
+      </main>
+      <footer className="p-4 flex justify-between items-center border-t border-t-grey-200">
         <div className="flex items-center w-full border border-gray-200 px-4 py-3 rounded-[10px] lg:max-w-[542px]">
           <input
             type="text"

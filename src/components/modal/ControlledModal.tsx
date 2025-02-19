@@ -7,8 +7,8 @@ import { useRef } from "react";
 
 interface ModalProps {
   content: React.ReactNode;
-  open: boolean;
-  handleOpen: (state: boolean) => void;
+  open?: boolean;
+  handleOpen?: (state: boolean) => void;
   className?: string;
   children?: React.ReactNode;
 }
@@ -17,9 +17,9 @@ function ControlledModal({ content, open, handleOpen, className, children }: Mod
   const ref = useRef<HTMLButtonElement>(null);
 
   const handleClick = () => {
-    if (open) {
+    
       ref.current?.click();
-    }
+  
   };
 
   return (

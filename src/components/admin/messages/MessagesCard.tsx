@@ -1,6 +1,8 @@
 import { TickCircle } from "iconsax-react";
 import Image, { StaticImageData } from "next/image";
 import React, { FC } from "react";
+import ProfileMedia from "./ProfileMedia";
+import SheetModal from "@/components/modal/SheetModal";
 
 export interface MessagesCardProps {
   id: number;
@@ -15,7 +17,7 @@ const MessagesCard: FC<MessagesCardProps> = ({ name, message, time, image, statu
   return (
     <div className="flex justify-between item-center border-b border-b-grey-100 px-2 py-4 last:border-b-0">
       <div className="flex gap-3">
-        <Image src={image} alt="avatar" className="w-9 h-9" width={36} height={36} />
+        <SheetModal side="right" className="lg:min-w-[441px]" content={<ProfileMedia />}><Image src={image} alt="avatar" className="w-9 h-9" width={36} height={36} /></SheetModal>
         <div className="flex flex-col gap-1 min-w-[201px]">
           <h2 className="text-sm font-bold text-em-black">{name}</h2>
           <p className="text-em-black font-medium text-sm">{message}</p>
