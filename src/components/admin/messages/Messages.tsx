@@ -4,6 +4,9 @@ import React, { useState } from "react";
 import MessageSearch from "./MessageSearch";
 import MessagesCard from "./MessagesCard";
 import { messages } from "./messagesData";
+import ControlledModal from "@/components/modal/ControlledModal";
+import ForwardTo from "./ForwardTo";
+
 
 const Messages = () => {
   const [activeFilter, setActiveFilter] = useState<"all" | "unread">("all");
@@ -13,10 +16,14 @@ const Messages = () => {
       <header className="flex flex-col gap-4">
         <div className="justify-between items-center flex">
           <h2 className="text-em-black font-bold text-lg">Messages</h2>
-          <Button className="h-[39px] bg-[#094989] px-4 text-background text-sm font-bold flex items-center gap-2">
+          <ControlledModal content={<ForwardTo /> }>
+          
+          <Button className="h-[39px] bg-[#094989] ml-auto justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
             <Add className="h-9 w-9" size={16} color="#ffffff" />
             <span className="inline-block">Add new</span>
           </Button>
+         
+          </ControlledModal>
         </div>
         <MessageSearch />
       </header>
