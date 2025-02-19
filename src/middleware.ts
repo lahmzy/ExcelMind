@@ -20,6 +20,11 @@ const PUBLIC_PATHS = [
   "/teacher/sign-in",
   "/teacher/forgot-password",
   "/teacher/reset-password",
+  "/student/create-password",
+  "/student/sign-in",
+  "/student/reset-password",
+  "/student/verify-otp",
+  "/student/forgot-password",
   "/",
 ];
 
@@ -32,7 +37,7 @@ const USER_TYPE_ROUTES: Record<string, string[]> = {
 const LOGIN_ROUTES: Record<string, string> = {
   "/admin": "/admin/login",
   "/teacher": "/teacher/sign-in",
-  "/student": "/student/login",
+  "/student": "/student/sign-in",
 };
 
 const DASHBOARD_ROUTES: Record<string, string> = {
