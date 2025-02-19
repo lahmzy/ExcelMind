@@ -46,16 +46,16 @@ const ForwardTo = () => {
         {studentsList.map(({ avatar, label, id }) => {
           const isSelected = selectedStudents.some((student) => student.id === id);
           return (
-            <div key={id} className={`flex items-center border-b border-b-grey-200 gap-6 px-6 py-2 last:border-b-0`}>
+            <div key={id} className={`flex items-center border-b border-b-grey-200 gap-6 px-6 py-2 last:border-b-0 ${isSelected ? "bg-grey-200 rounded-sm" : ""}`}>
               <Checkbox
                 id={id}
-                className="w-6 h-6 rounded-[5px] border border-accent-orange-200"
+                className="w-6 h-6 rounded-[5px] border border-accent-orange-200 checked:text-green-400"
                 checked={isSelected}
                 onCheckedChange={() => toggleSelection(id, label, avatar)}
               />
               <div className="flex gap-2 items-center">
                 <Image alt="avatar image" src={avatar} width={44} height={44} className="w-11 h-11" />
-                <p className="font-bold text-sm text-em-black">{label}</p>
+                <label className="font-bold text-sm text-em-black">{label}</label>
               </div>
             </div>
           );
