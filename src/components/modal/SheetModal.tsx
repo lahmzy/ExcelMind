@@ -25,7 +25,7 @@ const SheetModal:React.FC<ISheetOverlay> = ({children,content,side}) => {
           {children}
      </SheetTrigger>
      <SheetTitle></SheetTitle>
-     <SheetContent side={side} className='lg:min-w-[649px] overflow-y-scroll default-scroll'>
+     <SheetContent side={side} className='lg:max-w-[649px] overflow-y-scroll default-scroll'>
         {content}
      </SheetContent>
      <SheetClose asChild />

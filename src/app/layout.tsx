@@ -4,7 +4,7 @@ import TenantThemeProvider from "@/provider/TenantThemeProvider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
-import "../theme/globals.css";
+import "./globals.css";
 
 const Satoshi = localFont({
   src: [
