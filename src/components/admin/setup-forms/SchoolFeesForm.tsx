@@ -69,12 +69,12 @@ const FormSchema = z.object({
           classLevelIds: z.array(z.string()),
           allowInstallmentPayment: z.boolean().default(false),
           disableFeesAfterPaymentPeriod: z.boolean().default(false),
-          installmentFrequency: z.string().optional(),
-          basePayment: z
-            .number()
-            .or(z.string().transform((val) => parseFloat(val)))
-            .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
-            .optional(),
+          // installmentFrequency: z.string().optional(),
+          // basePayment: z
+          //   .number()
+          //   .or(z.string().transform((val) => parseFloat(val)))
+          //   .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
+          //   .optional(),
         }),
       ),
     }),
