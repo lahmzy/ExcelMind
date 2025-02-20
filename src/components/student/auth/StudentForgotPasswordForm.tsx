@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import useLocalStorage from "@/hooks/useLocalStorage";
 
 const FormSchema = z
   .object({
@@ -19,6 +20,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const StudentForgotPasswordForm = () => {
 
+    const {setItem} = useLocalStorage()
     const form = useForm<FormType>({
         resolver: zodResolver(FormSchema),
         defaultValues: {
@@ -29,6 +31,7 @@ const StudentForgotPasswordForm = () => {
 
       const onSubmit = async (val: FormType) => {
         console.log(val);
+        setItem("email",val.email)
         router.push("/student/verify-otp")
       };
 

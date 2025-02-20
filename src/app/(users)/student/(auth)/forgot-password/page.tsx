@@ -5,7 +5,7 @@ import React from "react";
 
 const ForgotPasswordPage = () => {
   return (
-    <div className="bg-background lg:py-8 lg:pr-12 pt-8 pb-16 px-8 rounded-[20px] lg:max-h-[600px] lg:max-w-[539px] w-full border border-grey-200 shadow-sm">
+    <div className="bg-background lg:py-8 lg:pr-12 pt-8 pb-16 px-8 rounded-[20px] lg:max-h-[600px] lg:max-w-[539px] w-full border border-grey-200 custom-shadow">
       <header className="flex flex-col items-center">
         <Button className="text-grey-50 hidden lg:inline-flex font-semibold text-xs text-background px-[14px] bg-[#EB6449] rounded-[2px] h-7 mb-4">For Student</Button>
         <StudentAuthLogo />

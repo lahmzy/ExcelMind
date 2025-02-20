@@ -4,8 +4,8 @@ import studentDesktop from "../../../../../public/images/studentDesktop.png";
 
 const layout = ({ children }: PropsWithChildren) => {
   return (
-    <div className="bg-background px-2 pt-2 pb-4 flex flex-col justify-center lg:flex-row">
-      <div className="bg-[url('/images/studentMobile.png')] object-cover flex justify-center items-center relative bg-no-repeat h-[804px] min-w-[366px] lg:hidden rounded-[12px]">
+    <div className="bg-background px-2 pt-2 pb-4 flex flex-col justify-center lg:flex-row w-full">
+      <div className="bg-[url('/images/studentMobile.png')] object-cover bg-current flex flex-col justify-center items-center relative bg-no-repeat h-[804px] min-w-[366px] lg:hidden rounded-[12px]">
         <div className="max-w-[96%]">{children}</div>
       </div>
       {/* Desktop */}

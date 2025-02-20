@@ -25,6 +25,7 @@ const PUBLIC_PATHS = [
   "/student/reset-password",
   "/student/verify-otp",
   "/student/forgot-password",
+  "/student/reset-success",
   "/",
 ];
 
