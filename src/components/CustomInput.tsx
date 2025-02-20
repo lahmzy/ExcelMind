@@ -1,9 +1,13 @@
+import { cn } from "@/lib/utils";
+import { Lock } from "iconsax-react";
 import { Eye, EyeOff } from "lucide-react";
 import React from "react";
 
-import { cn } from "@/lib/utils";
+interface CustomInputProps extends React.ComponentProps<"input"> {
+  showLock?: boolean;
+}
 
-const CustomInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(({ className, type, ...props }, ref) => {
+const CustomInput = React.forwardRef<HTMLInputElement, CustomInputProps>(({ className, type, showLock, ...props }, ref) => {
   const [showPassword, setShowPassword] = React.useState(false);
 
   return (
@@ -25,6 +29,12 @@ const CustomInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"inp
           onClick={() => setShowPassword((prev) => !prev)}
         >
           {showPassword ? <EyeOff className="size-[14px] lg:size-4" /> : <Eye className="size-[14px] lg:size-4" />}
+        </button>
+      )}
+
+      {showLock && (
+        <button type="button" className="absolute inset-y-0 left-0 flex items-center px-4 text-black ">
+          <Lock size="16" color="#8999a9" />
         </button>
       )}
     </div>

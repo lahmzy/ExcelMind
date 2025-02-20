@@ -17,8 +17,8 @@ const FormSchema = z.object({
     message: "Your one-time password must be 6 characters.",
   }),
 });
-type FormType = z.infer<typeof FormSchema>;
 
+type FormType = z.infer<typeof FormSchema>
 interface VerifyEmailProps {
   onContinue: () => void;
   onPrev: () => void;
