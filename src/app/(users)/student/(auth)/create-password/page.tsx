@@ -6,7 +6,7 @@ import CreatePasswordForm from "@/components/student/auth/CreatePasswordForm";
 
 const CreatePasswordPage = () => {
   return (
-    <div className="bg-background lg:py-8 lg:pr-12 pt-8 pb-16 px-8 rounded-[20px] lg:max-h-[600px] lg:max-w-[539px] w-full border border-grey-200 shadow-sm">
+    <div className="bg-background lg:py-8 lg:pr-12 pt-8 pb-16 px-8 rounded-[20px] lg:max-h-[600px] lg:max-w-[539px] w-full border border-grey-200 custom-shadow">
       <header className="flex flex-col items-center">
         <StudentAuthLogo />
         <div className="flex flex-col gap-2 item-center text-center mt-6">
