@@ -27,7 +27,7 @@ export const ALT_LAYOUT_CONFIG: Record<string, BreadcrumbItem[]> = {
   ],
   "manage-assessment": [
     { label: "Assessment & Grading", path: "/admin/academic/settings?tab=assessments" },
-    { label: "Manage ASSeSSment Setup", path: "/admin/settings/manage-assessment", isActive: true },
+    { label: "Manage Assessment Setup", path: "/admin/settings/manage-assessment", isActive: true },
   ],
   "manage-classes": [
     { label: "Class Structure", path: "/admin/academic/settings?tab=class-structure" },
@@ -37,6 +37,7 @@ export const ALT_LAYOUT_CONFIG: Record<string, BreadcrumbItem[]> = {
     { label: "School Profile", path: "/admin/academic/settings?tab=school-profile" },
     { label: "Manage Profile", path: "/admin/settings/manage-profile", isActive: true },
   ],
+
 };
 
 export const CLASS_STRUCTURE = [

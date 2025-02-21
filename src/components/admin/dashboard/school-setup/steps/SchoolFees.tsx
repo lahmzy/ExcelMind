@@ -21,7 +21,7 @@ const SchoolFees = () => {
       if (data?.admin_createSchoolFeesSetup.status === "success") {
         toast.success(data.admin_createSchoolFeesSetup.message || "School fees setup created successfully");
         updateCompletedSteps(5);
-        
+        goToStep(6);
         router.push("/admin/dashboard");
       }
     },

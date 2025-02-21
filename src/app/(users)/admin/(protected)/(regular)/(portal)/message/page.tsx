@@ -3,7 +3,7 @@
 import DirectMessages from "@/components/admin/messages/DirectMessages";
 import MessagingIntro from "@/components/admin/messages/MessagingIntro";
 import React, { useState } from "react";
-import Messages from "../../../../../../components/admin/messages/Messages";
+import Messages from "../../../../../../../components/admin/messages/Messages";
 
 const MessagesPage = () => {
   const [StartMessaging, setStartMessing] = useState(false);

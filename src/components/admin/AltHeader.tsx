@@ -1,6 +1,5 @@
 import BuildingIcon from "@/components/icons/BuildingIcon";
 import { Bell, ChevronRight, Menu, Search } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { AlertDialog } from "../ui/alert-dialog";
