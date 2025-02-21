@@ -21,7 +21,7 @@ const MainDashboard = () => {
             2025/2026 <span className="block size-[3px] rounded-full bg-accent-orange-200"></span>Term 1
           </Badge>
         </div>
-        <Button className="bg-custom-blue h-auto shadow-sm py-[15px] pxx-4 rounded-[5px] shadow-[#DBE5F0]">
+        <Button className="bg-custom-blue h-auto shadow-sm py-[15px] px-4 rounded-[5px] shadow-[#DBE5F0]">
           <People color="#FFF" size={20} />
           Add a new user
         </Button>

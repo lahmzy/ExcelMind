@@ -73,7 +73,7 @@ export const SIDEBAR_LIST: Items[] = [
     isActive: false,
     isCollapsible: true,
     items: [
-      { title: "OVerview", url: "/teacher/teachings/overview" },
+      { title: "Overview", url: "/teacher/teachings/overview" },
       { title: "Grade 2B", url: "/teacher/teachings/1" },
       { title: "Grade 3B", url: "/teacher/teachings/1" },
       { title: "Grade 5B", url: "/teacher/teachings/1" },
