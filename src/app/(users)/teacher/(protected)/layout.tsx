@@ -1,3 +1,4 @@
+import DashboardNotifications from "@/components/teacher/DashboardNotifications";
 import Header from "@/components/teacher/portal/Header";
 import TeacherSidebar from "@/components/teacher/sidebar/Sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -13,10 +14,10 @@ const Layout = ({ children }: PropsWithChildren) => {
   return (
     <SidebarProvider>
       <TeacherSidebar />
-
       <SidebarInset>
         <Header />
         <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">
+          <DashboardNotifications />
           <Suspense>{children}</Suspense>
         </main>
       </SidebarInset>

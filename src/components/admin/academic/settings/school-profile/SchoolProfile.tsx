@@ -1,6 +1,8 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { Edit2 } from "iconsax-react";
 import Link from "next/link";
@@ -8,6 +10,7 @@ import SchoolProfileHeader from "./SchoolProfileHeader";
 
 const SchoolProfile = () => {
   const { user, isLoading } = useCurrentUser();
+  const { academicYear, isLoading: isAcademicYearLoading } = useAcademicSession("");
 
   if (isLoading) return <p>Loading...</p>;
 

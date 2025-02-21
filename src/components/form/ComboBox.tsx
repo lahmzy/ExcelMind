@@ -45,7 +45,7 @@ const ComboBox = <T extends FieldValues>({ control, name, data, className, label
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent className="p-0">
+            <PopoverContent className="p-0 w-full">
               <Command>
                 <CommandInput placeholder={placeholder} />
                 <CommandList>

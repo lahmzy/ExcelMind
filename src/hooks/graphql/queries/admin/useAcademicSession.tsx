@@ -14,12 +14,12 @@ interface AcademicSessionResponse {
 }
 
 interface GetAcademicSessionResponse {
-  getAcademicSessions: AcademicSessionResponse;
+  getAcademicSession: AcademicSessionResponse;
 }
 
 export const GET_ACADEMIC_SESSION = gql`
-  query GetAcademicSessions($sessionYear: String!) {
-    getAcademicSessions(sessionYear: $sessionYear) {
+  query GetAcademicSession($sessionYear: String!) {
+    getAcademicSession(sessionYear: $sessionYear) {
       data {
         endDate
         id
@@ -32,14 +32,15 @@ export const GET_ACADEMIC_SESSION = gql`
   }
 `;
 
-export function useAcademicSession(sessionYear: string) {
+export function useAcademicSession(sessionYear?: string) {
   const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_ACADEMIC_SESSION, {
     variables: { sessionYear },
+    // skip: !sessionYear,
   });
   return {
-    academicYear: data?.getAcademicSessions.data,
-    message: data?.getAcademicSessions.message,
-    status: data?.getAcademicSessions.status,
+    academicYear: data?.getAcademicSession.data,
+    message: data?.getAcademicSession.message,
+    status: data?.getAcademicSession.status,
     isLoading: loading,
     refetch,
     error,
