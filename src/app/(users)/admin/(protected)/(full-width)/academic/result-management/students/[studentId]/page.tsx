@@ -1,7 +1,7 @@
 import React from "react";
 
-const Student = ({ params }: { params: { studentId: string } }) => {
-  return <div>Student {params.studentId}</div>;
+const Student = () => {
+  return <div>Student</div>;
 };
 
 export default Student;
