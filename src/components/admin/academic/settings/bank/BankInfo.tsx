@@ -43,10 +43,10 @@ const BankInfo = () => {
       {bankInfo && bankInfo?.length > 0 ? (
         <div className="">
           <div className="p-4 rounded-[10px] border border-grey-200 flex justify-between items-center">
-            <div className="flex items-center">
+            <div className="flex gap-4 items-center">
               <div className="w-14 h-[60.18px]">
                 <Image
-                  src={bankInfo?.[0].bankLogoUrl ?? ""}
+                  src={bankInfo?.[0].bankLogoUrl ?? "/images/placeholder-bank.png"}
                   alt="bank logo"
                   width={56}
                   height={60.18}
