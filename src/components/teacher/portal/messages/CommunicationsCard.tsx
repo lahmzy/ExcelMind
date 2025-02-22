@@ -1,6 +1,7 @@
 import { TickCircle } from "iconsax-react";
 import Image, { StaticImageData } from "next/image";
 import React, { FC } from "react";
+import { useMessageStore } from "@/store/message-store";
 
 export interface MessagesCardProps {
   id: string;
@@ -12,10 +13,13 @@ export interface MessagesCardProps {
 }
 
 const MessagesCard: FC<MessagesCardProps> = ({ name, message, time, image, status,id }) => {
+  const {toggleSelectedId,selectedIds} = useMessageStore()
+
+  const isChecked = selectedIds.includes(id)
   return (
-    <div className="flex justify-between item-center border-b border-b-grey-300 px-2 py-4 last:border-b-0">
+    <div className={`flex justify-between ${isChecked ? "bg-grey-300" : ""} item-center border-b border-b-grey-300 px-2 py-4 last:border-b-0 rounded-t-sm`}>
       <div className="flex gap-3 items-center">
-      <input  id={id} className="inline-block rounded-[4px] checked:bg-green-500 cursor-pointer w-4 h-4 bg-transparent border border-grey-300" type="checkbox" />
+      <input  onChange={() => toggleSelectedId(id)}  id={id}    checked={isChecked} className={`inline-block ${isChecked ? "" : ""} rounded-[4px] checked:bg-green-500 cursor-pointer w-4 h-4 bg-transparent border border-grey-300`} type="checkbox" />
       <Image src={image} alt="avatar" className="w-9 h-9" width={36} height={36} />
         <div className="flex flex-col gap-1 min-w-[201px]">
           <h2 className="text-sm font-bold text-em-black">{name}</h2>

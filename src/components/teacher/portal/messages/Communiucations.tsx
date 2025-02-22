@@ -1,13 +1,19 @@
+"use client"
+
 import MessageSearch from "@/components/admin/messages/MessageSearch";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Add } from "iconsax-react";
-import React from "react";
+import React,{useState} from "react";
 import AllMessages from "./AllMessages";
 import ActionMenu from "./ActionMenu";
-
+import { useMessageStore } from "@/store/message-store";
+import ControlledModal from "@/components/modal/ControlledModal";
+import Compose from "./Compose";
 
 const Communiucations = () => {
+
+  
   const tabs = [
     { id: "all-messages", label: "All Messages", component: <AllMessages /> },
     { id: "un-read", label: "Unread", component: <div>hey</div> },
@@ -15,21 +21,29 @@ const Communiucations = () => {
     { id: "archive", label: "Archive", component: <div>hey</div> },
   ];
 
+  const {selectedIds} = useMessageStore()
+
+  const [composeModal,setComposeModal] = useState<boolean>(false)
+
+  const handleClose = (val:boolean) => {
+    setComposeModal(val)
+  }
+
+
   return (
     <div className="border-grey-200 p-6 w-[420px] rounded-[10px] border self-start bg-background">
       <header className="flex flex-col gap-4">
-        {/* <div className="justify-between items-center flex">
-          <Button className="h-[39px] bg-[#094989] justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
+        {selectedIds.length ? (<ActionMenu selectedStudents={selectedIds.length} />)  : <div className="justify-between items-center flex">
+          <Button onClick={() => setComposeModal(true)} className="h-[39px] bg-[#094989] justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
             <Add className="h-9 w-9" size={16} color="#ffffff" />
             <span className="inline-block">Compose</span>
           </Button>
-        </div> */}
-        <ActionMenu selectedStudents={1} />
+        </div>}
         <MessageSearch />
       </header>
       <section className="mt-4">
         <Tabs className="w-full" defaultValue="all-messages">
-          <TabsList className="border-b w-full flex justify-start gap-5 bg-transparent rounded-none">
+          <TabsList className="border-b w-full flex justify-start gap-2 bg-transparent rounded-none">
             {tabs.map((tab) => (
               <TabsTrigger
                 key={tab.id}
@@ -50,6 +64,8 @@ const Communiucations = () => {
           ))}
         </Tabs>
       </section>
+    
+     <ControlledModal open={composeModal}handleOpen={handleClose} content={<Compose />} />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import annet from "../../../../../public/images/brunneteAnnet.png"
 import { MessagesCardProps } from "./CommunicationsCard";
+import teacher from "../../../../../public/images/johson.png"
 
 export const messages:MessagesCardProps[] = [
     {
@@ -35,3 +36,28 @@ export const messages:MessagesCardProps[] = [
       status: "deliveredRead",
     },
   ];
+
+  export const directMessages = [
+    {
+      id: 1,
+      text: "Good morning. Today, we’ll be learning about how to simplify fractions. Please let me know if you can hear me clearly and see the shared screen.",
+      sender: "them",
+      timestamp: "",
+      imageUrl: teacher,
+    },
+    {
+      id: 2,
+      text: "Good morning, Mr. Smith! Yes, I can see and hear you. 😊",
+      sender: "me",
+      timestamp: "",
+      imageUrl: annet,
+    },
+    {
+      id: 3,
+      text: "Good morning, sir! Ready to go!",
+      sender: "me",
+      timestamp: "",
+      imageUrl: annet,
+    },
+  ];
+  

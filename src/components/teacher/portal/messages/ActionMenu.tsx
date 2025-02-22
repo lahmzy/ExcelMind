@@ -15,6 +15,9 @@ const ActionMenu: FC<ActionMenuProps> = ({ selectedStudents }) => {
           <Check size={16} className="rounded-[4px] h-5 w-5 text-white border-background border-[0.5px]" />
         </span>
         <span className="inline-block p-1">
+          <Archive size={16} className="rounded-[4px] h-5 w-5 text-white border-background border-[0.5px]" />
+        </span>
+        <span className="inline-block p-1">
           <Ban size={16} className="rounded-[4px] h-5 w-5 text-white border-background border-[0.5px]" />
         </span>
         <span className="inline-block p-1">
