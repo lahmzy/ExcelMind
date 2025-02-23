@@ -1,6 +1,11 @@
 import annet from "../../../../../public/images/brunneteAnnet.png"
 import { MessagesCardProps } from "./CommunicationsCard";
 import teacher from "../../../../../public/images/johson.png"
+import { MailOpen, Mails, MessageCircleMore, Phone, Upload } from "lucide-react";
+import { GoogleDrive } from 'iconsax-react'
+import { Youtube } from 'iconsax-react'
+import { DocumentUpload } from 'iconsax-react'
+import { Link } from 'iconsax-react'
 
 export const messages:MessagesCardProps[] = [
     {
@@ -60,4 +65,45 @@ export const messages:MessagesCardProps[] = [
       imageUrl: annet,
     },
   ];
-  
+
+  export const sendAs = [
+    {
+      label: "In app",
+      value:"in-app",
+     icon: Mails
+    },
+    {
+      label: "Email",
+      value:"email",
+      icon: MailOpen
+    },
+    {
+      label: "Whatsapp",
+      value:"whatsapp",
+      icon: MessageCircleMore
+    },
+    {
+      label: "SMS",
+      value:"sms",
+      icon: Phone
+    }
+  ]
+
+export const composeFooterIcons = [
+  {
+    name:"google-drive",
+    icon:GoogleDrive
+  },
+  {
+    name:"youtube",
+    icon:Youtube
+  },
+  {
+    name:"upload-document",
+    icon:DocumentUpload
+  },
+  {
+    name:"google-drive",
+    icon:Link
+  }
+]

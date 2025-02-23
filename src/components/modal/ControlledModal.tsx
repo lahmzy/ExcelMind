@@ -36,7 +36,7 @@ function ControlledModal({ content, open, handleOpen, className, children }: Mod
           onClick={handleClick}
           className={`absolute z-10 cursor-pointer bg-white text-black p-[3px]  ${
             className
-              ? "w-6 -right-6 -top-8"
+              ? "w-6 -right-6 -top-8 rounded-full"
               : "right-0 -top-8 sm:-top-12 sm:-right-1 rounded-full sm:w-8 w-6 md:bottom-[260px] bottom-[200px]"
           }`}
         />

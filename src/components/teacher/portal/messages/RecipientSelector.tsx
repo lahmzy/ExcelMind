@@ -29,11 +29,11 @@ const RecipientSelector = () => {
   
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full mt-2">
       {/* Input field */}
       <input
         type="text"
-        className="w-full border-b border-gray-300 focus:outline-none focus:border-blue-500 p-2"
+        className="w-full border-b border-gray-300 placeholder:italic focus:outline-none focus:border-blue-500 p-2"
         placeholder="To all Parents"
         value={query}
         onChange={(e) => {
@@ -44,7 +44,7 @@ const RecipientSelector = () => {
 
       {/* Overlay Dropdown */}
       {open && (
-        <div className="absolute left-0 mt-2 w-full bg-white border border-gray-200 shadow-md rounded-md p-4">
+        <div className="absolute left-0 mt-2 w-full bg-white z-10 border border-gray-200 shadow-md rounded-md p-4">
           <div className="flex justify-between gap-3 mb-3">
             {checkboxOptions.map((option) => (
               <Checkbox key={option.id} id={option.id} label={option.label} />

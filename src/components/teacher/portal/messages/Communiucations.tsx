@@ -65,7 +65,7 @@ const Communiucations = () => {
         </Tabs>
       </section>
     
-     <ControlledModal open={composeModal}handleOpen={handleClose} content={<Compose />} />
+     <ControlledModal className="sm:max-w-[800px] max-h-[90vh] overflow-y-scroll default-scroll" open={composeModal}handleOpen={handleClose} content={<Compose handleClose={handleClose} />} />
     </div>
   );
 };

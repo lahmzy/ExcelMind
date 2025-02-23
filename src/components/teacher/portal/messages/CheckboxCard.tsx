@@ -9,17 +9,17 @@ interface CheckboxCardProps {
 
 const CheckboxCard: React.FC<CheckboxCardProps> = ({ id, label, checked, onChange }) => {
   return (
-    <div className="border border-gray-300 rounded-lg px-4 py-2 flex items-center gap-2 cursor-pointer">
+    <div className={`border ${checked ? "border-primary-blue-300" : "border-grey-300"} rounded-[8px] h-[48px] min-w-[103px] px-4 py-2 flex items-center gap-2 cursor-pointer`}>
+      <label htmlFor={id} className={` ${checked ? "text-primary-blue-300" : "text-gray-500"} text-xs font-medium cursor-pointer`}>
+        {label}
+      </label>
       <input
         type="checkbox"
         id={id}
         checked={checked}
         onChange={() => onChange(id)}
-        className="w-5 h-5 accent-blue-500 cursor-pointer"
+        className="w-3 h-3 appearance-none border rounded-full checked:bg-primary-blue-300 checked:border-transparent cursor-pointer transition-all"
       />
-      <label htmlFor={id} className="text-gray-700 font-medium cursor-pointer">
-        {label}
-      </label>
     </div>
   );
 };
