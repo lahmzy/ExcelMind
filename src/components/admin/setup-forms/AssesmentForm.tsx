@@ -6,13 +6,13 @@ import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { SCHOOL_SUBJECTS } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import React, { useMemo } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
-import { SCHOOL_SUBJECTS } from "@/lib/data";
 
 const remarks = [
   {
@@ -40,8 +40,6 @@ const remarks = [
     value: "Fail",
   },
 ];
-
-
 
 const FormSchema = z.object({
   assessmentStructures: z
@@ -188,14 +186,16 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => removeAssessment(index)}
-                  className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                  disabled={assessmentFields.length === 1}
-                >
-                  <TrashIcon />
-                </button>
+                {assessmentFields.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeAssessment(index)}
+                    className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                    disabled={assessmentFields.length === 1}
+                  >
+                    <TrashIcon />
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -243,14 +243,16 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => removeGrading(index)}
-                    className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                    disabled={gradingFields.length === 1}
-                  >
-                    <TrashIcon />
-                  </button>
+                  {gradingFields.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeGrading(index)}
+                      className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                      disabled={gradingFields.length === 1}
+                    >
+                      <TrashIcon />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -320,14 +322,16 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => removeSubject(index)}
-                    className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-                    disabled={subjectFields.length === 1}
-                  >
-                    <TrashIcon />
-                  </button>
+                  {subjectFields.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeSubject(index)}
+                      className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                      disabled={subjectFields.length === 1}
+                    >
+                      <TrashIcon />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

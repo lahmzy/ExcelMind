@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().toLowerCase(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -30,8 +30,8 @@ const ForgotPasswordForm = () => {
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
       toast.success(data.resetPasswordRequest.message);
-      const url = new URL('/admin/forgot-password-otp', window.location.origin);
-      url.searchParams.set('email', form.getValues().email);
+      const url = new URL("/admin/forgot-password-otp", window.location.origin);
+      url.searchParams.set("email", form.getValues().email);
       router.push(url.toString());
     },
     onError: (error) => {

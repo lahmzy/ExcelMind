@@ -15,7 +15,7 @@ const countries = Country.getAllCountries();
 
 const FormSchema = z.object({
   schoolName: z.string().min(2, "'School Name' is required"),
-  email: z.string().email(),
+  email: z.string().email().toLowerCase(),
   country: z.string().min(2, "'Country' is required"),
   state: z.string().min(2, "'State' is required"),
 });

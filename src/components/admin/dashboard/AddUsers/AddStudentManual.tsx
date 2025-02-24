@@ -18,7 +18,7 @@ const FormSchema = z.object({
   fields: z.array(
     z.object({
       fullName: z.string().min(2, { message: "'Full Name' is required" }),
-      email: z.string().email(),
+      email: z.string().email().toLowerCase(),
       parentContact: z.string().min(6, { message: "'Parent Contact' is required" }),
       classLevelId: z.string().min(2, { message: "'Student Class' is required" }),
       admissionNumber: z.string().min(1, { message: "'Admission Number' is required" }),

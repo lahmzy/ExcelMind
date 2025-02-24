@@ -1,66 +1,64 @@
-"use client"
+"use client";
 
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import useLocalStorage from "@/hooks/useLocalStorage";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import useLocalStorage from "@/hooks/useLocalStorage";
 
-const FormSchema = z
-  .object({
-    email:z.string().email(),
-  })
-  
+const FormSchema = z.object({
+  email: z.string().email().toLowerCase(),
+});
 
 type FormType = z.infer<typeof FormSchema>;
 
 const StudentForgotPasswordForm = () => {
+  const { setItem } = useLocalStorage();
+  const form = useForm<FormType>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+  const router = useRouter();
 
-    const {setItem} = useLocalStorage()
-    const form = useForm<FormType>({
-        resolver: zodResolver(FormSchema),
-        defaultValues: {
-          email: "",
-        },
-      });
-    const router = useRouter()
-
-      const onSubmit = async (val: FormType) => {
-        console.log(val);
-        setItem("email",val.email)
-        router.push("/student/verify-otp")
-      };
+  const onSubmit = async (val: FormType) => {
+    console.log(val);
+    setItem("email", val.email);
+    router.push("/student/verify-otp");
+  };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4">
         <main className="flex flex-col gap-4">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className=" font-medium lg:text-lg text-base text-grey-500 my-4">Email Address</FormLabel>
-              <CustomInput {...field} type="email" placeholder="Enter email" className="text-black" />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">Continue</Button>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className=" font-medium lg:text-lg text-base text-grey-500 my-4">Email Address</FormLabel>
+                <CustomInput {...field} type="email" placeholder="Enter email" className="text-black" />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">Continue</Button>
         </main>
-       <hr className="w-full h-[2px] border-grey-200 my-4" />
-       <div className="flex flex-col gap-2 items-center lg:flex-row lg:gap-6 ">
+        <hr className="w-full h-[2px] border-grey-200 my-4" />
+        <div className="flex flex-col gap-2 items-center lg:flex-row lg:gap-6 ">
           <p className="text-foreground font-medium text-base">Remembered your password ?</p>
-           <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">Go back to Sign in Page</Button>
-       </div>
-          
+          <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">
+            Go back to Sign in Page
+          </Button>
+        </div>
       </form>
     </Form>
-  )
-}
+  );
+};
 
-export default StudentForgotPasswordForm
+export default StudentForgotPasswordForm;

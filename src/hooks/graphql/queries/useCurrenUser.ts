@@ -2,6 +2,8 @@ import { gql, useQuery } from "@apollo/client";
 
 export interface User {
   avatarUrl: string | null;
+  country: string;
+  domain: string | null;
   email: string;
   firstName: string;
   isAccountVerified: boolean;
@@ -9,6 +11,7 @@ export interface User {
   organizationId: string;
   role: string;
   schoolName: string;
+  state: string;
   userId: string;
 }
 
@@ -20,6 +23,8 @@ export const GET_CURRENT_USER = gql`
   query GetCurrentUser {
     getCurrentUser {
       avatarUrl
+      country
+      domain
       email
       firstName
       isAccountVerified
@@ -27,6 +32,7 @@ export const GET_CURRENT_USER = gql`
       organizationId
       role
       schoolName
+      state
       userId
     }
   }

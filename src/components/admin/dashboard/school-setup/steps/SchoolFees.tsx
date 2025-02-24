@@ -6,7 +6,6 @@ import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import { useMutation } from "@apollo/client";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { toast } from "sonner";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";

@@ -1,5 +1,7 @@
 "use client";
 
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import useUserInfo from "@/hooks/useUserInfo";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
 import { deleteCookie } from "cookies-next";
 import { Image as ImageIcon, LogoutCurve, Setting2 } from "iconsax-react";
@@ -20,11 +22,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 const HeaderProfile = () => {
   const router = useRouter();
+  const localUser = useUserInfo();
+  const { user } = useCurrentUser();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <Image
-          src="/icons/dummy_logo.svg"
+          src={user?.avatarUrl || localUser?.avatarUrl || "/icons/dummy_logo.svg"}
           alt="Profile"
           className="w-full h-full object-cover rounded-full"
           width={50}
@@ -32,11 +36,17 @@ const HeaderProfile = () => {
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[208px] rounded-[10px] p-2">
-        <DropdownMenuItem className="flex gap-2 py-3 px-4 items-center text-black text-sm font-semibold ">
+        <DropdownMenuItem
+          className="flex gap-2 py-3 px-4 items-center text-black text-sm font-semibold cursor-pointer"
+          onClick={() => router.push("/admin/academic/settings/manage-profile")}
+        >
           <ImageIcon size="32" color="#302F37" variant="Linear" />
           <span>Change photo</span>
         </DropdownMenuItem>
-        <DropdownMenuItem className="flex gap-2 py-3 px-4 items-center text-black text-sm font-semibold ">
+        <DropdownMenuItem
+          className="flex gap-2 py-3 px-4 items-center text-black text-sm font-semibold cursor-pointer"
+          onClick={() => router.push("/admin/academic/settings")}
+        >
           <Setting2 size="32" color="#302F37" className="font-bold" variant="Linear" />
           <span>School Settings</span>
         </DropdownMenuItem>
@@ -75,7 +85,7 @@ function Logout() {
   return (
     <>
       <DropdownMenuItem asChild>
-        <AlertDialogTrigger className="flex w-full gap-2 py-3 px-4 items-center text-black text-sm font-semibold ">
+        <AlertDialogTrigger className="flex cursor-pointer w-full gap-2 py-3 px-4 items-center text-black text-sm font-semibold ">
           <LogoutCurve size="32" color="#302F37" variant="Linear" />
           Log out
         </AlertDialogTrigger>

@@ -32,13 +32,13 @@ export const GET_SCHOOL_TERMS = gql`
   }
 `;
 
-export function useTerms(sessionYear: string) {
+export function useTerms(academicSessionId?: string) {
   const { data, loading, error, refetch } = useQuery<GetTermResponse>(GET_SCHOOL_TERMS, {
-    variables: { sessionYear },
+    variables: { academicSessionId: academicSessionId || "" },
   });
 
   return {
-    classLevels: data?.getClassLevels.data ?? [],
+    terms: data?.getClassLevels.data ?? [],
     message: data?.getClassLevels.message,
     status: data?.getClassLevels.status,
     isLoading: loading,

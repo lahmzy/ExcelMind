@@ -8,6 +8,8 @@ import TrashIcon from "@/components/icons/TrashIcon";
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
@@ -89,6 +91,8 @@ interface SchoolFeesFormProps {
 
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const [selectedTerm, setSelectedTerm] = useState(0);
+  // const { academicYear } = useAcademicSession();
+  const { terms, isLoading } = useTerms();
 
   const form = useForm<FormType>({
     defaultValues: {
