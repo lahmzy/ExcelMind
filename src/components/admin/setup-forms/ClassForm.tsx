@@ -1,4 +1,3 @@
-import ComboBox from "@/components/form/ComboBox";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import ClassIcon from "@/components/icons/ClassIcon";
@@ -49,7 +48,6 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
   });
 
   const selectedStructure = form.watch(`classStructure.${index}.structureType`);
-
   return (
     <section className="bg-white">
       <div className="flex gap-3 p-5 font-semibold bg-white items-center ">
@@ -82,14 +80,16 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
             <ArmsSection control={control} form={form} formIndex={index} index={classIndex} />
           </div>
 
-          <button
-            type="button"
-            onClick={() => remove(classIndex)}
-            className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
-            disabled={fields.length === 1}
-          >
-            <TrashIcon />
-          </button>
+          {fields.length > 1 && (
+            <button
+              type="button"
+              onClick={() => remove(classIndex)}
+              className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+              disabled={fields.length === 1}
+            >
+              <TrashIcon />
+            </button>
+          )}
         </div>
       ))}
 
@@ -134,14 +134,16 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => remove(armIndex)}
-            className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
-            disabled={fields.length === 1}
-          >
-            <TrashIcon />
-          </button>
+          {fields.length > 1 && (
+            <button
+              type="button"
+              onClick={() => remove(armIndex)}
+              className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2"
+              disabled={fields.length === 1}
+            >
+              <TrashIcon />
+            </button>
+          )}
         </div>
       ))}
 
@@ -160,7 +162,7 @@ ArmsSection.displayName = "ArmsSection";
 const ClassForm = ({ onSubmit }: ClassFormProps) => {
   const form = useForm<FormType>({
     defaultValues: {
-      classStructure: [{ structureType: "Junior Secondary School", classLevels: [{ className: "", arms: [{ name: "" }] }] }],
+      classStructure: [{ structureType: "", classLevels: [{ className: "", arms: [{ name: "" }] }] }],
     },
     resolver: zodResolver(FormSchema),
   });

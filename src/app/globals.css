@@ -160,7 +160,6 @@ body {
   padding: 4px;
 }
 
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -185,4 +184,3 @@ body {
   background-color: #f2f5f8 !important;
   border-top-left-radius: 0;
 }
-

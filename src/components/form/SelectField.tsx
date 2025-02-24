@@ -64,7 +64,6 @@ const SelectField = <T extends FieldValues>({
               ))}
             </SelectContent>
           </Select>
-
           <FormMessage />
         </FormItem>
       )}
