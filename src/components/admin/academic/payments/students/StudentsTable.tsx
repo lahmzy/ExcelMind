@@ -67,7 +67,7 @@ const columns: TableColumn<TableType>[] = [
   {
     name: "Fees Paid",
     selector: (row: TableType) => row.feesPaid,
-    cell: (row: TableType) => <p className="font-mediuem">{moneyFormatter(row.feesPaid)}</p>,
+    cell: (row: TableType) => <p className="font-medium">{moneyFormatter(row.feesPaid)}</p>,
   },
   {
     name: "Outstanding Fees",

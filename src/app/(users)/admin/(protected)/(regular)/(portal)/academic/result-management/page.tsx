@@ -1,12 +1,12 @@
 import ClassResult from "@/components/admin/academic/result-management/ClassResult";
-import StudentResults from "@/components/admin/academic/result-management/StudentResults";
+import StudentResults from "@/components/admin/academic/result-management/student/StudentResults";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import React from "react";
 
 const tabs = [
   { id: "class-results", label: "Class Results", component: <ClassResult /> },
-  { id: "student-results", label: "Students Payment", component: <StudentResults /> },
+  { id: "student-results", label: "Students Results", component: <StudentResults /> },
 ];
 const page = () => {
   return (

@@ -83,7 +83,7 @@ const columns: TableColumn<TableContent>[] = [
     cell: (row: TableContent) => (
       <div className="w-full flex">
         <Link
-          href="/admin/academic/result-management"
+          href="/admin/academic/result-management/class-result/1234"
           className="ml-auto text-center text-sm font-medium text-custom-blue block py-[10px] px-4 rounded-[5px] border border-grey-200 bg-white"
         >
           View

@@ -15,7 +15,7 @@
   --primary-blue-300: #094989;
 
   --primary-light-blue-100: #cae4f4;
-  --primary-light-blue-300: #298ECE;
+  --primary-light-blue-300: #298ece;
 
   --primary-teal-100: #d4f4f7;
   --primary-teal-300: #24b7c9;
@@ -36,7 +36,6 @@
 
 body {
   font-family: var(--font-satoshi);
-
 }
 
 .default-scroll::-webkit-scrollbar {
@@ -46,8 +45,6 @@ body {
 .default-scroll::-webkit-scrollbar-thumb {
   @apply bg-border dark:bg-[#96969c]/30 rounded-lg opacity-50;
 }
-
-
 
 @layer base {
   :root {
@@ -130,8 +127,6 @@ body {
   }
 }
 
-
-
 @layer components {
   .container {
     @apply mx-auto px-4;
@@ -161,13 +156,9 @@ body {
   }
 }
 
-
 .iti__search-input {
   padding: 4px;
 }
-
-
-
 
 
 @layer base {
@@ -178,3 +169,20 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.two-theme-table .rdt_TableHeadRow:nth-child(1),
+.two-theme-table .rdt_TableHeadRow:nth-child(2),
+.two-theme-table .rdt_TableHeadRow:nth-child(3),
+.two-theme-table .rdt_TableHeadRow:nth-child(4),
+.two-theme-table .rdt_TableHeadRow:nth-child(5),
+.two-theme-table .rdt_TableHeadRow:nth-child(6),
+.two-theme-table .rdt_TableHeadRow:nth-child(7) {
+  background-color: #dbe5f0 !important;
+  border-top-left-radius: 9;
+}
+
+.two-theme-table .rdt_TableHeadRow div:nth-child(n + 7) {
+  background-color: #f2f5f8 !important;
+  border-top-left-radius: 0;
+}
+
