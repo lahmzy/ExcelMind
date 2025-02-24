@@ -1,0 +1,55 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import Image from "next/image";
+import React from "react";
+import PositionTrophy from "../PositionTrophy";
+
+const StudentProfile = () => {
+  return (
+    <Card className="border border-grey-200 rounded-[10px]">
+      <CardHeader>
+        <Image src="/images/user.png" alt="student profile image" width={64} height={64} className="size-[64px]" />
+        <CardTitle className="mt-3 mb-2 font-bold text-lg text-black tracking-[0%]">Joshua Adamson</CardTitle>
+        <p className="font-medium text-sm text-grey-500 tracking-[0%]">JSS 2 - GOLD</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Separator />
+        <div className="grid grid-cols-4 gap-6">
+          <div className="border-r border-grey-200 pr-4 space-y-2">
+            <p className="font-medium text-xs text-grey-500 tracking-[0%]">Subjects taken</p>
+            <p className="font-sm font-medium text-black tracking-[0%]">13</p>
+          </div>
+          <div className="border-r border-grey-200 pr-4 space-y-2">
+            <p className="font-medium text-xs text-grey-500 tracking-[0%]">Overall Score</p>
+            <p className="font-sm font-medium text-black tracking-[0%]">78%</p>
+          </div>
+          <div className="border-r border-grey-200 pr-4 space-y-2">
+            <p className="font-medium text-xs text-grey-500 tracking-[0%]">Grade</p>
+            <p className="font-sm font-medium text-black tracking-[0%]">A+</p>
+          </div>
+          <div className="space-y-2">
+            <p className="font-medium text-xs text-grey-500 tracking-[0%]">Class Result Status</p>
+            <div>
+              <Badge className="bg-[#4BB54333] hover:bg-[#4BB54333] py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%] text-[#4BB543]">
+                Approved
+              </Badge>
+            </div>
+          </div>
+        </div>
+        <Separator />
+        <div className="flex gap-6 items-center">
+          <PositionTrophy position="5th" />
+          <div className="space-y-3">
+            <p className="font-medium text-sm tracking-[0%] text-black">Leaderboard position in Class</p>
+            <p className="font-medium text-black tracking-[0%]">Out of 30 students</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default StudentProfile;

@@ -11,15 +11,16 @@ interface ChartConfig {
 }
 
 interface Props {
-  data: { name: string; value: number; color: string }[];
+  data: { name?: string; value?: number; color?: string }[];
   centeredText?: React.ReactNode;
   centeredLabel?: string;
   chartConfig: ChartConfig;
   ContainerClassName?: string;
   children?: React.ReactNode;
+  showLegend?: string;
 }
 
-const Donut = ({ data, children, chartConfig, centeredLabel, centeredText, ContainerClassName }: Props) => {
+const Donut = ({ data, children, showLegend, chartConfig, centeredLabel, centeredText, ContainerClassName }: Props) => {
   console.log({ centeredLabel, centeredText });
   return (
     <div className="relative flex flex-wrap gap-6  md:gap-12 items-center">
@@ -62,14 +63,14 @@ const Donut = ({ data, children, chartConfig, centeredLabel, centeredText, Conta
       {children ? (
         children
       ) : (
-        <div className="w-full lg:w-fit">
+        <div className={cn("w-full lg:w-fit")}>
           <div className="flex justify-center lg:justify-start lg:flex-col gap-4">
             {data.map((item, index) => (
               <div key={index} className="flex items-center gap-2">
                 <div className="size-3 rounded-[2px] shrink-0" style={{ backgroundColor: item.color }} />
                 <div className="flex-1 flex flex-col">
                   <span className="font-normal text-sm text-black">{item.name}</span>
-                  <span className="font-medium text-base text-black">{moneyFormatter(item.value)}</span>
+                  <span className="font-medium text-base text-black">{moneyFormatter(item.value ?? 0)}</span>
                 </div>
               </div>
             ))}

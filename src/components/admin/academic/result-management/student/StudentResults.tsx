@@ -11,6 +11,7 @@ const data = [
     overallScore: "70",
     grade: "A",
     remarks: "Excellent",
+    link: "/admin/academic/result-management/students/123",
   },
   {
     image: "/images/user.png",
@@ -20,6 +21,7 @@ const data = [
     overallScore: "68",
     grade: "B",
     remarks: "Very Good",
+    link: "/admin/academic/result-management/students/124",
   },
   {
     image: "/images/user.png",
@@ -29,6 +31,7 @@ const data = [
     overallScore: "86",
     grade: "A+",
     remarks: "Excellent",
+    link: "/admin/academic/result-management/students/125",
   },
   {
     image: "/images/user.png",
@@ -38,6 +41,7 @@ const data = [
     overallScore: "56",
     grade: "C",
     remarks: "Fair",
+    link: "/admin/academic/result-management/students/126",
   },
 ];
 

@@ -1,4 +1,3 @@
-
 const useDocumentDownload = () => {
   function downloadAsCSV(tableData: any[], columns: any[], title: string) {
     const headers = columns.map((col) => col.name).join(",");
