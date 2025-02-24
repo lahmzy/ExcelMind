@@ -1,11 +1,27 @@
+"use client"
+
 import { Microphone2 } from "iconsax-react";
 import { Archive, Ban, Camera, Check, Paperclip, SendHorizontal, ShieldAlert, Trash } from "lucide-react";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 import annet from "../../../../../public/images/brunneteAnnet.png";
 import { directMessages } from "./communicationsData";
+import ControlledModal from "@/components/modal/ControlledModal";
+import DeleteConversation from "./DeleteConversation";
 
 const DirectMessages = () => {
+
+  const [modals,setModals] = useState({
+    deleteConvo: false,
+    blockUser: false
+  })
+
+  const handleOpen = (modal: keyof typeof modals, state: boolean) => {
+    setModals((prev) => ({
+      ...prev,[modal]:state
+    }))
+  }
+
   return (
     <div className="rounded-[10px] border border-grey-200 grow">
       <header className="bg-background py-3 px-4 flex justify-between items-center border-b border-b-grey-200 rounded-t-[10px]">
@@ -21,13 +37,13 @@ const DirectMessages = () => {
             <Archive size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
           </span>
           <span className="inline-block p-1">
-            <Ban size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
+            <Ban onClick={() => setModals((prev) => ({...prev,blockUser:true}))} size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
           </span>
           <span className="inline-block p-1">
             <ShieldAlert size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400  border-[0.5px]" />
           </span>
           <span className="inline-block p-1">
-            <Trash size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400  border-[0.5px]" />
+            <Trash onClick={() => setModals((prev) => ({...prev,deleteConvo:true}))} size={16} className="rounded-[4px] h-6 w-6 text-error-red border-error-red  border-[0.5px]" />
           </span>
         </div>
       </header>
@@ -81,6 +97,8 @@ const DirectMessages = () => {
           <SendHorizontal />
         </span>
       </footer>
+     <ControlledModal hideCancel open={modals.deleteConvo} handleOpen={(state) => handleOpen("deleteConvo",state)} content={< DeleteConversation handleClose={() => handleOpen("deleteConvo", false)} />} />
+     <ControlledModal hideCancel open={modals.blockUser} handleOpen={(state) => handleOpen("blockUser",state)} content={< DeleteConversation block handleClose={() => handleOpen("blockUser", false)} />} />
     </div>
   );
 };
