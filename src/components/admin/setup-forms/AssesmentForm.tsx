@@ -178,6 +178,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                               defaultValues={field.value}
                               onFieldChange={(val) => field.onChange(val)}
                               className=" bg-white h-full px-5 py-2 lg:p-3"
+                              placeholder="e.g. All classes"
                             />
                           </FormControl>
                         </FormItem>
@@ -290,7 +291,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                       data={SCHOOL_SUBJECTS}
                       name={`compulsorySubjects.${index}.subjectName`}
                       placeholder="e.g. Mathematics"
-                      className="lg:p-3"
+                      className="lg:p-3 placeholder:text-grey-100"
                     />
                     {isLoading ? (
                       <Loader2 className="animate-spin" />
@@ -306,7 +307,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                                 defaultValues={field.value}
                                 onFieldChange={(val) => field.onChange(val)}
                                 className=" bg-white h-full px-5 py-2 lg:p-3"
-                                placeholder="e.g. class1,class2"
+                                placeholder="e.g. JSS1"
                               />
                             </FormControl>
                           </FormItem>

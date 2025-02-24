@@ -15,12 +15,22 @@ const Login = () => {
       <hr className="bg-red-200 my-3 lg:my-6" />
       <div className="flex flex-col justify-center items-center">
         <p className="text-center mb-3 font-medium text-sm lg:text-base text-black">Don&apos;t have an account?</p>
-        <Link
-          href="/admin/sign-up"
-          className="text-sm rounded-[5px] font-medium py-[10px] px-4 text-[#094989] bg-[#EDECFE] border-[0.5px] border-[#094989]"
-        >
-          Create an account instead
-        </Link>
+
+        {process.env.NODE_ENV === "development" ? (
+          <Link
+            href={"/admin/sign-up"}
+            className="text-sm rounded-[5px] font-medium py-[10px] px-4 text-[#094989] bg-[#EDECFE] border-[0.5px] border-[#094989]"
+          >
+            Create an account instead
+          </Link>
+        ) : (
+          <a
+            href={"https://dev-client.avancier.org/admin/sign-up"}
+            className="text-sm rounded-[5px] font-medium py-[10px] px-4 text-[#094989] bg-[#EDECFE] border-[0.5px] border-[#094989]"
+          >
+            Create an account instead
+          </a>
+        )}
       </div>
     </div>
   );
