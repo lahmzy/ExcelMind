@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().toLowerCase(),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters long")
@@ -64,7 +64,9 @@ const StudentSignInForm = () => {
             Forgot Password?
           </Link>
         </div>
-        <Button type="submit" className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">Continue</Button>
+        <Button type="submit" className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">
+          Continue
+        </Button>
       </form>
     </Form>
   );

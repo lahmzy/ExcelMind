@@ -16,7 +16,7 @@ const FormSchema = z.object({
   fields: z.array(
     z.object({
       fullName: z.string(),
-      email: z.string().email(),
+      email: z.string().email().toLowerCase(),
       classTeacher: z.string(),
       subjects: z.array(
         z.object({

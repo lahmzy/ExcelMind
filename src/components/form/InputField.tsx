@@ -1,8 +1,8 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 import React from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
 import { CustomInput } from "../CustomInput";
-import { cn } from "@/lib/utils";
 
 interface InputFieldProps<T extends FieldValues> {
   name: Path<T>;
@@ -11,7 +11,8 @@ interface InputFieldProps<T extends FieldValues> {
   control: Control<T>;
   type?: string;
   className?: string;
-  labelClassName?: string
+  labelClassName?: string;
+  disabled?: boolean;
 }
 
 const InputField = <T extends FieldValues>({
@@ -21,7 +22,8 @@ const InputField = <T extends FieldValues>({
   control,
   type = "text",
   className,
-  labelClassName
+  labelClassName,
+  disabled,
 }: InputFieldProps<T>) => {
   return (
     <FormField
@@ -32,7 +34,7 @@ const InputField = <T extends FieldValues>({
           {label && <FormLabel className={cn("font-medium text-xs lg:text-sm text-grey-500", labelClassName)}>{label}</FormLabel>}
 
           <FormControl>
-            <CustomInput {...field} type={type} className={className} placeholder={placeholder} />
+            <CustomInput {...field} type={type} className={className} placeholder={placeholder} disabled={disabled} />
           </FormControl>
           <FormMessage />
         </FormItem>

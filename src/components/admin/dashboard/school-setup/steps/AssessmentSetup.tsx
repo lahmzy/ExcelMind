@@ -18,6 +18,7 @@ type AssessmentStructureType = {
 const AssessmentStructure = () => {
   const { steps } = useOnboardingSteps();
   const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
+  
 
   const [createAssessmentSetup, { loading }] = useMutation(CREATE_ASSESSMENT_SETUP, {
     onCompleted: (data) => {

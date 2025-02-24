@@ -7,6 +7,7 @@ import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
 import { Form } from "@/components/ui/form";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
@@ -52,7 +53,7 @@ interface SchoolProfileProps {
 const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
-  const user = useUserInfo();
+  const { user } = useCurrentUser();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -129,7 +130,13 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
               />
             </div>
 
-            <InputField label="School Name" name="schoolName" placeholder="Type in your school name" control={form.control} />
+            <InputField
+              label="School Name"
+              name="schoolName"
+              disabled
+              placeholder="Type in your school name"
+              control={form.control}
+            />
 
             <InputField
               label="School Email"
@@ -137,6 +144,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
               placeholder="Type in your email address"
               control={form.control}
               type="email"
+              disabled
             />
 
             <div className="grid grid-cols-2 w-full gap-6">
