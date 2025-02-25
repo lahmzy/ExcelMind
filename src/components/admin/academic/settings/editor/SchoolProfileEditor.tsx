@@ -44,13 +44,13 @@ const SchoolProfileEditor = () => {
     <div className="w-full space-y-16">
       <StepHeader
         name="Edit School Profile"
-        formId="classStructureForm"
+        formId="schoolProfileForm"
         submitText="Save changes"
-        customLink="/admin/academic/settings?tab=class-structure"
+        customLink="/admin/academic/settings?tab=school-profile"
       />
 
       <section className="bg-[#DBE5F0] p-7 rounded-lg shadow-sm space-y-6 max-w-6xl mx-auto">
-        <h1 className="text-lg font-medium">Class Structure</h1>
+        <h1 className="text-lg font-medium">School Profile</h1>
         <SchoolProfileForm onSubmit={onSubmit} />
       </section>
     </div>

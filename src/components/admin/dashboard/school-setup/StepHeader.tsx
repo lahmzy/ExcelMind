@@ -6,6 +6,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogOverlay,
   AlertDialogTitle,
@@ -56,7 +57,9 @@ const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, n
                 <AlertDialogTitle className="font-semibold text-lg text-black leading-[24.51px] mb-2">
                   Are you sure you want to quit?
                 </AlertDialogTitle>
-                <p className="text-grey-500 text-base leading-[21.79px] ">Your progress won’t be saved</p>
+                <AlertDialogDescription className="text-grey-500 text-base leading-[21.79px] ">
+                  Your progress won’t be saved
+                </AlertDialogDescription>
               </div>
               <AlertDialogFooter>
                 <AlertDialogCancel className="text-custom-blue h-auto py-[15.5px] px-4 rounded-[5px]">No, Wait</AlertDialogCancel>
@@ -78,7 +81,7 @@ const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, n
         <button
           type="submit"
           form={formId}
-          className="bg-custom-blue text-white px-3 lg:px-5 py-2 rounded-md"
+          className="bg-custom-blue text-white px-3 lg:px-5 py-2 rounded-md disabled:opacity-50"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Submitting..." : submitText ? submitText : "Save and go to next step"}

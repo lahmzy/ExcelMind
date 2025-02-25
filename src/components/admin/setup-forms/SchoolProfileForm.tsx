@@ -6,6 +6,7 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
+import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
@@ -23,7 +24,7 @@ type SchoolProfileType = {
 };
 
 const FormSchema = z.object({
-  logo: z.any(),
+  logo: z.any().optional(),
   schoolName: z.string().min(2, "'School Name' is required"),
   email: z.string().email("'Email' is invalid"),
   country: z.string().min(2, "'Country' is required"),

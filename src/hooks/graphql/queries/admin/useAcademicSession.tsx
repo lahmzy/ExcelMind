@@ -35,7 +35,7 @@ export const GET_ACADEMIC_SESSION = gql`
 export function useAcademicSession(sessionYear?: string) {
   const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_ACADEMIC_SESSION, {
     variables: { sessionYear: sessionYear || "" },
-    // skip: !sessionYear,
+    skip: !sessionYear,
   });
   return {
     academicYear: data?.getAcademicSession.data,
