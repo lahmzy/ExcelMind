@@ -42,7 +42,7 @@ function StepTracker({ steps }: { steps: any[] }) {
 
       <ul className="mt-4 space-y-6 text-gray-700 ">
         {steps?.[0].checklist!.map((item: List, index: number) => (
-          <li key={index} className="w-full  cursor-pointer">
+          <li key={index} className={cn("w-full  cursor-pointer", item.id !== Number(step) && "cursor-not-allowed")}>
             <Button
               className="flex w-full items-center h-auto min-h-[32px] p-0 justify-start bg-transparent rounded-none hover:bg-transparent"
               onClick={item.onClick}

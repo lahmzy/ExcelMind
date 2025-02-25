@@ -1,0 +1,45 @@
+import { gql, useQuery } from "@apollo/client";
+
+export interface SessionData {
+  endDate: string;
+  id: string;
+  sessionYear: string;
+  startDate: string;
+}
+
+interface AcademicSessionResponse {
+  data: SessionData;
+  message: string;
+  status: string;
+}
+
+interface GetAcademicSessionResponse {
+  getAcademicSession: AcademicSessionResponse;
+}
+
+export const GET_CURRENT_ACADEMIC_SESSION = gql`
+  query GetAcademicSession {
+    getAcademicSession {
+      data {
+        endDate
+        id
+        sessionYear
+        startDate
+      }
+      message
+      status
+    }
+  }
+`;
+
+export function useCurrentAcademicSession() {
+  const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_CURRENT_ACADEMIC_SESSION);
+  return {
+    academicYear: data?.getAcademicSession.data,
+    message: data?.getAcademicSession.message,
+    status: data?.getAcademicSession.status,
+    isLoading: loading,
+    refetch,
+    error,
+  };
+}
