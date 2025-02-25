@@ -1,0 +1,131 @@
+import jones from "../../../../../public/images/jacobJones.png"
+import run from "../../../../../public/images/run.png"
+import clap from "../../../../../public/images/clap.png"
+import burner from "../../../../../public/images/burner.png"
+import arm from "../../../../../public/images/arm.png"
+
+export const sortBy = [
+    {
+      value: "position",
+      label: "Position"
+    },
+    {
+      value: "attendance",
+      label: "Attendance"
+    },
+  ]
+
+export const studentsData = [
+    {
+        image:jones,
+        name: "Jacob Jones",
+        subText: "ANS/07019/078",
+        email: "michalle.niora@example.com",
+        phone: "(270) 555-0117",
+        attendance: "88%",
+        position: "1st",
+      },
+      {
+        image: jones,
+        name: "Ronald Richards",
+        subText: "ANS/07019/079",
+        email: "kenzi.lawson@example.com",
+        phone: "(808) 555-0118",
+        attendance: "88%",
+        position: "2nd",
+      },
+      {
+        image: jones,
+        name: "Kathryn Murphy",
+        subText: "ANS/07019/080",
+        email: "sara.cruz@example.com",
+        phone: "(219) 555-0114",
+        attendance: "55%",
+        position: "3rd",
+      },
+      {
+        image: jones,
+        name: "Floyd Miles",
+        subText: "ANS/07019/081",
+        email: "bill.anders@example.com",
+        phone: "(907) 555-0133",
+        attendance: "N/A",
+        position: "4th",
+      },
+      {
+        image: jones,
+        name: "Curtis Weaver",
+        subText: "ANS/07019/082",
+        email: "curtis.weaver@example.com",
+        phone: "(507) 555-0133",
+        attendance: "N/A",
+        position: "5th",
+      },
+      {
+        image: jones,
+        name: "Kathryn Murphy",
+        subText: "ANS/07019/083",
+        email: "artus.leason@example.com",
+        phone: "(379) 555-0116",
+        attendance: "N/A",
+        position: "6th",
+      },
+  ];
+
+export const basicInfo = [
+    { label: "Class Position", value: "1st Position 🏅" },
+    { label: "Registration Number", value: "ANS/2019/089" },
+    { label: "Student’s Email", value: "lyka@gmail.com" },
+    { label: "Student’s Phone Number", value: "+234800" },
+    { label: "Gender", value: "Female" },
+    { label: "Date of Birth", value: "12/12/2009" },
+    { label: "Age", value: "16" },
+    { label: "Address", value: "2, Western Avenue, Lagos." },
+  ];
+
+export const classAndYear = [
+  { label: "Current Class", value: "Grade 2B" },
+  { label: "Enrolled Since", value: "2019" },
+  { label: "Department", value: "Science" },
+  { label: "Subject Enrolled", value: "17" },
+];
+
+export const sujects = ["Mathematics", "English", "Biology", "Physics", "Economics", "Automech"]
+
+export const sponsorDetails = [
+  { label: "Sponsor’s Name", value: "Dr Williamson Peter" },
+  { label: "Sponsor’s Email", value: "lyka@gmail.com" },
+  { label: "Sponsor’s Phone Number", value: "+234800" },
+  { label: "Relationship", value: "Mother" },
+  { label: "Address", value: "2, Western Avenue, Lagos." },
+];
+
+export const achievements = [
+  {
+    image: clap,
+    title: "Persistence",
+    description: "Completed 4 weeks of classes without a break.",
+    progress: "1/4",
+  },
+  {
+    image: run,
+    title: "Runner",
+    description: "Completed 4 assignments without a break.",
+    progress: "1/4",
+  },
+  {
+    image: burner,
+    title: "Tests - Burner",
+    description: "Burned 7 tests in a week.",
+    progress: "1/4",
+  },
+  {
+    image: arm,
+    title: "Physical",
+    description: "Increased class ranking.",
+    progress: "1/4",
+  },
+];
+
+
+  
