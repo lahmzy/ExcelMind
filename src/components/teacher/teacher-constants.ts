@@ -66,14 +66,20 @@ export const SIDEBAR_LIST: Items[] = [
     url: "/teacher/calendar",
     icon: Calendar2,
     isActive: false,
+    isCollapsible: true,
+    items: [
+      { title: "My Calendar", url: "/teacher/calendar" },
+      { title: "School Events", url: "/teacher/calendar/events" },
+    ],
   },
   {
     title: "Subject",
     icon: Book,
     isActive: false,
     isCollapsible: true,
+    url: "/teacher/teachings",
     items: [
-      { title: "Overview", url: "/teacher/teachings/overview" },
+      { title: "Overview", url: "/teacher/teachings" },
       { title: "Grade 2B", url: "/teacher/teachings/1" },
       { title: "Grade 3B", url: "/teacher/teachings/1" },
       { title: "Grade 5B", url: "/teacher/teachings/1" },

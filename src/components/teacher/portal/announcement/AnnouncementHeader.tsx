@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { VolumeHigh } from "iconsax-react";
+import CreateAnnouncement from "./CreateAnnouncement";
 
 const AnnouncementHeader = () => {
   return (
@@ -20,10 +21,7 @@ const AnnouncementHeader = () => {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Button className="bg-custom-blue h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm">
-          <VolumeHigh color="#FFF" size={20} />
-          Create New Announcement
-        </Button>
+        <CreateAnnouncement />
       </div>
     </div>
   );

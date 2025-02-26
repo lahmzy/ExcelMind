@@ -32,7 +32,7 @@ const CustomTabs = ({ children, tabHeader, tabContent, total }: Props) => {
           </TabsList>
           {children}
         </div>
-        <p className="font-medium text-base text-[#000]">{total}</p>
+        <p className="font-medium text-base text-grey-500">{total}</p>
       </div>
       {tabContent.map((item) => (
         <TabsContent key={item.key} value={item.key}>

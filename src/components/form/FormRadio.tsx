@@ -8,10 +8,10 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 interface RadioProps<T extends FieldValues> {
   name: Path<T>;
   label: string;
-  placeholder: string;
+  placeholder?: string;
   control: Control<T>;
   className?: string;
-  options: { label: string; Icon: React.ReactNode; value: string }[];
+  options: { label: string; Icon?: React.ReactNode; value: string }[];
   checkBoxClassName?: string;
   labelClassName?: string;
 }
