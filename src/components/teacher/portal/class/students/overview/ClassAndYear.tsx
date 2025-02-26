@@ -3,6 +3,7 @@ import { classAndYear } from "../../classData";
 import BasicProfileDetailOverviewCard from "../BasicProfileDetailOverviewCard";
 import { sujects } from "../../classData";
 import { Button } from "@/components/ui/button";
+import SubjectCard from "../SubjectCard";
 
 const ClassAndYear = () => {
   return (
@@ -16,7 +17,7 @@ const ClassAndYear = () => {
           <dt className="min-w-[160px] text-grey-500 font-normal text-sm">Subject</dt>
            <div className="flex flex-wrap gap-1">
             {sujects.map((item,index) => (
-              <Button key={index} className="text-primary-blue-300 hover:text-background rounded-sm text-sm font-medium px-4 h-6 bg-background border-grey-300 border-[0.5px]">{item}</Button>
+             <SubjectCard subjectName={item} key={index} />
             ))}
            </div>
         </div>

@@ -5,12 +5,13 @@ import AchievementsTab from "./achivements/AchievementsTab";
 import OverViewTab from "./overview/OverViewTab";
 import SponsorTab from "./SponsorTab";
 import StudentDetailHeader from "./StudentDetailHeader";
+import AssessmentTab from "./assessment/AssessmentTab";
 
 const tabs = [
   { id: "overview", label: "Overview", component: <OverViewTab /> },
   { id: "sponsor", label: "Sponsor", component: <SponsorTab /> },
   { id: "achievements", label: "Achievements", component: <AchievementsTab /> },
-  { id: "assessments", label: "Assessments", component: <div>Assessments</div> },
+  { id: "assessments", label: "Assessments", component: <AssessmentTab /> },
   { id: "attendance", label: "Attendance", component: <div>Attendance</div> },
   { id: "payments", label: "Payments", component: <div>Payments</div> },
 ];
