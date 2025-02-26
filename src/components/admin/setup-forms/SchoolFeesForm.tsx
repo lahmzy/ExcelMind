@@ -258,7 +258,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                   {/* Due Date, Duration and Category */}
                   <div className="grid grid-cols-3 gap-4">
                     <div className="flex flex-col justify-between ">
-                      <label className="text-sm mb-2 block">Due Date</label>
+                      <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>
                       <DatePicker
                         name={`fields.${index}.fees.${fieldIndex}.dueDate`}
                         control={control}
@@ -291,6 +291,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     control={control}
                     render={({ field }) => (
                       <FormItem>
+                        <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Applicable Classes</FormLabel>
                         <FormControl>
                           <ClassListAutoComplete
                             name={`fields.${index}.fees.${fieldIndex}.classLevelIds`}

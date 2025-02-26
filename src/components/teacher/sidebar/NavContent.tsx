@@ -19,12 +19,12 @@ const NavContent = () => {
   return (
     <SidebarGroup>
       <SidebarMenu className="space-y-4">
-        {SIDEBAR_LIST.map((item) => {
+        {SIDEBAR_LIST.map((item, index) => {
           const isActive = pathname.startsWith(item.url ?? "");
           return (
             <>
               {item.isCollapsible ? (
-                <Collapsible key={item.title} asChild defaultOpen={item.isActive} className="group/collapsible">
+                <Collapsible key={index} asChild defaultOpen={item.isActive} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton tooltip={item.title} className="text-grey-500 font-medium">
@@ -35,21 +35,28 @@ const NavContent = () => {
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub className="space-y-4">
-                        {item.items?.map((subItem) => (
-                          <SidebarMenuSubItem key={subItem.title}>
-                            <SidebarMenuSubButton asChild className="text-grey-500" isActive={isActive}>
-                              <Link href={subItem.url}>
-                                <span className="text-sm">{subItem.title}</span>
-                              </Link>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
+                        {item.items?.map((subItem, i) => {
+                          const isSubActive = pathname.startsWith(subItem.url ?? "");
+                          return (
+                            <SidebarMenuSubItem key={i}>
+                              <SidebarMenuSubButton
+                                asChild
+                                className="text-grey-500 font-medium rounded-[1000px] data-[active=true]:bg-primary-teal-100"
+                                isActive={isSubActive}
+                              >
+                                <Link href={subItem.url}>
+                                  <span className="text-sm">{subItem.title}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          );
+                        })}
                       </SidebarMenuSub>
                     </CollapsibleContent>
                   </SidebarMenuItem>
                 </Collapsible>
               ) : (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={index}>
                   <SidebarMenuButton
                     asChild
                     className="text-grey-500 font-medium rounded-[1000px] data-[active=true]:bg-primary-teal-100"
