@@ -1,5 +1,4 @@
-import { ArrowDown2, Message, Notification, SearchNormal } from "iconsax-react";
-import Image from "next/image";
+import { Message, Notification, SearchNormal } from "iconsax-react";
 import UserPopover from "./UserPopover";
 
 const Header = () => {

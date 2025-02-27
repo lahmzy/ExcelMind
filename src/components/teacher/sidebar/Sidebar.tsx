@@ -1,25 +1,10 @@
 "use client";
 
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "../../ui/sidebar";
-import Footer from "./Footer";
-import Header from "./Header";
-import NavContent from "./NavContent";
+import UserSidebar from "@/components/layout/Sidebar";
+import { SIDEBAR_LIST } from "../teacher-constants";
 
 const TeacherSidebar = () => {
-  return (
-    <Sidebar className="bg-white">
-      <SidebarHeader className="mb-6">
-        <Header />
-      </SidebarHeader>
-      <SidebarContent>
-        <NavContent />
-      </SidebarContent>
-      <SidebarFooter>
-        <Footer />
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
-  );
+  return <UserSidebar navItems={SIDEBAR_LIST} />;
 };
 
 export default TeacherSidebar;
