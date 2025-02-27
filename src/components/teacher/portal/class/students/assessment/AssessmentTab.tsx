@@ -35,20 +35,20 @@ const AssessmentTab = () => {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {/* {sujects.map((item, index) => (
+          {sujects.map((item, index) => (
             <SubjectCard subjectName={item} key={index} currentSubject={currentSubject} handleSubjectChange={handleSubjectChange} />
-          ))} */}
+          ))}
         </div>
       </header>
 
-      <main className="pb-12 bg-background rounded-lg px-1">
-        <Tabs className="w-full" defaultValue="assignments">
-          <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
+      <main className="bg-background overview-shadow rounded-lg border border-grey-300 mt-4">
+        <Tabs className="w-full rounded-lg" defaultValue="assignments">
+          <TabsList className="border-b w-full flex justify-start gap-5 bg-grey-200 rounded-t-lg rounded-none h-auto px-4">
             {tabs.map((tab) => (
               <TabsTrigger
                 key={tab.id}
                 value={tab.id}
-                className="data-[state=active]:border-b-2 data-[state=active]:border-em-black data-[state=active]:shadow-none py-3 my-0
+                className="data-[state=active]:border-b-2 data-[state=active]:border-em-black data-[state=active]:shadow-none pb-3 my-0
                         rounded-none px-4 data-[state=active]:text-em-black
                         data-[state=active]:bg-transparent hover:text-blue-600 font-meidum text-grey-400 text-xs rounded-t-lg transition-colors"
               >

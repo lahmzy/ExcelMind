@@ -4,6 +4,8 @@ import clap from "../../../../../public/images/clap.png"
 import burner from "../../../../../public/images/burner.png"
 import arm from "../../../../../public/images/arm.png"
 import { AssessmentGuageCardProps } from "./students/assessment/AssessmentGuageCard"
+import { AttendanceCardProp } from "./students/attendance/AttendanceCard"
+import { TermPaymentCardProps } from "./students/payments/TermPaymentCard"
 
 export const sortBy = [
     {
@@ -213,6 +215,101 @@ export const assignmentsList = [
     ],
   },
 ];
+
+export const attendanceData: { week: string; subject: string; classes: AttendanceCardProp[] }[] = [
+  {
+    week: "Week 1 (12/02/2024 - 18/02/2024)",
+    subject: "F/Mathematics",
+    classes: [
+      {
+        weekDay: "Monday",
+        media: "Live Class",
+        instructor: "Cameron Williamson",
+        date: "08 Nov, 2025",
+        time: "11:00AM - 11:40AM",
+        status: "Present",
+      },
+      {
+        weekDay: "Wednesday",
+        media: "Live Class",
+        instructor: "Cameron Williamson",
+        date: "10 Nov, 2025",
+        time: "11:00AM - 11:40AM",
+        status: "Absent",
+      },
+      {
+        weekDay: "Friday",
+        media: "Live Class",
+        instructor: "Cameron Williamson",
+        date: "12 Nov, 2025",
+        time: "11:00AM - 11:40AM",
+        status: "Late",
+      },
+    ],
+  },
+  {
+    week: "Week 2 (19/02/2024 - 25/02/2024)",
+    subject: "F/Mathematics",
+    classes: [
+      {
+        weekDay: "Monday",
+        media: "Live Class",
+        instructor: "Cameron Williamson",
+        date: "15 Nov, 2025",
+        time: "11:00AM - 11:40AM",
+        status: "Present",
+      },
+      {
+        weekDay: "Wednesday",
+        media: "Recorded",
+        instructor: "Cameron Williamson",
+        date: "17 Nov, 2025",
+        time: "11:00AM - 11:40AM",
+        status: "Present",
+      },
+    ],
+  },
+];
+
+export const termPaymentData:TermPaymentCardProps[] = [
+  {
+    term: "First Term",
+    grade: "3D",
+    amount: 113497,
+    dueDate: "2-10-2024",
+    status: "Paid",
+  },
+  {
+    term: "Second Term",
+    grade: "3D",
+    amount: 113497,
+    dueDate: "2-10-2024",
+    status: "Overdue",
+  },
+  {
+    term: "Third Term",
+    grade: "3D",
+    amount: 113497,
+    dueDate: "2-10-2025",
+    status: "Pending",
+  },
+];
+
+export const paymentHistoryData = [
+  {
+    grade: "Grade 1",
+    firstTerm: "Paid",
+    secondTerm: "Paid",
+    thirdTerm: "Paid",
+  },
+  {
+    grade: "Grade 2",
+    firstTerm: "Paid",
+    secondTerm: "Overdue",
+    thirdTerm: "Pending",
+  },
+];
+
 
 
 

@@ -7,7 +7,7 @@ import AchievmentCard from "./AchievmentCard";
 const AchievementsTab = () => {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-2 item-center px-[10px] py-[15px] shadow-overview rounded-[8px]">
+      <div className="flex gap-2 items-center px-[10px] py-[15px] shadow-overview border rounded-lg">
         <Image src={crown} alt="crown alt" className="w-[50px] h-[50px]"  width={50} height={50}/>
         <div className="flex flex-col gap-2">
           <h2 className="text-[#110C11] font-medium text-sm">Best Math Student 2025</h2>
