@@ -54,7 +54,7 @@ const UserPopover = () => {
             router.refresh();
           }}
           variant="link"
-          className="p-0  text-sm font-normal text-grey-500 tracking-[0%] my-2"
+          className="p-0 h-auto text-sm font-normal text-grey-500 tracking-[0%] my-2"
         >
           Logout
         </Button>

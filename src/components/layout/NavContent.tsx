@@ -12,14 +12,15 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-import { SIDEBAR_LIST } from "../teacher-constants";
 
-const NavContent = () => {
+import { NavItems } from "./Sidebar";
+
+const NavContent = ({ navItems }: { navItems: NavItems[] }) => {
   const pathname = usePathname();
   return (
     <SidebarGroup>
       <SidebarMenu className="space-y-4">
-        {SIDEBAR_LIST.map((item, index) => {
+        {navItems.map((item, index) => {
           const isActive = pathname.startsWith(item.url ?? "");
           return (
             <React.Fragment key={index}>

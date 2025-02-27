@@ -1,0 +1,47 @@
+import {
+  Book,
+  Buildings,
+  Calendar2,
+  Category2,
+  MessageText,
+  People,
+  Polygon,
+  Setting2,
+  Teacher,
+  VolumeHigh,
+} from "iconsax-react";
+import { NavItems } from "../layout/Sidebar";
+
+export const SIDEBAR_LIST: NavItems[] = [
+  {
+    title: "Dashboard",
+    url: "/student/dashboard",
+    icon: Category2,
+    isActive: false,
+  },
+  {
+    title: "Classes",
+    url: "/student/class",
+    icon: People,
+    isActive: false,
+  },
+  {
+    title: "Test",
+    url: "/student/attendance",
+    icon: Teacher,
+    isActive: false,
+  },
+  {
+    title: "Assignment",
+    url: "/student/announcements",
+    icon: VolumeHigh,
+    isActive: false,
+  },
+  {
+    title: "E-Library",
+    url: "/student/calendar",
+    icon: Calendar2,
+    isActive: false,
+  },
+  
+];
