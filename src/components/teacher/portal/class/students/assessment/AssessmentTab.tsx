@@ -1,5 +1,7 @@
+"use client"
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import React from "react";
+import React,{useState} from "react";
 import { assignmentStatus, sujects } from "../../classData";
 import SubjectCard from "../SubjectCard";
 import AssessmentGuageCard from "./AssessmentGuageCard";
@@ -14,6 +16,13 @@ const tabs = [
 ];
 
 const AssessmentTab = () => {
+
+  const [currentSubject, setCurrentSubject] = useState("F/Mathematics")
+
+  const handleSubjectChange = (item:string) => {
+    setCurrentSubject(item)
+  }
+
   return (
     <div>
       <header className="flex flex-col gap-6">
@@ -26,9 +35,9 @@ const AssessmentTab = () => {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {sujects.map((item, index) => (
-            <SubjectCard subjectName={item} key={index} />
-          ))}
+          {/* {sujects.map((item, index) => (
+            <SubjectCard subjectName={item} key={index} currentSubject={currentSubject} handleSubjectChange={handleSubjectChange} />
+          ))} */}
         </div>
       </header>
 
