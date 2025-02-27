@@ -24,7 +24,7 @@ export const GET_SCHOOL_TERMS = gql`
         endDate
         name
         startDate
-        termNumber
+        termPlacementPosition
       }
       message
       status
