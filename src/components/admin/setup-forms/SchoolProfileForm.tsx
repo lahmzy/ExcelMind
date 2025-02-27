@@ -8,11 +8,14 @@ import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
+import { format } from "path";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -55,6 +58,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
   const { user } = useCurrentUser();
+  const { academicYear } = useCurrentAcademicSession();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -77,9 +81,20 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         const selectedCountry = countries.find((country) => country.name === user.country);
         setCountry(selectedCountry?.isoCode ?? "");
       }
-      form.reset({ country: user.country, state: user.state, email: user.email, schoolName: user?.schoolName });
+      const generateAcademicYear = `${academicYear?.sessionYear.slice(0, 4)}/${academicYear?.sessionYear.slice(4)}`;
+      form.reset({
+        country: user.country,
+        state: user.state,
+        email: user.email,
+        schoolName: user?.schoolName,
+        sessionYear: generateAcademicYear || "",
+        sessionDuration: {
+          from: academicYear?.startDate,
+          to: academicYear?.endDate,
+        },
+      });
     }
-  }, [user]);
+  }, [user, academicYear]);
 
   const states = State.getStatesOfCountry(country);
 
@@ -115,6 +130,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     { value: "3", label: "3" },
   ];
 
+  console.log(form.getValues());
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
       <div className="p-4 lg:p-8 space-y-8">

@@ -22,7 +22,7 @@ const NavContent = () => {
         {SIDEBAR_LIST.map((item, index) => {
           const isActive = pathname.startsWith(item.url ?? "");
           return (
-            <>
+            <React.Fragment key={index}>
               {item.isCollapsible ? (
                 <Collapsible key={index} asChild defaultOpen={item.isActive} className="group/collapsible">
                   <SidebarMenuItem>
@@ -69,7 +69,7 @@ const NavContent = () => {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-            </>
+            </React.Fragment>
           );
         })}
       </SidebarMenu>
