@@ -3,6 +3,7 @@ import run from "../../../../../public/images/run.png"
 import clap from "../../../../../public/images/clap.png"
 import burner from "../../../../../public/images/burner.png"
 import arm from "../../../../../public/images/arm.png"
+import { AssessmentGuageCardProps } from "./students/assessment/AssessmentGuageCard"
 
 export const sortBy = [
     {
@@ -90,7 +91,7 @@ export const classAndYear = [
   { label: "Subject Enrolled", value: "17" },
 ];
 
-export const sujects = ["Mathematics", "English", "Biology", "Physics", "Economics", "Automech"]
+export const sujects = ["F/Mathematics", "Mathematics", "English", "Biology", "Physics", "Economics", "Geograpy","French", "History","Automech"]
 
 export const sponsorDetails = [
   { label: "Sponsor’s Name", value: "Dr Williamson Peter" },
@@ -126,6 +127,94 @@ export const achievements = [
     progress: "1/4",
   },
 ];
+
+export const assignmentStatus: AssessmentGuageCardProps[] = [
+  {
+    status: "Total Assignment",
+    amount: "16",
+    bgColor: "deepBlue",
+    itemIndex: 0,
+  },
+  {
+    status: "Submitted",
+    amount: "10",
+    bgColor: "lightBlue",
+    itemIndex: 1,
+  },
+  {
+    status: "Graded",
+    amount: "10",
+    bgColor: "green",
+    itemIndex: 2,
+  },
+  {
+    status: "Not Graded",
+    amount: "2",
+    bgColor: "orange",
+    itemIndex: 3,
+  },
+  {
+    status: "Not Submitted",
+    amount: "6",
+    bgColor: "red",
+    itemIndex: 4,
+  }
+];
+
+export const assignmentsList = [
+  {
+    week: "Week 1 (12/02/2024 - 18/02/2024)",
+    subject: "F/Mathematics",
+    assignments: [
+      {
+        title: "Matrix - Assignment",
+        dueDate: "08 Nov, 2025. 11:59PM",
+        status: "SUBMITTED",
+        graded: "Graded",
+        score: "99/100",
+
+      },
+      {
+        title: "Matrix - Assignment",
+        dueDate: "08 Nov, 2025. 11:59PM",
+        status: "SUBMITTED",
+        graded: "Graded",
+        score: "99/100",
+        bgColor: "green",
+      },
+      {
+        title: "Matrix - Assignment",
+        dueDate: "08 Nov, 2025. 11:59PM",
+        status: "SUBMITTED",
+        graded: "NOT GRADED",
+        score: null,
+      },
+      {
+        title: "Matrix - Assignment",
+        dueDate: "08 Nov, 2025. 11:59PM",
+        status: "NOT SUBMITTED",
+        graded: null,
+        score: null,
+      },
+    ],
+  },
+  {
+    week: "Week 2 (19/02/2024 - 25/02/2024)",
+    subject: "F/Mathematics",
+    assignments: [
+      {
+        title: "Matrix - Assignment",
+        dueDate: "15 Nov, 2025. 11:59PM",
+        status: "SUBMITTED",
+        graded: "Graded",
+        score: "95/100",
+        bgColor: "green",
+      },
+    ],
+  },
+];
+
+
 
 
   
