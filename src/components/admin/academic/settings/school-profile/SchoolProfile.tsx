@@ -11,7 +11,7 @@ import SchoolProfileHeader from "./SchoolProfileHeader";
 const SchoolProfile = () => {
   const { user, isLoading } = useCurrentUser();
   const { academicYear } = useCurrentAcademicSession();
-  const { terms } = useTerms(academicYear?.id);
+  const { terms } = useTerms();
 
   if (isLoading) return <p>Loading...</p>;
 

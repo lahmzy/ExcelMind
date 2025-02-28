@@ -16,7 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
 import { format } from "path";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -56,9 +56,9 @@ interface SchoolProfileProps {
 
 const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
-  const [numberOfTerms, setNumberOfTerms] = useState<number>(1);
   const { user } = useCurrentUser();
   const { academicYear } = useCurrentAcademicSession();
+  const { terms } = useTerms();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -74,6 +74,20 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   });
 
   const sessionYear = form.watch("sessionYear");
+  const numberOfTerms = form.watch("numberOfTerms");
+
+  const academicTerms = useMemo(() => {
+    return terms?.map((item) => {
+      return {
+        duration: {
+          from: item.startDate,
+          to: item.endDate,
+        },
+      };
+    });
+  }, [terms?.length]);
+
+  console.log({ formValues: form.getValues() });
 
   useEffect(() => {
     if (user?.userId) {
@@ -81,39 +95,31 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         const selectedCountry = countries.find((country) => country.name === user.country);
         setCountry(selectedCountry?.isoCode ?? "");
       }
-      const generateAcademicYear = `${academicYear?.sessionYear.slice(0, 4)}/${academicYear?.sessionYear.slice(4)}`;
+      const getAcademicYear = academicYear?.sessionYear
+        ? `${academicYear.sessionYear.slice(0, 4)}/${academicYear.sessionYear.slice(4)}`
+        : "";
+
       form.reset({
         country: user.country,
         state: user.state,
         email: user.email,
+        logo: undefined,
         schoolName: user?.schoolName,
-        sessionYear: generateAcademicYear || "",
+        sessionYear: getAcademicYear,
         sessionDuration: {
           from: academicYear?.startDate,
           to: academicYear?.endDate,
         },
+        numberOfTerms: terms?.length.toString() || "1",
+        terms: academicTerms ?? [],
       });
     }
-  }, [user, academicYear]);
+  }, [form, user, academicYear, terms.length, academicTerms]);
 
   const states = State.getStatesOfCountry(country);
 
   const handleCountrySelect = (isoCode: string) => {
     setCountry(isoCode);
-  };
-
-  const handleTermsChange = (value: string) => {
-    const numTerms = parseInt(value);
-    setNumberOfTerms(numTerms);
-
-    // Initialize or update terms array
-    const terms = Array(numTerms)
-      .fill(null)
-      .map(() => ({
-        duration: { from: "", to: "" },
-      }));
-
-    form.setValue("terms", terms);
   };
 
   const sessionYearOptions = [
@@ -130,7 +136,6 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     { value: "3", label: "3" },
   ];
 
-  console.log(form.getValues());
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
       <div className="p-4 lg:p-8 space-y-8">
@@ -182,6 +187,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                       control={form.control}
                       options={sessionYearOptions}
                       placeholder="e.g 2024/2025"
+                      key={Date.now()} //Prevents select field from reverting its field value to default after initial rending
                     />
                     {sessionYear && (
                       <p className="text-xs mt-1 flex items-start text-primary-blue-200 gap-1">
@@ -205,15 +211,15 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                     name="numberOfTerms"
                     control={form.control}
                     options={termOptions}
-                    onChange={handleTermsChange}
                     placeholder="Select number of terms"
                     className="sm:min-w-[199px]"
+                    key={Date.now() + 1} //Prevents select field from reverting its field value to default after initial rending
                   />
                 </div>
 
                 {/* Dynamic Term Fields */}
                 <div className=" w-full bg-grey-100 rounded-[10px] space-y-4 p-4">
-                  {Array.from({ length: numberOfTerms }).map((_, index) => (
+                  {Array.from({ length: Number(numberOfTerms) }).map((_, index) => (
                     <div key={index} className=" rounded-lg space-y-4">
                       <h3 className="text-sm font-bold text-gray-900">Term {index + 1}</h3>
 
