@@ -1,6 +1,6 @@
 import Image from "next/image";
 import React from "react";
-import studentLogo from "../../../../public/studenteLogo.svg"
+import studentLogo from "../../../../public/studentLogo.svg"
 
 const StudentAuthLogo = () => {
   return (

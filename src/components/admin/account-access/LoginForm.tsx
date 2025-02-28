@@ -1,9 +1,12 @@
 "use client";
 
 import { CustomInput } from "@/components/CustomInput";
+import FormButton from "@/components/form/FormButton";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { useOrganizations } from "@/hooks/graphql/queries/useOrganizations";
 import { userCookieSetter } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,12 +33,15 @@ const LoginForm = () => {
     resolver: zodResolver(FormSchema),
   });
 
+  const { orgInfo, isLoading } = useOrganizationInfo();
+
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,
         user: data?.login.data.user,
+        tenantId: data.login.data.user.organizationId,
       });
 
       toast.success(data.login.message);
@@ -52,6 +58,11 @@ const LoginForm = () => {
         loginInput: {
           email: val.email,
           password: val.password,
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id,
         },
       },
     });
@@ -98,9 +109,7 @@ const LoginForm = () => {
         </div>
 
         <div className="">
-          <Button type="submit" className="bg-[#094989] h-auto text-white w-full py-[14px] text-sm lg:text-base font-medium">
-            {loading ? "Loading..." : "Sign in"}
-          </Button>
+          <FormButton isLoading={isLoading || loading}>{loading ? "Loading..." : "Sign in"}</FormButton>
         </div>
       </form>
     </Form>

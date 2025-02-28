@@ -46,6 +46,7 @@ const LoginForm = () => {
         userId: "1232132",
         __typename: "AuthUser",
       },
+      tenantId: "079bd860-07eb-44a7-828f-a02be92fafd4",
     });
 
     toast.success("login successful");

@@ -9,10 +9,11 @@ import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/for
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Control, FieldValues, FormProvider, useFieldArray, UseFieldArrayAppend, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
@@ -91,7 +92,6 @@ interface SchoolFeesFormProps {
 
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const [selectedTerm, setSelectedTerm] = useState(0);
-  // const { academicYear } = useAcademicSession();
   const { terms, isLoading } = useTerms();
 
   const form = useForm<FormType>({
@@ -114,6 +114,26 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
     },
     resolver: zodResolver(FormSchema),
   });
+
+  useEffect(() => {
+    // set fields based on term length
+    if (terms) {
+      const initialValue = terms.map((item) => ({
+        name: item.name,
+        fees: [
+          {
+            name: "",
+            dueDate: "",
+            duration: "",
+            category: "",
+            classLevelIds: [],
+            description: "",
+          },
+        ],
+      }));
+      form.reset({ fields: initialValue });
+    }
+  }, [terms?.length]);
 
   function appendNewFee(index: number) {
     const currentValues = [...form.getValues().fields];
@@ -144,20 +164,24 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
 
   return (
     <div className="lg:col-span-2 bg-[#DBE5F0] rounded-[20px] shadow-sm p-2 lg:p-6 space-y-6">
-      <FormProvider {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" id="schoolFeesForm">
-          <FeeSection
-            key={selectedTerm}
-            index={selectedTerm}
-            fields={fields}
-            control={form.control}
-            appendField={() => appendNewFee(selectedTerm)}
-            onRemove={removeFee}
-            setSelectedTerm={setSelectedTerm}
-            selectedTerm={selectedTerm}
-          />
-        </form>
-      </FormProvider>
+      {isLoading ? (
+        <p>Loading ...</p>
+      ) : (
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" id="schoolFeesForm">
+            <FeeSection
+              key={selectedTerm}
+              index={selectedTerm}
+              fields={fields}
+              control={form.control}
+              appendField={() => appendNewFee(selectedTerm)}
+              onRemove={removeFee}
+              setSelectedTerm={setSelectedTerm}
+              selectedTerm={selectedTerm}
+            />
+          </form>
+        </FormProvider>
+      )}
     </div>
   );
 };
@@ -184,20 +208,16 @@ interface FeeSectionProps {
 }
 
 const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, appendField }: FeeSectionProps) => {
-  const options = [
-    {
-      label: "Term 1",
-      value: "t-1",
-    },
-    {
-      label: "Term 2",
-      value: "t-2",
-    },
-    {
-      label: "Term 3",
-      value: "t-3",
-    },
-  ];
+  const { terms, isLoading } = useTerms();
+
+  const options = useMemo(() => {
+    return terms.map((item) => {
+      return {
+        label: item.name,
+        value: item.name,
+      };
+    });
+  }, [terms.length]);
   const { control } = useFormContext();
 
   return (

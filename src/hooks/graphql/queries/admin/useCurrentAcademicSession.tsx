@@ -5,6 +5,7 @@ export interface SessionData {
   id: string;
   sessionYear: string;
   startDate: string;
+  numberOfTerms: number;
 }
 
 interface AcademicSessionResponse {
@@ -23,6 +24,7 @@ export const GET_CURRENT_ACADEMIC_SESSION = gql`
       data {
         endDate
         id
+        numberOfTerms
         sessionYear
         startDate
       }
