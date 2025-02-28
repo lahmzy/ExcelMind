@@ -25,7 +25,7 @@ const NavContent = ({ navItems }: { navItems: NavItems[] }) => {
           return (
             <React.Fragment key={index}>
               {item.isCollapsible ? (
-                <Collapsible key={index} asChild defaultOpen={item.isActive} className="group/collapsible">
+                <Collapsible  asChild defaultOpen={item.isActive} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton tooltip={item.title} className="text-grey-500 font-medium">
