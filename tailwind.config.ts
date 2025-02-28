@@ -21,6 +21,7 @@ export default {
   			'primary-light-blue-100': 'var(--primary-light-blue-100)',
   			'primary-light-blue-300': 'var(--primary-light-blue-300)',
   			'primary-teal-100': 'var(--primary-teal-100)',
+  			'primary-teal-200': 'var(--primary-teal-200)',
   			'primary-teal-300': 'var(--primary-teal-300)',
   			'accent-orange-100': 'var(--accent-orange-100)',
   			'accent-orange-200': 'var(--accent-orange-200)',

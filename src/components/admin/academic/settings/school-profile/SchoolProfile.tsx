@@ -2,6 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { Edit2 } from "iconsax-react";
 import Link from "next/link";
@@ -9,8 +10,8 @@ import SchoolProfileHeader from "./SchoolProfileHeader";
 
 const SchoolProfile = () => {
   const { user, isLoading } = useCurrentUser();
-  const { academicYear, isLoading: isAcademicYearLoading } = useCurrentAcademicSession();
-  console.log({ academicYear });
+  const { academicYear } = useCurrentAcademicSession();
+  const { terms } = useTerms();
 
   if (isLoading) return <p>Loading...</p>;
 
@@ -38,7 +39,11 @@ const SchoolProfile = () => {
 
               <div className="border-grey-100 pb-3 border-b">
                 <h3 className="text-sm text-gray-500 mb-1">Academic session</h3>
-                <p className="font-medium">2024/2025</p>
+                <p className="font-medium">
+                  {academicYear?.sessionYear
+                    ? `${academicYear?.sessionYear.slice(0, 4)}/${academicYear?.sessionYear.slice(4)}`
+                    : "NA"}
+                </p>
               </div>
 
               <div className="border-grey-100 pb-3 border-b">

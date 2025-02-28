@@ -47,7 +47,7 @@ function SelectItem({
   );
 }
 
-const Selections = () => {
+const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<string>> }) => {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState("all");
   const [students, setStudents] = useState(new Set<string>());
@@ -65,20 +65,31 @@ const Selections = () => {
       label: "Grade 3B",
       value: "grade3b",
     },
+    {
+      label: "Grade 1A",
+      value: "grade1a",
+    },
+    {
+      label: "Grade 1B",
+      value: "grade1b",
+    },
   ];
 
   return (
     <div className="relative">
       <Button
-        className="flex justify-between mb-4 w-full bg-white hover:bg-white px-0 h-auto"
+        className="flex justify-between w-full bg-white hover:bg-white px-4 py-3 h-auto"
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setTitle("Students");
+          setOpen(!open);
+        }}
       >
         <span className="font-medium text-sm tracking-[0%] text-grey-500">Student</span>
-        <ArrowRight2 size={24} color="#566676" />
+        <ArrowRight2 size={24} color="#566676" className={cn(open && "rotate-90 transition-all duration-200")} />
       </Button>
       {open && (
-        <div className="absolute top-14 inset-x-0 bg-white z-30 shadow-md px-6">
+        <div className=" bg-white z-30 px-2 pb-4">
           <div className="flex justify-between gap-6 mb-4">
             <RadioGroup
               onValueChange={(val) => {
@@ -94,7 +105,7 @@ const Selections = () => {
                     <RadioGroupItem value={item.value} id={item.value} />
                   </div>
                   <label
-                    className="font-normal z-20 cursor-pointer gap-4 flex items-center p-3 border border-grey-200 rounded-[10px]"
+                    className="font-normal z-20 cursor-pointer gap-4 flex items-center p-[10px] text-sm border border-grey-200 rounded-[8px]"
                     htmlFor={item.value}
                   >
                     <span className="flex flex-1 items-center gap-3 ">
@@ -109,8 +120,8 @@ const Selections = () => {
               ))}
             </RadioGroup>
           </div>
-          <div className="space-y-4">
-            {[...Array(4)].map((_, i) => (
+          <div className="space-y-4  overflow-y-scroll">
+            {[...Array(16)].map((_, i) => (
               <SelectItem index={String(i)} setStudents={setStudents} students={students} key={i} />
             ))}
           </div>

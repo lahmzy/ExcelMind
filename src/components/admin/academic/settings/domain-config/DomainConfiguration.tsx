@@ -52,7 +52,7 @@ const DomainConfiguration = () => {
                   <div className="size-8 rounded-[5px] flex justify-center items-center bg-accent-orange-100">
                     <Global size={16} color="#EB6449" />
                   </div>
-                  <p className="font-medium text-center text-black ">ExcelMind’s Domain</p>
+                  <p className="font-medium text-center text-black ">Use Custom Domain</p>
                 </div>
                 {tabs === 2 ? <RecordCircle size={18} color="#107FEF" /> : <Circle size={18} color="#CDDBEA" />}
               </div>

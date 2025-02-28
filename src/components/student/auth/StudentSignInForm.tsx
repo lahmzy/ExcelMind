@@ -2,11 +2,14 @@
 
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { userCookieSetter } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import React from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
@@ -20,6 +23,8 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 
 const StudentSignInForm = () => {
+  const { orgInfo, isLoading } = useOrganizationInfo();
+  const router = useRouter();
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -29,7 +34,28 @@ const StudentSignInForm = () => {
   });
 
   const onSubmit = async (val: FormType) => {
-    console.log("5");
+    userCookieSetter({
+      accessToken: "accesstoken",
+      user_type: "student",
+      user: {
+        avatarUrl: "https://ui-avatars.com/api/?name=Gooodkid High School&background=random&rounded=true&size=128",
+        country: "Ghana",
+        email: "test@mail.com",
+        firstName: "Student",
+        isAccountVerified: "true",
+        lastName: "Student",
+        organizationId: "8e1c3211-1e57-4d42-ba24-bc9404dfec33",
+        role: "student",
+        schoolName: "Gooodkid High School",
+        state: "Greater Accra",
+        userId: "12321321",
+        __typename: "AuthUser",
+      },
+      tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || "",
+    });
+
+    toast.success("login successful");
+    router.replace("/student/dashboard");
   };
 
   return (

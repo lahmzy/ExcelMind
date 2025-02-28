@@ -1,0 +1,42 @@
+import { gql, useQuery } from "@apollo/client";
+import React from "react";
+
+interface OrganizationInfoResponse {
+  data: {
+    id: string;
+    logo: string;
+    schoolName: string;
+  };
+  message: string;
+  status: string;
+}
+
+interface QueryResponse {
+  getOrganizationInfo: OrganizationInfoResponse;
+}
+export const GET_ORGANIZATION_INFO = gql`
+  query GetOrganizationPublicProfile {
+    getOrganizationPublicProfile {
+      data {
+        id
+        logo
+        schoolName
+      }
+      message
+      status
+    }
+  }
+`;
+
+export function useOrganizationInfo() {
+  const { data, loading, error, refetch } = useQuery<QueryResponse>(GET_ORGANIZATION_INFO);
+
+  return {
+    orgInfo: data?.getOrganizationInfo.data,
+    message: data?.getOrganizationInfo.message,
+    status: data?.getOrganizationInfo.status,
+    isLoading: loading,
+    error,
+    refetch,
+  };
+}

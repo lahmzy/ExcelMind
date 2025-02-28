@@ -3,7 +3,6 @@ import {
   Buildings,
   Calendar2,
   Category2,
-  Icon,
   MessageText,
   People,
   Polygon,
@@ -11,20 +10,9 @@ import {
   Teacher,
   VolumeHigh,
 } from "iconsax-react";
+import { NavItems } from "../layout/Sidebar";
 
-interface Items {
-  title: string;
-  url?: string;
-  icon?: Icon;
-  isActive?: boolean;
-  isCollapsible?: boolean;
-  items?: {
-    title: string;
-    url: string;
-  }[];
-}
-
-export const SIDEBAR_LIST: Items[] = [
+export const SIDEBAR_LIST: NavItems[] = [
   {
     title: "Class Teacher Dashboard",
     url: "/teacher/dashboard",
