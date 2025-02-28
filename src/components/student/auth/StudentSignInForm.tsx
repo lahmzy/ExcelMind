@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useMutation } from "@apollo/client";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -23,7 +25,7 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 
 const StudentSignInForm = () => {
-  const { orgInfo, isLoading } = useOrganizationInfo();
+  const { orgInfo} = useOrganizationInfo();
   const router = useRouter();
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
@@ -33,29 +35,61 @@ const StudentSignInForm = () => {
     },
   });
 
-  const onSubmit = async (val: FormType) => {
-    userCookieSetter({
-      accessToken: "accesstoken",
-      user_type: "student",
-      user: {
-        avatarUrl: "https://ui-avatars.com/api/?name=Gooodkid High School&background=random&rounded=true&size=128",
-        country: "Ghana",
-        email: "test@mail.com",
-        firstName: "Student",
-        isAccountVerified: "true",
-        lastName: "Student",
-        organizationId: "8e1c3211-1e57-4d42-ba24-bc9404dfec33",
-        role: "student",
-        schoolName: "Gooodkid High School",
-        state: "Greater Accra",
-        userId: "12321321",
-        __typename: "AuthUser",
+  // userCookieSetter({
+  //   accessToken: "accesstoken",
+  //   user_type: "student",
+  //   user: {
+  //     avatarUrl: "https://ui-avatars.com/api/?name=Gooodkid High School&background=random&rounded=true&size=128",
+  //     country: "Ghana",
+  //     email: "test@mail.com",
+  //     firstName: "Student",
+  //     isAccountVerified: "true",
+  //     lastName: "Student",
+  //     organizationId: "8e1c3211-1e57-4d42-ba24-bc9404dfec33",
+  //     role: "student",
+  //     schoolName: "Gooodkid High School",
+  //     state: "Greater Accra",
+  //     userId: "12321321",
+  //     __typename: "AuthUser",
+  //   },
+  //   tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || "",
+  // });
+
+  // toast.success("login successful");
+  // router.replace("/student/dashboard");
+
+   const [loginStudent, { loading }] = useMutation(LOGIN, {
+      onCompleted: (data) => {
+        userCookieSetter({
+          accessToken: data.login.data.accessToken,
+          user_type: data.login.data.user.role,
+          user: data?.login.data.user,
+          tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || data.login.data.user.organizationId,
+        });
+  
+        toast.success(data.login.message);
+        router.replace("/student/dashboard");
       },
-      tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || "",
+      onError: (error) => {
+        toast.error(error.message);
+      },
     });
 
-    toast.success("login successful");
-    router.replace("/student/dashboard");
+  const onSubmit = async (val: FormType) => {
+    await loginStudent({
+      variables: {
+        loginInput: {
+          email: val.email,
+          password: val.password,
+          role:"STUDENT"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id,
+        },
+      },
+    });
   };
 
   return (
