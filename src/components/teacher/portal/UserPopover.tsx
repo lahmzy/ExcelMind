@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
 import { deleteCookie } from "cookies-next";
 import { ArrowDown2 } from "iconsax-react";
 import Image from "next/image";
@@ -51,6 +51,8 @@ const UserPopover = () => {
             deleteCookie(EXCELMIND_USER);
             deleteCookie(USERTYPE_TOKEN_KEYWORD);
             deleteCookie(ACCESS_TOKEN_KEYWORD);
+            deleteCookie(ORG_ID);
+
             router.refresh();
           }}
           variant="link"

@@ -2,7 +2,7 @@
 
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
 import { deleteCookie } from "cookies-next";
 import { Image as ImageIcon, LogoutCurve, Setting2 } from "iconsax-react";
 import Image from "next/image";
@@ -68,6 +68,7 @@ const HeaderProfile = () => {
                 deleteCookie(EXCELMIND_USER);
                 deleteCookie(USERTYPE_TOKEN_KEYWORD);
                 deleteCookie(ACCESS_TOKEN_KEYWORD);
+                deleteCookie(ORG_ID);
                 router.refresh();
               }}
               className="bg-primary-blue-300 text-white h-auto py-[15.5px] px-4 rounded-[5px]"

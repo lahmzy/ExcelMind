@@ -51,7 +51,7 @@ const StudentSignInForm = () => {
         userId: "12321321",
         __typename: "AuthUser",
       },
-      tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || "",
+      tenantId: process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id || "",
     });
 
     toast.success("login successful");

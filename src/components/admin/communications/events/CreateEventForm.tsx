@@ -2,31 +2,49 @@
 
 import AutoComplete from "@/components/form/AutoComplete";
 import DatePicker from "@/components/form/DatePicker";
+import FileUpload from "@/components/form/FileUpload";
 import FormButton from "@/components/form/FormButton";
 import FormRadio from "@/components/form/FormRadio";
 import InputField from "@/components/form/InputField";
-import { DialogClose } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
-import Message from "@/lib/icons/Message";
-import Mobile from "@/lib/icons/Mobile";
+import SelectField from "@/components/form/SelectField";
+import Modal from "@/components/modal/Modal";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogClose, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { CREATE_EVENT } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import useFileUpload from "@/hooks/useFileUpload";
+// import Message from "@/lib/icons/Message";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Message } from "iconsax-react";
+import { Loader } from "lucide-react";
+import moment from "moment";
+import { useMemo, useState } from "react";
+import { useForm, useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  date: z.string(),
+  date: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
   description: z.string(),
   endTime: z.string(),
-  eventBannerUrl: z.string().optional(),
+  eventBannerUrl: z.instanceof(File).nullish(),
   isRecurring: z.boolean(),
   location: z.string(),
-  parentClassLevelIds: z.array(z.string()),
+  parentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
   repeatDates: z.array(z.string()),
   repeatDays: z.array(z.string()),
-  sendAs: z.string(),
+  sendAs: z.array(z.string()),
   startTime: z.string(),
-  studentClassLevelIds: z.array(z.string()),
-  teacherClassLevelIds: z.array(z.string()),
+  studentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
+  teacherClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
   title: z.string(),
 });
 
@@ -34,30 +52,76 @@ type FormType = z.infer<typeof FormSchema>;
 
 const radioOptions = [
   {
-    label: "Mail",
-    Icon: <Message color="#24B7C9" />,
-    value: "mail",
+    label: "In-app notification",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "IN_APP",
+  },
+  {
+    label: "Email",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "EMAIL",
+  },
+  {
+    label: "WhatsApp",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "WHATSAPP",
   },
   {
     label: "SMS",
-    Icon: <Mobile color="#24B7C9" />,
-    value: "sms",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "SMS",
+  },
+];
+
+const eventRecurringOption = [
+  {
+    label: "Daily",
+    value: "daily",
+  },
+  {
+    label: "Weekly on same day",
+    value: "weekly",
+  },
+  {
+    label: "Monthly",
+    value: "monthly",
+  },
+  {
+    label: "Termly",
+    value: "termly",
+  },
+  {
+    label: "Custom",
+    value: "custom",
   },
 ];
 
 const CreateEventForm = () => {
+  const { isLoading } = useClassWithArms();
+  const { classLevels } = useClassLevels();
+  const { loading, initiateFileUpload } = useFileUpload();
+
+  const classes = useMemo(() => {
+    if (classLevels) {
+      return classLevels.map((item) => ({
+        title: item.className,
+        value: item.id,
+      }));
+    }
+    return [];
+  }, [classLevels?.length]);
+
   const form = useForm<FormType>({
     defaultValues: {
       date: "",
       description: "",
       endTime: "",
-      eventBannerUrl: "",
       isRecurring: false,
       location: "",
       parentClassLevelIds: [],
       repeatDates: [],
       repeatDays: [],
-      sendAs: "",
+      sendAs: [],
       startTime: "",
       studentClassLevelIds: [],
       teacherClassLevelIds: [],
@@ -66,57 +130,197 @@ const CreateEventForm = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  function send() {}
+  const [createEvent, { loading: isPending }] = useMutation(CREATE_EVENT, {
+    onCompleted: (data) => {
+      toast.success(data.createEvent.message);
+      form.reset({
+        date: "",
+        description: "",
+        endTime: "",
+        isRecurring: false,
+        location: "",
+        parentClassLevelIds: [],
+        repeatDates: [],
+        repeatDays: [],
+        sendAs: [],
+        startTime: "",
+        studentClassLevelIds: [],
+        teacherClassLevelIds: [],
+        title: "",
+        eventBannerUrl: null,
+      });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  async function send(val: FormType) {
+    const payload = {
+      ...val,
+      eventBannerUrl: "",
+      startTime: moment(val.startTime, "HH:mm").format("h:mm A"),
+      endTime: moment(val.endTime, "HH:mm").format("h:mm A"),
+      parentClassLevelIds: val.parentClassLevelIds.flatMap((item) => item.value),
+      teacherClassLevelIds: val.teacherClassLevelIds.flatMap((item) => item.value),
+      studentClassLevelIds: val.studentClassLevelIds.flatMap((item) => item.value),
+    };
+
+    if (val.eventBannerUrl) {
+      const response = await initiateFileUpload(val.eventBannerUrl);
+      if (response) {
+        payload.eventBannerUrl = response;
+      }
+    }
+
+    createEvent({
+      variables: {
+        createEventInput: payload,
+      },
+    });
+  }
+
   return (
     <div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(send)}>
-          <div className="space-y-4">
-            <InputField control={form.control} name="title" label="Event Title" placeholder="e.g. PTA Meeting" />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Event Description</FormLabel>
-                  <FormControl>
-                    <textarea
-                      className="border p-3 text-grey-400  rounded-[5px] border-grey-200 px-4 placeholder:text-grey-400 focus:ring-0 focus:outline-none w-full resize-none placeholder:font-medium"
-                      placeholder="Type your message here"
-                      rows={5}
-                      {...field}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 items-end">
-              <DatePicker control={form.control} name="date" label="Date" placeholder="DD/MM/YYYY" className="text-gray-400" />
-              <InputField control={form.control} name="startTime" type="time" label="Start Time" placeholder="00:00 AM" />
-              <InputField control={form.control} name="endTime" type="time" label="End Time" placeholder="00:00 AM" />
+          <div className="grid grid-cols-2 gap-16">
+            <div className="space-y-4">
+              <FileUpload control={form.control} name="eventBannerUrl" label="Event Banner (Optional)" />
+              <InputField control={form.control} name="title" label="Event Title" placeholder="e.g. PTA Meeting" />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Event Description</FormLabel>
+                    <FormControl>
+                      <textarea
+                        className="border p-3 text-black font-medium rounded-[5px] border-grey-200 px-4 placeholder:text-grey-400 focus:ring-0 focus:outline-none w-full resize-none placeholder:font-medium"
+                        placeholder="Type your message here"
+                        rows={3}
+                        {...field}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <div className="rounded-[10px] border border-grey-200 space-y-4 p-4">
+                <DatePicker control={form.control} name="date" label="Date" placeholder="DD/MM/YYYY" className="text-gray-400" />
+                <div className="grid sm:grid-cols-2 gap-4 items-end">
+                  <InputField control={form.control} name="startTime" type="time" label="Start Time" placeholder="00:00 AM" />
+                  <InputField control={form.control} name="endTime" type="time" label="End Time" placeholder="00:00 AM" />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="isRecurring"
+                  render={({ field }) => (
+                    <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
+                      <div className="space-y-0.5">
+                        <FormLabel className="font-medium text-sm tracking-[0%] text-black">Make Event Recurring</FormLabel>
+                        <FormDescription className="text-xs font-medium text-grey-500 tracking-[0px]">
+                          Enable this option to automatically repeat the event at regular intervals
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <SelectField control={form.control} label="Repeat event" name="isRecurring" options={eventRecurringOption} />
+              </div>
             </div>
-            <InputField control={form.control} name="location" label="Location" placeholder="e.g School Auditorium" />
-            <AutoComplete
-              control={form.control}
-              name="studentClassLevelIds"
-              label="Participants"
-              placeholder="e.g School Auditorium"
-              data={[
-                { title: "JSS 1A", value: "JSS 1A" },
-                { title: "JSS 2A", value: "JSS 2A" },
-                { title: "JSS 3A", value: "JSS 3A" },
-              ]}
-            />
-            <FormRadio control={form.control} label="Send As" name="sendAs" placeholder="Send As" options={radioOptions} />
-            {/* <SelectField
-              control={form.control}
-              label="Send Reminder"
-              name="sendReminders"
-              options={[
-                { value: "User 1", label: "School Auditorium" },
-                { value: "User 2", label: "School Cafeteria" },
-              ]}
-            /> */}
+            <div className="space-y-4">
+              {isLoading ? (
+                <Loader className="animate-spin" />
+              ) : (
+                <>
+                  <div className="">
+                    <AutoComplete
+                      control={form.control}
+                      name="studentClassLevelIds"
+                      label="Add Students"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <AutoComplete
+                      control={form.control}
+                      name="teacherClassLevelIds"
+                      label="Add Teachers"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <AutoComplete
+                      control={form.control}
+                      name="parentClassLevelIds"
+                      label="Add Parents"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                </>
+              )}
+              <InputField control={form.control} name="location" label="Location" placeholder="e.g School Auditorium" />
+              <FormField
+                control={form.control}
+                name="sendAs"
+                render={() => (
+                  <FormItem>
+                    <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
+                    <div className="flex gap-4 flex-wrap">
+                      {radioOptions.map((item) => (
+                        <FormField
+                          key={item.value}
+                          control={form.control}
+                          name="sendAs"
+                          render={({ field }) => {
+                            return (
+                              <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                                <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                                  <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                                    {item.Icon}
+                                    <span className="text-black font-medium">{item.label}</span>
+                                  </span>
+                                  <FormControl>
+                                    <Checkbox
+                                      className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                      checked={field.value?.includes(item.value)}
+                                      onCheckedChange={(checked) => {
+                                        const currentValues = [...(field.value || [])];
+                                        if (checked) {
+                                          field.onChange([...currentValues, item.value]);
+                                        } else {
+                                          field.onChange(currentValues.filter((value) => value !== item.value));
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
           <div className="flex justify-end gap-[15px] mt-[31px]">
             <DialogClose className=" h-auto text-primary-blue-300 bg-white border border-grey-200 rounded-[5px] py-[14px] px-4">
@@ -124,10 +328,220 @@ const CreateEventForm = () => {
             </DialogClose>
             <FormButton className="w-fit">Send Event</FormButton>
           </div>
+          <CustomEvent />
         </form>
       </Form>
     </div>
   );
 };
 
+const frequencyOptions = ["Days", "Week", "Month", "Year", "Term"];
+const daysOfWeek = [
+  {
+    label: "Mon",
+    value: "1",
+  },
+  {
+    label: "Tue",
+    value: "2",
+  },
+  {
+    label: "Weds",
+    value: "3",
+  },
+  {
+    label: "Thurs",
+    value: "4",
+  },
+  {
+    label: "Fri",
+    value: "5",
+  },
+];
+function CustomEvent() {
+  const [open, setOpen] = useState(false);
+  const { terms } = useTerms();
+  const [val, setVal] = useState({
+    repeatTimes: "",
+    repeatFrequency: "",
+    repeatDays: [],
+  });
+
+  const form = useFormContext();
+
+  const termOptions = useMemo(() => {
+    return terms.map((term) => ({
+      label: term.name,
+      value: term.name,
+    }));
+  }, [terms?.length]);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Modal contentProps={{ className: "max-w-[425px] min-w-max mx-auto" }}>
+        <DialogTitle className="mb-4 font-bold text-xl tracking-[0%] text-black">Set Custom Recurrence for Event</DialogTitle>
+        <Separator className="mb-6" />
+        <div className="space-y-5">
+          <div className="border-b border-grey-100 pb-6 flex gap-4 items-center">
+            <span className="font-bold text-sm tracking-[0%] text-black">Repeat every</span>
+            <div className="flex gap-2">
+              <Input
+                className="px-2 py-[9px] text-base font-medium tracking-[0%] border-[0.5px] border-grey-200 text-black rounded"
+                placeholder="e.g. 1"
+                type="number"
+                name="repeatTiems"
+                value={val.repeatTimes}
+                onChange={(e) => setVal({ ...val, repeatTimes: e.target.value })}
+              />
+              <Select onValueChange={(item) => setVal({ ...val, repeatFrequency: item })}>
+                <SelectTrigger className="px-4 py-[9px]">
+                  <SelectValue placeholder="Select value" />
+                </SelectTrigger>
+                <SelectContent>
+                  {frequencyOptions.map((item) => (
+                    <SelectItem key={item} value={item}>
+                      {item}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {val.repeatFrequency === "Week" && (
+            <div className="border-b border-grey-100 pb-6 flex gap-4 items-center">
+              <FormField
+                control={form.control}
+                name="repeatDays"
+                render={() => (
+                  <FormItem className="w-full space-y-3">
+                    <FormLabel className="font-bold text-sm tracking-[0%] text-black">Repeat on</FormLabel>
+                    <div className="flex  gap-6">
+                      {daysOfWeek.map((item) => (
+                        <FormField
+                          key={item.value}
+                          control={form.control}
+                          name="repeatDays"
+                          render={({ field }) => {
+                            return (
+                              <FormItem key={item.value} className="flex flex-row items-start">
+                                <FormLabel className="font-normal gap-1 flex items-center ">
+                                  <FormControl>
+                                    <Checkbox
+                                      className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                      checked={field.value?.includes(item.value)}
+                                      onCheckedChange={(checked) => {
+                                        const currentValues = [...(field.value || [])];
+                                        if (checked) {
+                                          field.onChange([...currentValues, item.value]);
+                                        } else {
+                                          field.onChange(currentValues.filter((value) => value !== item.value));
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+
+                                  <span className="text-black font-medium">{item.label}</span>
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+          {val.repeatFrequency === "Term" && (
+            <div className="border-b border-grey-100 pb-6 flex gap-4 items-center">
+              <FormField
+                control={form.control}
+                name="repeatDays"
+                render={() => (
+                  <FormItem className="w-full space-y-3">
+                    <FormLabel className="font-bold text-sm tracking-[0%] text-black">Repeat on</FormLabel>
+                    <div className="flex gap-6">
+                      {termOptions.map((item) => (
+                        <FormField
+                          key={item.value}
+                          control={form.control}
+                          name="repeatDays"
+                          render={({ field }) => {
+                            return (
+                              <FormItem key={item.value} className="flex flex-row items-start">
+                                <FormLabel className="font-normal gap-1 flex items-center ">
+                                  <FormControl>
+                                    <Checkbox
+                                      className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                      checked={field.value?.includes(item.value)}
+                                      onCheckedChange={(checked) => {
+                                        const currentValues = [...(field.value || [])];
+                                        if (checked) {
+                                          field.onChange([...currentValues, item.value]);
+                                        } else {
+                                          field.onChange(currentValues.filter((value) => value !== item.value));
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+
+                                  <span className="text-black font-medium">{item.label}</span>
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+          <div className="border-b border-grey-100 pb-6 gap-4 space-y-3">
+            <FormField
+              control={form.control}
+              name="isRecurring"
+              render={({ field }) => (
+                <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
+                  <div className="space-y-0.5">
+                    <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip public holidays</FormLabel>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <Separator />
+            <FormField
+              control={form.control}
+              name="isRecurring"
+              render={({ field }) => (
+                <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
+                  <div className="space-y-0.5">
+                    <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip weekends</FormLabel>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+
+        <DialogFooter className="flex justify-end gap-[10px] mt-8">
+          <DialogClose className=" h-auto text-primary-blue-300 bg-white border border-grey-200 rounded-[5px] py-[14px] px-4">
+            Cancel
+          </DialogClose>
+          <FormButton className="w-fit">Save</FormButton>
+        </DialogFooter>
+      </Modal>
+    </Dialog>
+  );
+}
 export default CreateEventForm;

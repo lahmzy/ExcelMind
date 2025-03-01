@@ -1,40 +1,51 @@
-import React, { useState } from "react";
+import client from "@/lib/apollo-client";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useFileUploadInit } from "./graphql/queries/admin/useFileUploadInit";
+import { INITIATE_FILE_UPLOAD, useFileUploadInit } from "./graphql/queries/admin/useFileUploadInit";
 
-const useFileUpload = (fileType: string) => {
+const useFileUpload = () => {
   const [loading, setLoading] = useState(false);
-  const { isLoading, fileResponse } = useFileUploadInit(fileType || "");
 
-  async function uploadFile(file: File) {
+  async function initiateFileUpload(file: File) {
+    setLoading(true);
+    const { data } = await client.query({
+      query: INITIATE_FILE_UPLOAD,
+      variables: {
+        contentType: {
+          fileType: file.type,
+        },
+      },
+    });
+    const result = await uploadFile(data?.initiateFileUpload.data, file);
+    return result;
+  }
+
+  async function uploadFile(arg: { fileLocation: string; signedUrl: string }, file: File) {
     try {
       setLoading(true);
-      const endpoint = fileResponse?.signedUrl;
+      const endpoint = arg?.signedUrl;
       if (endpoint) {
         const response = await fetch(endpoint, {
           method: "PUT",
-          headers: {
-            "Content-Type": file.type,
-          },
           body: await file.arrayBuffer(),
         });
 
         if (!response.ok) {
           throw new Error("File upload failed");
         }
-        console.log(response);
         toast.success("File uploaded successfully");
+        return arg.fileLocation;
       }
-
-      return "https://example.com/uploaded-file.jpg";
+      return null;
     } catch (error) {
-      console.log(error);
       toast.error("File upload failed");
+      return null;
     } finally {
       setLoading(false);
     }
   }
-  return { uploadFile, loading: loading || isLoading };
+
+  return { initiateFileUpload, loading };
 };
 
 export default useFileUpload;

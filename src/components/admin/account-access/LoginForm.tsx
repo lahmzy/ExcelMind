@@ -34,6 +34,8 @@ const LoginForm = () => {
   });
 
   const { orgInfo, isLoading } = useOrganizationInfo();
+  const { orgInfo: orgs } = useOrganizations();
+  console.log({ orgs });
 
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
@@ -52,6 +54,7 @@ const LoginForm = () => {
     },
   });
 
+  console.log({ orgInfo });
   const onSubmit = async (val: FormType) => {
     await loginOrganization({
       variables: {
@@ -62,7 +65,7 @@ const LoginForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });

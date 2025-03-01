@@ -16,16 +16,30 @@ interface RadioProps<T extends FieldValues> {
   labelClassName?: string;
 }
 
-const FormRadio = <T extends FieldValues>({ control, name, options, labelClassName, checkBoxClassName }: RadioProps<T>) => {
+const FormRadio = <T extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+  labelClassName,
+  checkBoxClassName,
+  className,
+}: RadioProps<T>) => {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem className="space-y-3">
-          <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Send As</FormLabel>
+          {label && (
+            <FormLabel className={cn("mb-2 font-medium text-xs lg:text-sm text-gray-500", labelClassName)}>{label}</FormLabel>
+          )}
           <FormControl>
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex h-full gap-4 justify-start">
+            <RadioGroup
+              onValueChange={field.onChange}
+              defaultValue={field.value}
+              className={cn("flex h-full gap-4 justify-start", className)}
+            >
               {options.map((item, i) => (
                 <FormItem className="flex items-center  space-y-0 relative w-fit h-full" key={i}>
                   <FormControl className="absolute left-0 right-0 opacity-0">
@@ -39,13 +53,6 @@ const FormRadio = <T extends FieldValues>({ control, name, options, labelClassNa
                   >
                     <span className="flex flex-1  items-center gap-3 min-w-[100px]">
                       {item.Icon}
-                      {/* <Image
-                        src="/icons/message.svg"
-                        alt="message icon"
-                        width={16}
-                        height={20}
-                        className="w-4 h-5 text-yellow-400"
-                      /> */}
                       <span className="text-black font-medium">{item.label}</span>
                     </span>
                     <Checkbox

@@ -74,3 +74,11 @@ export const RESEND_ORG_OWNER_VERIFICATION_OTP = gql`
     }
   }
 `;
+export const CREATE_EVENT = gql`
+  mutation CreateEvent($createEventInput: CreateEventInput!) {
+    createEvent(createEventInput: $createEventInput) {
+      message
+      status
+    }
+  }
+`;
