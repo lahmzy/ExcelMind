@@ -1,11 +1,14 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { cn } from "@/lib/utils";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useFormContext } from "react-hook-form";
 
 function SelectItem({
   index,
@@ -50,30 +53,21 @@ function SelectItem({
 const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<string>> }) => {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState("all");
-  const [students, setStudents] = useState(new Set<string>());
+  // const [students, setStudents] = useState(new Set<string>());
+  const form = useFormContext();
 
-  const options = [
-    {
-      label: "All",
-      value: "all",
-    },
-    {
-      label: "Grade 2B",
-      value: "grade2b",
-    },
-    {
-      label: "Grade 3B",
-      value: "grade3b",
-    },
-    {
-      label: "Grade 1A",
-      value: "grade1a",
-    },
-    {
-      label: "Grade 1B",
-      value: "grade1b",
-    },
-  ];
+  const { classLevels, isLoading } = useClassLevels();
+
+  const classes = useMemo(() => {
+    return classLevels?.map((item) => ({
+      label: item.className,
+      value: item.id,
+    }));
+  }, [classLevels?.length]);
+
+  const classLevelIds = form.watch("classLevelIds");
+
+  const students = useMemo(() => {}, [classLevelIds]);
 
   return (
     <div className="relative">
@@ -90,36 +84,80 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
       </Button>
       {open && (
         <div className=" bg-white z-30 px-2 pb-4">
-          <div className="flex justify-between gap-6 mb-4">
-            <RadioGroup
-              onValueChange={(val) => {
-                console.log({ val });
-                setChoice(val);
-              }}
-              // defaultValue={choice}
-              className="flex h-full gap-4 justify-start"
-            >
-              {options.map((item, i) => (
-                <div className="flex items-center space-y-0 relative w-fit h-full" key={i}>
-                  <div className="absolute opacity-0 left-0 right-0  cursor-pointer">
-                    <RadioGroupItem value={item.value} id={item.value} />
-                  </div>
-                  <label
-                    className="font-normal z-20 cursor-pointer gap-4 flex items-center p-[10px] text-sm border border-grey-200 rounded-[8px]"
-                    htmlFor={item.value}
-                  >
-                    <span className="flex flex-1 items-center gap-3 ">
-                      <span className="text-black font-medium">{item.label}</span>
-                    </span>
-                    <Checkbox
-                      checked={choice === item.value}
-                      className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400 checked:bg-primary-300"
+          <FormField
+            control={form.control}
+            name="classLevelIds"
+            render={() => (
+              <FormItem>
+                <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
+                <div className="flex gap-4 flex-wrap">
+                  <FormField
+                    key="all"
+                    control={form.control}
+                    name="classLevelIds"
+                    render={({ field }) => {
+                      return (
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                          <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                            <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                              <span className="text-black font-medium">All Students</span>
+                            </span>
+                            <FormControl>
+                              <Checkbox
+                                className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                checked={field.value === "all"}
+                                onCheckedChange={(checked) => {
+                                  const currentValues = [...(field.value || [])];
+                                  if (checked) {
+                                    field.onChange([...currentValues, "all"]);
+                                  } else {
+                                    field.onChange(currentValues.filter((value) => value !== "all"));
+                                  }
+                                }}
+                              />
+                            </FormControl>
+                          </FormLabel>
+                        </FormItem>
+                      );
+                    }}
+                  />
+                  {classes.map((item) => (
+                    <FormField
+                      key={item.value}
+                      control={form.control}
+                      name="classLevelIds"
+                      render={({ field }) => {
+                        return (
+                          <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                            <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                              <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                                <span className="text-black font-medium">{item.label}</span>
+                              </span>
+                              <FormControl>
+                                <Checkbox
+                                  className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                  checked={field.value?.includes(item.value)}
+                                  onCheckedChange={(checked) => {
+                                    const currentValues = [...(field.value || [])];
+                                    if (checked) {
+                                      field.onChange([...currentValues, item.value]);
+                                    } else {
+                                      field.onChange(currentValues.filter((value) => value !== item.value));
+                                    }
+                                  }}
+                                />
+                              </FormControl>
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
                     />
-                  </label>
+                  ))}
                 </div>
-              ))}
-            </RadioGroup>
-          </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <div className="space-y-4  overflow-y-scroll">
             {[...Array(16)].map((_, i) => (
               <SelectItem index={String(i)} setStudents={setStudents} students={students} key={i} />

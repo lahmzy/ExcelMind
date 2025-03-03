@@ -389,7 +389,7 @@ function CustomEvent() {
                 className="px-2 py-[9px] text-base font-medium tracking-[0%] border-[0.5px] border-grey-200 text-black rounded"
                 placeholder="e.g. 1"
                 type="number"
-                name="repeatTiems"
+                name="repeatTimes"
                 value={val.repeatTimes}
                 onChange={(e) => setVal({ ...val, repeatTimes: e.target.value })}
               />
