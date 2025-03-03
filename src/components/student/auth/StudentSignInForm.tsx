@@ -64,7 +64,7 @@ const StudentSignInForm = () => {
           accessToken: data.login.data.accessToken,
           user_type: data.login.data.user.role,
           user: data?.login.data.user,
-          tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || data.login.data.user.organizationId,
+          tenantId: process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id || data.login.data.user.organizationId,
         });
   
         toast.success(data.login.message);
@@ -86,7 +86,7 @@ const StudentSignInForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });

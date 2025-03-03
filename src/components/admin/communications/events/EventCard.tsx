@@ -4,17 +4,18 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { cn } from "@/lib/utils";
 import { More } from "iconsax-react";
 import { EllipsisVertical } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
 
-interface Props {
+interface Props extends Events {
   isOngoing?: boolean;
   isPast?: boolean;
 }
-const EventCard = ({ isOngoing, isPast }: Props) => {
+const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title }: Props) => {
   return (
     <Card className={cn("w-full border border-grey-100 max-w-[826px] rounded-lg", isOngoing && "border border-primary-teal-300")}>
       <CardHeader className="flex flex-row justify-between pt-4 gap-4 pb-2">
@@ -25,7 +26,7 @@ const EventCard = ({ isOngoing, isPast }: Props) => {
               isPast && "bg-grey-300 text-grey-400",
             )}
           >
-            {moment().format("MMM D")}
+            {moment(date).format("MMM D")}
           </div>
           <div className="space-y-[6px]">
             {isOngoing && (
@@ -44,8 +45,8 @@ const EventCard = ({ isOngoing, isPast }: Props) => {
                 <span className="font-medium text-xs text-black">Today</span>
               </div>
             )}
-            <p className="font-medium text-base text-black">School Live Choir</p>
-            <p className="font-medium text-xs text-grey-500">{`${moment().format("HH:mm A")} - ${moment().format("HH:mm A")}`}</p>
+            <p className="font-medium text-base text-black">{title ?? ""}</p>
+            <p className="font-medium text-xs text-grey-500">{`${startTime} - ${endTime}`}</p>
           </div>
         </div>
         <div className="ml-auto">
@@ -53,19 +54,20 @@ const EventCard = ({ isOngoing, isPast }: Props) => {
         </div>
       </CardHeader>
       <CardContent className="space-y-2 pb-4">
-        <p className="text-sm text-black leading-[18.9px]">
-          This is to remind all parents that the school resumes on the 6th of September, 2024 and you are required to pay all the
-          fees on or before the 24th
-        </p>
+        <p className="text-sm text-black leading-[18.9px]">{description ?? ""}</p>
         <div className="flex gap-2 items-center">
           <Image src="/icons/location.png" alt="location pin" width={16} height={16} className="size-4" />
-          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">School Auditorium</span>
+          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">{location ?? ""}</span>
         </div>
         <div className="flex gap-2 items-center">
           <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />
-          <Badge className="bg-grey-100 rounded-[5px] p-1 px-2">
-            <span className="font-medium text-[10px] text-grey-500">JSS 1 - GOLD</span>
-          </Badge>
+          <div className="flex gap-2">
+            {classLevels?.map((item) => (
+              <Badge key={item.className} className="bg-grey-100 rounded-[5px] p-1 px-2 hover:bg-grey-100">
+                <span className="font-medium text-[10px] text-grey-500">{item.className}</span>
+              </Badge>
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>

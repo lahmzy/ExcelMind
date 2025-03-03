@@ -1,7 +1,9 @@
-import { ApolloClient, InMemoryCache, createHttpLink } from "@apollo/client";
+import { ApolloClient, InMemoryCache, createHttpLink, from } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
+import { onError } from "@apollo/client/link/error";
 import { getCookie } from "cookies-next";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID } from "./constant";
+import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
+import { logoutUser } from "./utils";
 
 const httpLink = createHttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
@@ -12,17 +14,38 @@ const authLink = setContext((_, { headers }) => {
   const token = getCookie(ACCESS_TOKEN_KEYWORD);
   const organizationId = getCookie(ORG_ID);
 
+  let headerData = {
+    ...headers,
+    authorization: token ? `Bearer ${token}` : "",
+  };
+  if (organizationId) {
+    headerData = {
+      ...headerData,
+      "x-tenant-id": organizationId, //this is for logged in users
+    };
+  }
   return {
-    headers: {
-      ...headers,
-      authorization: token ? `Bearer ${token}` : "",
-      "x-tenant-id": organizationId || "",
-    },
+    headers: headerData,
   };
 });
 
+const errorLink = onError(({ graphQLErrors, networkError }) => {
+  if (graphQLErrors) {
+    for (const graphQLError of graphQLErrors) {
+      if (
+        graphQLError.extensions?.code === "UNAUTHENTICATED" ||
+        graphQLError.extensions?.status === 401 ||
+        graphQLError.message === "Unauthorized"
+      ) {
+        logoutUser();
+        window.location.href = "/login";
+      }
+    }
+  }
+});
+
 const client = new ApolloClient({
-  link: authLink.concat(httpLink),
+  link: from([errorLink, authLink.concat(httpLink)]),
   cache: new InMemoryCache(),
 });
 

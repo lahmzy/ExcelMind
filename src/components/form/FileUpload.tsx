@@ -92,8 +92,7 @@ const FileUpload = <T extends FieldValues>({
       onFileSelect?.(file);
     },
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accept, maxSize, onFileSelect],
+    [accept, maxSize, onFileSelect, preview],
   );
 
   const handleDrop = useCallback(
@@ -144,14 +143,22 @@ const FileUpload = <T extends FieldValues>({
                 onDrop={(e) => handleDrop(e, field)}
               >
                 <label className="flex flex-col items-center justify-center gap-2 p-6 cursor-pointer">
-                  <input type="file" className="hidden" accept={accept} onChange={(e) => handleChange(e, field)} />
-
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept={accept}
+                    onChange={(e) => handleChange(e, field)}
+                    onClick={(e) => {
+                      const input = e.target as HTMLInputElement;
+                      input.value = "";
+                    }}
+                  />
                   {preview ? (
                     <div className="relative ">
                       <Image
                         src={preview}
                         alt="Preview"
-                        className="w-full h-full object-cover rounded-md"
+                        className="w-full h-full object-contain max-w-full rounded-md aspect-[16/9]"
                         width={1000}
                         height={1000}
                       />
@@ -161,7 +168,7 @@ const FileUpload = <T extends FieldValues>({
                         onClick={() => handleRemove(field)}
                         className="absolute -top-2 -right-2 p-1 rounded-full bg-red-500 text-white hover:bg-red-600"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3 z-20" />
                       </button>
                     </div>
                   ) : (

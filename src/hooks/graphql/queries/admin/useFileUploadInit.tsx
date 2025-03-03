@@ -14,21 +14,25 @@ interface GetTermResponse {
   initiateFileUpload: TermsResponse;
 }
 
-const INITIATE_FILE_UPLOAD = gql`
-    query InitiateFileUpload($contentType){
-        initiateFileUpload(contentType: $contentType) {
-            data {
-                fileLocation,
-                signedUrl
-            }
-        }
+export const INITIATE_FILE_UPLOAD = gql`
+  query InitiateFileUpload($contentType: FileUploadContentTypeInput!) {
+    initiateFileUpload(contentType: $contentType) {
+      data {
+        fileLocation
+        signedUrl
+      }
+      message
+      status
     }
+  }
 `;
 
 export function useFileUploadInit(fileType: string) {
   const { data, loading, error } = useQuery<GetTermResponse>(INITIATE_FILE_UPLOAD, {
     variables: {
-      contentType: fileType,
+      contentType: {
+        fileType: fileType,
+      },
     },
     skip: fileType === "",
   });

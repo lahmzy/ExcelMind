@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
-import { setCookie } from "cookies-next";
+import { deleteCookie, setCookie } from "cookies-next";
 import { twMerge } from "tailwind-merge";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, USERTYPE_TOKEN_KEYWORD, ORG_ID } from "./constant";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -43,3 +43,10 @@ export const formatTime = (seconds: number) => {
   const secs = seconds % 60;
   return `${minutes}:${secs < 10 ? "0" : ""}${secs}`;
 };
+
+export function logoutUser() {
+  deleteCookie(EXCELMIND_USER);
+  deleteCookie(USERTYPE_TOKEN_KEYWORD);
+  deleteCookie(ACCESS_TOKEN_KEYWORD);
+  deleteCookie(ORG_ID);
+}

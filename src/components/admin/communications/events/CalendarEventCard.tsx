@@ -1,20 +1,23 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { cn } from "@/lib/utils";
+import { More } from "iconsax-react";
 import { EllipsisVertical } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
 import React from "react";
 
-interface Props {
+interface Props extends Events {
   isOngoing?: boolean;
   isPast?: boolean;
 }
-const CalendarEventCard = ({ isOngoing, isPast }: Props) => {
+const CalendarEventCard = ({ isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title }: Props) => {
   return (
     <Card
       className={cn(
-        "w-full border-t-0 rounded-none border-r-0 border-b-0 shadow-none max-w-[645px] px-4 border-l-2 border-primary-teal-300",
+        "w-full border-t-0 rounded-none border-r-0 border-b-0 shadow-none  px-4 border-l-2 border-primary-teal-300",
         isPast && "border-grey-300",
       )}
     >
@@ -37,32 +40,47 @@ const CalendarEventCard = ({ isOngoing, isPast }: Props) => {
                 <span className="font-medium text-xs text-black">Today</span>
               </div>
             )}
-            <p className="font-medium text-base text-black">School Live Choir</p>
-            <p className="font-medium text-xs text-grey-500">{`${moment().format("HH:mm A")} - ${moment().format("HH:mm A")}`}</p>
+            <p className="font-medium text-base text-black">{title ?? ""}</p>
+            <p className="font-medium text-xs text-grey-500">{`${startTime} - ${endTime}`}</p>
           </div>
         </div>
         <div className="ml-auto">
-          <EllipsisVertical color="#566676" size={20} />
+          <MorePopover />
         </div>
       </CardHeader>
       <CardContent className="space-y-2 pb-0 px-0">
-        <p className="text-sm text-black leading-[18.9px]">
-          This is to remind all parents that the school resumes on the 6th of September, 2024 and you are required to pay all the
-          fees on or before the 24th
-        </p>
+        <p className="text-sm text-black leading-[18.9px]">{description}</p>
         <div className="flex gap-2 items-center">
           <Image src="/icons/location.png" alt="location pin" width={16} height={16} className="size-4" />
-          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">School Auditorium</span>
+          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">{location}</span>
         </div>
         <div className="flex gap-2 items-center">
           <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />
-          <Badge className="bg-grey-100 rounded-[5px] p-1 px-2">
-            <span className="font-medium text-[10px] text-grey-500">JSS 1 - GOLD</span>
-          </Badge>
+          <div className="flex gap-2">
+            {classLevels?.map((item) => (
+              <Badge key={item.className} className="bg-grey-100 rounded-[5px] p-1 px-2 hover:bg-grey-100">
+                <span className="font-medium text-[10px] text-grey-500">{item.className}</span>
+              </Badge>
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
   );
 };
 
+function MorePopover() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        <More className="rotate-90" color="#566676" size={20} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="sm:w-[300px] space-y-4 ">
+        <DropdownMenuItem>Edit</DropdownMenuItem>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+        <DropdownMenuItem>Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 export default CalendarEventCard;

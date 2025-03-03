@@ -2,6 +2,7 @@
 
 import CustomTabs from "@/components/tabs/Tabs";
 import { Button } from "@/components/ui/button";
+import { useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { X } from "lucide-react";
 import React from "react";
 import AllEvents from "./AllEvents";
@@ -50,7 +51,8 @@ const tabContent = [
 ];
 
 const Events = () => {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [date, setDate] = React.useState<Date | undefined>();
+  const { events, loading } = useSchoolEvents();
   return (
     <div className="">
       {date !== undefined && (
@@ -65,7 +67,7 @@ const Events = () => {
       )}
       <div className="flex gap-6 flex-col sm:flex-row">
         <div className="">
-          <EventCalendar date={date} setDate={setDate} />
+          <EventCalendar date={date} setDate={setDate} events={events} />
         </div>
         <div className="flex-1">
           {date === undefined ? (

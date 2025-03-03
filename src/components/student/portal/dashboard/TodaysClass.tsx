@@ -1,31 +1,125 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { ArrowRight2, Calendar } from "iconsax-react";
+import { cn } from "@/lib/utils";
+import { ArrowLeft2, ArrowRight2, Clock } from "iconsax-react";
 import moment from "moment";
+import { useState } from "react";
 
-function ClassCard() {
+const data = [
+  {
+    title: "Introduction to Science",
+    subject: "Science",
+    classItem: "Grade 3D",
+    status: "ended" as "ended" | "ongoing" | "not-started",
+  },
+  {
+    title: "Introduction to Enzymes",
+    subject: "Basic Science",
+    classItem: "Grade 3A",
+    status: "ongoing" as "ended" | "ongoing" | "not-started",
+  },
+  {
+    title: "Introduction to Arts",
+    subject: "Arts",
+    classItem: "Grade 3D",
+    status: "ended" as "ended" | "ongoing" | "not-started",
+  },
+  {
+    title: "Introduction to Arts",
+    subject: "Arts",
+    classItem: "Grade 3D",
+    status: "ended" as "ended" | "ongoing" | "not-started",
+  },
+  {
+    title: "Introduction to Arts",
+    subject: "Arts",
+    classItem: "Grade 3D",
+    status: "ended" as "ended" | "ongoing" | "not-started",
+  },
+  {
+    title: "Introduction to Science",
+    subject: "Science",
+    classItem: "Grade 3D",
+    status: "ended" as "ended" | "ongoing" | "not-started",
+  },
+];
+
+interface Props {
+  title: string;
+  subject: string;
+  classItem: string;
+  status: "ended" | "ongoing" | "not-started";
+}
+function ClassCard({ title, subject, classItem, status }: Props) {
+  function generateClockColor(status: string) {
+    switch (status) {
+      case "ended":
+        return "#DB4A35";
+      case "ongoing":
+        return "#4BB543";
+      case "not-started":
+        return "#107FEF";
+    }
+  }
+  function generateBadgeColor(status: string) {
+    switch (status) {
+      case "ended":
+        return "text-error-red bg-accent-orange-100";
+      case "ongoing":
+        return "text-success-green bg-[#4BB54326]";
+      case "not-started":
+        return "text-primary-blue-200 bg-primary-blue-100";
+    }
+  }
   return (
-    <div className="bg-primary-teal-100 border border-primary-teal-200 rounded-[12px] p-3 w-full">
-      <div className="flex gap-[6.5px] items-center mb-[13px]">
-        <Calendar size={16} color="#0D4248" />
-        <span className="text-xs font-medium tracking-[-2%] text-[#111A24B2]">{moment().format("Do MMM, YYYY • HH:mm A")}</span>
+    <div className="space-y-4 bg-white border-[0.5px] border-grey-300 shadow-sm shadow-[#77777712] py-4 px-2 rounded-[8px] h-full">
+      <div className="space-y-[10px]">
+        <p className="font-medium text-sm tracking-[0%] text-black">{title}</p>
+        <Badge className="p-1 bg-grey-100 hover:bg-grey-100 text-xs font-medium tracking-[0%] text-success-green rounded-[8px]">
+          {subject}
+        </Badge>
+        <p className="text-xs tracking-[0%] text-black">{classItem}</p>
+        <div className={cn("flex gap-[10px] items-center rounded-[8px] py-1 px-2", generateBadgeColor(status))}>
+          <Clock size={16} color={generateClockColor(status)} />
+          <p className="text-xs tracking-[0%]">12:00am-2:00pm</p>
+        </div>
       </div>
-      <p className="text-base text-[#111A24] font-medium tracking-[-2%]">Introduction to Bio Chemistry quiz</p>
-      <div className="flex justify-end items-center mt-[29px]">
-        <Button className="h-auto bg-primary-teal-300 shadow-none p-[7px]">
-          <ArrowRight2 color="#fff" size={24} />
-        </Button>
-      </div>
+      {status !== "ended" && (
+        <div className="">
+          <Button className="h-auto font-medium text-xs text-white tracking-[0%] bg-primary-blue-200 rounded-[5px] py-[6px] px-[8.5px]">
+            Join Class
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
 function Header() {
+  const [currentDate, setCurrentDate] = useState(moment());
+
+  const handlePreviousDay = () => {
+    setCurrentDate((prevDate) => moment(prevDate).subtract(1, "days"));
+  };
+
+  const handleNextDay = () => {
+    setCurrentDate((prevDate) => moment(prevDate).add(1, "days"));
+  };
   return (
     <div className="flex justify-between items-center gap-4">
       <h2 className="text-lg tracking-[-2%] text-[#111A24] ">Today’s Class</h2>
+      <div className="flex items-center gap-2">
+        <Button onClick={handlePreviousDay} className="h-auto bg-transparent rounded-none shadow-none hover:bg-white w-fit">
+          <ArrowLeft2 size={24} color="#8999A9" />
+        </Button>
+        <p className="font-medium text-xs tracking-[0%] text-black">{currentDate.format("D MMM YYYY")}</p>
+        <Button onClick={handleNextDay} className="h-auto bg-transparent rounded-none shadow-none hover:bg-white w-fit">
+          <ArrowRight2 size={24} color="#8999A9" />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -40,16 +134,16 @@ const TodaysClass = () => {
       >
         <Header />
         <CarouselContent className="mt-[25px]">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-              <div className="">
-                <ClassCard />
+          {data.map((item, index) => (
+            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
+              <div className=" h-full">
+                <ClassCard {...item} />
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="bg-red-400 z-50 cursor-pointer size-[46.18px] rounded-full" />
-        <CarouselNext className="bg-[#CFE5FC80] blur-lg size-[46.18px] rounded-full" />
+        <CarouselPrevious className="left-0 bg-[#CFE5FC80] z-50 cursor-pointer size-[46.18px] rounded-full" />
+        <CarouselNext className="right-0 bg-[#CFE5FC80] size-[46.18px] rounded-full" />
       </Carousel>
     </div>
   );

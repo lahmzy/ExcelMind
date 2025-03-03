@@ -26,6 +26,7 @@ export default {
   			'accent-orange-100': 'var(--accent-orange-100)',
   			'accent-orange-200': 'var(--accent-orange-200)',
   			'accent-yellow-100': 'var(--accent-yellow-100)',
+  			'accent-yellow-200': 'var(--accent-yellow-200)',
   			'accent-yellow-300': 'var(--accent-yellow-300)',
   			'grey-100': 'var(--grey-100)',
   			'grey-200': 'var(--grey-200)',

@@ -1,21 +1,25 @@
 "use client";
 
 import { Calendar } from "@/components/ui/calendar";
+import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { cn } from "@/lib/utils";
-import React from "react";
+import moment from "moment";
+import React, { useMemo } from "react";
 import { DayContentProps } from "react-day-picker";
 
-const eventDays = [new Date("2/12/2025").toISOString(), new Date("2/22/2025").toISOString()];
-
-function DayContent({ date, ...props }: DayContentProps) {
-  console.log(date.toISOString());
+interface DayProps extends DayContentProps {
+  events?: Events[];
+}
+function DayContent({ date, events }: DayProps) {
+  const eventDays = useMemo(() => {
+    return events?.map((event) => event.date);
+  }, [events?.length]);
   return (
     <div
       className={cn(
-        eventDays.includes(date.toISOString()) ? "bg-primary-teal-300 text-white !rounded-full" : "bg-transparent text-black",
+        eventDays?.includes(date.toISOString()) ? "bg-primary-teal-300 text-white !rounded-full" : "bg-transparent text-black",
         "w-full h-full flex justify-center items-center rounded",
       )}
-      {...props}
     >
       {new Date(date).getDate()}
     </div>
@@ -25,9 +29,11 @@ function DayContent({ date, ...props }: DayContentProps) {
 const EventCalendar = ({
   date,
   setDate,
+  events,
 }: {
   date: Date | undefined;
   setDate: React.Dispatch<React.SetStateAction<Date | undefined>>;
+  events?: Events[];
 }) => {
   return (
     <Calendar
@@ -43,7 +49,7 @@ const EventCalendar = ({
         day_selected: "bg-primary-teal-100 !text-black hover:",
       }}
       components={{
-        DayContent,
+        DayContent: (props) => <DayContent events={events} {...props} />,
       }}
     />
   );
