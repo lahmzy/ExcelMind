@@ -9,6 +9,9 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -26,10 +29,27 @@ const StudentForgotPasswordForm = () => {
   });
   const router = useRouter();
 
+  const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+      toast.success(data.resetPasswordRequest.message);
+      
+      router.push("/student/verify-otp");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const onSubmit = async (val: FormType) => {
-    console.log(val);
     setItem("email", val.email);
-    router.push("/student/verify-otp");
+    await resetPasswordRequest({
+      variables: {
+        resetPasswordInput: {
+          email: val.email,
+          role:"STUDENT"
+        },
+      },
+    });
   };
 
   return (
@@ -47,7 +67,7 @@ const StudentForgotPasswordForm = () => {
               </FormItem>
             )}
           />
-          <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">Continue</Button>
+          <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">{loading ? "Loading..." : "Continue"}</Button>
         </main>
         <hr className="w-full h-[2px] border-grey-200 my-4" />
         <div className="flex flex-col gap-2 items-center lg:flex-row lg:gap-6 ">
