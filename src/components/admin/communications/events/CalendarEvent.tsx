@@ -14,7 +14,8 @@ interface Props {
   date: Date | undefined;
 }
 const CalendarEvent = ({ isPast, date }: Props) => {
-  const { events, loading } = useSchoolEvents({ filters: { endDate: moment(date).format("YYYY-MM-DD") } });
+  // const { events, loading } = useSchoolEvents({ filters: { startDate: new Date(date).toISOString() } });
+  const { events, loading } = useSchoolEvents();
   return (
     <Card className="shadow-md rounded-lg border border-grey-100 shadow-[#DBE5F066]  relative">
       <CardHeader>
