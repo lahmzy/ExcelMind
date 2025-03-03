@@ -4,9 +4,14 @@ import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } fr
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { UPDATE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/students/auth/mutation";
+import useLocalStorage from "@/hooks/useLocalStorage";
 
 const FormSchema = z
   .object({
@@ -23,7 +28,11 @@ const FormSchema = z
 
 type FormType = z.infer<typeof FormSchema>;
 
-const CreatePasswordForm = () => {
+interface CreatePasswordFormProps{
+  resetPasswordForm?: boolean
+}
+
+const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -33,9 +42,56 @@ const CreatePasswordForm = () => {
   });
 
   const router = useRouter()
+  const {getItem} = useLocalStorage()
 
-  const onSubmit = (val:FormType) => {
-    router.push("/student/sign-in")
+  const [resetStudentPassword, { loading:resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+
+      toast.success(data.updatePassword.message);
+    
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const [updateStudentPassword, { loading }] = useMutation(UPDATE_PASSWORD, {
+    onCompleted: (data) => {
+
+      toast.success(data.updatePassword.message);
+    
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+
+  const onSubmit = async (val:FormType) => {
+
+    if(resetPasswordForm){
+      await resetStudentPassword({
+        variables: {
+          updatePasswordInput: {
+            password: val.newPassword,
+            otp:getItem("otp"),
+            role:"STUDENT",
+            email:getItem("email")
+          },
+        },
+  
+      });
+    } else {
+      await updateStudentPassword({
+        variables: {
+          resetPasswordInput: {
+            email: val.newPassword,
+            role:"STUDENT"
+          },
+        },
+  
+      });
+    }
   }
 
   return (
@@ -63,7 +119,7 @@ const CreatePasswordForm = () => {
             </FormItem>
           )}
         />
-      <Link className="block" href="/student/sign-in"><Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">Continue to Sign in</Button></Link>
+      <Link className="block" href="/student/sign-in"><Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">{(loading||resetLoading) ? "Loading" : "Continue"}</Button></Link>
       </form>
     </Form>
   );

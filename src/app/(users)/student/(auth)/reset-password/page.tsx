@@ -14,7 +14,7 @@ const CreatePasswordPage = () => {
           <p className="text-grey-500 font-normal lg:text-base text-sm">Reset password to secure your account</p>
         </div>
       </header>
-      <CreatePasswordForm />
+      <CreatePasswordForm resetPasswordForm />
     </div>
   );
 };

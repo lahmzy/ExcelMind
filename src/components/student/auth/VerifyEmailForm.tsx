@@ -7,6 +7,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { FC, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { VERIFY_ORG_USER_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import { Router } from "lucide-react";
+import { useRouter } from "next/navigation";
+import useLocalStorage from "@/hooks/useLocalStorage";
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -15,9 +22,12 @@ const FormSchema = z.object({
 });
 type FormType = z.infer<typeof FormSchema>;
 
+
+
 const VerifyEmailForm = () => {
   const [timeLeft, setTimeLeft] = useState(120);
-
+  const router = useRouter()
+  const {getItem,setItem} = useLocalStorage()
   
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -37,14 +47,52 @@ const VerifyEmailForm = () => {
     return () => clearTimeout(timer);
   }, [timeLeft]);
 
-  const onSubmit = async (val: FormType) => {
+  const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_USER_VERIFICATION_OTP, {
+      onCompleted: (data) => {
+        toast.success(data?.resendOrgOwnerVerificationOtp?.message);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
 
+  const [verifyOTP, { loading }] = useMutation(VERIFY_ORG_USER_OTP, {
+    onCompleted: (data) => {
+      toast.success(data.verifyOrgUserOtp.message);
+      // window.location.href = `${data.verifyOrgUserOtp.data.domainUrl}`;
+      router.push("students/reset-password")
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val: FormType) => {
+    
+    setItem("otp",val.otp)
+    
+    await verifyOTP({
+      variables: {
+        otpInput: {
+          otpCode: val.otp,
+          email: getItem("email"),
+          role:"STUDENT"
+        },
+      },
+    });
      
   };
 
   const resendOTP = async () => {
     setTimeLeft(120)
-  
+    await resend({
+      variables: {
+        resendOtpInput: {
+          email: getItem("email"),
+          role:"STUDENT"
+        },
+      },
+    });
   };
 
   return (
@@ -75,7 +123,7 @@ const VerifyEmailForm = () => {
           )}
         />
         <p className="text-sm font-medium text-grey-500 text-center">Code expires in <span className="text-black">{formatTime(timeLeft)}</span></p>
-        <Button className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">Continue</Button>
+        <Button className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">{loading ? "Loading" : "Continue"}</Button>
         <div className="text-sm font-medium text-grey-500 flex items-center gap-1">
             <p>Didnt recieve code ?</p>
             <span className="inline-block text-primary-blue-200 cursor-pointer font-bold" onClick={resendOTP}>Resend</span>
