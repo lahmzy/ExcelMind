@@ -61,7 +61,6 @@ function CreateAnnouncement() {
       title: "",
       targetUserIds: [],
       content: "",
-      isRecurring: false,
     },
     resolver: zodResolver(FormSchema),
   });
@@ -123,7 +122,7 @@ function CreateAnnouncement() {
                 />
                 <FormField
                   control={form.control}
-                  name="isRecurring"
+                  name="isReocurring"
                   render={({ field }) => (
                     <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
                       <div className="space-y-0.5">
@@ -148,7 +147,7 @@ function CreateAnnouncement() {
                       <AutoComplete
                         control={form.control}
                         data={[{ title: "Monday", value: "Monday" }]}
-                        name="days"
+                        name="daysOfTheWeek"
                         label="Days"
                         placeholder="Days"
                         inputStyles={{
@@ -158,7 +157,7 @@ function CreateAnnouncement() {
                     </div>
                     <div className="grid grid-cols-2 gap-6">
                       <InputField type="time" control={form.control} name="startTime" label="Start Time" />
-                      <InputField type="time" control={form.control} name="endTime" label="End Time" />
+                      {/* <InputField type="time" control={form.control} name="endTime" label="End Time" /> */}
                     </div>
                   </>
                 )}
