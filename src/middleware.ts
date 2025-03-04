@@ -20,7 +20,6 @@ const PUBLIC_PATHS = [
   "/teacher/sign-in",
   "/teacher/forgot-password",
   "/teacher/reset-password",
-  "/student/create-password",
   "/student/sign-in",
   "/student/reset-password",
   "/student/verify-otp",
@@ -58,13 +57,20 @@ export function middleware(req: NextRequest) {
   // Handle authenticated users trying to access public pages
   if (authToken && isPublicPath) {
     const dashboardRoute = DASHBOARD_ROUTES[userType];
-    if (dashboardRoute) {
-      return NextResponse.redirect(new URL(dashboardRoute, req.url));
+    
+    if(currentPath !== "/student/create-password"){
+      if (dashboardRoute) {
+        return NextResponse.redirect(new URL(dashboardRoute, req.url));
+      }
     }
   }
 
   // If path is public and user is not authenticated, allow access
   if (isPublicPath) {
+    return NextResponse.next();
+  }
+
+  if(currentPath === "student/create-password"){
     return NextResponse.next();
   }
 

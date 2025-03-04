@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation";
 import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { UPDATE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { STUDENT_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
 import useLocalStorage from "@/hooks/useLocalStorage";
 
 const FormSchema = z
@@ -33,6 +33,7 @@ interface CreatePasswordFormProps{
 }
 
 const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => {
+ 
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -47,7 +48,9 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
   const [resetStudentPassword, { loading:resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
 
+      
       toast.success(data.updatePassword.message);
+      router.replace("/student/reset-success")
     
     },
     onError: (error) => {
@@ -55,11 +58,13 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
     },
   });
 
-  const [updateStudentPassword, { loading }] = useMutation(UPDATE_PASSWORD, {
+  const [changePassword, { loading }] = useMutation(STUDENT_CHANGE_PASSWORD, {
     onCompleted: (data) => {
 
-      toast.success(data.updatePassword.message);
-    
+
+      
+      toast.success(data.changePassword.message);
+      router.replace("/student/sign-in")
     },
     onError: (error) => {
       toast.error(error.message);
@@ -82,11 +87,10 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
   
       });
     } else {
-      await updateStudentPassword({
+      await changePassword({
         variables: {
-          resetPasswordInput: {
-            email: val.newPassword,
-            role:"STUDENT"
+          changePasswordInput: {
+            password: val.newPassword,
           },
         },
   
@@ -103,7 +107,7 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">New Password</FormLabel>
-              <CustomInput showLock {...field} type="password" placeholder="New Password" className="text-black placeholder:pl-6" />
+              <CustomInput showLock {...field} type="password" placeholder="New Password" className="text-black lg:pl-10 pl-10" />
               <FormMessage />
             </FormItem>
           )}
@@ -114,12 +118,12 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Confirm New Password</FormLabel>
-              <CustomInput showLock {...field} type="password" placeholder="Confirm New Password" className="placeholder:pl-6 text-black" />
+              <CustomInput showLock {...field} type="password" placeholder="Confirm New Password" className=" text-black lg:pl-10 pl-10" />
               <FormMessage />
             </FormItem>
           )}
         />
-      <Link className="block" href="/student/sign-in"><Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">{(loading||resetLoading) ? "Loading" : "Continue"}</Button></Link>
+    <Button type="submit" className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">{(loading||resetLoading) ? "Loading" : "Continue"}</Button>
       </form>
     </Form>
   );

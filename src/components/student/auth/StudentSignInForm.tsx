@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { STUDENT_LOGIN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useMutation } from "@apollo/client";
 
 const FormSchema = z.object({
@@ -19,7 +19,6 @@ const FormSchema = z.object({
   password: z
     .string()
     .min(8, "Password must be at least 8 characters long")
-    .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character"),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -58,17 +57,26 @@ const StudentSignInForm = () => {
   // toast.success("login successful");
   // router.replace("/student/dashboard");
 
-   const [loginStudent, { loading }] = useMutation(LOGIN, {
+   const [loginStudent, { loading }] = useMutation(STUDENT_LOGIN, {
       onCompleted: (data) => {
+        console.log(data?.login.data.user.hasPasswordChanged, "hey")
+
         userCookieSetter({
           accessToken: data.login.data.accessToken,
           user_type: data.login.data.user.role,
           user: data?.login.data.user,
           tenantId: process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id || data.login.data.user.organizationId,
         });
-  
+        
+        if(!(data.login.data.user.hasPasswordChanged)){      
+          router.replace("/student/create-password")
+        }else{
+
+          router.replace("/student/dashboard");
+        }
+    
         toast.success(data.login.message);
-        router.replace("/student/dashboard");
+       
       },
       onError: (error) => {
         toast.error(error.message);
@@ -125,7 +133,7 @@ const StudentSignInForm = () => {
           </Link>
         </div>
         <Button type="submit" className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">
-          Continue
+          {loading ? "Loading" : "Continue"}
         </Button>
       </form>
     </Form>

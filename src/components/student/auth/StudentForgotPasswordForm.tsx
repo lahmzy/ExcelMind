@@ -12,6 +12,8 @@ import { z } from "zod";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
+import Link from "next/link";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -21,6 +23,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const StudentForgotPasswordForm = () => {
   const { setItem } = useLocalStorage();
+  const { orgInfo} = useOrganizationInfo();
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -31,7 +34,7 @@ const StudentForgotPasswordForm = () => {
 
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
-      toast.success(data.resetPasswordRequest.message);
+      toast.success(data.  resetPasswordRequest.message);
       
       router.push("/student/verify-otp");
     },
@@ -42,11 +45,17 @@ const StudentForgotPasswordForm = () => {
 
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
+    console.log(val.email)
     await resetPasswordRequest({
       variables: {
         resetPasswordInput: {
           email: val.email,
           role:"STUDENT"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });
@@ -72,9 +81,11 @@ const StudentForgotPasswordForm = () => {
         <hr className="w-full h-[2px] border-grey-200 my-4" />
         <div className="flex flex-col gap-2 items-center lg:flex-row lg:gap-6 ">
           <p className="text-foreground font-medium text-base">Remembered your password ?</p>
-          <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">
+         <Link href="/student/sign-in">
+         <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">
             Go back to Sign in Page
           </Button>
+         </Link>
         </div>
       </form>
     </Form>
