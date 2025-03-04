@@ -14,8 +14,7 @@ interface Props {
   date: Date | undefined;
 }
 const CalendarEvent = ({ isPast, date }: Props) => {
-  // const { events, loading } = useSchoolEvents({ filters: { startDate: new Date(date).toISOString() } });
-  const { events, loading } = useSchoolEvents();
+  const { events, loading } = useSchoolEvents({ filters: { startDate: date as never as string } });
   return (
     <Card className="shadow-md rounded-lg border border-grey-100 shadow-[#DBE5F066]  relative">
       <CardHeader>
@@ -44,7 +43,6 @@ const CalendarEvent = ({ isPast, date }: Props) => {
                   const ends = moment(`${event.date} ${event.endTime}`, "YYYY-MM-DD HH:mm");
                   const isOngoing = moment().isBetween(starts, ends);
                   const isPastEvent = moment().isAfter(event.endTime);
-
                   return <CalendarEventCard key={index} isOngoing={isOngoing} isPast={isPastEvent} {...event} />;
                 })}
               </div>
