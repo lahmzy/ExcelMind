@@ -36,11 +36,8 @@ export const STUDENT_CHANGE_PASSWORD = gql`
 `;
 
 export const VERIFY_ORG_USER_OTP = gql`
-  mutation Mutation($otpInput: OtpInput!) {
+  mutation VerifyOrgUserOtp($otpInput: OtpInput!) {
     verifyOrgUserOtp(otpInput: $otpInput) {
-      data {
-        domainUrl
-      }
       message
       status
     }

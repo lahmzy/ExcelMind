@@ -59,9 +59,12 @@ export function middleware(req: NextRequest) {
     const dashboardRoute = DASHBOARD_ROUTES[userType];
     
     if(currentPath !== "/student/create-password"){
-      if (dashboardRoute) {
-        return NextResponse.redirect(new URL(dashboardRoute, req.url));
+      if(currentPath !== "/student/sign-in"){
+        if (dashboardRoute) {
+          return NextResponse.redirect(new URL(dashboardRoute, req.url));
+        }
       }
+     
     }
   }
 
@@ -70,18 +73,25 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if(currentPath === "student/create-password"){
+  if(currentPath === "/student/create-password"){
     return NextResponse.next();
   }
 
+  if(currentPath === "/student/reset-password"){
+    return NextResponse.next();
+  }
   // If user is not authenticated, redirect to appropriate login
   if (!authToken) {
-    // Find the appropriate login route based on the path prefix
+
+    if(currentPath !== "student/reset-password"){
+       // Find the appropriate login route based on the path prefix
     for (const [routePrefix, loginPath] of Object.entries(LOGIN_ROUTES)) {
       if (currentPath.startsWith(routePrefix)) {
         return NextResponse.redirect(new URL(loginPath, req.url));
       }
     }
+    }
+   
     // Default to main login if no specific route matches
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }

@@ -62,7 +62,8 @@ const VerifyEmailForm = () => {
     onCompleted: (data) => {
       toast.success(data.verifyOrgUserOtp.message);
       // window.location.href = `${data.verifyOrgUserOtp.data.domainUrl}`;
-      router.push("students/reset-password")
+      router.push("/student/reset-password")
+      console.log(5)
     },
     onError: (error) => {
       toast.error(error.message);
