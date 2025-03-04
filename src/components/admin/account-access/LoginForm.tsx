@@ -2,7 +2,6 @@
 
 import { CustomInput } from "@/components/CustomInput";
 import FormButton from "@/components/form/FormButton";
-import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
@@ -39,6 +38,7 @@ const LoginForm = () => {
 
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
+      console.log({ data });
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,

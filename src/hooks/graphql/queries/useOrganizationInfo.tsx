@@ -12,7 +12,7 @@ interface OrganizationInfoResponse {
 }
 
 interface QueryResponse {
-  getOrganizationInfo: OrganizationInfoResponse;
+  getOrganizationPublicProfile: OrganizationInfoResponse;
 }
 export const GET_ORGANIZATION_INFO = gql`
   query GetOrganizationPublicProfile {
@@ -30,11 +30,12 @@ export const GET_ORGANIZATION_INFO = gql`
 
 export function useOrganizationInfo() {
   const { data, loading, error, refetch } = useQuery<QueryResponse>(GET_ORGANIZATION_INFO);
+  console.log({ data });
 
   return {
-    orgInfo: data?.getOrganizationInfo.data,
-    message: data?.getOrganizationInfo.message,
-    status: data?.getOrganizationInfo.status,
+    orgInfo: data?.getOrganizationPublicProfile.data,
+    message: data?.getOrganizationPublicProfile.message,
+    status: data?.getOrganizationPublicProfile.status,
     isLoading: loading,
     error,
     refetch,
