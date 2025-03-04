@@ -1,30 +1,29 @@
 import { gql } from "@apollo/client";
 
 export const LOGIN = gql`
-  mutation Login($loginInput: LoginInput!) {
-    login(loginInput: $loginInput) {
-      data {
-        accessToken
-        user {
-          avatarUrl
-          country
-          email
-          firstName
-          isAccountVerified
-          lastName
-          organizationId
-          role
-          schoolName
-          state
-          organizationId
-          role
-          userId
-        }
+ mutation Login($loginInput: LoginInput!) {
+  login(loginInput: $loginInput) {
+    data {
+      user {
+        hasPasswordChanged
+        firstName
+        email
+        domain
+        country
+        avatarUrl
+        isAccountVerified
+        lastName
+        organizationId
+        role
+        schoolName
+        state
+        userId
       }
-      message
-      status
     }
+    message
+    status
   }
+}
 `;
 
 export const UPDATE_PASSWORD = gql`

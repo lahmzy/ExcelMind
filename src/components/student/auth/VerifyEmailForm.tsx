@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Router } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -28,6 +29,7 @@ const VerifyEmailForm = () => {
   const [timeLeft, setTimeLeft] = useState(120);
   const router = useRouter()
   const {getItem,setItem} = useLocalStorage()
+  const {orgInfo} = useOrganizationInfo()
   
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -79,6 +81,11 @@ const VerifyEmailForm = () => {
           role:"STUDENT"
         },
       },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
     });
      
   };
@@ -90,6 +97,11 @@ const VerifyEmailForm = () => {
         resendOtpInput: {
           email: getItem("email"),
           role:"STUDENT"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });
@@ -132,7 +144,7 @@ const VerifyEmailForm = () => {
         <footer className="flex flex-col">
           <div className="flex flex-col gap-2 items-center justify-between lg:flex-row lg:gap-6 border-t border-t-gret-200 pt-6">
             <p className="text-foreground font-medium text-lg ">Inputted a wrong Email ?</p>
-            <Button className="bg-background hover:text-background font-medium lg:text-sm text-primary-blue-300 px-4 h-[39px] border border-grey-200">Change Email</Button>
+            <Button onClick={() => router.back()} className="bg-background hover:text-background font-medium lg:text-sm text-primary-blue-300 px-4 h-[39px] border border-grey-200">Change Email</Button>
           </div>
         </footer>
       </form>
