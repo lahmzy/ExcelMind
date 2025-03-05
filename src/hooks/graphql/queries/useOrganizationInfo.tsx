@@ -30,7 +30,6 @@ export const GET_ORGANIZATION_INFO = gql`
 
 export function useOrganizationInfo() {
   const { data, loading, error, refetch } = useQuery<QueryResponse>(GET_ORGANIZATION_INFO);
-  console.log({ data });
 
   return {
     orgInfo: data?.getOrganizationPublicProfile.data,
