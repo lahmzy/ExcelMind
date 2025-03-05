@@ -3,28 +3,26 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { STUDENT_LOGIN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { userCookieSetter } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { STUDENT_LOGIN } from "@/hooks/graphql/mutations/students/auth/mutation";
-import { useMutation } from "@apollo/client";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters long")
+  password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
 type FormType = z.infer<typeof FormSchema>;
 
 const StudentSignInForm = () => {
-  const { orgInfo} = useOrganizationInfo();
+  const { orgInfo } = useOrganizationInfo();
   const router = useRouter();
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
@@ -34,54 +32,32 @@ const StudentSignInForm = () => {
     },
   });
 
-  // userCookieSetter({
-  //   accessToken: "accesstoken",
-  //   user_type: "student",
-  //   user: {
-  //     avatarUrl: "https://ui-avatars.com/api/?name=Gooodkid High School&background=random&rounded=true&size=128",
-  //     country: "Ghana",
-  //     email: "test@mail.com",
-  //     firstName: "Student",
-  //     isAccountVerified: "true",
-  //     lastName: "Student",
-  //     organizationId: "8e1c3211-1e57-4d42-ba24-bc9404dfec33",
-  //     role: "student",
-  //     schoolName: "Gooodkid High School",
-  //     state: "Greater Accra",
-  //     userId: "12321321",
-  //     __typename: "AuthUser",
-  //   },
-  //   tenantId: process.env.NODE_ENV === "development" ? "079bd860-07eb-44a7-828f-a02be92fafd4" : orgInfo?.id || "",
-  // });
+  const [loginStudent, { loading }] = useMutation(STUDENT_LOGIN, {
+    onCompleted: (data) => {
+      console.log(data?.login.data.user.hasPasswordChanged, "hey");
 
-  // toast.success("login successful");
-  // router.replace("/student/dashboard");
+      userCookieSetter({
+        accessToken: data.login.data.accessToken,
+        user_type: data.login.data.user.role,
+        user: data?.login.data.user,
+        tenantId:
+          process.env.NODE_ENV === "development"
+            ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20"
+            : orgInfo?.id || data.login.data.user.organizationId,
+      });
 
-   const [loginStudent, { loading }] = useMutation(STUDENT_LOGIN, {
-      onCompleted: (data) => {
-        console.log(data?.login.data.user.hasPasswordChanged, "hey")
+      if (!data.login.data.user.hasPasswordChanged) {
+        router.replace("/student/create-password");
+      } else {
+        router.replace("/student/dashboard");
+      }
 
-        userCookieSetter({
-          accessToken: data.login.data.accessToken,
-          user_type: data.login.data.user.role,
-          user: data?.login.data.user,
-          tenantId: process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id || data.login.data.user.organizationId,
-        });
-        
-        if(!(data.login.data.user.hasPasswordChanged)){      
-          router.replace("/student/create-password")
-        }else{
-
-          router.replace("/student/dashboard");
-        }
-    
-        toast.success(data.login.message);
-       
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+      toast.success(data.login.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   const onSubmit = async (val: FormType) => {
     await loginStudent({
@@ -89,7 +65,7 @@ const StudentSignInForm = () => {
         loginInput: {
           email: val.email,
           password: val.password,
-          role:"STUDENT"
+          role: "STUDENT",
         },
       },
       context: {

@@ -53,7 +53,7 @@ const actionsList = [
 
 function ActionCard({ title, icon }: { title: string; icon: string }) {
   return (
-    <div className="bg-white border border-grey-200 rounded-[16.52px] px-[22.03px] py-[17.9px] shadow-sm w-full ">
+    <div className="bg-white border border-grey-200 rounded-[16.52px] px-[22.03px] py-[17.9px] shadow-sm w-full h-full ">
       <Image src={icon} width={45} height={45} alt={title + "icon"} className="size-[45px]" />
       <span className="text-base block mt-[23.41px] font-normal leading-[21.6px] tracking-[0%] text-[#111A24]">{title}</span>
     </div>
@@ -63,7 +63,7 @@ function ActionCard({ title, icon }: { title: string; icon: string }) {
 function Header() {
   const { scrollNext, canScrollNext } = useCarousel();
   return (
-    <div className="flex justify-between items-center gap-4">
+    <div className="flex justify-between items-center gap-4 h-full">
       <h2 className="text-lg tracking-[-2%] text-[#111A24] ">Quick Actions</h2>
       <Button
         className="h-auto bg-transparent p-0 shadow-none hover:bg-transparent"
@@ -85,10 +85,10 @@ const QuickActions = () => {
         }}
       >
         <Header />
-        <CarouselContent className=" mt-[25px] space-x-1 ">
+        <CarouselContent className=" mt-[25px] ">
           {actionsList.map((item, index) => (
-            <CarouselItem key={index} className="pl-4 sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
-              <div className="w-full">
+            <CarouselItem key={index} className=" sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+              <div className="h-full ">
                 <ActionCard {...item} />
               </div>
             </CarouselItem>

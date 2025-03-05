@@ -1,7 +1,10 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
+import { TEACHER_LOGIN } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { userCookieSetter } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +14,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  employeeId: z.string(),
+  email: z.string(),
   password: z.string(),
 });
 
@@ -19,39 +22,56 @@ type FormType = z.infer<typeof FormSchema>;
 
 const LoginForm = () => {
   const router = useRouter();
-
+  const { orgInfo } = useOrganizationInfo();
   const form = useForm<FormType>({
     defaultValues: {
-      employeeId: "",
+      email: "",
       password: "",
     },
     resolver: zodResolver(FormSchema),
   });
 
-  function submit() {
-    userCookieSetter({
-      accessToken: "accesstoken",
-      user_type: "teacher",
-      user: {
-        avatarUrl: "https://ui-avatars.com/api/?name=Gooodkid High School&background=random&rounded=true&size=128",
-        country: "Ghana",
-        email: "test@mail.com",
-        firstName: "Teacher",
-        isAccountVerified: "true",
-        lastName: "Teacher",
-        organizationId: "8e1c3211-1e57-4d42-ba24-bc9404dfec33",
-        role: "teacher",
-        schoolName: "Gooodkid High School",
-        state: "Greater Accra",
-        userId: "1232132",
-        __typename: "AuthUser",
-      },
-      tenantId: "67a1fde0-41ac-4fe5-914a-841f5b7f3d20",
-    });
+  const [loginTeacher, { loading }] = useMutation(TEACHER_LOGIN, {
+    onCompleted: (data) => {
+      userCookieSetter({
+        accessToken: data.login.data.accessToken,
+        user_type: data.login.data.user.role,
+        user: data?.login.data.user,
+        tenantId:
+          process.env.NODE_ENV === "development"
+            ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20"
+            : orgInfo?.id || data.login.data.user.organizationId,
+      });
 
-    toast.success("login successful");
-    router.replace("/teacher/dashboard");
-  }
+      if (!data.login.data.user.hasPasswordChanged) {
+        router.replace("/teacher/create-password");
+      } else {
+        router.replace("/teacher/dashboard");
+      }
+
+      toast.success(data.login.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val: FormType) => {
+    await loginTeacher({
+      variables: {
+        loginInput: {
+          email: val.email,
+          password: val.password,
+          role: "TEACHER",
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
+    });
+  };
   return (
     <div className="">
       <div className="mb-6">
@@ -59,9 +79,15 @@ const LoginForm = () => {
         <p className="text-grey-500 text-sm leading-[18.9px]">Enter the login details sent to your email</p>
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(submit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-5 mb-9">
-            <InputField control={form.control} name="employeeId" label="Employee ID" placeholder="EG. ZO.CreasentMHS2021" />
+            <InputField
+              control={form.control}
+              name="email"
+              type="email"
+              label="Employee Email"
+              placeholder="EG. teacher@mail.com"
+            />
             <div className="space-y-2">
               <InputField control={form.control} type="password" name="password" label="Password" placeholder="*******" />
               <div className="flex justify-end">

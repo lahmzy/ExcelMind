@@ -12,14 +12,14 @@ import React from "react";
 const page = () => {
   return (
     <div className="flex gap-4 w-full">
-      <main className="space-y-[25px] flex-1 overflow-x-hidden">
+      <main className="space-y-[25px] basis-[70%] flex-1 overflow-x-hidden">
         <WelcomeBanner />
         <Overview />
         <Assignment />
         <QuickActions />
         <TodaysClass />
       </main>
-      <aside className="w-[366px] space-y-6">
+      <aside className="max-w-[366px] space-y-6 basis-[30%]">
         <StudentLeaderBoard />
         <LeaderBoardPositions />
         <ActiveTime />
