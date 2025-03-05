@@ -3,9 +3,16 @@ import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React from "react";
+import React, {FC} from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useMutation } from "@apollo/client";
+import { TEACHER_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { TEACHER_RESET_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 
 const FormSchema = z
   .object({
@@ -17,14 +24,81 @@ const FormSchema = z
     path: ["confirmPassword"],
   });
 
-const ResetPasswordForm = () => {
-  const form = useForm({
+type FormType = z.infer<typeof FormSchema>;
+
+interface ResetPasswordFormProp {
+  forgotten? : boolean
+}
+
+const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
+
+    const router = useRouter()
+    const {getItem} = useLocalStorage()
+    const { orgInfo} = useOrganizationInfo();
+  const form = useForm<FormType>({
     defaultValues: {
       password: "",
       confirmPassword: "",
     },
     resolver: zodResolver(FormSchema),
   });
+
+  const [resetTeacherPassword, { loading:resetLoading }] = useMutation(TEACHER_RESET_PASSWORD, {
+      onCompleted: (data) => {
+  
+        
+        toast.success(data.updatePassword.message);
+        router.replace("/student/reset-success")
+      
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
+  const [changePassword, { loading }] = useMutation(TEACHER_CHANGE_PASSWORD, {
+    onCompleted: (data) => {
+
+
+      
+      toast.success(data.changePassword.message);
+      router.replace("/student/sign-in")
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val:FormType) => {
+
+    if(forgotten){
+      await resetTeacherPassword({
+        variables: {
+          updatePasswordInput: {
+            password: val.password,
+            otpCode:getItem("otp"),
+            role:"TEACHER",
+            email:getItem("email")
+          },
+        },
+        context: {
+          headers: {
+            "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+          },
+        },
+  
+      });
+    } else {
+      await changePassword({
+        variables: {
+          changePasswordInput: {
+            password: val,
+          },
+        },
+  
+      })
+    }
+  }
   return (
     <div className="">
       <div className="mb-6">
@@ -32,7 +106,7 @@ const ResetPasswordForm = () => {
         <p className="text-grey-500 text-sm leading-[18.9px]">Make it strong and remember to keep it safe.</p>
       </div>
       <Form {...form}>
-        <form>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-5 mb-9">
             <InputField control={form.control} name="password" label="Password" placeholder="********" type="password" />
             <InputField
@@ -44,7 +118,7 @@ const ResetPasswordForm = () => {
             />
           </div>
           <div className="">
-            <FormButton>Sign me in</FormButton>
+            <FormButton isLoading={loading||resetLoading}>Continue</FormButton>
           </div>
         </form>
       </Form>

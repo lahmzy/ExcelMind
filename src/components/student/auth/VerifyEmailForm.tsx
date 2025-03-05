@@ -11,7 +11,6 @@ import { VERIFY_ORG_USER_OTP } from "@/hooks/graphql/mutations/students/auth/mut
 import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import { Router } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
