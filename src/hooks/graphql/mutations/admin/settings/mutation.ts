@@ -21,3 +21,12 @@ export const CREATE_BANK_ACCOUNT = gql`
     }
   }
 `;
+
+export const UPDATE_CLASS_STRUCTURE = gql`
+  mutation Admin_updateClassStructure($updateClassStructureInput: [UpdateClassStructureInput!]!) {
+    admin_updateClassStructure(updateClassStructureInput: $updateClassStructureInput) {
+      message
+      status
+    }
+  }
+`;

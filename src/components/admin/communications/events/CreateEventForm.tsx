@@ -23,10 +23,10 @@ import useFileUpload from "@/hooks/useFileUpload";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Message } from "iconsax-react";
-import { Loader } from "lucide-react";
+import { FormInput, Loader } from "lucide-react";
 import moment from "moment";
-import { useMemo, useState } from "react";
-import { useForm, useFormContext } from "react-hook-form";
+import React, { useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -38,9 +38,16 @@ const FormSchema = z.object({
   isRecurring: z.boolean(),
   location: z.string(),
   parentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
-  repeatDates: z.array(z.string()),
+  recurrenceType: z.enum(["CUSTOM", "DAILY", "MONTHLY", "WEEKLY"]),
+  repeatDates: z.array(z.string()).optional(),
   repeatDays: z.array(z.string()),
+  repeatInterval: z
+    .number()
+    .or(z.string().transform((val) => parseFloat(val)))
+    .refine((val) => !isNaN(val), "'Interval' must be a valid number")
+    .optional(),
   sendAs: z.array(z.string()),
+  skipWeekends: z.boolean().optional(),
   startTime: z.string(),
   studentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
   teacherClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
@@ -75,29 +82,31 @@ const radioOptions = [
 const eventRecurringOption = [
   {
     label: "Daily",
-    value: "daily",
+    value: "DAILY",
   },
   {
-    label: "Weekly on same day",
-    value: "weekly",
+    label: "Weekly",
+    value: "WEEKLY",
   },
   {
     label: "Monthly",
-    value: "monthly",
+    value: "MONTHLY",
   },
-  {
-    label: "Termly",
-    value: "termly",
-  },
+  // {
+  //   label: "Termly",
+  //   value: "termly",
+  // },
   {
     label: "Custom",
-    value: "custom",
+    value: "CUSTOM",
   },
 ];
 
 const CreateEventForm = () => {
   const { isLoading } = useClassWithArms();
   const { classLevels } = useClassLevels();
+  const [open, setOpen] = useState(false);
+
   const { loading, initiateFileUpload } = useFileUpload();
 
   const classes = useMemo(() => {
@@ -128,6 +137,17 @@ const CreateEventForm = () => {
     },
     resolver: zodResolver(FormSchema),
   });
+
+  const isRecurring = form.watch("isRecurring");
+  const recurrenceType = form.watch("recurrenceType");
+  console.log(form.getValues());
+  console.log(form.formState.errors);
+
+  useEffect(() => {
+    if (recurrenceType === "CUSTOM") {
+      setOpen(true);
+    }
+  }, [recurrenceType]);
 
   const [createEvent, { loading: isPending }] = useMutation(CREATE_EVENT, {
     onCompleted: (data) => {
@@ -181,7 +201,7 @@ const CreateEventForm = () => {
 
   return (
     <div>
-      <Form {...form}>
+      <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(send)}>
           <div className="grid grid-cols-2 gap-16">
             <div className="space-y-4">
@@ -227,7 +247,9 @@ const CreateEventForm = () => {
                     </FormItem>
                   )}
                 />
-                <SelectField control={form.control} label="Repeat event" name="isRecurring" options={eventRecurringOption} />
+                {isRecurring && (
+                  <SelectField control={form.control} label="Repeat event" name="recurrenceType" options={eventRecurringOption} />
+                )}
               </div>
             </div>
             <div className="space-y-4">
@@ -327,38 +349,46 @@ const CreateEventForm = () => {
             </DialogClose>
             <FormButton className="w-fit">Send Event</FormButton>
           </div>
-          <CustomEvent />
+          <CustomEvent open={open} setOpen={setOpen} />
         </form>
-      </Form>
+      </FormProvider>
     </div>
   );
 };
 
 const frequencyOptions = ["Days", "Week", "Month", "Year", "Term"];
+
 const daysOfWeek = [
   {
     label: "Mon",
-    value: "1",
+    value: "MONDAY",
   },
   {
     label: "Tue",
-    value: "2",
+    value: "TUESDAY",
   },
   {
     label: "Weds",
-    value: "3",
+    value: "WEDNESDAY",
   },
   {
     label: "Thurs",
-    value: "4",
+    value: "THURSDAY",
   },
   {
     label: "Fri",
-    value: "5",
+    value: "FRIDAY",
+  },
+  {
+    label: "Sat",
+    value: "SATURDAY",
+  },
+  {
+    label: "Sun",
+    value: "SUNDAY",
   },
 ];
-function CustomEvent() {
-  const [open, setOpen] = useState(false);
+function CustomEvent({ open, setOpen }: { open: boolean; setOpen: React.Dispatch<React.SetStateAction<boolean>> }) {
   const { terms } = useTerms();
   const [val, setVal] = useState({
     repeatTimes: "",
@@ -366,7 +396,7 @@ function CustomEvent() {
     repeatDays: [],
   });
 
-  const form = useFormContext();
+  const form = useFormContext<FormType>();
 
   const termOptions = useMemo(() => {
     return terms.map((term) => ({
@@ -384,14 +414,15 @@ function CustomEvent() {
           <div className="border-b border-grey-100 pb-6 flex gap-4 items-center">
             <span className="font-bold text-sm tracking-[0%] text-black">Repeat every</span>
             <div className="flex gap-2">
-              <Input
+              <InputField control={form.control} name="repeatInterval" placeholder="e.g. 1" />
+              {/* <Input
                 className="px-2 py-[9px] text-base font-medium tracking-[0%] border-[0.5px] border-grey-200 text-black rounded"
                 placeholder="e.g. 1"
                 type="number"
                 name="repeatTimes"
                 value={val.repeatTimes}
                 onChange={(e) => setVal({ ...val, repeatTimes: e.target.value })}
-              />
+              /> */}
               <Select onValueChange={(item) => setVal({ ...val, repeatFrequency: item })}>
                 <SelectTrigger className="px-4 py-[9px]">
                   <SelectValue placeholder="Select value" />
@@ -501,9 +532,9 @@ function CustomEvent() {
             </div>
           )}
           <div className="border-b border-grey-100 pb-6 gap-4 space-y-3">
-            <FormField
+            {/* <FormField
               control={form.control}
-              name="isRecurring"
+              name="skipWeekends"
               render={({ field }) => (
                 <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
                   <div className="space-y-0.5">
@@ -515,10 +546,10 @@ function CustomEvent() {
                 </FormItem>
               )}
             />
-            <Separator />
+            <Separator /> */}
             <FormField
               control={form.control}
-              name="isRecurring"
+              name="skipWeekends"
               render={({ field }) => (
                 <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
                   <div className="space-y-0.5">

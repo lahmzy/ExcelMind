@@ -4,10 +4,12 @@ import ClassIcon from "@/components/icons/ClassIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
 import { Form } from "@/components/ui/form";
+import { useClassStructure } from "@/hooks/graphql/queries/admin/useClassStructure";
 import { CLASS_STRUCTURE, CLASSES } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add } from "iconsax-react";
-import React from "react";
+import { Loader } from "lucide-react";
+import React, { useEffect } from "react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -15,6 +17,7 @@ const FormSchema = z.object({
   classStructure: z.array(
     z.object({
       structureType: z.string().min(2, "Class Type is required"),
+      id: z.string().optional(),
       classLevels: z.array(
         z.object({
           className: z.string().min(2, "'Class Name' is required"),
@@ -160,6 +163,8 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
 
 ArmsSection.displayName = "ArmsSection";
 const ClassForm = ({ onSubmit }: ClassFormProps) => {
+  const { data, isLoading } = useClassStructure();
+
   const form = useForm<FormType>({
     defaultValues: {
       classStructure: [{ structureType: "", classLevels: [{ className: "", arms: [{ name: "" }] }] }],
@@ -172,6 +177,27 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
     control: form.control,
   });
 
+  useEffect(() => {
+    if (data) {
+      form.reset({
+        classStructure: data.map((structure) => ({
+          structureType: structure.structureType,
+          id: structure.id,
+          classLevels: structure.classLevels.map((level) => ({
+            className: level.className,
+            arms: level.arms.map((arm) => ({ name: arm.name })),
+          })),
+        })),
+      });
+    }
+  }, [data?.length]);
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center items-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
   return (
     <>
       <Form {...form}>
