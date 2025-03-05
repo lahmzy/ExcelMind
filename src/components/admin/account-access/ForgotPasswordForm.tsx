@@ -11,6 +11,8 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -26,6 +28,7 @@ const ForgotPasswordForm = () => {
     resolver: zodResolver(FormSchema),
   });
   const router = useRouter();
+  const {orgInfo} = useOrganizationInfo()
 
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
@@ -46,12 +49,17 @@ const ForgotPasswordForm = () => {
           email: val.email,
         },
       },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
     });
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="space-y-4 lg:space-y-6">
           <FormField
             control={form.control}

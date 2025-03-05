@@ -12,6 +12,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z.object({
   otp: z.string().min(6, { message: "Your one-time password must be 6 characters." }),
@@ -20,6 +21,7 @@ const FormSchema = z.object({
 const VerifyOTPForm = () => {
   const { data, resetUser, updateStep } = useAdminAuthStore();
   const router = useRouter();
+  const { orgInfo } = useOrganizationInfo();
 
   const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_OWNER_VERIFICATION_OTP, {
     onCompleted: (data) => {
@@ -52,6 +54,11 @@ const VerifyOTPForm = () => {
       variables: {
         resendOtpInput: {
           email: data.user?.email,
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });

@@ -45,7 +45,7 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
 
   const router = useRouter()
   const {getItem} = useLocalStorage()
-   const { orgInfo} = useOrganizationInfo();
+  const { orgInfo} = useOrganizationInfo();
 
   const [resetStudentPassword, { loading:resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
