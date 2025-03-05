@@ -7,7 +7,7 @@ import React from "react";
 import DialogCloseX from "./TeacherDialogCloseX";
 
 const TeacherStepFour = () => {
-  const { setStep, teachers, clearTeachers } = useAdminCreateUserStore();
+  const { setTeacherStep, teachers, clearTeachers } = useAdminCreateUserStore();
   const { isStudentComplete, setIsTeacherComplete, updateCompletedSteps } = useSchoolSetupStore();
   const { user } = useCurrentUser();
 
@@ -18,7 +18,7 @@ const TeacherStepFour = () => {
     if (isStudentComplete) {
       updateCompletedSteps(1);
     }
-    setStep(1);
+    setTeacherStep(1);
   }
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none sm:w-full max-w-[700px]"}>
@@ -29,7 +29,7 @@ const TeacherStepFour = () => {
         <div className="">
           <DialogTitle className="font-bold text-xl text-black mb-2">Success!</DialogTitle>
           <DialogDescription className="font-normal text-grey-500 text-sm leading-[18.9px]">
-            Students added successfully
+            Teachers added successfully
           </DialogDescription>
         </div>
         <>

@@ -72,13 +72,6 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (currentPath === "/student/create-password") {
-    return NextResponse.next();
-  }
-
-  if (currentPath === "/student/reset-password") {
-    return NextResponse.next();
-  }
   // If user is not authenticated, redirect to appropriate login
   if (!authToken) {
     // Find the appropriate login route based on the path prefix

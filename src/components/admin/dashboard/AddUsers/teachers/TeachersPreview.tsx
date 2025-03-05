@@ -1,22 +1,21 @@
 import FormButton from "@/components/form/FormButton";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { ChevronLeft, X } from "lucide-react";
 import React from "react";
-import DialogCloseButton from "../DialogCloseButton";
-import StepControl from "../StepControl";
-import DialogCloseX from "./TeacherDialogCloseX";
-import TeachersTable from "./TeachersTable";
-import TeacherDialogCloseX from "./TeacherDialogCloseX";
+import { toast } from "sonner";
+
 import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
+import { default as TeacherDialogCloseX } from "./TeacherDialogCloseX";
+import TeachersTable from "./TeachersTable";
+import StepControl from "./TeacherStepControl";
 
 const TeachersPreview = ({}) => {
-  const { setStep, teachers, clearTeachers, selector } = useAdminCreateUserStore();
+  const { setTeacherStep, teachers, clearTeachers, selector } = useAdminCreateUserStore();
 
   async function submit(e: React.MouseEvent) {
     e.preventDefault();
     try {
+      toast.info("Service unavailable");
       // const result = await createTeacher({
       //   variables: {
       //     createTeachersInput: {

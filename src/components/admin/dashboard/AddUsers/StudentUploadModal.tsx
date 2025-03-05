@@ -3,12 +3,12 @@
 import { Dialog, DialogOverlay, DialogTrigger } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { PropsWithChildren, useEffect } from "react";
+import StepFour from "./StepFour";
 import StepOne from "./StepOne";
 import StepThree from "./StepThree";
 import StepTwo from "./StepTwo";
 import CloseDialogConfirmation from "./teachers/CloseDialogConfirmation";
 import TeacherStepFour from "./teachers/TeacherStepFour";
-import StepFour from "./StepFour";
 
 interface Props extends PropsWithChildren {
   contentClassName?: string;
@@ -33,28 +33,29 @@ const cards = [
   },
 ];
 const StudentUploadModal = ({ children }: Props) => {
-   const { step, showConfirmStudentModal, showStudentModal, setShowStudentModal, setShowConfirmStudentModal } = useAdminCreateUserStore();
+  const { studentStep, showConfirmStudentModal, showStudentModal, setShowStudentModal, setShowConfirmStudentModal } =
+    useAdminCreateUserStore();
 
-   useEffect(() => {
-     return () => {
-       setShowConfirmStudentModal(false);
-       setShowStudentModal(false);
-     };
-   }, []);
+  useEffect(() => {
+    return () => {
+      setShowConfirmStudentModal(false);
+      setShowStudentModal(false);
+    };
+  }, []);
 
-   const handleOpenChange = (newOpen: boolean) => {
-     if (newOpen === false) return;
-     setShowStudentModal(newOpen);
-   };
+  const handleOpenChange = (newOpen: boolean) => {
+    if (newOpen === false) return;
+    setShowStudentModal(newOpen);
+  };
 
   return (
     <Dialog open={showStudentModal} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogOverlay className="bg-[#000]/90">
-        <>{step === 1 && <StepOne cards={cards} title="Add students" />}</>
-        {step === 2 && <StepTwo />}
-        {step === 3 && <StepThree />}
-        {step === 4 && <StepFour />}
+        <>{studentStep === 1 && <StepOne cards={cards} title="Add students" />}</>
+        {studentStep === 2 && <StepTwo />}
+        {studentStep === 3 && <StepThree />}
+        {studentStep === 4 && <StepFour />}
         {showConfirmStudentModal && <CloseDialogConfirmation />}
       </DialogOverlay>
     </Dialog>

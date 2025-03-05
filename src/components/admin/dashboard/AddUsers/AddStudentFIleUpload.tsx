@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import * as XLSX from "xlsx";
 import { z } from "zod";
 import DialogCloseButton from "./DialogCloseButton";
-import StepControl from "./StepControl";
+import StepControl from "./StudentStepControl";
 import UserFileUpload from "./UserFileUpload";
 import DialogCloseX from "./teachers/TeacherDialogCloseX";
 
@@ -25,10 +25,8 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentFIleUpload = () => {
-  const { setStep, setStudents, clearStudents, students } = useAdminCreateUserStore();
+  const { setStudentStep, setStudents, clearStudents, students } = useAdminCreateUserStore();
   const [error, setError] = useState<string[] | null>();
-  console.log({ error });
-
   const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
 
   const form = useForm<FormType>({
@@ -156,7 +154,7 @@ const AddStudentFIleUpload = () => {
           <div className="flex justify-end gap-[10px] mt-6">
             <Button
               onClick={() => {
-                setStep(2);
+                setStudentStep(2);
                 setError([]);
                 setFileInfo(null);
                 clearStudents();
@@ -167,7 +165,7 @@ const AddStudentFIleUpload = () => {
             </Button>
             <DialogClose
               onClick={() => {
-                setStep(1);
+                setStudentStep(1);
                 clearStudents();
               }}
               className="rounded-[5px] bg-white border border-grey-200 font-medium text-sm text-[#4A40BF] h-auto py-[15.5px] px-4"
@@ -208,7 +206,7 @@ const AddStudentFIleUpload = () => {
           <DialogCloseButton />
           {students?.length > 0 && (
             <Button
-              onClick={() => setStep(3)}
+              onClick={() => setStudentStep(3)}
               className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
             >
               Extract Data

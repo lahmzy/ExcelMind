@@ -7,10 +7,10 @@ import { Plus } from "lucide-react";
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
-import StepControl from "../StepControl";
 import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
 import TeacherDialogCloseX from "./TeacherDialogCloseX";
 import TeacherFields from "./TeacherFields";
+import StepControl from "./TeacherStepControl";
 
 const FormSchema = z.object({
   fields: z.array(
@@ -31,7 +31,7 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddTeacherManual = () => {
-  const { setStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
+  const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -61,7 +61,7 @@ const AddTeacherManual = () => {
 
   function onSubmit(val: FormType) {
     setTeachers(val.fields);
-    setStep(3);
+    setTeacherStep(3);
   }
 
   return (
@@ -77,7 +77,7 @@ const AddTeacherManual = () => {
           <div className="flex gap-4">
             <StepControl />
             <div className="">
-              <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Add students</DialogTitle>
+              <DialogTitle className="font-bold text-lg text-black mb-1 leading-[24.3px]">Add teachers</DialogTitle>
               <DialogDescription className="font-medium text-grey-500 text-sm leading-[18.9px]">Manual entry</DialogDescription>
             </div>
           </div>
