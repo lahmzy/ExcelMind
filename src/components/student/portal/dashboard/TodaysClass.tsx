@@ -135,7 +135,7 @@ const TodaysClass = () => {
         <Header />
         <CarouselContent className="mt-[25px]">
           {data.map((item, index) => (
-            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/4">
+            <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4 ">
               <div className=" h-full">
                 <ClassCard {...item} />
               </div>
