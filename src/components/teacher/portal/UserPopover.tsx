@@ -2,22 +2,22 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
-import { deleteCookie } from "cookies-next";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import { logoutUser } from "@/lib/utils";
 import { ArrowDown2 } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
 
 const UserPopover = () => {
   const router = useRouter();
+  const { user, isLoading } = useCurrentUser();
   return (
     <Popover>
       <PopoverTrigger className="text-start">
         <div className="relative flex items-center  gap-4 rounded-[100px] bg-white border border-grey-200 py-[6px] px-4 cursor-pointer">
           <div className="">
-            <p className="text-[10px] font-bold tracking-[0%] text-[#000]">Glory Ojurongbe</p>
+            <p className="text-[10px] font-bold tracking-[0%] text-[#000]">{`${user?.firstName || ""} ${user?.lastName}`}</p>
             <p className="text-[10px] text-[#B0AFB6] tracking-[0%]">Staff</p>
           </div>
           <div className="flex gap-2 items-center ">
@@ -32,7 +32,7 @@ const UserPopover = () => {
         <div className="flex flex-col items-center justify-center space-y-1 mb-2">
           <Image src="/images/user.png" alt="profile image" className="size-[58px] rounded-full" width={58} height={58} />
           <div className="text-center">
-            <p className="text-sm font-medium mb-1 tracking-[0%] text-[#000]">Glory Ojurongbe</p>
+            <p className="text-sm font-medium mb-1 tracking-[0%] text-[#000]">{`${user?.firstName || ""} ${user?.lastName}`}</p>
             <p className="text-sm text-grey-500 tracking-[0%]">Staff</p>
           </div>
         </div>
@@ -48,11 +48,7 @@ const UserPopover = () => {
         <Separator />
         <Button
           onClick={() => {
-            deleteCookie(EXCELMIND_USER);
-            deleteCookie(USERTYPE_TOKEN_KEYWORD);
-            deleteCookie(ACCESS_TOKEN_KEYWORD);
-            deleteCookie(ORG_ID);
-
+            logoutUser();
             router.refresh();
           }}
           variant="link"

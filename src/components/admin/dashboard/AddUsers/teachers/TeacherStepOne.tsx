@@ -7,7 +7,7 @@ import TeacherDialogCloseX from "./TeacherDialogCloseX";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const TeacherStepOne = ({ cards }: { cards: any[] }) => {
-  const { setSelector, setStep } = useAdminCreateUserStore();
+  const { setSelector, setTeacherStep } = useAdminCreateUserStore();
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]"}>
       <div className="flex justify-end ">
@@ -31,7 +31,7 @@ const TeacherStepOne = ({ cards }: { cards: any[] }) => {
                 <Button
                   onClick={() => {
                     setSelector("manual");
-                    setStep(2);
+                    setTeacherStep(2);
                   }}
                   className="mt-auto w-full bg-button rounded-[5px] h-auto py-[10px] text-sm font-medium text-white"
                 >
@@ -51,7 +51,7 @@ const TeacherStepOne = ({ cards }: { cards: any[] }) => {
                 <Button
                   onClick={() => {
                     setSelector("upload");
-                    setStep(2);
+                    setTeacherStep(2);
                   }}
                   className="w-full bg-button rounded-[5px] h-auto py-[10px] text-sm font-medium text-white"
                 >

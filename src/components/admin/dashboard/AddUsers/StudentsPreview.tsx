@@ -7,11 +7,11 @@ import React from "react";
 import { toast } from "sonner";
 import DialogCloseButton from "./DialogCloseButton";
 import DialogCloseX from "./DialogCloseX";
-import StepControl from "./StepControl";
 import StudentPreviewList from "./StudentPreviewList";
+import StepControl from "./StudentStepControl";
 
 const StudentsPreview = ({}) => {
-  const { setStep, students, clearStudents, selector } = useAdminCreateUserStore();
+  const { setStudentStep, students, clearStudents, selector } = useAdminCreateUserStore();
   const [createStudent, { loading }] = useMutation(CREATE_STUDENTS);
 
   async function submit(e: React.MouseEvent<HTMLButtonElement>) {
@@ -30,7 +30,7 @@ const StudentsPreview = ({}) => {
       }
       if (result.data?.admin_createStudents?.status === "success") {
         toast.success(result.data.admin_createStudents.message);
-        setStep(4);
+        setStudentStep(4);
       }
     } catch (error) {
       console.log(error);

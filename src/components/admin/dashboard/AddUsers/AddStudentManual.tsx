@@ -12,7 +12,7 @@ import { z } from "zod";
 import DialogCloseButton from "./DialogCloseButton";
 import DialogCloseX from "./DialogCloseX";
 import ManualForm from "./ManualForm";
-import StepControl from "./StepControl";
+import StepControl from "./StudentStepControl";
 
 const FormSchema = z.object({
   fields: z.array(
@@ -30,7 +30,7 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddStudentManual = () => {
-  const { setStep, setStudents, students } = useAdminCreateUserStore();
+  const { setStudentStep, setStudents, students } = useAdminCreateUserStore();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -53,7 +53,7 @@ const AddStudentManual = () => {
 
   async function onSubmit(val: FormType) {
     setStudents(val.fields);
-    setStep(3);
+    setStudentStep(3);
   }
 
   return (

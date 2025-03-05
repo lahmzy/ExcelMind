@@ -15,6 +15,7 @@ interface FileUploadProps<T extends FieldValues> {
   accept?: string;
   maxSize?: number; // in MB
   onFileSelect?: (file: File | null) => void;
+  supportedFilesLabel?: string;
 }
 
 const FileUpload = <T extends FieldValues>({
@@ -25,6 +26,7 @@ const FileUpload = <T extends FieldValues>({
   accept = "image/jpeg,image/jpg,image/png",
   maxSize = 5, // 5MB default
   onFileSelect,
+  supportedFilesLabel = "jpg, jpeg, png files supported",
 }: FileUploadProps<T>) => {
   const [isDragging, setIsDragging] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -71,19 +73,23 @@ const FileUpload = <T extends FieldValues>({
         return;
       }
 
-      const error = validateFile(file);
-      if (error) {
-        field.onChange(null);
-        setPreview(null);
-        setFileName(null);
-        onFileSelect?.(null);
-        return;
+      if (accept !== "*/*") {
+        const error = validateFile(file);
+        if (error) {
+          field.onChange(null);
+          setPreview(null);
+          setFileName(null);
+          onFileSelect?.(null);
+          return;
+        }
       }
 
       // Create preview for images
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPreview(reader.result as string);
+        if (file.type.includes("image")) {
+          setPreview(reader.result as string);
+        }
       };
       reader.readAsDataURL(file);
 
@@ -180,7 +186,7 @@ const FileUpload = <T extends FieldValues>({
                       <p className="text-sm text-gray-500">
                         Drag & drop or <span className="text-blue-500 hover:underline">Choose file</span> to upload
                       </p>
-                      <p className="text-xs text-gray-400">jpg, jpeg, png files supported</p>
+                      <p className="text-xs text-gray-400">{supportedFilesLabel}</p>
                     </>
                   )}
 

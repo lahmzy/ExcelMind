@@ -1,15 +1,14 @@
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, X } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import DialogCloseButton from "../DialogCloseButton";
-import StepControl from "../StepControl";
 import UserFileUpload from "../UserFileUpload";
 import DialogCloseX from "./TeacherDialogCloseX";
+import StepControl from "./TeacherStepControl";
 
 const FormSchema = z.object({
   file: typeof window === "undefined" ? z.any().nullish() : z.instanceof(FileList).nullish(),
@@ -18,7 +17,7 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const TeachersFileUpload = () => {
-  const { setStep, teachers, clearTeachers } = useAdminCreateUserStore();
+  const { setTeacherStep, teachers, clearTeachers } = useAdminCreateUserStore();
 
   const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
 
@@ -36,7 +35,7 @@ const TeachersFileUpload = () => {
     }
   }
   function closeModal() {
-    setStep(1);
+    setTeacherStep(1);
     clearTeachers();
   }
   return (
@@ -65,7 +64,7 @@ const TeachersFileUpload = () => {
           <DialogCloseButton />
           {fileInfo?.type && (
             <Button
-              onClick={() => setStep(3)}
+              onClick={() => setTeacherStep(3)}
               className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
             >
               Extract Data

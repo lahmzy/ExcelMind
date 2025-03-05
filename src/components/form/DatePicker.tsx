@@ -50,7 +50,7 @@ const DatePicker = <T extends FieldValues>({
                   </button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-auto h-[360px]  p-0" align="start">
+              <PopoverContent className="w-auto h-[360px]  p-0" align="start" style={{ zIndex: 1500 }}>
                 <Calendar
                   mode="single"
                   selected={field.value}

@@ -1,8 +1,5 @@
 import Banner from "@/components/admin/dashboard/Banner";
 import Dashboard from "@/components/admin/dashboard/Dashboard";
-import MainDashboard from "@/components/admin/dashboard/MainDashboard";
-import OnboardingCards from "@/components/admin/dashboard/OnboardingCards";
-import React from "react";
 
 const page = () => {
   return (

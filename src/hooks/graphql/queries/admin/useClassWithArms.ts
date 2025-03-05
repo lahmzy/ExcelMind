@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { ClassLevel, useClassLevels } from "./useClassLevels";
 
 const useClassWithArms = () => {

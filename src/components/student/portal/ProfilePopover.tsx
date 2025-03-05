@@ -2,13 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
-import { deleteCookie } from "cookies-next";
+import { logoutUser } from "@/lib/utils";
 import { ArrowDown2 } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
 
 const ProfilePopover = () => {
   const router = useRouter();
@@ -60,11 +58,7 @@ const ProfilePopover = () => {
         <Separator />
         <Button
           onClick={() => {
-            deleteCookie(EXCELMIND_USER);
-            deleteCookie(USERTYPE_TOKEN_KEYWORD);
-            deleteCookie(ACCESS_TOKEN_KEYWORD);
-            deleteCookie(ORG_ID);
-
+            logoutUser();
             router.refresh();
           }}
           variant="link"

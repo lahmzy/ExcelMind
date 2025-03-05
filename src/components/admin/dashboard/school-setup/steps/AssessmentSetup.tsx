@@ -23,7 +23,7 @@ const AssessmentStructure = () => {
   const [createAssessmentSetup, { loading }] = useMutation(CREATE_ASSESSMENT_SETUP, {
     onCompleted: (data) => {
       if (data?.admin_createAssessmentSetup.status === "success") {
-        toast.success(data.admin_createAssessmentSetup.message || "Class structure created successfully");
+        toast.success(data.admin_createAssessmentSetup.message || "Assessments created successfully");
         goToStep(5);
         updateCompletedSteps(4);
       }

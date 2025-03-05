@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -9,7 +9,7 @@ import DialogCloseX from "./DialogCloseX";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
-  const { setSelector, setStep } = useAdminCreateUserStore();
+  const { setSelector, setStudentStep } = useAdminCreateUserStore();
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]"}>
       <div className="flex justify-end ">
@@ -33,7 +33,7 @@ const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
                 <Button
                   onClick={() => {
                     setSelector("manual");
-                    setStep(2);
+                    setStudentStep(2);
                   }}
                   className="mt-auto w-full bg-button rounded-[5px] h-auto py-[10px] text-sm font-medium text-white"
                 >
@@ -53,7 +53,7 @@ const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
                 <Button
                   onClick={() => {
                     setSelector("upload");
-                    setStep(2);
+                    setStudentStep(2);
                   }}
                   className="w-full bg-button rounded-[5px] h-auto py-[10px] text-sm font-medium text-white"
                 >

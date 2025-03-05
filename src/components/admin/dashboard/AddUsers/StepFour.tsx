@@ -7,7 +7,7 @@ import React from "react";
 import DialogCloseX from "./DialogCloseX";
 
 const StepFour = () => {
-  const { students, clearStudents, setShowStudentModal } = useAdminCreateUserStore();
+  const { students, setStudentStep, clearStudents, setShowStudentModal } = useAdminCreateUserStore();
   const { isTeacherComplete, setIsStudentComplete, updateCompletedSteps, goToStep } = useSchoolSetupStore();
 
   const { user } = useCurrentUser();
@@ -19,7 +19,9 @@ const StepFour = () => {
     if (isTeacherComplete) {
       updateCompletedSteps(6);
     }
+    // CONTROLS THE ENTIRE ONBOARDING STEPS
     goToStep(7);
+    setStudentStep(1);
     setShowStudentModal(false);
   }
 
