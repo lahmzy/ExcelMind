@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { STUDENT_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z
   .object({
@@ -44,6 +45,7 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
 
   const router = useRouter()
   const {getItem} = useLocalStorage()
+   const { orgInfo} = useOrganizationInfo();
 
   const [resetStudentPassword, { loading:resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
@@ -79,9 +81,14 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
         variables: {
           updatePasswordInput: {
             password: val.newPassword,
-            otp:getItem("otp"),
+            otpCode:getItem("otp"),
             role:"STUDENT",
             email:getItem("email")
+          },
+        },
+        context: {
+          headers: {
+            "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
           },
         },
   
