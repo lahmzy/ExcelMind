@@ -21,7 +21,7 @@ const FormSchema = z.object({
       classLevels: z.array(
         z.object({
           className: z.string().min(2, "'Class Name' is required"),
-          arms: z.array(z.object({ name: z.string().min(1, "'Class Arm' is required") })),
+          classArms: z.array(z.object({ name: z.string().min(1, "'Class Arm' is required") })),
         }),
       ),
     }),
@@ -99,7 +99,7 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
       <div className="p-5 border-t">
         <button
           type="button"
-          onClick={() => append({ className: "", arms: [{ name: "" }] })}
+          onClick={() => append({ className: "", classArms: [{ name: "" }] })}
           className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-xs items-center"
         >
           <PlusIcon />
@@ -122,7 +122,7 @@ interface ArmsProps {
 const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `classStructure.${formIndex}.classLevels.${index}.arms`,
+    name: `classStructure.${formIndex}.classLevels.${index}.classArms`,
   });
 
   return (
@@ -131,7 +131,7 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
         <div key={arm.id} className="flex gap-2 items-center justify-between">
           <div className="w-full flex-grow">
             <InputField
-              name={`classStructure.${formIndex}.classLevels.${index}.arms.${armIndex}.name`}
+              name={`classStructure.${formIndex}.classLevels.${index}.classArms.${armIndex}.name`}
               placeholder={`e.g. Gold or Science`}
               control={form.control}
             />
@@ -167,7 +167,7 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
 
   const form = useForm<FormType>({
     defaultValues: {
-      classStructure: [{ structureType: "", classLevels: [{ className: "", arms: [{ name: "" }] }] }],
+      classStructure: [{ structureType: "", classLevels: [{ className: "", classArms: [{ name: "" }] }] }],
     },
     resolver: zodResolver(FormSchema),
   });
@@ -178,14 +178,14 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
   });
 
   useEffect(() => {
-    if (data) {
+    if (data.length > 0) {
       form.reset({
         classStructure: data.map((structure) => ({
           structureType: structure.structureType,
           id: structure.id,
           classLevels: structure.classLevels.map((level) => ({
             className: level.className,
-            arms: level.arms.map((arm) => ({ name: arm.name })),
+            classArms: level.classArms.map((arm) => ({ name: arm.name })),
           })),
         })),
       });
@@ -207,7 +207,7 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
       </Form>
       <button
         type="button"
-        onClick={() => append({ structureType: "", classLevels: [{ className: "", arms: [{ name: "" }] }] })}
+        onClick={() => append({ structureType: "", classLevels: [{ className: "", classArms: [{ name: "" }] }] })}
         className=" bg-white  ml-auto font-medium rounded-full px-4 py-2 flex gap-1 text-xs items-center"
       >
         <Add color="#107FEF" size={18} />

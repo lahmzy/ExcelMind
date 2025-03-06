@@ -30,11 +30,11 @@ const RecipientSelector = () => {
           zIndex: 1500,
         }}
       >
-        <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem>
+        {/* <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem> */}
         <Selections setTitle={setTitle} />
-        <DropdownMenuItem className="py-3 px-4">Parents</DropdownMenuItem>
+        {/* <DropdownMenuItem className="py-3 px-4">Parents</DropdownMenuItem>
         <DropdownMenuItem className="py-3 px-4">All Staff</DropdownMenuItem>
-        <DropdownMenuItem className="py-3 px-4">Custom</DropdownMenuItem>
+        <DropdownMenuItem className="py-3 px-4">Custom</DropdownMenuItem> */}
       </DropdownMenuContent>
     </DropdownMenu>
   );

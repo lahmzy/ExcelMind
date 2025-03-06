@@ -56,7 +56,7 @@ const ClassStructure = () => {
                     <span className="font-medium text-sm tracking-[0%] text-[#000]">{item.className}</span>
                   </div>
                   <div className="bg-grey-100 rounded-[5px] p-2 pl-4 border border-grey-100">
-                    {item.arms.map((arm) => (
+                    {item.classArms.map((arm) => (
                       <div className="py-[10.5px] px-3 border-b last:border-none" key={arm.id}>
                         <span className="font-medium text-sm tracking-[0%] text-[#000]">{arm.name}</span>
                       </div>

@@ -225,7 +225,7 @@ function CreateAnnouncement() {
                       </FormItem>
                     )}
                   />
-                  {}
+
                   <Attachments />
                   <FormField
                     control={form.control}

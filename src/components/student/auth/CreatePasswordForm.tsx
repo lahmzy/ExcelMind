@@ -1,18 +1,17 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { RESET_PASSWORD_REQUEST, STUDENT_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FC } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/students/auth/mutation";
-import { STUDENT_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
-import useLocalStorage from "@/hooks/useLocalStorage";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { z } from "zod";
 
 const FormSchema = z
   .object({
@@ -29,12 +28,11 @@ const FormSchema = z
 
 type FormType = z.infer<typeof FormSchema>;
 
-interface CreatePasswordFormProps{
-  resetPasswordForm?: boolean
+interface CreatePasswordFormProps {
+  resetPasswordForm?: boolean;
 }
 
-const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => {
- 
+const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -43,17 +41,15 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
     },
   });
 
-  const router = useRouter()
-  const {getItem} = useLocalStorage()
-  const { orgInfo} = useOrganizationInfo();
+  const router = useRouter();
+  const { getItem } = useLocalStorage();
+  const { orgInfo } = useOrganizationInfo();
 
-  const [resetStudentPassword, { loading:resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
+
+  const [resetStudentPassword, { loading: resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
-
-      
       toast.success(data.updatePassword.message);
-      router.replace("/student/reset-success")
-    
+      router.replace("/student/reset-success");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -62,28 +58,23 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
 
   const [changePassword, { loading }] = useMutation(STUDENT_CHANGE_PASSWORD, {
     onCompleted: (data) => {
-
-
-      
       toast.success(data.changePassword.message);
-      router.replace("/student/sign-in")
+      router.replace("/student/sign-in");
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
 
-
-  const onSubmit = async (val:FormType) => {
-
-    if(resetPasswordForm){
+  const onSubmit = async (val: FormType) => {
+    if (resetPasswordForm) {
       await resetStudentPassword({
         variables: {
           updatePasswordInput: {
             password: val.newPassword,
-            otpCode:getItem("otp"),
-            role:"STUDENT",
-            email:getItem("email")
+            otpCode: getItem("otp"),
+            role: "STUDENT",
+            email: getItem("email"),
           },
         },
         context: {
@@ -91,7 +82,6 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
             "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
           },
         },
-  
       });
     } else {
       await changePassword({
@@ -100,10 +90,9 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
             password: val.newPassword,
           },
         },
-  
       });
     }
-  }
+  };
 
   return (
     <Form {...form}>
@@ -125,12 +114,20 @@ const CreatePasswordForm:FC<CreatePasswordFormProps> = ({resetPasswordForm}) => 
           render={({ field }) => (
             <FormItem>
               <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">Confirm New Password</FormLabel>
-              <CustomInput showLock {...field} type="password" placeholder="Confirm New Password" className=" text-black lg:pl-10 pl-10" />
+              <CustomInput
+                showLock
+                {...field}
+                type="password"
+                placeholder="Confirm New Password"
+                className=" text-black lg:pl-10 pl-10"
+              />
               <FormMessage />
             </FormItem>
           )}
         />
-    <Button type="submit" className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">{(loading||resetLoading) ? "Loading" : "Continue"}</Button>
+        <Button type="submit" className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-3 bg-primary-blue-300">
+          {loading || resetLoading ? "Loading" : "Continue"}
+        </Button>
       </form>
     </Form>
   );

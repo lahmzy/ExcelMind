@@ -4,7 +4,7 @@ type ClassArm = {
 
 type ClassLevel = {
   className: string;
-  arms: ClassArm[];
+  classArms: ClassArm[];
 };
 
 type ClassStructureInput = {
