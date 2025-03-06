@@ -45,6 +45,7 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
   const { getItem } = useLocalStorage();
   const { orgInfo } = useOrganizationInfo();
 
+
   const [resetStudentPassword, { loading: resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
       toast.success(data.updatePassword.message);

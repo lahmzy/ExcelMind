@@ -19,6 +19,7 @@ const PUBLIC_PATHS = [
   "/admin/forgot-password-otp",
   "/teacher/sign-in",
   "/teacher/forgot-password",
+  "/teacher/verify-otp",
   "/teacher/reset-password",
   "/student/sign-in",
   "/student/verify-otp",
