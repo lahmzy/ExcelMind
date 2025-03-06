@@ -3,17 +3,17 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
-import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import Link from "next/link";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { z } from "zod";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -23,7 +23,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const StudentForgotPasswordForm = () => {
   const { setItem } = useLocalStorage();
-  const { orgInfo} = useOrganizationInfo();
+  const { orgInfo } = useOrganizationInfo();
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -34,8 +34,8 @@ const StudentForgotPasswordForm = () => {
 
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
-      toast.success(data.  resetPasswordRequest.message);
-      
+      toast.success(data.resetPasswordRequest.message);
+
       router.push("/student/verify-otp");
     },
     onError: (error) => {
@@ -45,12 +45,12 @@ const StudentForgotPasswordForm = () => {
 
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
-    console.log(val.email)
+    console.log(val.email);
     await resetPasswordRequest({
       variables: {
         resetPasswordInput: {
           email: val.email,
-          role:"STUDENT"
+          role: "STUDENT",
         },
       },
       context: {
@@ -76,16 +76,18 @@ const StudentForgotPasswordForm = () => {
               </FormItem>
             )}
           />
-          <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">{loading ? "Loading..." : "Continue"}</Button>
+          <Button className="text-background lg:h-[50px] px-4 w-full rounded-[5px] mt-6 bg-primary-blue-300">
+            {loading ? "Loading..." : "Continue"}
+          </Button>
         </main>
         <hr className="w-full h-[2px] border-grey-200 my-4" />
         <div className="flex flex-col gap-2 items-center lg:flex-row lg:gap-6 ">
           <p className="text-foreground font-medium text-base">Remembered your password ?</p>
-         <Link href="/student/sign-in">
-         <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">
-            Go back to Sign in Page
-          </Button>
-         </Link>
+          <Link href="/student/sign-in">
+            <Button className="bg-background border hover:text-background border-grey-200 text-primary-blue-300 px-4 h-[39px]">
+              Go back to Sign in Page
+            </Button>
+          </Link>
         </div>
       </form>
     </Form>

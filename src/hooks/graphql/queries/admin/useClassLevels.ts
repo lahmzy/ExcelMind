@@ -6,7 +6,7 @@ interface ClassArm {
 }
 
 export interface ClassLevel {
-  arms: ClassArm[];
+  classArms: ClassArm[];
   className: string;
   id: string;
 }
@@ -25,7 +25,7 @@ export const GET_CLASS_LEVELS = gql`
   query GetClassLevels {
     getClassLevels {
       data {
-        arms {
+        classArms {
           id
           name
         }
