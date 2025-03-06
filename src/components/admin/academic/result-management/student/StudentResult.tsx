@@ -11,96 +11,122 @@ import StudentResultStats from "./StudentResultStats";
 
 type TableData = {
   subject: string;
-  totalScore: string;
-  grade: string;
-  position: string;
-  remark: string;
-  assessment: string;
-  midterm: string;
+  CA: string;
   exam: string;
+  total: string;
+  grade: string;
+  classPosition: string;
+  remark: string;
+  classAverage: string;
 };
 
 const tableData: TableData[] = [
   {
-    assessment: "20/25",
-    exam: "40/60",
-    grade: "A+",
-    midterm: "15/15",
-    position: "1 of 30",
-    remark: "Excellent",
-    subject: "Mathematics",
-    totalScore: "75/100",
-  },
-  {
-    assessment: "20/25",
-    exam: "40/60",
-    grade: "A+",
-    midterm: "15/15",
-    position: "1 of 30",
-    remark: "Excellent",
     subject: "English Language",
-    totalScore: "75/100",
+    CA: "20",
+    exam: "50",
+    total: "70",
+    grade: "A",
+    classPosition: "1st",
+    remark: "Excellent",
+    classAverage: "69.6",
   },
   {
-    assessment: "20/25",
-    exam: "40/60",
-    grade: "A+",
-    midterm: "15/15",
-    position: "1 of 30",
+    subject: "Mathematics",
+    CA: "30",
+    exam: "60",
+    total: "70",
+    grade: "A",
+    classPosition: "1st",
     remark: "Excellent",
+    classAverage: "69.6",
+  },
+  {
+    subject: "Economics",
+    CA: "40",
+    exam: "45",
+    total: "85",
+    grade: "A",
+    classPosition: "4th",
+    remark: "Good",
+    classAverage: "69.6",
+  },
+  {
+    subject: "Geography",
+    CA: "40",
+    exam: "45",
+    total: "85",
+    grade: "A",
+    classPosition: "2nd",
+    remark: "Excellent",
+    classAverage: "69.6",
+  },
+  {
     subject: "Physics",
-    totalScore: "75/100",
+    CA: "10",
+    exam: "25",
+    total: "30",
+    grade: "F",
+    classPosition: "36th",
+    remark: "Fail",
+    classAverage: "69.6",
+  },
+  {
+    subject: "Accounting",
+    CA: "10",
+    exam: "30",
+    total: "40",
+    grade: "A",
+    classPosition: "1st",
+    remark: "Excellent",
+    classAverage: "69.6",
   },
 ];
 
 const column: TableColumn<TableData>[] = [
   {
-    name: "S/N",
-    cell: (cell: TableData, i) => <span>{i + 1}</span>,
-    grow: 0,
-    // width: "80px",
-  },
-  {
     name: "Subject",
     selector: (cell: TableData) => cell.subject,
   },
   {
-    name: "Obtained Score (%)",
-    selector: (cell: TableData) => cell.totalScore,
+    name: "CA(40)",
+    selector: (cell: TableData) => cell.CA,
+  },
+  {
+    name: "Exam(60)",
+    selector: (cell: TableData) => cell.exam,
+    grow: 0,
+  },
+  {
+    name: "Total(100)",
+    selector: (cell: TableData) => cell.total,
+    grow: 0,
   },
   {
     name: "Grade",
     selector: (cell: TableData) => cell.grade,
-    grow: 0,
+    cell: (cell: TableData) => cell.grade,
   },
   {
-    name: "Class position",
-    selector: (cell: TableData) => cell.position,
-    grow: 0,
+    name: "Class Position",
+    selector: (cell: TableData) => cell.classPosition,
+    center: true,
   },
   {
     name: "Remark",
-    selector: (cell: TableData) => cell.position,
-
+    selector: (cell: TableData) => cell.remark,
     cell: (cell: TableData) => (
-      <Badge className="rounded-[5px] bg-primary-light-blue-100 text-primary-light-blue-300 hover:bg-primary-light-blue-100 text-xs font-medium">
+      <Badge
+        className={`${cell.remark === "Excellent" ? "text-success-green bg-[#4BB54333]" : cell.remark === "Good" ? "bg-primary-teal-100 text-primary-teal-300" : "text-error-red bg-[#E8503A33]"} rounded-[5px] min-w-[73px] flex flex-col items-center text-xs font-medium`}
+      >
         {cell.remark}
       </Badge>
     ),
-  },
-  {
-    name: "Continuous Assessment (%)",
-    selector: (cell: TableData) => cell.assessment,
     center: true,
   },
   {
-    name: "Mid-term-test (%)",
-    selector: (cell: TableData) => cell.midterm,
-    center: true,
-  },
-  {
-    name: "End-of-term Exam (%)",
-    selector: (cell: TableData) => cell.totalScore,
+    name: "Class Average",
+    selector: (cell: TableData) => cell.classAverage,
     center: true,
   },
 ];

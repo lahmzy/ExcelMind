@@ -4,6 +4,7 @@ import CustomSelect from "@/components/select/CustomSelect";
 import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { ArrowRight2, Message } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
 import Link from "next/link";
@@ -79,17 +80,26 @@ const columns: TableColumn<TableContent>[] = [
   },
   {
     name: "",
-    selector: (row: TableContent) => row.class,
-    cell: (row: TableContent) => (
-      <div className="w-full flex">
-        <Link
-          href="/admin/academic/result-management/class-result/1234"
-          className="ml-auto text-center text-sm font-medium text-custom-blue block py-[10px] px-4 rounded-[5px] border border-grey-200 bg-white"
-        >
-          View
-        </Link>
-      </div>
-    ),
+    selector: (row: TableContent) => row.status,
+    cell: (row: TableContent) =>
+      row.status === "Approved" || row.status === "Pending Review" ? (
+        <div className="w-full flex">
+          <Link
+            href="/admin/academic/result-management/class-result/1234"
+            className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-200 py-[10px] px-4 rounded-[5px] bg-white"
+          >
+            <span>View result</span>
+            <ArrowRight2 size={16} color="#107FEF" fontWeight={700} fontSize="500px" />
+          </Link>
+        </div>
+      ) : row.status === "No Submission" || row.status === "Awaiting Feedback" ? (
+        <div className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-200 py-[10px] px-4 rounded-[5px] bg-white">
+          <span className="whitespace-nowrap">Message Class Teacher</span>
+          <Message size={16} color="#107FEF" fontWeight={700} fontSize="500px" />
+        </div>
+      ) : (
+        ""
+      ),
     sortable: true,
   },
 ];
@@ -124,7 +134,7 @@ const tableData = [
     total: 30,
     teacher: "John Jones",
     teacherProfile: "/images/user.png",
-    status: "Pending Approval",
+    status: "Awaiting Feedback",
     lastUpdated: Date.now(),
   },
 ];
@@ -156,7 +166,7 @@ function StatusBadge({ title }: { title: string }) {
           return "bg-[#F8A60A33] text-warning-yellow hover:bg-[#F8A60A33]";
         case "no submission":
           return "bg-[#DB4A3533] text-error-red hover:bg-[#DB4A3533]";
-        case "pending approval":
+        case "awaiting feedback":
           return "border border-warning-yellow bg-white text-warning-yellow hover:bg-transparent";
 
         default:
