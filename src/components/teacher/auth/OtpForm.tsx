@@ -28,9 +28,10 @@ type FormType = z.infer<typeof FormSchema>;
 
 const OtpForm = () => {
     const [timeLeft, setTimeLeft] = useState(120)
-   const router = useRouter()
+    const router = useRouter()
     const {getItem,setItem} = useLocalStorage()
     const {orgInfo} = useOrganizationInfo()
+    const [email, setEmail] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: {
@@ -40,6 +41,8 @@ const OtpForm = () => {
   });
 
    useEffect(() => {
+
+      setEmail(getItem("email"));
       if (timeLeft <= 0) return; // Stop countdown when time reaches 0
   
       const timer = setTimeout(() => {
@@ -114,7 +117,7 @@ const OtpForm = () => {
       <div className="mb-6">
         <h1 className="font-bold text-xl text-black mb-2">Check your email</h1>
         <p className="text-grey-500 text-sm leading-[18.9px]">
-          Please enter the six digit verification code we sent to {getItem("email")}
+          Please enter the six digit verification code we sent to {email}
         </p>
       </div>
       <Form {...form}>
