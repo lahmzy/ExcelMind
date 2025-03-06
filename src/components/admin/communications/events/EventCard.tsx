@@ -57,7 +57,7 @@ const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime,
         <p className="text-sm text-black leading-[18.9px]">{description ?? ""}</p>
         <div className="flex gap-2 items-center">
           <Image src="/icons/location.png" alt="location pin" width={16} height={16} className="size-4" />
-          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">{location ?? ""}</span>
+          <span className="text-xs font-medium text-grey-500 leading-[16.2px]">{location || "UNKNOWN"}</span>
         </div>
         <div className="flex gap-2 items-center">
           <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />

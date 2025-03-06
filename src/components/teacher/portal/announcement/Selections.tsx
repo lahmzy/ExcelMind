@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { Student, useStudents } from "@/hooks/graphql/queries/teacher/useStudents";
 import { cn } from "@/lib/utils";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
@@ -11,10 +12,12 @@ import React, { useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
 function SelectItem({
+  student,
   index,
   students,
   setStudents,
 }: {
+  student: Student;
   index: string;
   students: Set<string>;
   setStudents: React.Dispatch<React.SetStateAction<Set<string>>>;
@@ -36,10 +39,16 @@ function SelectItem({
       onClick={toggleSelection}
       className={cn("flex items-center gap-4 py-[7.5px] px-2", isSelected && "bg-primary-blue-100 rounded")}
     >
-      <Image src="/images/user.png" alt="user profile" width={40} height={40} className="size-10 rounded-full" />
+      <Image
+        src={student?.avatarUrl || "/images/user.png"}
+        alt="user profile"
+        width={40}
+        height={40}
+        className="size-10 rounded-full"
+      />
       <div className="">
-        <p className="font-medium text-black text-sm tracking-[0%] mb-1">Hammad Lyka</p>
-        <p className="font-medium text-xs tracking-[0%] text-grey-500">Grade B</p>
+        <p className="font-medium text-black text-sm tracking-[0%] mb-1">{student?.fullName || ""}</p>
+        <p className="font-medium text-xs tracking-[0%] text-grey-500">{student?.classLevel?.className}</p>
       </div>
       {isSelected && (
         <div className="ml-auto">
@@ -57,6 +66,9 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   const form = useFormContext();
 
   const { classLevels, isLoading } = useClassLevels();
+  const { data } = useStudents();
+
+  console.log(data);
 
   const classes = useMemo(() => {
     return classLevels?.map((item) => ({
@@ -89,7 +101,6 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
             name="classLevelIds"
             render={() => (
               <FormItem>
-                <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
                 <div className="flex gap-4 flex-wrap">
                   <FormField
                     key="all"
@@ -109,9 +120,9 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                                 onCheckedChange={(checked) => {
                                   const currentValues = [...(field.value || [])];
                                   if (checked) {
-                                    field.onChange([...currentValues, "all"]);
+                                    field.onChange(data?.flatMap((item) => item.fullName));
                                   } else {
-                                    field.onChange(currentValues.filter((value) => value !== "all"));
+                                    field.onChange([]);
                                   }
                                 }}
                               />
@@ -142,7 +153,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                                     if (checked) {
                                       field.onChange([...currentValues, item.value]);
                                     } else {
-                                      field.onChange(currentValues.filter((value) => value !== item.value));
+                                      field.onChange([currentValues.filter((value) => value !== item.value)]);
                                     }
                                   }}
                                 />
@@ -159,8 +170,8 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
             )}
           />
           <div className="space-y-4  overflow-y-scroll">
-            {[...Array(16)].map((_, i) => (
-              <SelectItem index={String(i)} setStudents={setStudents} students={students} key={i} />
+            {data?.map((item, i) => (
+              <SelectItem student={item} index={String(i)} setStudents={setStudents} students={students} key={i} />
             ))}
           </div>
         </div>

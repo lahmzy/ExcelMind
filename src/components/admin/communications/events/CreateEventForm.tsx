@@ -9,21 +9,21 @@ import SelectField from "@/components/form/SelectField";
 import Modal from "@/components/modal/Modal";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_EVENT } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import useFileUpload from "@/hooks/useFileUpload";
 // import Message from "@/lib/icons/Message";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Message } from "iconsax-react";
-import { FormInput, Loader } from "lucide-react";
+import { Loader } from "lucide-react";
 import moment from "moment";
 import React, { useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
@@ -172,6 +172,7 @@ const CreateEventForm = () => {
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_SCHOOL_EVENTS }],
   });
 
   async function send(val: FormType) {
