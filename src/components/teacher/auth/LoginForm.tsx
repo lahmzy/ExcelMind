@@ -98,7 +98,7 @@ const LoginForm = () => {
             </div>
           </div>
           <div className="">
-            <FormButton>Continue</FormButton>
+            <FormButton isLoading={loading}>Continue</FormButton>
           </div>
         </form>
       </Form>

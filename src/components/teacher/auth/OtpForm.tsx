@@ -1,12 +1,22 @@
+"use client"
+
 import ResendEmail from "@/components/admin/signup/ResendEmail";
 import FormButton from "@/components/form/FormButton";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import React from "react";
+import React,{useEffect,useState} from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useRouter } from "next/navigation";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { VERIFY_ORG_USER_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { formatTime } from "@/lib/utils";
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -17,6 +27,12 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 
 const OtpForm = () => {
+    const [timeLeft, setTimeLeft] = useState(120)
+    const router = useRouter()
+    const {getItem,setItem} = useLocalStorage()
+    const {orgInfo} = useOrganizationInfo()
+    const [email, setEmail] = useState<string | null>(null);
+
   const form = useForm({
     defaultValues: {
       otp: "",
@@ -24,15 +40,84 @@ const OtpForm = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  function onSubmit(val: FormType) {
-    console.log(val);
-  }
+   useEffect(() => {
+
+      setEmail(getItem("email"));
+      if (timeLeft <= 0) return; // Stop countdown when time reaches 0
+  
+      const timer = setTimeout(() => {
+        setTimeLeft(timeLeft - 1);
+      }, 1000);
+  
+      return () => clearTimeout(timer);
+    }, [timeLeft])
+
+    const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_USER_VERIFICATION_OTP, {
+      onCompleted: (data) => {
+        toast.success(data?.resendOrgOwnerVerificationOtp?.message);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
+  const [verifyOTP, { loading }] = useMutation(VERIFY_ORG_USER_OTP, {
+    onCompleted: (data) => {
+      toast.success(data.verifyOrgUserOtp.message);
+      // window.location.href = `${data.verifyOrgUserOtp.data.domainUrl}`;
+      router.push("/teacher/reset-password")
+     
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val: FormType) => {
+    
+    setItem("otp",val.otp)
+    
+    await verifyOTP({
+      variables: {
+        otpInput: {
+          otpCode: val.otp,
+          email: getItem("email"),
+          role:"TEACHER"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
+    });
+     
+  };
+
+  const resendOTP = async () => {
+    setTimeLeft(120)
+    await resend({
+      variables: {
+        resendOtpInput: {
+          email: getItem("email"),
+          role:"TEACHER"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
+    });
+  };
+
+
   return (
     <div className="">
       <div className="mb-6">
         <h1 className="font-bold text-xl text-black mb-2">Check your email</h1>
         <p className="text-grey-500 text-sm leading-[18.9px]">
-          Please enter the six digit verification code we sent to example@gmail.com
+          Please enter the six digit verification code we sent to {email}
         </p>
       </div>
       <Form {...form}>
@@ -77,12 +162,13 @@ const OtpForm = () => {
               </FormItem>
             )}
           />
-          <div className="mt-4 my-6 flex gap-2">
-            <p className="text-xs lg:text-sm font-medium text-grey-500 ">Didn&apos;t receive code?</p>
-            <ResendEmail />
+           <p className="text-sm font-medium text-grey-500 text-left mt-2">Code expires in <span className="text-black">{formatTime(timeLeft)}</span></p>
+          <div className=" my-2 flex items-center gap-2">
+            <p onClick={resendOTP} className="text-xs lg:text-sm font-medium text-grey-500 ">Didn&apos;t receive code?</p>
+            <span className="inline-block text-primary-blue-200 cursor-pointer font-bold" onClick={resendOTP}>Resend</span>
           </div>
           <div className="">
-            <FormButton type="submit">Continue</FormButton>
+            <FormButton isLoading={loading||resendLoading} type="submit">Continue</FormButton>
           </div>
         </form>
       </Form>

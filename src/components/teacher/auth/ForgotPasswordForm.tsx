@@ -3,12 +3,67 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
-import Link from "next/link";
 import React from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import Link from "next/link";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import {z} from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { TEACHER_RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { useMutation } from "@apollo/client";
+
+const FormSchema = z.object({
+  email: z.string().email().toLowerCase(),
+});
+
+type FormType = z.infer<typeof FormSchema>;
+
 
 const ForgotPasswordForm = () => {
-  const form = useForm();
+   const { setItem } = useLocalStorage();
+    const { orgInfo} = useOrganizationInfo();
+    const form = useForm<FormType>({
+      resolver: zodResolver(FormSchema),
+      defaultValues: {
+        email: "",
+      },
+    });
+    const router = useRouter();
+    
+
+const [resetPasswordRequest, { loading }] = useMutation(TEACHER_RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+      toast.success(data.  resetPasswordRequest.message);
+      
+      router.push("/teacher/verify-otp");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = async (val: FormType) => {
+    setItem("email", val.email);
+    console.log(val.email)
+    await resetPasswordRequest({
+      variables: {
+        resetPasswordInput: {
+          email: val.email,
+          role:"TEACHER"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+        },
+      },
+    });
+  };
+
+
   return (
     <div className="">
       <div className="mb-6">
@@ -16,12 +71,12 @@ const ForgotPasswordForm = () => {
         <p className="text-grey-500 text-sm leading-[18.9px]">Enter your email address to reset your password.</p>
       </div>
       <Form {...form}>
-        <form>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="space-y-5 mb-9">
-            <InputField control={form.control} name="" label="Email Address" placeholder="Eg. example@gmail.com" />
+            <InputField control={form.control} name="email" label="Email Address" placeholder="Eg. example@gmail.com" />
           </div>
           <div className="">
-            <FormButton>Continue</FormButton>
+            <FormButton isLoading={loading}>Continue</FormButton>
           </div>
         </form>
       </Form>
