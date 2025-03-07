@@ -33,12 +33,14 @@ import { z } from "zod";
 const FormSchema = z.object({
   date: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
   description: z.string(),
-  endTime: z.string(),
+  endTime: z.string().nonempty({ message: "Please enter a valid end time" }),
   eventBannerUrl: z.instanceof(File).nullish(),
   isRecurring: z.boolean(),
-  location: z.string(),
-  parentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
-  recurrenceType: z.enum(["CUSTOM", "DAILY", "MONTHLY", "WEEKLY"]),
+  location: z.string().optional(),
+  parentClassLevelIds: z
+    .array(z.object({ title: z.string(), value: z.string() }))
+    .nonempty({ message: "Parents list must not be empty" }),
+  recurrenceType: z.enum(["CUSTOM", "DAILY", "MONTHLY", "WEEKLY"]).optional(),
   repeatDates: z.array(z.string()).optional(),
   repeatDays: z.array(z.string()),
   repeatInterval: z
@@ -46,12 +48,16 @@ const FormSchema = z.object({
     .or(z.string().transform((val) => parseFloat(val)))
     .refine((val) => !isNaN(val), "'Interval' must be a valid number")
     .optional(),
-  sendAs: z.array(z.string()),
+  sendAs: z.array(z.string()).nonempty({ message: "Please select at least one channel" }),
   skipWeekends: z.boolean().optional(),
-  startTime: z.string(),
-  studentClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
-  teacherClassLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
-  title: z.string(),
+  startTime: z.string().nonempty({ message: "Please enter a valid start time" }),
+  studentClassLevelIds: z
+    .array(z.object({ title: z.string(), value: z.string() }))
+    .nonempty({ message: "Students list must not be empty" }),
+  teacherClassLevelIds: z
+    .array(z.object({ title: z.string(), value: z.string() }))
+    .nonempty({ message: "Teachers list must not be empty" }),
+  title: z.string().min(2, { message: "Title must be a minimum of 2 characters" }).nonempty(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -121,7 +127,6 @@ const CreateEventForm = () => {
 
   const form = useForm<FormType>({
     defaultValues: {
-      date: "",
       description: "",
       endTime: "",
       isRecurring: false,

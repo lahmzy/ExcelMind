@@ -11,20 +11,20 @@ const AllEvents = () => {
   const { events, loading, refetch } = useSchoolEvents({
     sort: {
       order: "DESC",
-      field: "date",
+      field: "startDate",
     },
   });
 
-  useEffect(() => {
-    const handleFocus = () => {
-      refetch();
-    };
+  // useEffect(() => {
+  //   const handleFocus = () => {
+  //     refetch();
+  //   };
 
-    window.addEventListener("focus", handleFocus);
-    return () => {
-      window.removeEventListener("focus", handleFocus);
-    };
-  }, [refetch]);
+  //   window.addEventListener("focus", handleFocus);
+  //   return () => {
+  //     window.removeEventListener("focus", handleFocus);
+  //   };
+  // }, [refetch]);
 
   return (
     <div className="pt-4">
