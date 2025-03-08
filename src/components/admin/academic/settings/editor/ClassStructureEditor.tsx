@@ -3,6 +3,7 @@
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import ClassForm from "@/components/admin/setup-forms/ClassForm";
 import { UPDATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/settings/mutation";
+import { GET_CLASS_STRUCTURES } from "@/hooks/graphql/queries/admin/useClassStructure";
 import { ClassFormData } from "@/types/class_structure";
 import { useMutation } from "@apollo/client";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,6 @@ export const ClassStructureEditor = () => {
   const router = useRouter();
   const [updateClassStructure, { loading }] = useMutation(UPDATE_CLASS_STRUCTURE, {
     onCompleted: (data) => {
-      console.log({ data });
       if (data?.admin_updateClassStructure.status === "success") {
         toast.success(data.admin_updateClassStructure.message || "Class structure updated successfully");
         router.push("/admin/academic/settings?tab=class-structure");
@@ -24,6 +24,7 @@ export const ClassStructureEditor = () => {
       console.log({ error });
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_CLASS_STRUCTURES }],
   });
 
   const handleSubmit = async (formData: ClassFormData) => {

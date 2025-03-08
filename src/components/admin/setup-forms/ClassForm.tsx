@@ -21,7 +21,8 @@ const FormSchema = z.object({
       classLevels: z.array(
         z.object({
           className: z.string().min(2, "'Class Name' is required"),
-          classArms: z.array(z.object({ name: z.string().min(1, "'Class Arm' is required") })),
+          classArms: z.array(z.object({ name: z.string().min(1, "'Class Arm' is required"), id: z.string().optional() })),
+          id: z.string().optional(),
         }),
       ),
     }),
@@ -185,12 +186,15 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
           id: structure.id,
           classLevels: structure.classLevels.map((level) => ({
             className: level.className,
-            classArms: level.classArms.map((arm) => ({ name: arm.name })),
+            classArms: level.classArms.map((arm) => ({ name: arm.name, id: arm.id })),
+            id: level.id,
           })),
         })),
       });
     }
   }, [data?.length]);
+
+  console.log(form.getValues());
 
   if (isLoading)
     return (
