@@ -4,6 +4,7 @@ import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -11,8 +12,6 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -28,7 +27,7 @@ const ForgotPasswordForm = () => {
     resolver: zodResolver(FormSchema),
   });
   const router = useRouter();
-  const {orgInfo} = useOrganizationInfo()
+  const { orgInfo } = useOrganizationInfo();
 
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
@@ -51,7 +50,7 @@ const ForgotPasswordForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "08f3c6b5-1831-4949-890f-06c263eb8645" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });

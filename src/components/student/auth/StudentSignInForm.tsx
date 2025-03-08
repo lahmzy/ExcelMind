@@ -42,7 +42,7 @@ const StudentSignInForm = () => {
         user: data?.login.data.user,
         tenantId:
           process.env.NODE_ENV === "development"
-            ? "08f3c6b5-1831-4949-890f-06c263eb8645"
+            ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20"
             : orgInfo?.id || data.login.data.user.organizationId,
       });
 
@@ -70,7 +70,7 @@ const StudentSignInForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "08f3c6b5-1831-4949-890f-06c263eb8645" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
         },
       },
     });
