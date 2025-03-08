@@ -8,16 +8,13 @@ import DialogCloseX from "./TeacherDialogCloseX";
 
 const TeacherStepFour = () => {
   const { setTeacherStep, teachers, clearTeachers } = useAdminCreateUserStore();
-  const { isStudentComplete, setIsTeacherComplete, updateCompletedSteps } = useSchoolSetupStore();
+  const { setIsTeacherComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
 
   function handleNextStep(e: React.MouseEvent) {
     e.preventDefault();
     clearTeachers();
     setIsTeacherComplete(true);
-    if (isStudentComplete) {
-      updateCompletedSteps(1);
-    }
     setTeacherStep(1);
   }
   return (

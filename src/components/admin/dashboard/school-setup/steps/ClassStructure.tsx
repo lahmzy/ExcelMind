@@ -1,5 +1,6 @@
 import ClassForm from "@/components/admin/setup-forms/ClassForm";
 import { CREATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import { ClassFormData } from "@/types/class_structure";
@@ -9,7 +10,7 @@ import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
 const ClassStructure = () => {
-  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
+  const { goToStep } = useSchoolSetupStore();
   const { steps } = useOnboardingSteps();
 
   const [createClassStructure, { loading }] = useMutation(CREATE_CLASS_STRUCTURE, {
@@ -17,10 +18,9 @@ const ClassStructure = () => {
       if (data?.admin_createClassStructure.status === "success") {
         toast.success(data.admin_createClassStructure.message || "Class structure created successfully");
         goToStep(4);
-        updateCompletedSteps(3);
       }
     },
-    
+    refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
   });
 
   const handleSubmit = async (formData: ClassFormData) => {

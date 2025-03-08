@@ -8,19 +8,13 @@ import DialogCloseX from "./DialogCloseX";
 
 const StepFour = () => {
   const { students, setStudentStep, clearStudents, setShowStudentModal } = useAdminCreateUserStore();
-  const { isTeacherComplete, setIsStudentComplete, updateCompletedSteps, goToStep } = useSchoolSetupStore();
-
+  const { setIsStudentComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
 
   function handleNextStep(e: React.MouseEvent) {
     e.preventDefault();
     clearStudents();
     setIsStudentComplete(true);
-    if (isTeacherComplete) {
-      updateCompletedSteps(6);
-    }
-    // CONTROLS THE ENTIRE ONBOARDING STEPS
-    goToStep(7);
     setStudentStep(1);
     setShowStudentModal(false);
   }

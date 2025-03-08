@@ -2,6 +2,7 @@
 
 import AssessmentForm from "@/components/admin/setup-forms/AssesmentForm";
 import { CREATE_ASSESSMENT_SETUP } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import { AssessmentFormData } from "@/types/assessment";
@@ -11,23 +12,19 @@ import { toast } from "sonner";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
-type AssessmentStructureType = {
-  step: number;
-};
 
 const AssessmentStructure = () => {
   const { steps } = useOnboardingSteps();
-  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
-  
+  const { goToStep } = useSchoolSetupStore();
 
   const [createAssessmentSetup, { loading }] = useMutation(CREATE_ASSESSMENT_SETUP, {
     onCompleted: (data) => {
       if (data?.admin_createAssessmentSetup.status === "success") {
         toast.success(data.admin_createAssessmentSetup.message || "Assessments created successfully");
         goToStep(5);
-        updateCompletedSteps(4);
       }
     },
+    refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
   });
 
   async function onSubmit(val: AssessmentFormData) {
