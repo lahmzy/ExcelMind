@@ -2,20 +2,14 @@
 
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
 import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import { useMutation } from "@apollo/client";
-import { Country } from "country-state-city";
 import { toast } from "sonner";
 import { z } from "zod";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
-
-const countries = Country.getAllCountries();
-
-type SchoolProfileType = {
-  step: number;
-};
 
 const FormSchema = z.object({
   logo: z.any(),
@@ -43,7 +37,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const SchoolProfile = () => {
   const { steps } = useOnboardingSteps();
-  const { goToStep, updateCompletedSteps } = useSchoolSetupStore();
+  const { goToStep } = useSchoolSetupStore();
   const [createAcademicSession, { loading }] = useMutation(CREATE_ACADEMIC_SESSION);
 
   async function onSubmit(val: FormType) {
@@ -66,6 +60,7 @@ const SchoolProfile = () => {
           ...sessionPayload,
         },
       },
+      refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
     });
 
     if (result.data.admin_createAcademicSession?.status === "error") {
@@ -73,7 +68,6 @@ const SchoolProfile = () => {
     }
     if (result.data?.admin_createAcademicSession.status === "success") {
       toast.success(result.data.admin_createAcademicSession.message);
-      updateCompletedSteps(2);
       goToStep(3);
     }
   }

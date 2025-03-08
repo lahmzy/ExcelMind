@@ -1,14 +1,16 @@
 "use client";
 
+import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import React from "react";
 import MainDashboard from "./MainDashboard";
 import OnboardingCards from "./OnboardingCards";
 
 const Dashboard = () => {
-  const { completedSteps, isStudentComplete, isTeacherComplete } = useSchoolSetupStore();
+  const { isStudentComplete, isTeacherComplete } = useSchoolSetupStore();
+  const { data, isLoading, refetch } = useOrganizationSetup();
 
-  if (completedSteps && isTeacherComplete && isStudentComplete) {
+  if (data?.setupCompletion === 100 && isTeacherComplete && isStudentComplete) {
     return <MainDashboard />;
   }
 

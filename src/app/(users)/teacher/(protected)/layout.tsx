@@ -18,7 +18,7 @@ const Layout = ({ children }: PropsWithChildren) => {
         <Header />
         <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">
           <DashboardNotifications />
-          <Suspense>{children}</Suspense>
+          <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
         </main>
       </SidebarInset>
     </SidebarProvider>
