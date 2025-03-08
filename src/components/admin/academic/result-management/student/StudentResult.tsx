@@ -8,6 +8,8 @@ import { ImportCurve, SearchNormal } from "iconsax-react";
 import React from "react";
 import { TableColumn } from "react-data-table-component";
 import StudentResultStats from "./StudentResultStats";
+import StudentAttributes from "./StudentAttributes";
+import Remarks from "./Remarks";
 
 type TableData = {
   subject: string;
@@ -155,11 +157,15 @@ const StudentResult = () => {
           </Button>
         </div>
       </div>
-      <div className="two-theme-table">
+      <div className="">
         <Table columns={column} data={tableData} customStyles={customStyles} />
         <div className="border border-t-0 rounded-b-[10px]">
           <StudentResultStats />
         </div>
+      </div>
+      <div>
+       <StudentAttributes />
+       <Remarks />
       </div>
     </div>
   );
