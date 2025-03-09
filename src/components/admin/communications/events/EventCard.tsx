@@ -1,21 +1,30 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { cn } from "@/lib/utils";
 import { More } from "iconsax-react";
-import { EllipsisVertical } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
+import EditEvent from "./EditEvent";
 
 interface Props extends Events {
   isOngoing?: boolean;
   isPast?: boolean;
 }
-const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title }: Props) => {
+const EventCard = ({
+  isOngoing,
+  isPast,
+  classLevels,
+  date,
+  description,
+  endTime,
+  location,
+  startTime,
+  title,
+  eventBannerUrl,
+}: Props) => {
   return (
     <Card className={cn("w-full border border-grey-100 max-w-[826px] rounded-lg", isOngoing && "border border-primary-teal-300")}>
       <CardHeader className="flex flex-row justify-between pt-4 gap-4 pb-2">
@@ -50,7 +59,18 @@ const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime,
           </div>
         </div>
         <div className="ml-auto">
-          <MorePopover />
+          <MorePopover
+            data={{
+              classLevels,
+              date,
+              description,
+              endTime,
+              location,
+              startTime,
+              eventBannerUrl,
+              title,
+            }}
+          />
         </div>
       </CardHeader>
       <CardContent className="space-y-2 pb-4">
@@ -74,18 +94,20 @@ const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime,
   );
 };
 
-function MorePopover() {
+function MorePopover({ data }: { data: Events }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger>
-        <More className="rotate-90" color="#566676" size={20} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="sm:w-[300px] space-y-4 ">
-        <DropdownMenuItem>Edit</DropdownMenuItem>
-        <DropdownMenuItem>Duplicate</DropdownMenuItem>
-        <DropdownMenuItem>Delete</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Dialog>
+      <DropdownMenu>
+        <DropdownMenuTrigger>
+          <More className="rotate-90" color="#566676" size={20} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="sm:w-[300px] space-y-4 ">
+          <EditEvent data={data} />
+          <DropdownMenuItem>Duplicate</DropdownMenuItem>
+          <DropdownMenuItem>Delete</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </Dialog>
   );
 }
 
