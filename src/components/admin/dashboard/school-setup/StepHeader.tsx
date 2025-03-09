@@ -26,7 +26,7 @@ interface StepHeaderProps {
   stepHeaderTitle?: string;
 }
 
-const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, name, submitText, customLink }) => {
+const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, loading, name, submitText, customLink }) => {
   const router = useRouter();
   const { goToStep } = useSchoolSetupStore();
 
@@ -82,9 +82,9 @@ const StepHeader: React.FC<StepHeaderProps> = ({ formId, isSubmitting = false, n
           type="submit"
           form={formId}
           className="bg-custom-blue text-white px-3 lg:px-5 py-2 rounded-md disabled:opacity-50"
-          disabled={isSubmitting}
+          disabled={isSubmitting || loading}
         >
-          {isSubmitting ? "Submitting..." : submitText ? submitText : "Save and go to next step"}
+          {isSubmitting || loading ? "Submitting..." : submitText ? submitText : "Save and go to next step"}
         </button>
       </div>
     </div>
