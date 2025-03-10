@@ -1,15 +1,15 @@
-import AutoComplete from "@/components/form/AutoComplete";
 import ComboBox from "@/components/form/ComboBox";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { SCHOOL_SUBJECTS } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import React, { useMemo } from "react";
+import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
@@ -51,6 +51,7 @@ const FormSchema = z.object({
           .or(z.string().transform((val) => parseFloat(val)))
           .refine((val) => !isNaN(val), "'Total Score' must be a valid number"),
         classLevelIds: z.array(z.string().min(2, "'Applicable Classes' is required")),
+        id: z.string().optional(),
       }),
     )
     .min(1, "At least one assessment type is required"),
@@ -67,6 +68,7 @@ const FormSchema = z.object({
           .or(z.string().transform((val) => parseFloat(val)))
           .refine((val) => !isNaN(val), "'Range Start' must be a valid number"),
         remarks: z.string().min(2, "'Remarks' is required"),
+        id: z.string().optional(),
       }),
     )
     .min(1, "At least one grading scale is required"),
@@ -75,6 +77,7 @@ const FormSchema = z.object({
       z.object({
         subjectName: z.string().min(2, "'Subject' is required"),
         classLevelIds: z.array(z.string().min(2, "'Applicable Classes' is required")),
+        id: z.string().optional(),
         passMark: z
           .number()
           .or(z.string().transform((val) => parseFloat(val)))
@@ -91,7 +94,8 @@ interface AssessmentFormProps {
 }
 
 const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
-  const { classLevels, isLoading } = useClassLevels();
+  const { isLoading } = useClassLevels();
+  const { data, isLoading: isAssessmentLoading } = useAssessmentsStructure();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -129,15 +133,34 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     name: "compulsorySubjects",
   });
 
-  const classes = useMemo(() => {
-    return (
-      classLevels.map((level) => ({
-        value: level.id,
-        title: level.className,
-      })) ?? []
-    );
-  }, [classLevels]);
+  console.log({
+    formValues: form.getValues(),
+    endpointData: data,
+  });
 
+  useEffect(() => {
+    if (data) {
+      if (data?.assessmentStructures.length > 0 || data?.compulsorySubjects.length > 0 || data?.gradingScales.length > 0) {
+        form.reset({
+          assessmentStructures: data.assessmentStructures.map((item) => {
+            return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
+          }),
+          gradingScales: data.gradingScales,
+          compulsorySubjects: data.compulsorySubjects.map((item) => {
+            return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
+          }),
+        });
+      }
+    }
+  }, [form, data]);
+
+  if (isAssessmentLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
+  }
   return (
     <Form {...form}>
       <form id="assessmentStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-8">

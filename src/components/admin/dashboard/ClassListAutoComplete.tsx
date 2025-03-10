@@ -31,7 +31,7 @@ const ClassListAutoComplete = ({
 
   const classes = useMemo(() => {
     return (
-      classLevels.map((level) => ({
+      classLevels?.map((level) => ({
         value: level.id,
         title: level.className,
       })) ?? []
@@ -39,9 +39,13 @@ const ClassListAutoComplete = ({
   }, [classLevels]);
 
   useEffect(() => {
-    if (defaultValues?.length > 0) {
+    if (defaultValues?.length > 0 && classes.length > 0) {
       const valuesWithTitle = defaultValues.map((defVal) => classes.find((item) => item.value === defVal));
-      setValue(valuesWithTitle.filter((item): item is { value: string; title: string } => item !== undefined));
+      // setValue(valuesWithTitle.filter((item): item is { value: string; title: string } => item !== undefined));
+      setValue(() => {
+        const valuesWithTitle = defaultValues.map((defVal) => classes.find((item) => item.value === defVal));
+        return valuesWithTitle.filter((item): item is { value: string; title: string } => item !== undefined);
+      });
     }
   }, [defaultValues, classes]);
 
