@@ -8,6 +8,7 @@ import AnnouncementItem from "./AnnouncementItem";
 
 const All = () => {
   const { data, isLoading } = useAnnouncements();
+  console.log({ data });
 
   return (
     <div>
