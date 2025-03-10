@@ -20,7 +20,7 @@ const EmptyAnnouncement = () => {
               stroke-linejoin="round"
             />
           </svg>
-          <p className="text-center text-base text-grey-400 leading-[21.6px]">No Announcements Made Yet</p>
+          <p className="text-center text-base text-grey-400 leading-[21.6px]">No Announcements </p>
         </div>
       </CardContent>
     </Card>

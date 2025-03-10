@@ -6,6 +6,7 @@ export interface Student {
   classLevel: {
     className: string;
   };
+  id: string;
   firstName: string;
   fullName: string;
   lastName: string;
@@ -29,6 +30,7 @@ export const GET_STUDENTS = gql`
         classLevel {
           className
         }
+        id
         firstName
         fullName
         lastName

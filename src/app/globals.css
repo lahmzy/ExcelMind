@@ -6,7 +6,7 @@
   --font-satoshi: "Satoshi", sans-serif;
   --bluish: #cfe5fc;
   --accent-yellow-100: #fbe4bb;
-  --accent-yellow-200: #F29E0D;
+  --accent-yellow-200: #f29e0d;
   --accent-yellow-300: #503504;
 
   --accent-orange-100: #fce8e3;
@@ -201,8 +201,12 @@ body {
   border: none !important;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
+  display: flex;
 }
 .ql-editor,
 .ql-blank {
+  min-height: 100px;
   height: 100%;
+  display: flex;
+  width: 100%;
 }

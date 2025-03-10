@@ -17,13 +17,15 @@ import { ArrowDown2 } from "iconsax-react";
 import moment from "moment";
 import React from "react";
 import { useFormContext } from "react-hook-form";
-import { FormType } from "./CreateAnnouncement";
+import { FormType } from "../../../shared/CreateAnnouncement";
 
-const ScheduleAnnouncement = () => {
+const ScheduleAnnouncement = ({ loading }: { loading: boolean }) => {
   const form = useFormContext<FormType>();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const scheduleDate = form.watch("scheduledPublishDate");
   const scheduleTime = form.watch("scheduledPublishTime");
+
+  console.log(form.formState.errors);
   return (
     <Dialog>
       <DialogTrigger>
@@ -44,12 +46,14 @@ const ScheduleAnnouncement = () => {
               <InputField type="time" control={form.control} name="scheduledPublishTime" label="" />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="px-6">
             <DialogClose>Cancel</DialogClose>
             {scheduleDate && scheduleTime && (
               <FormButton
                 className="rounded-[5px] flex gap-2 justify-center items-center bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[10px] px-[18px] w-fit"
                 type="submit"
+                isLoading={loading}
+                form="createEventForm"
               >
                 {`Post ${moment(scheduleDate).fromNow()} at ${scheduleTime || ""}`}
               </FormButton>
