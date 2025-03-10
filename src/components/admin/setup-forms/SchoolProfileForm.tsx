@@ -34,15 +34,28 @@ const FormSchema = z.object({
   state: z.string().min(2, "'State' is required"),
   sessionYear: z.string().min(2, "'Session Year' is required"),
   sessionDuration: z.object({
-    from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-    to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+    from: z.union([
+      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      z.string().transform((val) => new Date(val).toISOString()),
+    ]),
+
+    to: z.union([
+      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      z.string().transform((val) => new Date(val).toISOString()),
+    ]),
   }),
   numberOfTerms: z.string().min(1, "'Number of Terms' is required"),
   terms: z.array(
     z.object({
       duration: z.object({
-        from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-        to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+        from: z.union([
+          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+          z.string().transform((val) => new Date(val).toISOString()),
+        ]),
+        to: z.union([
+          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+          z.string().transform((val) => new Date(val).toISOString()),
+        ]),
       }),
     }),
   ),
@@ -80,14 +93,14 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     return terms?.map((item) => {
       return {
         duration: {
-          from: item.startDate,
-          to: item.endDate,
+          from: new Date(item.startDate).toISOString(),
+          to: new Date(item.endDate).toISOString(),
         },
       };
     });
   }, [terms?.length]);
 
-  console.log({ formValues: form.getValues() });
+  console.log({ formValues: form.getValues(), err: form.formState.errors });
 
   useEffect(() => {
     if (user?.userId) {
@@ -107,8 +120,8 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         schoolName: user?.schoolName,
         sessionYear: getAcademicYear,
         sessionDuration: {
-          from: academicYear?.startDate,
-          to: academicYear?.endDate,
+          from: academicYear?.startDate || "",
+          to: academicYear?.endDate || "",
         },
         numberOfTerms: terms?.length.toString() || "1",
         terms: academicTerms ?? [],
