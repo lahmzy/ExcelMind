@@ -16,7 +16,7 @@ import { GoogleDrive, Link, Youtube } from "iconsax-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { toast } from "sonner";
-import { FormType } from "./CreateAnnouncement";
+import { FormType } from "../../../shared/CreateAnnouncement";
 
 const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
   const [open, setOpen] = useState(false);
@@ -27,7 +27,6 @@ const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
   });
 
   const form = useFormContext<FormType>();
-  console.log(form.getValues());
 
   useEffect(() => {
     if (errorMsg) {

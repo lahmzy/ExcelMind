@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { VolumeHigh } from "iconsax-react";
-import CreateAnnouncement from "./CreateAnnouncement";
+import CreateAnnouncement from "../../../shared/CreateAnnouncement";
 
 const AnnouncementHeader = () => {
   return (

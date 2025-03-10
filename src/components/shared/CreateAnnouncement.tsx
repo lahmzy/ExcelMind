@@ -5,15 +5,16 @@ import DatePicker from "@/components/form/DatePicker";
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { CREATE_OR_UPDATE_ANNOUNCEMENT } from "@/hooks/graphql/mutations/teacher/announcement/mutations";
+import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Modal } from "@mui/material";
-import { Document, DocumentText, Link1, PresentionChart, VolumeHigh } from "iconsax-react";
+import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } from "iconsax-react";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
 import React from "react";
@@ -21,10 +22,10 @@ import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import "react-quill-new/dist/quill.snow.css";
 import { toast } from "sonner";
 import { z } from "zod";
-import DocUpload from "./DocumentUpload";
-import RecipientSelector from "./RecipientSelector";
-import ScheduleAnnouncement from "./ScheduleAnnouncement";
-import UploadLink from "./UploadLink";
+import DocUpload from "../teacher/portal/announcement/DocumentUpload";
+import RecipientSelector from "../teacher/portal/announcement/RecipientSelector";
+import ScheduleAnnouncement from "../teacher/portal/announcement/ScheduleAnnouncement";
+import UploadLink from "../teacher/portal/announcement/UploadLink";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), {
   loading: () => (
@@ -64,6 +65,29 @@ const daysOfTheWeek = [
     value: "SATURDAY",
   },
 ];
+
+const radioOptions = [
+  {
+    label: "In-app notification",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "IN_APP",
+  },
+  {
+    label: "Email",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "EMAIL",
+  },
+  {
+    label: "WhatsApp",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "WHATSAPP",
+  },
+  {
+    label: "SMS",
+    Icon: <Message size={16} color="#EB6449" />,
+    value: "SMS",
+  },
+];
 const FormSchema = z.object({
   attachmentUrls: z.array(
     z.object({
@@ -73,21 +97,30 @@ const FormSchema = z.object({
       type: z.string(),
     }),
   ),
-  classLevelIds: z.array(z.object({ title: z.string(), value: z.string() })),
+  classLevelIds: z.array(z.string()),
   content: z.string(),
-  daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })),
-  endDate: z.string(),
-  endTime: z.string(),
+  daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })).optional(),
+  endDate: z
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
+  endTime: z.string().optional(),
   id: z.string().optional(),
-  isReocurring: z.boolean(),
+  isReoccuring: z.boolean(),
   notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
-  scheduledPublishDate: z.string().optional(),
+  scheduledPublishDate: z
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
   scheduledPublishTime: z.string().optional(),
-  startDate: z.string(),
-  startTime: z.string(),
-  targetUserIds: z.array(z.string()),
+  startDate: z
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
+  startTime: z.string().optional(),
+  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
   title: z.string(),
-  file: z.union([z.instanceof(File), z.null()]),
+  file: z.union([z.instanceof(File), z.null()]).optional(),
 });
 
 export type FormType = z.infer<typeof FormSchema>;
@@ -113,16 +146,15 @@ function CreateAnnouncement() {
       attachmentUrls: [],
       classLevelIds: [],
       daysOfTheWeek: [],
-      endDate: "",
-      endTime: "",
+      isReoccuring: false,
     },
     resolver: zodResolver(FormSchema),
   });
-  const isRecurring = form.watch("isReocurring");
+  const isRecurring = form.watch("isReoccuring");
 
-  const [createAnnouncement, { loading }] = useMutation(CREATE_OR_UPDATE_ANNOUNCEMENT, {
+  const [createAnnouncement, { loading }] = useMutation(CREATE_OR_EDIT_ANNOUNCEMENT, {
     onCompleted: (data) => {
-      toast.success(data.createOrUpdateAnnouncement.message);
+      toast.success(data.createUpdateAnnouncement.message);
       form.reset({
         title: "",
         targetUserIds: [],
@@ -140,31 +172,28 @@ function CreateAnnouncement() {
       toast.error(error.message);
     },
   });
-  console.log("errors", form.formState.errors);
-  console.log("form", form.getValues());
 
   async function submit(val: FormType) {
-    console.log("submit", val);
     const payload = {
       ...val,
       attachmentUrls: val.attachmentUrls.flatMap((item) => item.link),
       classLevelIds: val.classLevelIds,
-      daysOfTheWeek: val.daysOfTheWeek.flatMap((item) => item.value),
-      endDate: new Date(val.endDate).toISOString(),
-      endTime: val.endTime,
-      isReocurring: val.isReocurring,
+      daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
+      endDate: val.endDate || "",
+      endTime: val.endTime || "",
       notificationChannels: val.notificationChannels,
-      scheduledPublishDate: val.scheduledPublishDate ? new Date(val.scheduledPublishDate).toISOString() : "",
+      scheduledPublishDate: val.scheduledPublishDate || "",
       scheduledPublishTime: val.scheduledPublishTime || "",
-      startDate: new Date(val.startDate).toISOString(),
-      startTime: z.string(),
-      targetUserIds: val.targetUserIds,
+      startDate: val.startDate || "",
+      startTime: val.startTime || "",
+      targetUserIds: val.targetUserIds.flatMap((user) => user.id),
       title: val.title,
     };
+    delete payload.file;
     try {
       await createAnnouncement({
         variables: {
-          createOrUpdateAnnouncementInput: payload,
+          createUpdateAnnouncementInput: payload,
         },
       });
     } catch (error) {
@@ -172,6 +201,7 @@ function CreateAnnouncement() {
     }
   }
 
+  const selectedUsers = form.watch("targetUserIds");
   return (
     <div>
       <Button
@@ -195,7 +225,7 @@ function CreateAnnouncement() {
           <Separator />
           <div className="pt-6 px-8">
             <FormProvider {...form}>
-              <form className="" onSubmit={form.handleSubmit(submit)}>
+              <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
                 <div className="space-y-6 max-h-[582px] overflow-y-auto">
                   <FormField
                     control={form.control}
@@ -207,6 +237,28 @@ function CreateAnnouncement() {
                       </FormItem>
                     )}
                   />
+                  {selectedUsers.length > 0 && (
+                    <div className="flex gap-2 overflow-x-auto">
+                      {selectedUsers?.map((user) => {
+                        function removeFromList() {
+                          const list = [...selectedUsers];
+                          const filtered = list.filter((usr) => usr.id !== user.id);
+                          form.setValue("targetUserIds", filtered);
+                        }
+                        return (
+                          <div
+                            key={user.id}
+                            className="flex w-[115px] gap-3 justify-center items-center p-3 border border-[#F48C06] bg-[#F48C0633] rounded-[100px]"
+                          >
+                            <span className="font-medium text-xs text-black tracking-[0%]">{user.fullName}</span>
+                            <Button type="button" variant="link" className="h-auto p-0 shadow-none" onClick={removeFromList}>
+                              X
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                   <InputField control={form.control} name="title" label="Title" />
                   <FormField
                     name="content"
@@ -225,17 +277,63 @@ function CreateAnnouncement() {
                       </FormItem>
                     )}
                   />
-
                   <Attachments />
                   <FormField
                     control={form.control}
-                    name="isReocurring"
+                    name="notificationChannels"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
+                        <div className="flex gap-4 flex-wrap">
+                          {radioOptions.map((item) => (
+                            <FormField
+                              key={item.value}
+                              control={form.control}
+                              name="notificationChannels"
+                              render={({ field }) => {
+                                return (
+                                  <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                                    <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                                      <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                                        {item.Icon}
+                                        <span className="text-black font-medium">{item.label}</span>
+                                      </span>
+                                      <FormControl>
+                                        <Checkbox
+                                          className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
+                                          checked={(field.value as string[])?.includes(item.value)}
+                                          onCheckedChange={(checked) => {
+                                            const currentValues = [...(field.value || [])];
+                                            if (checked) {
+                                              field.onChange([...currentValues, item.value]);
+                                            } else {
+                                              field.onChange(currentValues.filter((value) => value !== item.value));
+                                            }
+                                          }}
+                                        />
+                                      </FormControl>
+                                    </FormLabel>
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="isReoccuring"
                     render={({ field }) => (
                       <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
                         <div className="space-y-0.5">
-                          <FormLabel className="font-medium text-sm tracking-[0%] text-black">Make Event Recurring</FormLabel>
+                          <FormLabel className="font-medium text-sm tracking-[0%] text-black">
+                            Make Announcement Recurring
+                          </FormLabel>
                           <FormDescription className="text-xs font-medium text-grey-500 tracking-[0px]">
-                            Enable this option to automatically repeat the event at regular intervals
+                            Enable this option to automatically repeat the announcement at regular intervals
                           </FormDescription>
                         </div>
                         <FormControl>
@@ -283,9 +381,15 @@ function CreateAnnouncement() {
                     >
                       Cancel
                     </Button>
-                    <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200 py-[15.5px] px-4 ">
-                      <ScheduleAnnouncement />
-                      <FormButton type="button" className="rounded-none p-0  bg-button font-medium text-sm text-white h-auto ">
+                    <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
+                      <div className="py-[15.5px] pl-4">
+                        <ScheduleAnnouncement loading={loading} />
+                      </div>
+                      <FormButton
+                        isLoading={loading}
+                        type="submit"
+                        className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
+                      >
                         Post
                       </FormButton>
                     </div>
@@ -303,7 +407,6 @@ function CreateAnnouncement() {
 function Attachments() {
   const form = useFormContext<FormType>();
   const attachments = form.watch("attachmentUrls");
-  console.log({ attachments });
 
   function generateIcon(fileType: string) {
     switch (fileType) {
