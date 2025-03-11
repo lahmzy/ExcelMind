@@ -44,13 +44,9 @@ const DashboardNotificationItem = ({
   return (
     <div className={cn("py-[10.5px] px-4 text-sm tracking-[0%] leading-[18.9px] flex gap-1", generateNotificationColor(type))}>
       <p>{title}</p>
-      {link &&
-        link?.length > 0 &&
-        link.map((item, i) => (
-          <Link className="font-bold" key={i} href={item}>
-            {linkText}
-          </Link>
-        ))}
+      <Link className="font-bold text-primary-blue-200 text-sm tracking-[0%]" href="/student/notifications">
+        Click here to read more
+      </Link>
       <Button className="ml-auto h-auto p-0" variant="link">
         <CloseCircle size={24} color={generateIconColor(type)} />
       </Button>

@@ -164,8 +164,7 @@ function CreateAnnouncement() {
         attachmentUrls: [],
         classLevelIds: [],
         daysOfTheWeek: [],
-        endDate: "",
-        endTime: "",
+        isReoccuring: false,
       });
       handleClose();
     },
