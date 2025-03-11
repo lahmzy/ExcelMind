@@ -79,7 +79,6 @@ const AnnouncementInfo = ({ children, title, description, image, createdAt, clas
             <More size={20} color="#566676" className="rotate-90" />
           </div>
         </div>
-        <hr className="my-3" />
         {children}
       </CardContent>
     </Card>

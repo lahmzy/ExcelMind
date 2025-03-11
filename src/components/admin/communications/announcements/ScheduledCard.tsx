@@ -20,6 +20,7 @@ const ScheduledCard = ({ title, description, image, isPublished, createdAt, clas
       classLevels={classLevels}
       isPublished={isPublished}
     >
+      <hr className="my-3" />
       <p className="font-medium text-sm text-[#000]">
         Scheduled for: {moment(scheduledPublishAt).format("Do MMM, YYYY. hh:mm A")}
       </p>
