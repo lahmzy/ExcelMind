@@ -10,12 +10,14 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
+import { GET_ANNOUNCEMENT } from "@/hooks/graphql/queries/useAnnouncements";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Modal } from "@mui/material";
 import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } from "iconsax-react";
 import { Loader } from "lucide-react";
+import moment from "moment";
 import dynamic from "next/dynamic";
 import React from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
@@ -171,8 +173,10 @@ function CreateAnnouncement() {
       console.error("Announcement creation failed:", error.message);
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_ANNOUNCEMENT }],
   });
 
+  console.log(form.formState.errors);
   async function submit(val: FormType) {
     const payload = {
       ...val,
@@ -180,20 +184,24 @@ function CreateAnnouncement() {
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
       endDate: val.endDate || "",
-      endTime: val.endTime || "",
+      endTime: val.endTime ? moment(val.endTime, "HH:mm").format("HH:mm:ss") : "",
       notificationChannels: val.notificationChannels,
       scheduledPublishDate: val.scheduledPublishDate || "",
-      scheduledPublishTime: val.scheduledPublishTime || "",
+      scheduledPublishTime: val.scheduledPublishTime ? moment(val.scheduledPublishTime, "HH:mm").format("HH:mm:ss") : "",
       startDate: val.startDate || "",
-      startTime: val.startTime || "",
+      startTime: val.startTime ? moment(val.startTime, "HH:mm").format("HH:mm:ss") : "",
       targetUserIds: val.targetUserIds.flatMap((user) => user.id),
       title: val.title,
     };
     delete payload.file;
+    const cleanedPayload = Object.fromEntries(
+      Object.entries(payload).filter(([_, value]) => Array.isArray(value) || value !== ""),
+    );
+
     try {
       await createAnnouncement({
         variables: {
-          createUpdateAnnouncementInput: payload,
+          createUpdateAnnouncementInput: cleanedPayload,
         },
       });
     } catch (error) {

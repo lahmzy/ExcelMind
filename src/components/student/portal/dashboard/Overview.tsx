@@ -17,7 +17,7 @@ function OverviewCard(prop: { iconImage: string; value: string; title: string })
 const Overview = () => {
   return (
     <div className="flex gap-3 justify-between">
-      <OverviewCard iconImage="/icons/stu-ranking.svg" value="12/1,124" title="Class Rankin" />
+      <OverviewCard iconImage="/icons/stu-ranking.svg" value="12/1,124" title="Class Ranking" />
       <OverviewCard iconImage="/icons/stu-time.svg" value="Second Term" title="Term" />
       <OverviewCard iconImage="/icons/stu-calendar-yellow.svg" value="SSS Topaz" title="Class" />
       <OverviewCard iconImage="/icons/stu-calendar-green.svg" value="Biology" title="Highest Graded Subject" />
