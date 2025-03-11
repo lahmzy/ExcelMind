@@ -59,6 +59,10 @@ export interface IAnnouncementItem {
   isScheduled: boolean;
   notificationChannels: string[];
   publishedAt: string;
+  repeatsAt: {
+    date: string;
+    time: string;
+  };
   scheduledPublishAt: string;
   startDate: string;
   startTime: string;
@@ -129,6 +133,10 @@ export const GET_ANNOUNCEMENT = gql`
         isScheduled
         notificationChannels
         publishedAt
+        repeatsAt {
+          date
+          time
+        }
         scheduledPublishAt
         startDate
         startTime

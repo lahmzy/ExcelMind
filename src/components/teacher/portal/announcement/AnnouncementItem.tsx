@@ -38,7 +38,6 @@ function Duplicate({ id }: { id: string }) {
       }
     },
     onError: (error) => {
-      console.log(error);
       toast.error(error.message);
     },
     variables: { duplicateAnnouncementId: id },
@@ -91,7 +90,6 @@ function DeleteAnnouncement({ id }: { id: string }) {
       }
     },
     onError: (error) => {
-      console.log(error);
       toast.error(error.message);
     },
     variables: { deleteAnnouncementId: id },
@@ -169,7 +167,7 @@ const AnnouncementItem = (Props: IAnnouncementItem) => {
     <>
       <div className="flex gap-4 p-4 border-b-[0.5px] border-grey-300">
         <div className="flex gap-2 flex-1">
-          <div className="">
+          <div className="min-w-10">
             <Image
               src={Props.author?.avatarUrl || "/images/user.png"}
               alt="profile"
@@ -186,7 +184,7 @@ const AnnouncementItem = (Props: IAnnouncementItem) => {
             {Props.isReoccuring && (
               <Badge className="h-auto mb-2 flex items-center justify-center w-fit gap-1 hover:bg-primary-blue-100 bg-primary-blue-100 text-primary-blue-300 px-2 py-1 rounded text-xs font-medium tracking-[0%]">
                 <Clock size={16} color="#094989" />
-                <span>Repeat on : 01/05/2025 9:00PM</span>
+                <span>Repeat on : {`${Props.repeatsAt?.date || ""} ${Props.repeatsAt?.time || ""}`}</span>
               </Badge>
             )}
             <div className="text-black text-base tracking-[0%]">
