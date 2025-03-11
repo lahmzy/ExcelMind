@@ -4,6 +4,38 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AllNotifications from "./AllNotifications";
 import UnreadNotifications from "./UnreadNotifications";
+import { IAnnouncementItem } from "@/hooks/graphql/queries/student/useAnnouncements";
+import moment from "moment";
+export const groupByDateCategory = (items: IAnnouncementItem[]) => {
+  const today = moment().startOf("day");
+  const yesterday = moment().subtract(1, "days").startOf("day");
+  const lastWeek = moment().subtract(7, "days").startOf("day");
+
+  const groups = {
+    today: [] as IAnnouncementItem[],
+    yesterday: [] as IAnnouncementItem[],
+    lastWeek: [] as IAnnouncementItem[],
+    others: [] as IAnnouncementItem[],
+  };
+
+  items.forEach((item) => {
+    const itemDate = moment(item.created_at);
+    if (itemDate.isSame(today, "d")) {
+      groups.today.push(item);
+    } else if (itemDate.isSame(yesterday, "d")) {
+      groups.yesterday.push(item);
+    } else if (itemDate.isAfter(lastWeek)) {
+      groups.lastWeek.push(item);
+    } else {
+      groups.others.push(item);
+    }
+  });
+
+  return (Object.keys(groups) as Array<keyof typeof groups>).map((category) => ({
+    category,
+    items: groups[category],
+  }));
+};
 
 const tabContent = [
   {

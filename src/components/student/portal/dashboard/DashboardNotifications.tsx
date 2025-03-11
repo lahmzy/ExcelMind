@@ -5,15 +5,15 @@ import { useAnnouncements } from "@/hooks/graphql/queries/student/useAnnouncemen
 import { useMemo } from "react";
 
 const DashboardNotifications = () => {
-    const { data, isLoading } = useAnnouncements();
-    
+  const { data, isLoading } = useAnnouncements();
+
   const announcements = useMemo(() => {
     if (data) {
       return data?.map((item) => {
         return {
           title: item.title,
           type: "warning" as "danger" | "success" | "warning",
-          link: `https://google.com`,
+          link: item.attachmentUrls,
           linkText: "Click here to view",
           content: item.content,
           id: item.id,

@@ -13,7 +13,7 @@ const DashboardNotificationItem = ({
 }: {
   title: string;
   type: "danger" | "success" | "warning";
-  link?: string;
+  link?: string[];
   linkText?: string;
   id: string;
 }) => {
@@ -44,11 +44,13 @@ const DashboardNotificationItem = ({
   return (
     <div className={cn("py-[10.5px] px-4 text-sm tracking-[0%] leading-[18.9px] flex gap-1", generateNotificationColor(type))}>
       <p>{title}</p>
-      {link && (
-        <Link className="font-bold" href={link}>
-          {linkText}
-        </Link>
-      )}
+      {link &&
+        link?.length > 0 &&
+        link.map((item, i) => (
+          <Link className="font-bold" key={i} href={item}>
+            {linkText}
+          </Link>
+        ))}
       <Button className="ml-auto h-auto p-0" variant="link">
         <CloseCircle size={24} color={generateIconColor(type)} />
       </Button>

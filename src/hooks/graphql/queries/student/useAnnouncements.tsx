@@ -36,7 +36,7 @@ export interface IAnnouncementItem {
   id: string;
   title: string;
   updated_at: string;
-  attachments: string[];
+  attachmentUrls: string[];
 }
 
 interface ResponseData {
@@ -81,6 +81,7 @@ export const GET_STUDENT_ANNOUNCEMENT = gql`
           }
           timeZone
         }
+        attachmentUrls
         content
         created_at
         id

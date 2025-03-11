@@ -36,7 +36,13 @@ interface Author {
   }[];
   timezone: string;
 }
-
+interface TargetUser {
+  avatarUrl: string;
+  email: string;
+  firstName: string;
+  id: string;
+  lastName: string;
+}
 export interface IAnnouncementItem {
   applicableClasses: ApplicableClass[];
   author: Author;
@@ -57,6 +63,8 @@ export interface IAnnouncementItem {
   startDate: string;
   startTime: string;
   unpublishedAt: string;
+  daysOfTheWeek: string[];
+  targetUsers: TargetUser[];
 }
 
 interface ResponseData {
@@ -114,7 +122,6 @@ export const GET_ANNOUNCEMENT = gql`
         id
         title
         updated_at
-        attachments
         endDate
         endTime
         isPublished
@@ -126,6 +133,15 @@ export const GET_ANNOUNCEMENT = gql`
         startDate
         startTime
         unpublishedAt
+        attachmentUrls
+        daysOfTheWeek
+        targetUsers {
+          avatarUrl
+          email
+          firstName
+          id
+          lastName
+        }
       }
       message
       status

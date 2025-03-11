@@ -1,6 +1,7 @@
 "use client";
 
-import { Message, Notification, SearchNormal } from "iconsax-react";
+import { Message, SearchNormal } from "iconsax-react";
+import HeaderNotification from "./HeaderNotification";
 import ProfilePopover from "./ProfilePopover";
 
 const Header = () => {
@@ -18,12 +19,7 @@ const Header = () => {
 
       {/* Right Section */}
       <div className="flex items-center space-x-4">
-        <div className="relative flex items-center justify-center w-10 h-10 border rounded-full cursor-pointer border-grey-200">
-          <Notification size={20} color="#000" />
-          <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
-            2
-          </span>
-        </div>
+        <HeaderNotification />
         <div className="relative flex items-center justify-center w-10 h-10 border rounded-full cursor-pointer border-grey-200">
           <Message size={20} color="#000" />
           <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">

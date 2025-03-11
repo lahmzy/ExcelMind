@@ -51,7 +51,7 @@ function Duplicate({ id }: { id: string }) {
   }
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger className="p-2 ">
+      <AlertDialogTrigger className="p-2 w-full flex justify-start ">
         <span className="text-base font-medium text-grey-500 tracking-[0%]">Duplicate</span>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -104,7 +104,7 @@ function DeleteAnnouncement({ id }: { id: string }) {
   }
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger className="p-2 ">
+      <AlertDialogTrigger className="p-2 flex justify-start">
         <span className="text-base font-medium text-grey-500 tracking-[0%]">Delete</span>
       </AlertDialogTrigger>
       <AlertDialogContent>
