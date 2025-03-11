@@ -1,7 +1,7 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { RESET_PASSWORD_REQUEST, STUDENT_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { STUDENT_CHANGE_PASSWORD, UPDATE_STUDENT_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useMutation } from "@apollo/client";
@@ -46,7 +46,7 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
   const { orgInfo } = useOrganizationInfo();
 
 
-  const [resetStudentPassword, { loading: resetLoading }] = useMutation(RESET_PASSWORD_REQUEST, {
+  const [updateStudentPassword, { loading: resetLoading }] = useMutation(UPDATE_STUDENT_PASSWORD, {
     onCompleted: (data) => {
       toast.success(data.updatePassword.message);
       router.replace("/student/reset-success");
@@ -68,7 +68,7 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
 
   const onSubmit = async (val: FormType) => {
     if (resetPasswordForm) {
-      await resetStudentPassword({
+      await updateStudentPassword({
         variables: {
           updatePasswordInput: {
             password: val.newPassword,

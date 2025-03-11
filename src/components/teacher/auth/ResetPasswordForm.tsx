@@ -12,7 +12,7 @@ import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import useLocalStorage from "@/hooks/useLocalStorage";
-import { TEACHER_RESET_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 
 const FormSchema = z
   .object({
@@ -43,7 +43,7 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
     resolver: zodResolver(FormSchema),
   });
 
-  const [resetTeacherPassword, { loading:resetLoading }] = useMutation(TEACHER_RESET_PASSWORD, {
+  const [updateTeacherPassword, { loading:resetLoading }] = useMutation(UPDATE_TEACHER_PASSWORD, {
       onCompleted: (data) => {
   
         
@@ -72,7 +72,7 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
   const onSubmit = async (val:FormType) => {
 
     if(forgotten){
-      await resetTeacherPassword({
+      await updateTeacherPassword({
         variables: {
           updatePasswordInput: {
             password: val.password,

@@ -53,11 +53,11 @@ export const RESEND_ORG_USER_VERIFICATION_OTP = gql`
   }
 `;
 
-export const RESET_PASSWORD_REQUEST = gql`
-  mutation ResetPasswordRequest($updatePasswordInput: UpdatePasswordInput!) {
-    updatePassword(updatePasswordInput: $updatePasswordInput) {
-      message
-      status
-    }
+export const UPDATE_STUDENT_PASSWORD = gql`
+ mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
+  updatePassword(updatePasswordInput: $updatePasswordInput) {
+    message
+    status
   }
+}
 `;

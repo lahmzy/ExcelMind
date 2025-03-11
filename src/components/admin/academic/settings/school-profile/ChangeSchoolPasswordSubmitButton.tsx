@@ -4,6 +4,7 @@ interface SubmitButtonProps {
     isSubmitting?: boolean;
     submitText?: string;
     formId?: string
+    isLoading?: boolean;
    
 }
 
