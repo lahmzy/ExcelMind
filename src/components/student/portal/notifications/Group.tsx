@@ -1,8 +1,6 @@
-import { Separator } from "@/components/ui/separator";
 import { IAnnouncementItem } from "@/hooks/graphql/queries/student/useAnnouncements";
 import { GoogleDrive, Link, Youtube } from "iconsax-react";
 import moment from "moment";
-import React from "react";
 import Markdown from "react-markdown";
 import TurndownService from "turndown";
 
