@@ -37,18 +37,30 @@ interface Author {
   timezone: string;
 }
 
-interface Data {
-  applicableClasses: ApplicableClass;
+export interface IAnnouncementItem {
+  applicableClasses: ApplicableClass[];
   author: Author;
   content: string;
   created_at: string;
   id: string;
   title: string;
   updated_at: string;
+  attachmentUrls: string[];
+  endDate: string;
+  endTime: string;
+  isPublished: boolean;
+  isReoccuring: boolean;
+  isScheduled: boolean;
+  notificationChannels: string[];
+  publishedAt: string;
+  scheduledPublishAt: string;
+  startDate: string;
+  startTime: string;
+  unpublishedAt: string;
 }
 
 interface ResponseData {
-  data: Data[];
+  data: IAnnouncementItem[];
   message: string;
   status: string;
 }
@@ -102,6 +114,18 @@ export const GET_ANNOUNCEMENT = gql`
         id
         title
         updated_at
+        attachments
+        endDate
+        endTime
+        isPublished
+        isReoccuring
+        isScheduled
+        notificationChannels
+        publishedAt
+        scheduledPublishAt
+        startDate
+        startTime
+        unpublishedAt
       }
       message
       status

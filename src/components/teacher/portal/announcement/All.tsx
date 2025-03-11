@@ -8,7 +8,6 @@ import AnnouncementItem from "./AnnouncementItem";
 
 const All = () => {
   const { data, isLoading } = useAnnouncements();
-  console.log({ data });
 
   return (
     <div>
@@ -18,8 +17,8 @@ const All = () => {
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
         </div>
-      ) : data && data.length > 0 ? (
-        [...Array(6)].map((_, i) => <AnnouncementItem key={i} />)
+      ) : data && data?.length > 0 ? (
+        data?.map((item, i) => <AnnouncementItem key={i} {...item} />)
       ) : (
         <div className="px-4">
           <EmptyAnnouncement />

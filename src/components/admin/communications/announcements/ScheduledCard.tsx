@@ -1,15 +1,28 @@
+import moment from "moment";
 import React from "react";
 import AnnouncementInfo from "./AnnouncementInfo";
-
-const ScheduledCard = () => {
+interface Props {
+  title: string;
+  description: string;
+  image: string;
+  isPublished: boolean;
+  classLevels: string[];
+  createdAt: string;
+  scheduledPublishAt: string;
+}
+const ScheduledCard = ({ title, description, image, isPublished, createdAt, classLevels, scheduledPublishAt }: Props) => {
   return (
     <AnnouncementInfo
-      description="This is to remind all parents that the school resumes on the 6th of September, 2024 and you are required to pay
-                all the fees on or before the 24th"
-      image="/images/user.png"
-      title="Fee Payment Reminder"
+      description={description}
+      image={image || "/images/user.png"}
+      title={title}
+      createdAt={createdAt}
+      classLevels={classLevels}
+      isPublished={isPublished}
     >
-      <p className="font-medium text-sm text-[#000]">Scheduled for: 20 Jan, 2024. 12:00 PM</p>
+      <p className="font-medium text-sm text-[#000]">
+        Scheduled for: {moment(scheduledPublishAt).format("Do MMM, YYYY. hh:mm A")}
+      </p>
     </AnnouncementInfo>
   );
 };

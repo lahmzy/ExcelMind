@@ -1,26 +1,22 @@
-"use client";
-
 import { cn } from "@/lib/utils";
-import useTeacherNotification from "@/store/teacher-notification-store";
 import { CloseCircle } from "iconsax-react";
 import Link from "next/link";
 import React from "react";
 import { Button } from "../ui/button";
 
-const Notification = ({
+const DashboardNotificationItem = ({
   type,
   title,
   link,
   linkText,
-  index,
+  id,
 }: {
   title: string;
   type: "danger" | "success" | "warning";
   link?: string;
   linkText?: string;
-  index: number;
+  id: string;
 }) => {
-  const { deleteNotification } = useTeacherNotification();
   function generateNotificationColor(type: string) {
     switch (type) {
       case "warning":
@@ -53,26 +49,11 @@ const Notification = ({
           {linkText}
         </Link>
       )}
-      <Button className="ml-auto h-auto p-0" variant="link" onClick={() => deleteNotification(index)}>
+      <Button className="ml-auto h-auto p-0" variant="link">
         <CloseCircle size={24} color={generateIconColor(type)} />
       </Button>
     </div>
   );
 };
 
-const DashboardNotifications = () => {
-  const { notifications } = useTeacherNotification();
-
-  if (notifications.length === 0) {
-    return null;
-  }
-  return (
-    <section className="space-y-6 mb-6">
-      {notifications.map((item, i) => (
-        <Notification key={i} {...item} index={i} />
-      ))}
-    </section>
-  );
-};
-
-export default DashboardNotifications;
+export default DashboardNotificationItem;

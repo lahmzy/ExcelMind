@@ -25,6 +25,7 @@ const ScheduleAnnouncement = ({ loading }: { loading: boolean }) => {
   const scheduleDate = form.watch("scheduledPublishDate");
   const scheduleTime = form.watch("scheduledPublishTime");
 
+  console.log({ scheduleDate, scheduleTime });
   return (
     <Dialog>
       <DialogTrigger>
@@ -54,7 +55,7 @@ const ScheduleAnnouncement = ({ loading }: { loading: boolean }) => {
                 isLoading={loading}
                 form="createEventForm"
               >
-                {`Post ${moment(scheduleDate).fromNow()} at ${scheduleTime || ""}`}
+                {`Post ${moment(`${new Date(scheduleDate).toDateString()} ${scheduleTime}`).fromNow()}`}
               </FormButton>
             )}
           </DialogFooter>
