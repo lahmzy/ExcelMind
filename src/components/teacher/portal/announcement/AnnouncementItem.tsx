@@ -186,7 +186,7 @@ const AnnouncementItem = (Props: IAnnouncementItem) => {
             {Props.isReoccuring && (
               <Badge className="h-auto mb-2 flex items-center justify-center w-fit gap-1 hover:bg-primary-blue-100 bg-primary-blue-100 text-primary-blue-300 px-2 py-1 rounded text-xs font-medium tracking-[0%]">
                 <Clock size={16} color="#094989" />
-                <span>Repeat on : 01/05/2025 9:00PM</span>
+                <span>Repeat on : {`${Props.repeatsAt?.date || ""} ${Props.repeatsAt?.time || ""}`}</span>
               </Badge>
             )}
             <div className="text-black text-base tracking-[0%]">
