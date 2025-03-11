@@ -44,3 +44,11 @@ export const CREATE_SCHOOL_FEES_SETUP = gql`
     }
   }
 `;
+export const CREATE_TEACHERS = gql`
+  mutation Admin_createTeachers($createTeachersInput: CreateTeachersInput!) {
+    admin_createTeachers(createTeachersInput: $createTeachersInput) {
+      message
+      status
+    }
+  }
+`;
