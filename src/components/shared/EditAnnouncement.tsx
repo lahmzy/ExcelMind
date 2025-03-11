@@ -105,23 +105,32 @@ const FormSchema = z.object({
   classLevelIds: z.array(z.string()),
   content: z.string(),
   daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })).optional(),
-  endDate: z
-    .date()
-    .transform((val) => new Date(val).toISOString())
-    .optional(),
+  endDate: z.union([
+    z
+      .date()
+      .transform((val) => new Date(val).toISOString())
+      .optional(),
+    z.string(),
+  ]),
   endTime: z.string().optional(),
   id: z.string().optional(),
   isReoccuring: z.boolean(),
   notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
-  scheduledPublishDate: z
-    .date()
-    .transform((val) => new Date(val).toISOString())
-    .optional(),
+  scheduledPublishDate: z.union([
+    z
+      .date()
+      .transform((val) => new Date(val).toISOString())
+      .optional(),
+    z.string(),
+  ]),
   scheduledPublishTime: z.string().optional(),
-  startDate: z
-    .date()
-    .transform((val) => new Date(val).toISOString())
-    .optional(),
+  startDate: z.union([
+    z
+      .date()
+      .transform((val) => new Date(val).toISOString())
+      .optional(),
+    z.string(),
+  ]),
   startTime: z.string().optional(),
   targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
   title: z.string(),
@@ -169,17 +178,26 @@ function EditAnnouncement({
         attachmentUrls: data.attachmentUrls || [],
         classLevelIds: data.applicableClasses.flatMap((item) => item.id),
         content: data.content,
-        daysOfTheWeek: [],
+        daysOfTheWeek:
+          data.daysOfTheWeek.map((day) => {
+            return { title: daysOfTheWeek.find((item) => item.value === day)?.title, value: day };
+          }) || [],
         endDate: data.endDate,
         endTime: data.endTime,
         id: data.id,
         isReoccuring: data.isReoccuring,
         notificationChannels: data.notificationChannels as ("IN_APP" | "EMAIL" | "WHATSAPP" | "SMS" | "PUSH")[],
         scheduledPublishDate: data.scheduledPublishAt,
-        scheduledPublishTime: data.scheduledPublishAt,
+        scheduledPublishTime: data.scheduledPublishAt ? moment(data.scheduledPublishAt).format("HH:mm:ss") : "",
         startDate: data.startDate,
         startTime: data.startTime,
-        targetUserIds: [],
+        targetUserIds:
+          data?.targetUsers.map((item) => {
+            return {
+              fullName: `${item.firstName} ${item.lastName}`,
+              id: item.id,
+            };
+          }) || [],
         title: data.title,
       });
     }
@@ -277,7 +295,7 @@ function EditAnnouncement({
                         return (
                           <div
                             key={user.id}
-                            className="flex w-[115px] gap-3 justify-center items-center p-3 border border-[#F48C06] bg-[#F48C0633] rounded-[100px]"
+                            className="flex min-w-fit gap-3 justify-center items-center p-3 border border-[#F48C06] bg-[#F48C0633] rounded-[100px]"
                           >
                             <span className="font-medium text-xs text-black tracking-[0%]">{user.fullName}</span>
                             <Button type="button" variant="link" className="h-auto p-0 shadow-none" onClick={removeFromList}>
@@ -436,7 +454,6 @@ function EditAnnouncement({
 function Attachments() {
   const form = useFormContext<FormType>();
   const attachments = form.watch("attachmentUrls");
-  console.log({ attachments });
 
   function generateIcon(fileType: string) {
     switch (fileType) {

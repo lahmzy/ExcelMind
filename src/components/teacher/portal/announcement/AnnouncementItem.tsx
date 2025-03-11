@@ -38,7 +38,6 @@ function Duplicate({ id }: { id: string }) {
       }
     },
     onError: (error) => {
-      console.log(error);
       toast.error(error.message);
     },
     variables: { duplicateAnnouncementId: id },
@@ -91,7 +90,6 @@ function DeleteAnnouncement({ id }: { id: string }) {
       }
     },
     onError: (error) => {
-      console.log(error);
       toast.error(error.message);
     },
     variables: { deleteAnnouncementId: id },
@@ -169,7 +167,7 @@ const AnnouncementItem = (Props: IAnnouncementItem) => {
     <>
       <div className="flex gap-4 p-4 border-b-[0.5px] border-grey-300">
         <div className="flex gap-2 flex-1">
-          <div className="">
+          <div className="min-w-10">
             <Image
               src={Props.author?.avatarUrl || "/images/user.png"}
               alt="profile"

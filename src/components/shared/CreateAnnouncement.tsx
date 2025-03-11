@@ -176,7 +176,6 @@ function CreateAnnouncement() {
     refetchQueries: [{ query: GET_ANNOUNCEMENT }],
   });
 
-  console.log(form.formState.errors);
   async function submit(val: FormType) {
     const payload = {
       ...val,
@@ -256,7 +255,7 @@ function CreateAnnouncement() {
                         return (
                           <div
                             key={user.id}
-                            className="flex min-w-[115px] gap-3 justify-center items-center p-3 border border-[#F48C06] bg-[#F48C0633] rounded-[100px]"
+                            className="flex min-w-fit gap-3 justify-center items-center p-3 border border-[#F48C06] bg-[#F48C0633] rounded-[100px]"
                           >
                             <span className="font-medium text-xs text-black tracking-[0%]">{user.fullName}</span>
                             <Button type="button" variant="link" className="h-auto p-0 shadow-none" onClick={removeFromList}>
