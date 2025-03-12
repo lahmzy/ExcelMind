@@ -2,18 +2,15 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
-import { TEACHER_CHANGE_PASSWORD, TEACHER_RESET_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { TEACHER_CHANGE_PASSWORD, UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import React, { FC } from "react";
+import { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import useLocalStorage from "@/hooks/useLocalStorage";
-import { UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { z } from "zod";
 
 

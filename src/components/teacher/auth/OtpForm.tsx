@@ -1,10 +1,9 @@
 "use client";
 
-import ResendEmail from "@/components/admin/signup/ResendEmail";
 import FormButton from "@/components/form/FormButton";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { RESEND_ORG_USER_VERIFICATION_OTP, VERIFY_ORG_USER_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { formatTime } from "@/lib/utils";
@@ -12,13 +11,10 @@ import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
-import { formatTime } from "@/lib/utils";
 import { z } from "zod";
-
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -62,12 +58,9 @@ const OtpForm = () => {
     },
   });
 
- 
   const onSubmit = async (val: FormType) => {
-    
-    setItem("otp",val.otp)
-    router.push("/teacher/reset-password")
-     
+    setItem("otp", val.otp);
+    router.push("/teacher/reset-password");
   };
 
   const resendOTP = async () => {
@@ -147,8 +140,9 @@ const OtpForm = () => {
             </span>
           </div>
           <div className="">
-            <FormButton isLoading={resendLoading} type="submit">Continue</FormButton>
-
+            <FormButton isLoading={resendLoading} type="submit">
+              Continue
+            </FormButton>
           </div>
         </form>
       </Form>

@@ -11,8 +11,10 @@ const ResetSuccessfull = () => {
       <main className="flex flex-col gap-7 items-center">
         <TickCircle size="48" color="#4BB543" />
         <div className="flex flex-col gap-2 items-center text-center">
-          <h4 className="text-em-black font-bold text-[20px] lg:text-2xl">Password Reset Succefully</h4>
-          <p className="text-grey-500 font-normal sm:w-full text-sm lg:text-lg w-[216px]">Use the new password when signing in this time</p>
+          <h4 className="text-em-black font-bold text-[20px] lg:text-2xl">Password Reset Successful</h4>
+          <p className="text-grey-500 font-normal sm:w-full text-sm lg:text-lg w-[216px]">
+            Use the new password when signing in this time
+          </p>
         </div>
       </main>
       <Link className="block w-full" href="/student/sign-in">
