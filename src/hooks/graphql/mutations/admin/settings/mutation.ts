@@ -30,3 +30,11 @@ export const UPDATE_CLASS_STRUCTURE = gql`
     }
   }
 `;
+export const UPDATE_ASSESSMENT_STRUCTURE = gql`
+  mutation Admin_updateAssessmentSetup($updateAssessmentSetupInput: UpdateAssessmentSetupInput!) {
+    admin_updateAssessmentSetup(updateAssessmentSetupInput: $updateAssessmentSetupInput) {
+      message
+      status
+    }
+  }
+`;

@@ -3,17 +3,17 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
+import { TEACHER_RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import Link from "next/link";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-import useLocalStorage from "@/hooks/useLocalStorage";
-import {z} from "zod"
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { TEACHER_RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/teacher/auth/mutation";
-import { useMutation } from "@apollo/client";
+import { z } from "zod";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -21,23 +21,21 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-
 const ForgotPasswordForm = () => {
-   const { setItem } = useLocalStorage();
-    const { orgInfo} = useOrganizationInfo();
-    const form = useForm<FormType>({
-      resolver: zodResolver(FormSchema),
-      defaultValues: {
-        email: "",
-      },
-    });
-    const router = useRouter();
-    
+  const { setItem } = useLocalStorage();
+  const { orgInfo } = useOrganizationInfo();
+  const form = useForm<FormType>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+  const router = useRouter();
 
-const [resetPasswordRequest, { loading }] = useMutation(TEACHER_RESET_PASSWORD_REQUEST, {
+  const [resetPasswordRequest, { loading }] = useMutation(TEACHER_RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {
-      toast.success(data.  resetPasswordRequest.message);
-      
+      toast.success(data.resetPasswordRequest.message);
+
       router.push("/teacher/verify-otp");
     },
     onError: (error) => {
@@ -47,12 +45,12 @@ const [resetPasswordRequest, { loading }] = useMutation(TEACHER_RESET_PASSWORD_R
 
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
-    console.log(val.email)
+    console.log(val.email);
     await resetPasswordRequest({
       variables: {
         resetPasswordInput: {
           email: val.email,
-          role:"TEACHER"
+          role: "TEACHER",
         },
       },
       context: {
@@ -62,7 +60,6 @@ const [resetPasswordRequest, { loading }] = useMutation(TEACHER_RESET_PASSWORD_R
       },
     });
   };
-
 
   return (
     <div className="">

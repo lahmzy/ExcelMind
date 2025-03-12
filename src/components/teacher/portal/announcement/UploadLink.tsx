@@ -16,7 +16,7 @@ import { GoogleDrive, Link, Youtube } from "iconsax-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { toast } from "sonner";
-import { FormType } from "./CreateAnnouncement";
+import { FormType } from "../../../shared/CreateAnnouncement";
 
 const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
   const [open, setOpen] = useState(false);
@@ -27,7 +27,6 @@ const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
   });
 
   const form = useFormContext<FormType>();
-  console.log(form.getValues());
 
   useEffect(() => {
     if (errorMsg) {
@@ -53,7 +52,9 @@ const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
     form.setValue("attachmentUrls", attachments);
     setFormData({ link: "", title: "" });
     toast.success("Link added successfully");
+    setOpen(false);
   }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="size-12 rounded-full bg-[#FBFDFE] border-[0.5px] border-grey-300 flex justify-center items-center ">
@@ -76,7 +77,7 @@ const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
             </DialogTitle>
           </DialogHeader>
           <Separator />
-          <form className="px-8 py-6" onSubmit={submit}>
+          <form className="px-8 py-6">
             {errorMsg && (
               <div className="bg-accent-orange-100 p-1 mb-4">
                 <p className="text-error-red">{errorMsg}</p>
@@ -105,7 +106,11 @@ const UploadLink = ({ type }: { type: "drive" | "youtube" | "link" }) => {
               </div>
             </div>
             <DialogFooter>
-              <FormButton className="rounded-[5px] flex gap-2 justify-center items-center bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[10px] px-[18px] w-fit">
+              <FormButton
+                type="button"
+                onClick={submit}
+                className="rounded-[5px] flex gap-2 justify-center items-center bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[10px] px-[18px] w-fit"
+              >
                 upload
               </FormButton>
             </DialogFooter>

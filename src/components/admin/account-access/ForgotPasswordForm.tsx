@@ -4,6 +4,7 @@ import { CustomInput } from "@/components/CustomInput";
 import { Button } from "@/components/ui/button";
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -11,8 +12,6 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase(),
@@ -28,7 +27,7 @@ const ForgotPasswordForm = () => {
     resolver: zodResolver(FormSchema),
   });
   const router = useRouter();
-  const {orgInfo} = useOrganizationInfo()
+  const { orgInfo } = useOrganizationInfo();
 
   const [resetPasswordRequest, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
     onCompleted: (data) => {

@@ -2,8 +2,8 @@
 
 import SchoolFeesForm, { FormType } from "@/components/admin/setup-forms/SchoolFeesForm";
 import { CREATE_SCHOOL_FEES_SETUP } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
-import useSchoolSetupStore from "@/store/school-setup-store";
 import { useMutation } from "@apollo/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -13,17 +13,15 @@ import StepTracker from "../StepTracker";
 const SchoolFees = () => {
   const router = useRouter();
   const { steps } = useOnboardingSteps();
-  const { updateCompletedSteps, goToStep } = useSchoolSetupStore();
 
   const [createSchoolFeesSetup, { loading }] = useMutation(CREATE_SCHOOL_FEES_SETUP, {
     onCompleted: (data) => {
       if (data?.admin_createSchoolFeesSetup.status === "success") {
         toast.success(data.admin_createSchoolFeesSetup.message || "School fees setup created successfully");
-        updateCompletedSteps(5);
-        goToStep(6);
         router.push("/admin/dashboard");
       }
     },
+    refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
   });
 
   async function onSubmit(val: FormType) {

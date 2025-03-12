@@ -6,7 +6,7 @@ import useFileUpload from "@/hooks/useFileUpload";
 import { DocumentUpload } from "iconsax-react";
 import React, { useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { FormType } from "./CreateAnnouncement";
+import { FormType } from "../../../shared/CreateAnnouncement";
 
 const DocUpload = () => {
   const [open, setOpen] = useState(false);

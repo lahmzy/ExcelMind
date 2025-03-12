@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { RESET_PASSWORD_REQUEST, UPDATE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +16,6 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z
   .object({
@@ -39,7 +39,7 @@ const PasswordResetOTP = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email");
-  const {orgInfo} = useOrganizationInfo()
+  const { orgInfo } = useOrganizationInfo();
   const [isPasswordValid, setIsPasswordValid] = useState(false);
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),

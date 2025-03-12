@@ -2,17 +2,20 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import React, {FC} from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useMutation } from "@apollo/client";
-import { TEACHER_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { TEACHER_CHANGE_PASSWORD, TEACHER_RESET_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import React, { FC } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { z } from "zod";
+
 
 const FormSchema = z
   .object({
@@ -27,14 +30,13 @@ const FormSchema = z
 type FormType = z.infer<typeof FormSchema>;
 
 interface ResetPasswordFormProp {
-  forgotten? : boolean
+  forgotten?: boolean;
 }
 
-const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
-
-    const router = useRouter()
-    const {getItem} = useLocalStorage()
-    const { orgInfo} = useOrganizationInfo();
+const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
+  const router = useRouter();
+  const { getItem } = useLocalStorage();
+  const { orgInfo } = useOrganizationInfo();
   const form = useForm<FormType>({
     defaultValues: {
       password: "",
@@ -56,13 +58,11 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
       },
     });
 
+
   const [changePassword, { loading }] = useMutation(TEACHER_CHANGE_PASSWORD, {
     onCompleted: (data) => {
-
-
-      
       toast.success(data.changePassword.message);
-      router.replace("/student/sign-in")
+      router.replace("/student/sign-in");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -76,9 +76,9 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
         variables: {
           updatePasswordInput: {
             password: val.password,
-            otpCode:getItem("otp"),
-            role:"TEACHER",
-            email:getItem("email")
+            otpCode: getItem("otp"),
+            role: "TEACHER",
+            email: getItem("email"),
           },
         },
         context: {
@@ -86,7 +86,6 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
             "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
           },
         },
-  
       });
     } else {
       await changePassword({
@@ -95,10 +94,9 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
             password: val,
           },
         },
-  
-      })
+      });
     }
-  }
+  };
   return (
     <div className="">
       <div className="mb-6">
@@ -118,7 +116,7 @@ const ResetPasswordForm:FC<ResetPasswordFormProp> = ({forgotten}) => {
             />
           </div>
           <div className="">
-            <FormButton isLoading={loading||resetLoading}>Continue</FormButton>
+            <FormButton isLoading={loading || resetLoading}>Continue</FormButton>
           </div>
         </form>
       </Form>

@@ -16,7 +16,7 @@ function StatCard({ Icon, title, value, action }: Props) {
       <CardHeader className="p-4 pb-3">
         <div className="flex items-center gap-3">
           <div className="bg-[#4BB5431A] size-8 min-w-8 min-h-8 rounded-full flex items-center justify-center">{Icon}</div>
-          <CardTitle className="text-sm font-medium text-black">{title}</CardTitle>
+          <CardTitle className="text-sm font-medium text-black tracking-[0%]">{title}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="p-4 pt-0">
@@ -35,24 +35,24 @@ const AnnouncementSidebar = () => {
   const data = [
     {
       title: "Total Sent",
-      value: "1,234",
+      value: "0",
       Icon: <Check color="#4BB543" size={14} />,
     },
     {
       title: "Total Scheduled",
-      value: "1,234",
+      value: "0",
       Icon: <Clock color="#292D32" size={14} />,
     },
     {
       title: "In Queue",
-      value: "1,234",
+      value: "0",
       Icon: <Send color="#F8A60A" size={14} />,
     },
     {
-      title: "Requires Attention",
-      value: "1",
+      title: "Failed",
+      value: "0",
       Icon: <X color="#DB4A35" size={14} />,
-      action: true,
+      // action: true,
     },
   ];
   return (

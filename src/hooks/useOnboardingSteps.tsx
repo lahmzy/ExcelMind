@@ -53,7 +53,7 @@ const useOnboardingSteps = () => {
         },
         {
           id: 5,
-          text: "Setup School fees",
+          text: "Setup School Fees",
           icon: "/icons/check-circle.svg",
           complete: true,
           onClick: () => {

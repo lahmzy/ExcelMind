@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { RESEND_ORG_OWNER_VERIFICATION_OTP, VERIFY_ORG_OWNER_OTP } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useAdminAuthStore from "@/store/admin-auth-store";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,7 +13,6 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 
 const FormSchema = z.object({
   otp: z.string().min(6, { message: "Your one-time password must be 6 characters." }),

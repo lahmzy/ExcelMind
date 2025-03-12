@@ -61,7 +61,7 @@ export function useSchoolEvents(options?: { filters?: Filter; sort?: Sort }) {
   const { data, loading, error, refetch } = useQuery<GetSchoolEventsResponse>(GET_SCHOOL_EVENTS, {
     variables: {
       filters: options?.filters || {},
-      sort: { field: options?.sort?.field || "date", order: options?.sort?.order || "DESC" },
+      sort: { field: options?.sort?.field || "", order: options?.sort?.order || "DESC" },
     },
   });
 

@@ -1,5 +1,5 @@
+import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
 import React from "react";
-import CreateAnnouncement from "./CreateAnnouncement";
 
 const Header = () => {
   return (

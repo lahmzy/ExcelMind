@@ -9,7 +9,7 @@ import EventCard from "./EventCard";
 
 const TodaysEvents = () => {
   const { events, loading, refetch } = useSchoolEvents({
-    filters: { endDate: moment().format("YYYY-MM-DD") },
+    filters: { startDate: moment().format("YYYY-MM-DD") },
   });
 
   useEffect(() => {
