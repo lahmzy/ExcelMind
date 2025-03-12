@@ -2,53 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, useCarousel } from "@/components/ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Events, useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
+import { formatRelativeDate } from "@/lib/utils";
 
 import { ArrowRight2, Location } from "iconsax-react";
 import moment from "moment";
-
-const actionsList = [
-  {
-    title: "CBT Exam",
-    icon: "/icons/stu-cbt.svg",
-  },
-  {
-    title: "Test",
-    icon: "/icons/stu-test.svg",
-  },
-  {
-    title: "Past Questions",
-    icon: "/icons/stu-past-questions.svg",
-  },
-  {
-    title: "Leader board",
-    icon: "/icons/stu-leaderboard.svg",
-  },
-  {
-    title: "Achievement",
-    icon: "/icons/stu-achievement.svg",
-  },
-  {
-    title: "Analysis",
-    icon: "/icons/stu-analysis.svg",
-  },
-  {
-    title: "School Fees",
-    icon: "/icons/stu-school-fees.svg",
-  },
-  {
-    title: "Results",
-    icon: "/icons/stu-results.svg",
-  },
-  {
-    title: "Voting/Election",
-    icon: "/icons/stu-voting.svg",
-  },
-  {
-    title: "Upload Document",
-    icon: "/icons/stu-upload-document.svg",
-  },
-];
 
 function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }: Events) {
   if (eventBannerUrl) {
@@ -65,7 +24,9 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
           <div className="flex flex-col w-fit">
             <p className="mb-2 font-medium text-base tracking-[0%] text-white">{title || ""}</p>
             <div className="mb-3">
-              <p className="font-bold text-base tracking-[0%] text-white mb-1">Today</p>
+              <p className="font-bold text-base tracking-[0%] text-white mb-1">
+                {date ? formatRelativeDate(new Date(date)) : ""}
+              </p>
               <p className="tracking-[0%] text-white font-bold text-xs">{`${moment(`${date} ${startTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")} - ${moment(`${date} ${endTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")}`}</p>
             </div>
             <div className="flex gap-2 items-center">
@@ -82,7 +43,9 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
       <div className="flex flex-col w-fit">
         <p className="mb-2 font-medium text-base tracking-[0%] text-[#020909]">{title || ""}</p>
         <div className="mb-3">
-          <p className="font-bold text-base tracking-[0%] text-accent-orange-200 mb-1">Today</p>
+          <p className="font-bold text-base tracking-[0%] text-accent-orange-200 mb-1">
+            {date ? formatRelativeDate(new Date(date)) : ""}
+          </p>
           <p className="tracking-[0%] text-accent-orange-200 font-bold text-xs">{`${moment(`${date} ${startTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")} - ${moment(`${date} ${endTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")}`}</p>
         </div>
         <div className="flex gap-2 items-center">
@@ -111,6 +74,28 @@ function Header() {
 }
 const EventsList = () => {
   const { events, loading } = useSchoolEvents();
+
+  const data = events?.filter((item) => moment(item.date).isSameOrAfter(moment())) || [];
+
+  if (loading) {
+    return (
+      <div className="w-full  bg-transparent">
+        <div className="flex justify-between mb-6">
+          <Skeleton className="w-[200px]  h-4 bg-slate-300" />
+          <Skeleton className="w-[100px] h-4 bg-slate-300" />
+        </div>
+        <div className="flex gap-4">
+          <div className="sm:basis-1/2">
+            <Skeleton className="w-full h-32 bg-slate-300" />
+          </div>
+          <div className="sm:basis-1/2">
+            <Skeleton className="w-full h-32 bg-slate-300" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-[25px] w-full">
       <Carousel
@@ -121,7 +106,7 @@ const EventsList = () => {
       >
         <Header />
         <CarouselContent className="mt-[25px] ">
-          {events?.map((item, index) => (
+          {data?.map((item, index) => (
             <CarouselItem key={index} className=" sm:basis-1/2">
               <div className="h-full ">
                 <EventCard {...item} />
