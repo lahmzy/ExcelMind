@@ -5,18 +5,24 @@ const useClassWithArms = () => {
   const { classLevels, isLoading } = useClassLevels();
 
   const classesWithArms = useMemo(() => {
-    return classLevels.reduce((acc: { title: string; armTitle: string; armId: string }[], current: ClassLevel) => {
-      const title = current.className;
-      const arms = current.classArms.reduce(
-        (armAcc: { title: string; armTitle: string; armId: string }[], currentArm: ClassLevel["classArms"][0]) => {
-          const armTitle = `${title} - ${currentArm.name}`;
-          return [...armAcc, { title, armTitle, armId: currentArm.id }];
-        },
-        []
-      );
+    return classLevels.reduce(
+      (acc: { title: string; classId: string; armTitle: string; armId: string }[], current: ClassLevel) => {
+        const title = current.className;
+        const arms = current.classArms.reduce(
+          (
+            armAcc: { title: string; classId: string; armTitle: string; armId: string }[],
+            currentArm: ClassLevel["classArms"][0],
+          ) => {
+            const armTitle = `${title} - ${currentArm.name}`;
+            return [...armAcc, { title, classId: current.id, armTitle, armId: currentArm.id }];
+          },
+          [],
+        );
 
-      return [...acc, ...arms];
-    }, []);
+        return [...acc, ...arms];
+      },
+      [],
+    );
   }, [classLevels]);
 
   return { classesWithArms, isLoading };

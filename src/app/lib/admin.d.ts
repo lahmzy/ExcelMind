@@ -8,9 +8,10 @@ type CreateStudent = {
 type CreateTeacher = {
   fullName: string;
   email: string;
-  subjects: { subject: string; class: string }[];
-  classTeacher: string;
-  canEnroll?: boolean;
+  subjects: string[];
+  assignedClasses: string[];
+  classTeacherFor: string;
+  canEnroll: string;
 };
 
 type FileInfo = {

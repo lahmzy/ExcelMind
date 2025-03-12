@@ -3,9 +3,11 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { cn } from "@/lib/utils";
-import { BadgeAlert, Check, ChevronsUpDownIcon, Plus, Trash2 } from "lucide-react";
+import { BadgeAlert, Check, ChevronsUpDownIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { FormType } from "./AddTeacherManual";
 
@@ -73,7 +75,7 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
             </div>
           </div>
           <FormField
-            name={`fields.${index}.classTeacher`}
+            name={`fields.${index}.classTeacherFor`}
             control={control}
             render={({ field }) => (
               <FormItem>
@@ -138,7 +140,11 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
         </div>
       </div>
       <div className="flex items-end">
-        <Button onClick={() => remove(index)} className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center">
+        <Button
+          onClick={() => remove(index)}
+          type="button"
+          className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
+        >
           <Trash2 color="#DB4A35" size={20} />
         </Button>
       </div>
@@ -148,28 +154,14 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
 
 export default TeacherFields;
 
-const data = [
-  {
-    id: "1",
-    title: "Mathematics",
-  },
-  {
-    id: "2",
-    title: "English",
-  },
-  {
-    id: "3",
-    title: "Yoruba",
-  },
-];
-
-function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
+function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
   const { append, fields, remove } = useFieldArray({
     control,
     name: `fields.${index}.subjects`,
   });
 
-  const { classesWithArms } = useClassWithArms();
+  const { classLevels, isLoading: isClassesLoading } = useClassLevels();
+  const { data, isLoading } = useSchoolSubjects();
 
   return (
     <div className="">
@@ -177,123 +169,140 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
         {fields.map((item, i) => (
           <div className="flex gap-4" key={item.id}>
             <div className="flex-1 gap-3 grid sm:grid-cols-2">
-              <div className="">
-                <FormField
-                  name={`fields.${index}.subjects.${i}.subject`}
-                  control={control}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
-                        Subject Teaching
-                      </FormLabel>
-                      <FormControl>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                role="combobox"
-                                className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
-                              >
-                                <span className="text-grey-400 text-sm">
-                                  {field.value ? data?.find((data) => data.id === field.value)?.title : "e.g. Mathematics"}
-                                </span>
-                                <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="p-0">
-                            <Command className="w-full">
-                              <CommandInput placeholder="Search class..." />
-                              <CommandList>
-                                <CommandEmpty>No subject found.</CommandEmpty>
-                                <CommandGroup>
-                                  {data?.map((level) => (
-                                    <CommandItem
-                                      key={level.id}
-                                      value={level.id}
-                                      onSelect={() => {
-                                        field.onChange(level.id);
-                                      }}
-                                    >
-                                      <Check
-                                        className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
-                                      />
-                                      {level.title}
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="sm:grid-cols-2">
-                <FormField
-                  name={`fields.${index}.subjects.${i}.class`}
-                  control={control}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
-                      <FormControl>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                role="combobox"
-                                className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
-                              >
-                                <span className="text-grey-400 text-sm">
-                                  {field.value
-                                    ? classesWithArms?.find((level) => level.armId === field.value)?.armTitle
-                                    : "Select Class"}
-                                </span>
-                                <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="p-0">
-                            <Command className="w-full">
-                              <CommandInput placeholder="Search class..." />
-                              <CommandList>
-                                <CommandEmpty>No class found.</CommandEmpty>
-                                <CommandGroup>
-                                  {classesWithArms?.map((level) => (
-                                    <CommandItem
-                                      key={level.armId}
-                                      value={level.armId}
-                                      onSelect={() => {
-                                        field.onChange(level.armId);
-                                      }}
-                                    >
-                                      <Check
-                                        className={cn("mr-2 h-4 w-4", field.value === level.armId ? "opacity-100" : "opacity-0")}
-                                      />
-                                      {level.armTitle}
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              {isLoading ? (
+                <Loader className="animate-spin" />
+              ) : (
+                <div className="">
+                  <FormField
+                    name={`fields.${index}.subjects.${i}.subject`}
+                    control={control}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
+                          Subject Teaching
+                        </FormLabel>
+                        <FormControl>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
+                                >
+                                  <span className="text-grey-400 text-sm">
+                                    {field.value
+                                      ? data?.find((data) => data.id === field.value)?.subjectName
+                                      : "e.g. Mathematics"}
+                                  </span>
+                                  <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="p-0">
+                              <Command className="w-full">
+                                <CommandInput placeholder="Search class..." />
+                                <CommandList>
+                                  <CommandEmpty>No subject found.</CommandEmpty>
+                                  <CommandGroup>
+                                    {data?.map((level) => (
+                                      <CommandItem
+                                        key={level.id}
+                                        value={level.id}
+                                        onSelect={() => {
+                                          field.onChange(level.id);
+                                        }}
+                                      >
+                                        <Check
+                                          className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
+                                        />
+                                        {level.subjectName}
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
+              {isClassesLoading ? (
+                <Loader className="animate-spin" />
+              ) : (
+                <div className="sm:grid-cols-2">
+                  <FormField
+                    name={`fields.${index}.assignedClasses.${i}`}
+                    control={control}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
+                        <FormControl>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
+                                >
+                                  <span className="text-grey-400 text-sm">
+                                    {field.value
+                                      ? classLevels?.find((level) => level.id === field.value)?.className
+                                      : "Select Class"}
+                                  </span>
+                                  <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="p-0">
+                              <Command className="w-full">
+                                <CommandInput placeholder="Search class..." />
+                                <CommandList>
+                                  <CommandEmpty>No class found.</CommandEmpty>
+                                  <CommandGroup>
+                                    {classLevels?.map((level) => (
+                                      <CommandItem
+                                        key={level.id}
+                                        value={level.id}
+                                        onSelect={() => {
+                                          field.onChange(level.id);
+                                        }}
+                                      >
+                                        <Check
+                                          className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
+                                        />
+                                        {level.className}
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
             </div>
             <div className="flex items-end">
               <Button
-                onClick={() => remove(index)}
+                onClick={() => {
+                  const classes = form.getValues("fields");
+                  const currentField = classes[index].assignedClasses;
+                  const updatedClasses = currentField.filter((_, index) => index !== i);
+                  form.setValue(`fields.${index}.assignedClasses`, updatedClasses);
+                  remove(index);
+                }}
                 className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
+                type="button"
               >
                 <Trash2 color="#DB4A35" size={20} />
               </Button>
@@ -304,7 +313,7 @@ function SubjectClassFields({ index, control }: Omit<Props, "remove">) {
       <div className="flex items-center justify-center mt-3">
         <Button
           type="button"
-          onClick={() => append({ class: "", subject: "" })}
+          onClick={() => append({ subject: "" })}
           className="size-[30px] flex justify-center items-center rounded-full bg-primary-blue-100"
         >
           <Plus color="#107FEF" size={14} />

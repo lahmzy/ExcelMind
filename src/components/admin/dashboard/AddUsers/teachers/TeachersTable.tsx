@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import React, { useState } from "react";
 import DataTable, { TableColumn } from "react-data-table-component";
@@ -24,10 +25,12 @@ const subjects = [
 ];
 
 const TeachersTable = () => {
-  const { clearTeachers, setTeachers, teachers } = useAdminCreateUserStore();
+  const { teachers } = useAdminCreateUserStore();
 
+  const { data } = useSchoolSubjects();
   const { classesWithArms } = useClassWithArms();
 
+  console.log({ classesWithArms });
   const columns: TableColumn<TableType>[] = [
     {
       name: "Full name",
@@ -43,8 +46,8 @@ const TeachersTable = () => {
         <p>
           {row.subjects
             .map((item) => {
-              const subject = subjects.find((sub) => sub?.id === item.subject);
-              return subject?.title || item.subject;
+              const subject = data?.find((sub) => sub?.id === item);
+              return subject?.subjectName || item;
             })
             .join(", ")}
         </p>
@@ -54,10 +57,10 @@ const TeachersTable = () => {
       name: "Assigned Classes",
       cell: (row: TableType) => (
         <p>
-          {row.subjects
+          {row.assignedClasses
             .map((item) => {
-              const classWithArm = classesWithArms.find((cls) => cls.armId === item.class);
-              return classWithArm ? classWithArm.armTitle : item.class;
+              const classWithArm = classesWithArms.find((cls) => cls.classId === item);
+              return classWithArm ? classWithArm.title : item;
             })
             .join(", ")}
         </p>
@@ -65,8 +68,8 @@ const TeachersTable = () => {
     },
     {
       name: "Class Teacher for",
-      selector: (row: TableType) => row.classTeacher,
-      cell: (row: TableType) => <p>{classesWithArms.find((item) => item.armId === row.classTeacher)?.armTitle}</p>,
+      selector: (row: TableType) => row.classTeacherFor,
+      cell: (row: TableType) => <p>{classesWithArms.find((item) => item.armId === row.classTeacherFor)?.armTitle}</p>,
     },
     {
       name: "Enrollment Permission",

@@ -15,13 +15,13 @@ import StepControl from "./TeacherStepControl";
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      fullName: z.string(),
+      assignedClasses: z.array(z.string()),
+      fullName: z.string().nonempty({ message: "Name cannot be empty" }),
       email: z.string().email().toLowerCase(),
-      classTeacher: z.string(),
+      classTeacherFor: z.string(),
       subjects: z.array(
         z.object({
           subject: z.string(),
-          class: z.string(),
         }),
       ),
     }),
@@ -39,8 +39,9 @@ const AddTeacherManual = () => {
         {
           fullName: "",
           email: "",
-          classTeacher: "",
-          subjects: [{ subject: "", class: "" }],
+          classTeacherFor: "",
+          subjects: [{ subject: "" }],
+          assignedClasses: [],
         },
       ],
     },
@@ -55,14 +56,38 @@ const AddTeacherManual = () => {
 
   useEffect(() => {
     if (teachers?.length > 0) {
-      replace(teachers.map((teacher) => ({ ...teacher })));
+      // replace(
+      //   teachers.map((teacher) => ({
+      //     fullName: teacher.fullName,
+      //     subjects: teacher.subjects,
+      //   })),
+      // );
     }
   }, [teachers, replace]);
 
+  console.log(form.getValues());
+
   function onSubmit(val: FormType) {
-    setTeachers(val.fields);
+    const payload = val.fields.map((teacher) => {
+      const uniqueSubjects = Array.from(new Set(teacher.subjects.map((subject) => subject.subject)));
+      const uniqueClasses = Array.from(new Set(teacher.assignedClasses.map((item) => item)));
+
+      return {
+        fullName: teacher.fullName,
+        assignedClasses: uniqueClasses,
+        classTeacherFor: teacher.classTeacherFor,
+        email: teacher.email,
+        subjects: uniqueSubjects,
+        canEnroll: "no",
+      };
+    });
+
+    console.log({ payload });
+    setTeachers(payload);
     setTeacherStep(3);
   }
+
+  console.log(form.formState.errors);
 
   return (
     <DialogContent
@@ -99,8 +124,9 @@ const AddTeacherManual = () => {
                     prepend({
                       fullName: "",
                       email: "",
-                      classTeacher: "",
-                      subjects: [{ class: "", subject: "" }],
+                      classTeacherFor: "",
+                      subjects: [{ subject: "" }],
+                      assignedClasses: [""],
                     })
                   }
                   className="h-auto bg-[#CFE5FC] w-auto px-3 py-1 flex items-center justify-center gap-2 rounded-[100px] "
