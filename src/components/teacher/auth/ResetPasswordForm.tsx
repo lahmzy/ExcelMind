@@ -47,7 +47,7 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
   
         
         toast.success(data.updatePassword.message);
-        router.replace("/student/reset-success")
+        router.replace("/teacher/sign-in")
       
       },
       onError: (error) => {
@@ -59,7 +59,7 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
   const [changePassword, { loading }] = useMutation(TEACHER_CHANGE_PASSWORD, {
     onCompleted: (data) => {
       toast.success(data.changePassword.message);
-      router.replace("/student/sign-in");
+      router.replace("/teacher/sign-in")
     },
     onError: (error) => {
       toast.error(error.message);
