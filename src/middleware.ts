@@ -7,6 +7,7 @@ export enum USERTYPE {
   OWNER = "owner",
   TEACHER = "teacher",
   STUDENT = "student",
+  PARENT = "parent",
 }
 
 // Define route configurations
@@ -27,6 +28,10 @@ const PUBLIC_PATHS = [
   "/student/reset-success",
   "/student/create-password",
   "/student/reset-password",
+  "/parent/sign-in",
+  "/parent/forgot-password",
+  "/parent/verify-otp",
+  "/parent/reset-password",
   "/",
 ];
 
@@ -34,18 +39,21 @@ const USER_TYPE_ROUTES: Record<string, string[]> = {
   [USERTYPE.OWNER]: ["/admin"],
   [USERTYPE.TEACHER]: ["/teacher"],
   [USERTYPE.STUDENT]: ["/student"],
+  [USERTYPE.PARENT]: ["/parent"],
 };
 
 const LOGIN_ROUTES: Record<string, string> = {
   "/admin": "/admin/login",
   "/teacher": "/teacher/sign-in",
   "/student": "/student/sign-in",
+  "/parent": "/parent/sign-in",
 };
 
 const DASHBOARD_ROUTES: Record<string, string> = {
   [USERTYPE.OWNER]: "/admin/dashboard",
   [USERTYPE.TEACHER]: "/teacher/dashboard",
   [USERTYPE.STUDENT]: "/student/dashboard",
+  [USERTYPE.PARENT]: "/parent/dashboard",
 };
 
 export function middleware(req: NextRequest) {
