@@ -169,7 +169,6 @@ function CreateAnnouncement() {
       handleClose();
     },
     onError: (error) => {
-      console.error("Announcement creation failed:", error.message);
       toast.error(error.message);
     },
     refetchQueries: [{ query: GET_ANNOUNCEMENT }],
@@ -440,14 +439,14 @@ function Attachments() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-x-[10px] gap-y-6">
+    <div className="grid sm:grid-cols-2 gap-x-[10px] gap-y-6">
       {attachments.map((item, index) => (
         <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white">
           <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
           <div className="flex-1">
             <p className="font-medium text-xs tracking-[0%] text-black">{item.name}</p>
             {item.type === "link" ? (
-              <p className="line-clamp-1 font-medium text-[10px] text-grey-400 tracking-[0%]">{item.link}</p>
+              <p className="line-clamp-1 font-medium text-[10px] sm:max-w-[200px] text-grey-400 tracking-[0%]">{item.link}</p>
             ) : (
               <div className="flex items-center gap-1">
                 <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">{formatFileSize(item.size || 0)}</p>
