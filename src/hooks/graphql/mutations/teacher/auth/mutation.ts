@@ -45,13 +45,15 @@ export const TEACHER_RESET_PASSWORD_REQUEST = gql`
   }
 `;
 
-export const TEACHER_RESET_PASSWORD = gql`
-  mutation ResetPasswordRequest($updatePasswordInput: UpdatePasswordInput!) {
-    updatePassword(updatePasswordInput: $updatePasswordInput) {
-      message
-      status
-    }
+export const UPDATE_TEACHER_PASSWORD = gql`
+ mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
+  updatePassword(updatePasswordInput: $updatePasswordInput) {
+    message
+    status
   }
+}
 `;
+
+
 
 

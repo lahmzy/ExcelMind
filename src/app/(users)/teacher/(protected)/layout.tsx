@@ -1,4 +1,4 @@
-import DashboardNotifications from "@/components/teacher/DashboardNotifications";
+import DashboardNotifications from "@/components/teacher/TeacherDashboardNotifications";
 import Header from "@/components/teacher/portal/Header";
 import TeacherSidebar from "@/components/teacher/sidebar/Sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";

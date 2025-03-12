@@ -2,16 +2,17 @@
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
-import { TEACHER_CHANGE_PASSWORD, TEACHER_RESET_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
+import { TEACHER_CHANGE_PASSWORD, UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import React, { FC } from "react";
+import { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+
 
 const FormSchema = z
   .object({
@@ -41,29 +42,34 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
     resolver: zodResolver(FormSchema),
   });
 
-  const [resetTeacherPassword, { loading: resetLoading }] = useMutation(TEACHER_RESET_PASSWORD, {
-    onCompleted: (data) => {
-      toast.success(data.updatePassword.message);
-      router.replace("/student/reset-success");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const [updateTeacherPassword, { loading:resetLoading }] = useMutation(UPDATE_TEACHER_PASSWORD, {
+      onCompleted: (data) => {
+  
+        
+        toast.success(data.updatePassword.message);
+        router.replace("/teacher/sign-in")
+      
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
 
   const [changePassword, { loading }] = useMutation(TEACHER_CHANGE_PASSWORD, {
     onCompleted: (data) => {
       toast.success(data.changePassword.message);
-      router.replace("/student/sign-in");
+      router.replace("/teacher/sign-in")
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
 
-  const onSubmit = async (val: FormType) => {
-    if (forgotten) {
-      await resetTeacherPassword({
+  const onSubmit = async (val:FormType) => {
+
+    if(forgotten){
+      await updateTeacherPassword({
         variables: {
           updatePasswordInput: {
             password: val.password,

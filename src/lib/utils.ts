@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
+import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
 import { twMerge } from "tailwind-merge";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
@@ -46,9 +47,9 @@ export const formatTime = (seconds: number) => {
 
 export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
-  deleteCookie(USERTYPE_TOKEN_KEYWORD);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
+  // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
 export function formatFileSize(size: number): string {
@@ -56,4 +57,47 @@ export function formatFileSize(size: number): string {
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(2)} KB`;
   if (size < 1024 * 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(2)} MB`;
   return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+export function formatRelativeDate(
+  date: Date,
+  options: {
+    fullDateFormat?: string;
+    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  } = {},
+): string {
+  const {
+    fullDateFormat = "MMMM d, yyyy",
+    weekStartsOn = 1, // Monday as default start of week
+  } = options;
+
+  const today = new Date();
+
+  // Check if it's today
+  if (isToday(date)) {
+    return "Today";
+  }
+
+  // Check if it's tomorrow
+  if (isTomorrow(date)) {
+    return "Tomorrow";
+  }
+
+  // Calculate days difference
+  const daysDiff = differenceInDays(date, today);
+
+  // If it's within the next 7 days (but not tomorrow)
+  if (daysDiff > 0 && daysDiff < 7) {
+    return `In ${daysDiff} days`;
+  }
+
+  // Check if it's next week
+  const weeksDiff = differenceInCalendarWeeks(date, today, { weekStartsOn });
+
+  if (weeksDiff === 1) {
+    return "Next week";
+  }
+
+  // If it's beyond next week, return the actual date
+  return format(date, fullDateFormat);
 }

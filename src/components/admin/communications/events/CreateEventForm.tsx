@@ -154,7 +154,7 @@ const daysOfWeek = [
   },
 ];
 
-const CreateEventForm = () => {
+const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
   const { isLoading } = useClassWithArms();
   const { classLevels } = useClassLevels();
   const [open, setOpen] = useState(false);
@@ -217,6 +217,7 @@ const CreateEventForm = () => {
         title: "",
         eventBannerUrl: null,
       });
+      setOpenModal(false);
     },
     onError: (error) => {
       toast.error(error.message);

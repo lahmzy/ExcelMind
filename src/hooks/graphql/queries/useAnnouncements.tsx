@@ -36,19 +36,43 @@ interface Author {
   }[];
   timezone: string;
 }
-
-interface Data {
-  applicableClasses: ApplicableClass;
+interface TargetUser {
+  avatarUrl: string;
+  email: string;
+  firstName: string;
+  id: string;
+  lastName: string;
+}
+export interface IAnnouncementItem {
+  applicableClasses: ApplicableClass[];
   author: Author;
   content: string;
   created_at: string;
   id: string;
   title: string;
   updated_at: string;
+  attachmentUrls: string[];
+  endDate: string;
+  endTime: string;
+  isPublished: boolean;
+  isReoccuring: boolean;
+  isScheduled: boolean;
+  notificationChannels: string[];
+  publishedAt: string;
+  repeatsAt: {
+    date: string;
+    time: string;
+  };
+  scheduledPublishAt: string;
+  startDate: string;
+  startTime: string;
+  unpublishedAt: string;
+  daysOfTheWeek: string[];
+  targetUsers: TargetUser[];
 }
 
 interface ResponseData {
-  data: Data[];
+  data: IAnnouncementItem[];
   message: string;
   status: string;
 }
@@ -102,6 +126,30 @@ export const GET_ANNOUNCEMENT = gql`
         id
         title
         updated_at
+        endDate
+        endTime
+        isPublished
+        isReoccuring
+        isScheduled
+        notificationChannels
+        publishedAt
+        repeatsAt {
+          date
+          time
+        }
+        scheduledPublishAt
+        startDate
+        startTime
+        unpublishedAt
+        attachmentUrls
+        daysOfTheWeek
+        targetUsers {
+          avatarUrl
+          email
+          firstName
+          id
+          lastName
+        }
       }
       message
       status

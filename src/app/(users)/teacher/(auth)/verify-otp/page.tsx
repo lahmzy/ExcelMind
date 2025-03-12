@@ -1,6 +1,6 @@
 
 
-import React,{useEffect} from 'react'
+import React from 'react'
 import OtpForm from '@/components/teacher/auth/OtpForm'
 
 const VerifyOtpPage = () => {

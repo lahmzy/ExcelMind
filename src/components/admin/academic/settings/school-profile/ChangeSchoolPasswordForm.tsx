@@ -13,6 +13,11 @@ import SchoolForgotPasswordPopOver from "./SchoolForgotPasswordPopOver";
 import VerifyEmail from "./VerifyEmail";
 import SetNewPassword from "./SetNewPassword";
 import SuccessPopOver from "./SuccessPopOver";
+import { ADMIN_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+
 
 
 const FormSchema = z
@@ -36,6 +41,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const ChangeSchoolPasswordForm = () => {
   const { user, isLoading } = useCurrentUser();
+   const { orgInfo } = useOrganizationInfo();
 
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
@@ -67,21 +73,35 @@ const ChangeSchoolPasswordForm = () => {
     }));
   };
   
+   const [adminChangePassword, { loading: resetLoading }] = useMutation(ADMIN_CHANGE_PASSWORD, {
+      onCompleted: (data) => {
+        toast.success(data.admin_changePassword.message);
+       
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+  
 
   const onSubmit = async (val: FormType) => {
-    // await createOrganization({
-    //   variables: {
-    //     createOrganizationInput: {
-    //       email: user?.email,
-    //       schoolName: user?.schoolName,
-    //       country: user?.country,
-    //       state: user?.state,
-    //       password: val.password,
-    //     },
-    //   },
-    // });
+    
+    await adminChangePassword({
+      variables: {
+        changePasswordInput: {
+          currentPassword: val.currentPassword,
+          newPassword: val.newPassword,
+          confirmPassword: val.confirmPassword
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+        },
+      },
+    });
 
-    console.log(val);
+  
   };
 
 

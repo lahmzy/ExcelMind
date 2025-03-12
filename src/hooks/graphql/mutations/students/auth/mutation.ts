@@ -53,9 +53,26 @@ export const RESEND_ORG_USER_VERIFICATION_OTP = gql`
   }
 `;
 
-export const RESET_PASSWORD_REQUEST = gql`
-  mutation ResetPasswordRequest($updatePasswordInput: UpdatePasswordInput!) {
-    updatePassword(updatePasswordInput: $updatePasswordInput) {
+export const UPDATE_STUDENT_PASSWORD = gql`
+ mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
+  updatePassword(updatePasswordInput: $updatePasswordInput) {
+    message
+    status
+  }
+}
+`;
+
+export const MARK_ALL_AS_READ = gql`
+  mutation Student_markAllAnnouncementsAsRead($announcementIds: [String!]) {
+    student_markAllAnnouncementsAsRead(announcementIds: $announcementIds) {
+      message
+      status
+    }
+  }
+`;
+export const MARK_ONE_AS_READ = gql`
+  mutation Student_markAnnouncementAsRead($announcementId: String!) {
+    student_markAnnouncementAsRead(announcementId: $announcementId) {
       message
       status
     }

@@ -1,7 +1,6 @@
 import React,{FC,useState,useEffect} from 'react'
 import { CustomInput } from "@/components/CustomInput";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -9,6 +8,11 @@ import ChangeSchoolPasswordSubmitButton from "./ChangeSchoolPasswordSubmitButton
 import PopOverHeader from "./PopOverHeader";
 import { ThumbsUp } from "lucide-react";
 import { cn } from '@/lib/utils';
+import { useOrganizationInfo } from '@/hooks/graphql/queries/useOrganizationInfo';
+import { UPDATE_PASSWORD } from '@/hooks/graphql/mutations/admin/auth/mutations';
+import { toast } from 'sonner';
+import { useMutation } from '@apollo/client';
+import useLocalStorage from '@/hooks/useLocalStorage';
 
 const FormSchema = z
   .object({
@@ -32,7 +36,8 @@ interface SetNewPasswordProps {
 
 const SetNewPassword:FC<SetNewPasswordProps> = ({onContinue}) => {
   const [isPasswordValid, setIsPasswordValid] = useState(false);
-
+  const { orgInfo } = useOrganizationInfo();
+  const {getItem} = useLocalStorage()
   const form = useForm<FormType>({
     defaultValues: {
       password: "",
@@ -51,10 +56,34 @@ const SetNewPassword:FC<SetNewPasswordProps> = ({onContinue}) => {
     }
   }, [passwordField]);
 
-  const onSubmit = async (val: FormType) => {
+  const [updateOwnerPassword, { loading:resetLoading }] = useMutation(UPDATE_PASSWORD, {
+        onCompleted: (data) => {        
+          toast.success(data.updatePassword.message); 
+          onContinue()    
+        },
+        onError: (error) => {
+          toast.error(error.message);
+        },
+      });
+  
 
-    onContinue()
-    console.log(val);
+  const onSubmit = async (val: FormType) => {
+    await updateOwnerPassword({
+      variables: {
+        updatePasswordInput: {
+          password: val.password,
+          otpCode:getItem("otp"),
+          role:"OWNER",
+          email:getItem("email")
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+        },
+      },
+
+    });
   };
 
   return (
@@ -97,7 +126,7 @@ const SetNewPassword:FC<SetNewPasswordProps> = ({onContinue}) => {
             )}
           />
         </main>
-         <ChangeSchoolPasswordSubmitButton submitText='Reset Passowrd'/>
+         <ChangeSchoolPasswordSubmitButton isSubmitting={resetLoading} submitText='Reset Passowrd'/>
         </form>
       </Form>
     </div>
