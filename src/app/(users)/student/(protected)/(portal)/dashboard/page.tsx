@@ -2,6 +2,7 @@ import Achievements from "@/components/student/portal/dashboard/Achievements";
 import ActiveTime from "@/components/student/portal/dashboard/ActiveTime";
 import Assignment from "@/components/student/portal/dashboard/Assignment";
 import DashboardNotifications from "@/components/student/portal/dashboard/DashboardNotifications";
+import Events from "@/components/student/portal/dashboard/Events";
 import LeaderBoardPositions from "@/components/student/portal/dashboard/LeaderBoardPositions";
 import Overview from "@/components/student/portal/dashboard/Overview";
 import QuickActions from "@/components/student/portal/dashboard/QuickActions";
@@ -21,6 +22,7 @@ const page = () => {
           <Assignment />
           <QuickActions />
           <TodaysClass />
+          <Events />
         </main>
         <aside className="max-w-[366px] space-y-6 basis-[30%]">
           <StudentLeaderBoard />
