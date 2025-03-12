@@ -2,8 +2,8 @@
 
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "@/lib/constant";
-import { deleteCookie } from "cookies-next";
+import { logoutUser } from "@/lib/utils";
+import useSchoolSetupStore from "@/store/school-setup-store";
 import { Image as ImageIcon, LogoutCurve, Setting2 } from "iconsax-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,7 @@ const HeaderProfile = () => {
   const router = useRouter();
   const localUser = useUserInfo();
   const { user } = useCurrentUser();
+  const { setIsStudentComplete, setIsTeacherComplete } = useSchoolSetupStore();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
@@ -65,10 +66,9 @@ const HeaderProfile = () => {
             <AlertDialogCancel className="text-custom-blue h-auto py-[15.5px] px-4 rounded-[5px]">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                deleteCookie(EXCELMIND_USER);
-                deleteCookie(USERTYPE_TOKEN_KEYWORD);
-                deleteCookie(ACCESS_TOKEN_KEYWORD);
-                deleteCookie(ORG_ID);
+                setIsStudentComplete(false);
+                setIsTeacherComplete(false);
+                logoutUser();
                 router.refresh();
               }}
               className="bg-primary-blue-300 text-white h-auto py-[15.5px] px-4 rounded-[5px]"

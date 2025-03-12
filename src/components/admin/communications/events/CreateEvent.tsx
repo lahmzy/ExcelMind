@@ -1,11 +1,14 @@
+"use client";
+
 import Modal from "@/components/modal/Modal";
 import { Dialog, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import React from "react";
+import React, { useState } from "react";
 import CreateEventForm from "./CreateEventForm";
 
 const CreateEvent = () => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
         Create Event
       </DialogTrigger>
@@ -16,7 +19,7 @@ const CreateEvent = () => {
         </div>
         <hr className="mt-4 mb-8" />
         <div>
-          <CreateEventForm />
+          <CreateEventForm setOpenModal={setOpen} />
         </div>
       </Modal>
     </Dialog>
