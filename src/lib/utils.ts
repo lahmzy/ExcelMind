@@ -47,9 +47,9 @@ export const formatTime = (seconds: number) => {
 
 export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
-  deleteCookie(USERTYPE_TOKEN_KEYWORD);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
+  // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
 export function formatFileSize(size: number): string {

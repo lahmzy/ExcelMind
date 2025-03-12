@@ -82,6 +82,12 @@ export function middleware(req: NextRequest) {
       }
     }
 
+    // Use userType to determine the login route if no specific route matches
+    const loginRoute = LOGIN_ROUTES[`/${userType}`];
+    if (loginRoute) {
+      return NextResponse.redirect(new URL(loginRoute, req.url));
+    }
+
     // Default to main login if no specific route matches
     return NextResponse.redirect(new URL("/admin/login", req.url));
   }
