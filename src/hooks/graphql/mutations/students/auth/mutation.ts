@@ -61,3 +61,20 @@ export const RESET_PASSWORD_REQUEST = gql`
     }
   }
 `;
+
+export const MARK_ALL_AS_READ = gql`
+  mutation Student_markAllAnnouncementsAsRead($announcementIds: [String!]) {
+    student_markAllAnnouncementsAsRead(announcementIds: $announcementIds) {
+      message
+      status
+    }
+  }
+`;
+export const MARK_ONE_AS_READ = gql`
+  mutation Student_markAnnouncementAsRead($announcementId: String!) {
+    student_markAnnouncementAsRead(announcementId: $announcementId) {
+      message
+      status
+    }
+  }
+`;

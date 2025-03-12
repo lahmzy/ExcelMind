@@ -2,10 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MARK_ALL_AS_READ } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { GET_STUDENT_ANNOUNCEMENT, IAnnouncementItem, useAnnouncements } from "@/hooks/graphql/queries/student/useAnnouncements";
+import { useMutation } from "@apollo/client";
+import { Loader } from "lucide-react";
+import moment from "moment";
+import { toast } from "sonner";
 import AllNotifications from "./AllNotifications";
 import UnreadNotifications from "./UnreadNotifications";
-import { IAnnouncementItem } from "@/hooks/graphql/queries/student/useAnnouncements";
-import moment from "moment";
 export const groupByDateCategory = (items: IAnnouncementItem[]) => {
   const today = moment().startOf("day");
   const yesterday = moment().subtract(1, "days").startOf("day");
@@ -59,6 +63,37 @@ const tabHeader = [
   },
 ];
 const NotificationTabs = () => {
+  const { data, isLoading } = useAnnouncements();
+
+  const [markAsRead, { loading }] = useMutation(MARK_ALL_AS_READ, {
+    onCompleted: (data) => {
+      console.log({ data });
+      if (data?.student_markAllAnnouncementsAsRead.status === "error") {
+        toast.error(data.student_markAllAnnouncementsAsRead.message || "An error occurred while performing the operation");
+        return;
+      }
+      if (data?.student_markAllAnnouncementsAsRead.status === "success") {
+        toast.success(data.student_markAllAnnouncementsAsRead.message || "Announcements marked as read successfully");
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to mark announcements as read");
+    },
+    refetchQueries: [{ query: GET_STUDENT_ANNOUNCEMENT }],
+  });
+
+  function markAllAsRead() {
+    const unreadNotificationIds = data?.filter((item) => !item.isRead)?.flatMap((item) => item.id);
+    if (unreadNotificationIds?.length) {
+      markAsRead({
+        variables: {
+          announcementId: unreadNotificationIds,
+        },
+      });
+    } else {
+      toast.info("No unread announcements to mark as read");
+    }
+  }
   return (
     <Tabs defaultValue={tabHeader[0].value} className="w-full bg-white flex-1 rounded-t-[8px] min-h-[70vh]">
       <div className="flex justify-between items-center border-b p-4">
@@ -75,8 +110,8 @@ const NotificationTabs = () => {
             ))}
           </TabsList>
         </div>
-        <Button variant="link" className="">
-          Mark all as read
+        <Button variant="link" className="" onClick={markAllAsRead} disabled={isLoading || loading}>
+          {isLoading || loading ? <Loader className="animate-spin" /> : "Mark all as read"}
         </Button>
       </div>
       {tabContent.map((item) => (
