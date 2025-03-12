@@ -82,3 +82,12 @@ export const CREATE_EVENT = gql`
     }
   }
 `;
+
+export const ADMIN_CHANGE_PASSWORD = gql `
+  mutation Admin_changePassword($changePasswordInput: AdminChangePasswordInput!) {
+  admin_changePassword(changePasswordInput: $changePasswordInput) {
+    message
+    status
+  }
+}
+`

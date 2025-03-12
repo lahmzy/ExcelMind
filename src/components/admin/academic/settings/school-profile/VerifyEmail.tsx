@@ -11,6 +11,10 @@ import { CircleOff } from "lucide-react";
 import { CircleX } from "lucide-react";
 import useChangePassword from "@/store/change-school-password-store";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { toast } from "sonner";
+import { useMutation } from "@apollo/client";
+import { RESEND_ORG_OWNER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/admin/auth/mutations";
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -29,13 +33,14 @@ const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev,onEmailSuccess }
   const [timeLeft, setTimeLeft] = useState(120); 
   const { setEmailChange,emailChange} = useChangePassword();
   const [newCodeSent,setNewCodeSent] = useState(false)
-  const {getItem} = useLocalStorage()
+  const {getItem,setItem} = useLocalStorage()
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       otp: "",
     },
   });
+  const { orgInfo } = useOrganizationInfo();
 
   useEffect(() => {
     if (timeLeft <= 0) return; // Stop countdown when time reaches 0
@@ -47,18 +52,41 @@ const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev,onEmailSuccess }
     return () => clearTimeout(timer);
   }, [timeLeft]);
 
+   const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_OWNER_VERIFICATION_OTP, {
+      onCompleted: (data) => {
+        toast.success(data?.resendOrgOwnerVerificationOtp?.message);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
   const onSubmit = async (val: FormType) => {
     if(emailChange){
       onEmailSuccess()
     }else{
+      setItem("otp", val.otp)
       onContinue()
     }
   };
 
   const resendOTP = async () => {
-    console.log("hey tresend actitve")
     setTimeLeft(120)
     setNewCodeSent(true)
+
+    await resend({
+      variables: {
+        resendOtpInput: {
+          email: getItem("email"),
+          role: "OWNER"
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+        },
+      },
+    });
    
   };
 
@@ -108,7 +136,7 @@ const VerifyEmail: FC<VerifyEmailProps> = ({ onContinue, onPrev,onEmailSuccess }
                 <p>Didnt recieve code ?</p>
                 <span onClick={resendOTP} className="inline-block text-primary-blue-200 cursor-pointer">Resend</span>
             </div>
-            <ChangeSchoolPasswordSubmitButton submitText="Verify Email" />
+            <ChangeSchoolPasswordSubmitButton isSubmitting={resendLoading} submitText="Verify Email" />
           </footer>
         </form>
       </Form>

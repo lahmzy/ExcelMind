@@ -54,35 +54,10 @@ const VerifyEmailForm = () => {
     },
   });
 
-  const [verifyOTP, { loading }] = useMutation(VERIFY_ORG_USER_OTP, {
-    onCompleted: (data) => {
-      toast.success(data.verifyOrgUserOtp.message);
-      // window.location.href = `${data.verifyOrgUserOtp.data.domainUrl}`;
-      router.push("/student/reset-password");
-      console.log(5);
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
   const onSubmit = async (val: FormType) => {
     setItem("otp", val.otp);
+    router.push("/student/reset-password");
 
-    await verifyOTP({
-      variables: {
-        otpInput: {
-          otpCode: val.otp,
-          email: getItem("email"),
-          role: "STUDENT",
-        },
-      },
-      context: {
-        headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
-        },
-      },
-    });
   };
 
   const resendOTP = async () => {
@@ -133,7 +108,7 @@ const VerifyEmailForm = () => {
             Code expires in <span className="text-black">{formatTime(timeLeft)}</span>
           </p>
           <Button className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">
-            {loading ? "Loading" : "Continue"}
+            Continue
           </Button>
           <div className="text-sm font-medium text-grey-500 flex items-center gap-1">
             <p>Didnt recieve code ?</p>

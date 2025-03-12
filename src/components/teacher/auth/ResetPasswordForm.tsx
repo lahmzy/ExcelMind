@@ -11,7 +11,11 @@ import { useRouter } from "next/navigation";
 import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { UPDATE_TEACHER_PASSWORD } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { z } from "zod";
+
 
 const FormSchema = z
   .object({
@@ -41,15 +45,19 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
     resolver: zodResolver(FormSchema),
   });
 
-  const [resetTeacherPassword, { loading: resetLoading }] = useMutation(TEACHER_RESET_PASSWORD, {
-    onCompleted: (data) => {
-      toast.success(data.updatePassword.message);
-      router.replace("/student/reset-success");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const [updateTeacherPassword, { loading:resetLoading }] = useMutation(UPDATE_TEACHER_PASSWORD, {
+      onCompleted: (data) => {
+  
+        
+        toast.success(data.updatePassword.message);
+        router.replace("/student/reset-success")
+      
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
 
   const [changePassword, { loading }] = useMutation(TEACHER_CHANGE_PASSWORD, {
     onCompleted: (data) => {
@@ -61,9 +69,10 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
     },
   });
 
-  const onSubmit = async (val: FormType) => {
-    if (forgotten) {
-      await resetTeacherPassword({
+  const onSubmit = async (val:FormType) => {
+
+    if(forgotten){
+      await updateTeacherPassword({
         variables: {
           updatePasswordInput: {
             password: val.password,

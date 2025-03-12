@@ -9,7 +9,7 @@ export const ALT_LAYOUT_CONFIG: Record<string, BreadcrumbItem[]> = {
     { label: "School Profile", path: "/admin/dashboard" },
     { label: "Complete School Profile", path: "/admin/dashboard/school-setup", isActive: true },
   ],
-  "change-paSSword": [
+  "change-password": [
     { label: "School Profile", path: "/admin/academic/settings" },
     { label: "Change paSSword", path: "/admin/settings/change-paSSword", isActive: true },
   ],

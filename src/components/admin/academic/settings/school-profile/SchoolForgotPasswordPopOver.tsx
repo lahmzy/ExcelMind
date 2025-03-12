@@ -1,13 +1,16 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import useLocalStorage from "@/hooks/useLocalStorage";
-import useChangePassword from "@/store/change-school-password-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { FC, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import ChangeSchoolPasswordSubmitButton from "./ChangeSchoolPasswordSubmitButton";
 import PopOverHeader from "./PopOverHeader";
+import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { toast } from "sonner";
+import { useMutation } from "@apollo/client";
 
 interface SchoolForgotPasswordPopOverProps {
   onContinue: () => void;
@@ -22,6 +25,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const SchoolForgotPasswordPopOver: FC<SchoolForgotPasswordPopOverProps> = ({ onContinue, changeEmail }) => {
   const { setItem } = useLocalStorage();
+  const { orgInfo } = useOrganizationInfo();
   const form = useForm<FormType>({
     defaultValues: {
       email: "",
@@ -29,9 +33,33 @@ const SchoolForgotPasswordPopOver: FC<SchoolForgotPasswordPopOverProps> = ({ onC
     resolver: zodResolver(FormSchema),
   });
 
+   const [forgotSchoolPassword, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
+      onCompleted: (data) => {
+        toast.success(data.resetPasswordRequest.message);
+        onContinue();
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+  
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
-    onContinue();
+
+    await forgotSchoolPassword({
+      variables: {
+        resetPasswordInput: {      
+          role: "OWNER",
+          email:val.email
+        },
+      },
+      context: {
+        headers: {
+          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+        },
+      },
+    });
+ 
   };
 
   return (
@@ -55,7 +83,7 @@ const SchoolForgotPasswordPopOver: FC<SchoolForgotPasswordPopOverProps> = ({ onC
               </FormItem>
             )}
           />
-          <ChangeSchoolPasswordSubmitButton formId="changeEmail" submitText="Continue" />
+          <ChangeSchoolPasswordSubmitButton isSubmitting={loading} formId="changeEmail" submitText="Continue" />
         </form>
       </Form>
     </div>

@@ -1,6 +1,6 @@
 import React,{FC} from 'react'
 
-interface PopOverHeaderProps {
+ interface PopOverHeaderProps {
     title: string,
     subTitle?: string,
 }

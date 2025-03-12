@@ -15,7 +15,10 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { formatTime } from "@/lib/utils";
 import { z } from "zod";
+
 
 const FormSchema = z.object({
   otp: z.string().min(6, {
@@ -59,34 +62,12 @@ const OtpForm = () => {
     },
   });
 
-  const [verifyOTP, { loading }] = useMutation(VERIFY_ORG_USER_OTP, {
-    onCompleted: (data) => {
-      toast.success(data.verifyOrgUserOtp.message);
-      // window.location.href = `${data.verifyOrgUserOtp.data.domainUrl}`;
-      router.push("/teacher/reset-password");
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
+ 
   const onSubmit = async (val: FormType) => {
-    setItem("otp", val.otp);
-
-    await verifyOTP({
-      variables: {
-        otpInput: {
-          otpCode: val.otp,
-          email: getItem("email"),
-          role: "TEACHER",
-        },
-      },
-      context: {
-        headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
-        },
-      },
-    });
+    
+    setItem("otp",val.otp)
+    router.push("/teacher/reset-password")
+     
   };
 
   const resendOTP = async () => {
@@ -166,9 +147,8 @@ const OtpForm = () => {
             </span>
           </div>
           <div className="">
-            <FormButton isLoading={loading || resendLoading} type="submit">
-              Continue
-            </FormButton>
+            <FormButton isLoading={resendLoading} type="submit">Continue</FormButton>
+
           </div>
         </form>
       </Form>
