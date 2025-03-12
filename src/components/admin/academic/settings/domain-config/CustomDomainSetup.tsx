@@ -1,10 +1,29 @@
+"use client";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ADD_CUSTOM_DOMAIN } from "@/hooks/graphql/mutations/admin/settings/mutation";
+import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoCircle, Refresh, TickCircle, Warning2 } from "iconsax-react";
-import React from "react";
+import React, { FC } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+const FormSchema = z.object({
+  name: z.string().toLowerCase().min(3, "domain name too short"),
+});
+
+type FormType = z.infer<typeof FormSchema>;
 
 function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" }) {
+  const { orgDomainInfo } = useOrganisationDomain();
+  console.log(orgDomainInfo);
+
   if (status === "pending") {
     return (
       <div className="px-4 py-3 rounded-[10px] bg-[#F8A60A26] flex items-start gap-3">
@@ -50,56 +69,117 @@ function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" 
   return null;
 }
 
-const CustomDomainSetup = () => {
-  return (
-    <div>
-      <div className="space-y-2 mb-2">
-        <Label className="font-medium text-base text-grey-500 leading-[21.6px]">
-          Enter your domain name (without http:// or www)
-        </Label>
-        <Input type="search" className="p-4 border rounded-[5px] border-grey-200 text-black font-medium text-base h-auto " />
-      </div>
-      <div className="rounded-[5px] px-4 py-2 bg-grey-200 flex gap-3 items-center mb-4">
-        <Warning2 size={16} color="#EB6449" />
-        <ul className="list-disc list-inside list text-sm font-medium text-[#000]">
-          <li>Ensure your domain is active</li>
-          <li>Update your DNS records (Setup details shown below)</li>
-        </ul>
-      </div>
-      <div className="">
-        <DomainStatus status="rejected" />
-      </div>
-      <hr className="my-6" />
+interface CustomDomainSetupProp {
+  isPending: boolean;
+  handlePending: (val: boolean) => void;
+}
 
-      <div className="bg-grey-100 p-6 rounded-[10px]">
-        <p className="font-bold text-sm text-black">DNS SETUP INSTRUCTIONS</p>
-        <hr className="my-3" />
-        <div className="">
-          <ol className="list-decimal list-inside font-medium text-sm text-[#000] space-y-3">
-            <li className="leading-[18.9px]">Log into your domain provider&apos;s dashboard</li>
-            <li className="leading-[18.9px]">Navigate to DNS Management or DNS Settings</li>
-            <li className="leading-[18.9px]">
-              Add each required record as shown below
-              <div className="bg-white py-3 px-6 flex my-3 gap-3 w-fit rounded-[5px]">
-                <div className="">
-                  <p className="font-medium text-black text-xs">Type</p>
-                  <p className="font-bold text-base text-[#000]">A</p>
-                </div>
-                <div className="">
-                  <p className=" font-medium text-black text-xs">Name</p>
-                  <p className=" font-bold text-base text-[#000]">A</p>
-                </div>
-                <div className="">
-                  <p className="text-start font-medium text-black text-xs">Value</p>
-                  <p className=" font-bold text-base text-[#000]">proxy.excelmind.com</p>
-                </div>
-              </div>
-            </li>
-            <li className="leading-[18.9px]">Save your changes and wait for propagation (up to 24 hours)</li>
-          </ol>
+const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending }) => {
+  const form = useForm<FormType>({
+    defaultValues: {
+      name: "",
+    },
+    resolver: zodResolver(FormSchema),
+  });
+
+  const [addCustomDomain, { loading:mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
+    onCompleted: (data) => {
+      toast.success(data.admin_addCustomDomain.message);
+      console.log(data.admin_addCustomDomain.status)
+      handlePending(false)
+    },
+    onError: (error) => {
+      toast.error(error.message);
+      handlePending(false)
+    },
+  });
+
+  useEffect(() => {
+    if (mutationLoading) {
+      handlePending(true);
+      console.log(5)
+    }
+    console.log(10)
+  }, [mutationLoading, handlePending]);
+
+
+
+  const onSubmit = async (val: FormType) => {
+    await addCustomDomain({
+      variables: {
+        addCustomDomainInput: {
+          name: val.name,
+        },
+      },
+    });
+  };
+
+  return (
+    <Form {...form}>
+      <form id="domainCongfigurationForm" onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="space-y-2 mb-2">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px]">
+                  Enter your domain name (without http:// or www)
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="search"
+                    className="p-4 border rounded-[5px] border-grey-200 text-black font-medium text-base h-auto "
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
-      </div>
-    </div>
+        <div className="rounded-[5px] px-4 py-2 bg-grey-200 flex gap-3 items-center mb-4">
+          <Warning2 size={16} color="#EB6449" />
+          <ul className="list-disc list-inside list text-sm font-medium text-[#000]">
+            <li>Ensure your domain is active</li>
+            <li>Update your DNS records (Setup details shown below)</li>
+          </ul>
+        </div>
+        <div className="">
+          <DomainStatus status="rejected" />
+        </div>
+        <hr className="my-6" />
+
+        <div className="bg-grey-100 p-6 rounded-[10px]">
+          <p className="font-bold text-sm text-black">DNS SETUP INSTRUCTIONS</p>
+          <hr className="my-3" />
+          <div className="">
+            <ol className="list-decimal list-inside font-medium text-sm text-[#000] space-y-3">
+              <li className="leading-[18.9px]">Log into your domain provider&apos;s dashboard</li>
+              <li className="leading-[18.9px]">Navigate to DNS Management or DNS Settings</li>
+              <li className="leading-[18.9px]">
+                Add each required record as shown below
+                <div className="bg-white py-3 px-6 flex my-3 gap-3 w-fit rounded-[5px]">
+                  <div className="">
+                    <p className="font-medium text-black text-xs">Type</p>
+                    <p className="font-bold text-base text-[#000]">A</p>
+                  </div>
+                  <div className="">
+                    <p className=" font-medium text-black text-xs">Name</p>
+                    <p className=" font-bold text-base text-[#000]">A</p>
+                  </div>
+                  <div className="">
+                    <p className="text-start font-medium text-black text-xs">Value</p>
+                    <p className=" font-bold text-base text-[#000]">proxy.excelmind.com</p>
+                  </div>
+                </div>
+              </li>
+              <li className="leading-[18.9px]">Save your changes and wait for propagation (up to 24 hours)</li>
+            </ol>
+          </div>
+        </div>
+      </form>
+    </Form>
   );
 };
 

@@ -7,18 +7,28 @@ import { Global, RecordCircle, Warning2 } from "iconsax-react";
 import { Circle } from "lucide-react";
 import React, { useState } from "react";
 import CustomDomainSetup from "./CustomDomainSetup";
+import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 
 const DomainConfiguration = () => {
-  const loading = false;
+  
+  const [isPending,setIsPending] = useState(false)
   const [tabs, setTabs] = useState(1);
+  const {orgDomainInfo} = useOrganisationDomain()
+  const { user, isLoading } = useCurrentUser();
+
+  const handlePending = (val:boolean) => {
+    setIsPending(val)
+  }
+
   return (
-    <div className="w-full space-y-16">
+    <div className="w-full space-y-16 ">
       <StepHeader
         name="Change Domain Configuration"
         formId="domainCongfigurationForm"
         submitText="Save changes"
         customLink="/admin/academic/settings?tab=domain"
-        loading={loading}
+        loading={isPending}
       />
 
       <Card className="mx-auto lg:w-full max-w-[633px] rounded-[20px] border border-grey-200">
@@ -65,7 +75,7 @@ const DomainConfiguration = () => {
               <div>
                 <div className="p-4 mb-2 rounded-[10px] bg-grey-100">
                   <p className="font-medium text-base text-grey-500 mb-2">Your Domain</p>
-                  <p className="font-bold text-base text-black">www.edulyncollege.excelmind.com</p>
+                  <p className="font-bold text-base text-black">{user?.domain ? "https://" + user?.domain : ""}</p>
                 </div>
                 <div className="px-4 py-2 rounded-[10px] bg-grey-100 flex gap-3 items-start">
                   <Warning2 size={18} color="#298ECE" />
@@ -74,7 +84,7 @@ const DomainConfiguration = () => {
               </div>
             ) : (
               <div>
-                <CustomDomainSetup />
+                <CustomDomainSetup isPending={isPending} handlePending={handlePending} />
               </div>
             )}
           </div>

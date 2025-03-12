@@ -38,3 +38,17 @@ export const UPDATE_ASSESSMENT_STRUCTURE = gql`
     }
   }
 `;
+
+export const ADD_CUSTOM_DOMAIN = gql`
+  mutation Admin_addCustomDomain($addCustomDomainInput: AddCustomDomainInput!) {
+  admin_addCustomDomain(addCustomDomainInput: $addCustomDomainInput) {
+    data {
+      cname
+      txtRecordName
+      txtRecordValue
+    }
+    message
+    status
+  }
+}
+`
