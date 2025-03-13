@@ -13,7 +13,7 @@ export default function OnboardingCards() {
   const { data } = useOrganizationSetup();
   const { steps } = useOnboardingSteps();
 
-  const isSchoolSetupComplete = data?.setupCompletion === 71;
+  const isSchoolSetupComplete = data?.setupCompletion && data?.setupCompletion >= 71 || false;
   const isStudentSetupComplete = data?.setupProgress.find((item) => item.step === "Student Onboarding")?.completed || false;
   const isTeacherSetupComplete = data?.setupProgress.find((item) => item.step === "Teacher Onboarding")?.completed || false;
 
