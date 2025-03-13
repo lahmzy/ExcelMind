@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect,useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" }) {
+function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" | "start" }) {
   const { orgDomainInfo } = useOrganisationDomain();
   console.log(orgDomainInfo);
 
@@ -75,6 +75,8 @@ interface CustomDomainSetupProp {
 }
 
 const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending }) => {
+
+  const [domainStatus,setDomainStatus] = useState<string>("")
   const form = useForm<FormType>({
     defaultValues: {
       name: "",
@@ -86,21 +88,19 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
     onCompleted: (data) => {
       toast.success(data.admin_addCustomDomain.message);
       console.log(data.admin_addCustomDomain.status)
-      handlePending(false)
+     
     },
     onError: (error) => {
       toast.error(error.message);
-      handlePending(false)
+      
     },
   });
 
-  useEffect(() => {
-    if (mutationLoading) {
-      handlePending(true);
-      console.log(5)
-    }
-    console.log(10)
-  }, [mutationLoading, handlePending]);
+  // useEffect(() => {
+  //   if (mutationLoading) {
+  //     handlePending(true);
+  //   }
+  // }, [mutationLoading, handlePending]);
 
 
 
@@ -145,8 +145,9 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
             <li>Update your DNS records (Setup details shown below)</li>
           </ul>
         </div>
-        <div className="">
-          <DomainStatus status="rejected" />
+        <div className="flex flex-col">
+          <DomainStatus status="start" />
+          {domainStatus === "" ?  <Button className="h-[39px] self-end bg-primary-blue-300 text-background px-4 rounded-[5px]">{mutationLoading ? "loading..." : "Use Domain"}</Button> : null}
         </div>
         <hr className="my-6" />
 

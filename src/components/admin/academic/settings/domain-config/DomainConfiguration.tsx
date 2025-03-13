@@ -25,7 +25,7 @@ const DomainConfiguration = () => {
     <div className="w-full space-y-16 ">
       <StepHeader
         name="Change Domain Configuration"
-        formId="domainCongfigurationForm"
+        formId=""
         submitText="Save changes"
         customLink="/admin/academic/settings?tab=domain"
         loading={isPending}
