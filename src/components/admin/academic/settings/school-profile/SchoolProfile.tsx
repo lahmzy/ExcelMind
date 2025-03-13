@@ -34,7 +34,7 @@ const SchoolProfile = () => {
             <div className="px-6 space-y-6">
               <div className="border-grey-100 pb-3 border-b">
                 <h3 className="text-sm text-gray-500 mb-1">School Name</h3>
-                <p className="font-medium capitalize">{user?.schoolName || "NA"}</p>
+                <p className="font-medium capitalize">{user?.schoolName || "N/A"}</p>
               </div>
 
               <div className="border-grey-100 pb-3 border-b">
@@ -42,18 +42,18 @@ const SchoolProfile = () => {
                 <p className="font-medium">
                   {academicYear?.sessionYear
                     ? `${academicYear?.sessionYear.slice(0, 4)}/${academicYear?.sessionYear.slice(4)}`
-                    : "NA"}
+                    : "N/A"}
                 </p>
               </div>
 
               <div className="border-grey-100 pb-3 border-b">
                 <h3 className="text-sm text-gray-500 mb-1">Term</h3>
-                <p className="font-medium">1</p>
+                <p className="font-medium">{terms?.length || "N/A"}</p>
               </div>
 
               <div className="border-grey-100 pb-3 border-b">
                 <h3 className="text-sm text-gray-500 mb-1">School Email</h3>
-                <p className="font-medium">{user?.email || "NA"}</p>
+                <p className="font-medium">{user?.email || "N/A"}</p>
               </div>
 
               <div className="border-grey-100 pb-3 border-b">

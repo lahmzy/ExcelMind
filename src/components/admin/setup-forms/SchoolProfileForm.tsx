@@ -11,6 +11,7 @@ import { Form } from "@/components/ui/form";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
@@ -71,6 +72,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const { user } = useCurrentUser();
   const { academicYear } = useCurrentAcademicSession();
+  const { orgInfo } = useOrganizationInfo();
   const { terms } = useTerms();
 
   const form = useForm<FormType>({
@@ -116,7 +118,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         country: user.country,
         state: user.state,
         email: user.email,
-        logo: undefined,
+        logo: orgInfo?.logo || user.avatarUrl || undefined,
         schoolName: user?.schoolName,
         sessionYear: getAcademicYear,
         sessionDuration: {
@@ -127,13 +129,14 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         terms: academicTerms ?? [],
       });
     }
-  }, [form, user, academicYear, terms.length, academicTerms]);
+  }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
 
   const states = State.getStatesOfCountry(country);
 
   const handleCountrySelect = (isoCode: string) => {
     setCountry(isoCode);
   };
+  const currentLogo = orgInfo?.logo || null;
 
   const sessionYearOptions = [
     { value: "2024/2025", label: "2024/2025" },
@@ -162,6 +165,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 accept="image/jpeg,image/jpg,image/png"
                 maxSize={5}
                 className="bg-white"
+                initialImage={currentLogo}
               />
             </div>
 
@@ -200,7 +204,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                       control={form.control}
                       options={sessionYearOptions}
                       placeholder="e.g 2024/2025"
-                      key={Date.now()} //Prevents select field from reverting its field value to default after initial rending
+                      key={Date.now()}
                     />
                     {sessionYear && (
                       <p className="text-xs mt-1 flex items-start text-primary-blue-200 gap-1">

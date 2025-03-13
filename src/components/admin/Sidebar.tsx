@@ -7,6 +7,7 @@ import useUserInfo from "@/hooks/useUserInfo";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { adminMenuList } from "./admin-constants";
+import SchoolLogo from "./SchoolLogo";
 
 const Sidebar = () => {
   const router = useRouter();
@@ -43,7 +44,7 @@ const Sidebar = () => {
     <section className="w-64 min-h-screen bg-white border-r border-gray-200 p-4 space-y-10 overflow-x-hidden overflow-y-scroll default-scroll">
       {/* logo */}
       <div className="space-y-3 text-em-black">
-        <Image src={user?.avatarUrl ?? "/icons/dummy_logo.svg"} width={50} height={50} alt="logo" />
+        <SchoolLogo MAX_HEIGHT={50} MAX_WIDTH={50} />
 
         <article>
           <h1 className="font-bold pb-1">{user?.schoolName ?? ""}</h1>

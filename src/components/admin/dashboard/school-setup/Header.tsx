@@ -2,6 +2,7 @@ import BuildingIcon from "@/components/icons/BuildingIcon";
 import { Bell, ChevronRight, Menu, Search } from "lucide-react";
 import Image from "next/image";
 import React from "react";
+import SchoolLogo from "../../SchoolLogo";
 
 export default function Header() {
   return (
@@ -28,13 +29,14 @@ export default function Header() {
         </div>
 
         <div className="relative flex items-center justify-center w-10 h-10 border bg-gray-100 rounded-full cursor-pointer">
-          <Image
+          <SchoolLogo MAX_WIDTH={50} MAX_HEIGHT={50} />
+          {/* <Image
             src="/icons/dummy_logo.svg"
             alt="Profile"
             className="w-full h-full object-cover rounded-full"
             width={50}
             height={50}
-          />
+          /> */}
         </div>
       </div>
 

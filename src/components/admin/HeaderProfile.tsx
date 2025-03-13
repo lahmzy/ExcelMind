@@ -19,22 +19,22 @@ import {
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
+import SchoolLogo from "./SchoolLogo";
 
 const HeaderProfile = () => {
   const router = useRouter();
-  const localUser = useUserInfo();
-  const { user } = useCurrentUser();
   const { setIsStudentComplete, setIsTeacherComplete } = useSchoolSetupStore();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
-        <Image
+      <DropdownMenuTrigger className="rounded-full size-[50px]">
+        <SchoolLogo MAX_WIDTH={50} MAX_HEIGHT={50} />
+        {/* <Image
           src={user?.avatarUrl || localUser?.avatarUrl || "/icons/dummy_logo.svg"}
           alt="Profile"
           className="w-full h-full object-cover rounded-full"
           width={50}
           height={50}
-        />
+        /> */}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-[208px] rounded-[10px] p-2">
         <DropdownMenuItem

@@ -101,3 +101,17 @@ export function formatRelativeDate(
   // If it's beyond next week, return the actual date
   return format(date, fullDateFormat);
 }
+
+export const calculateDimensions = (originalWidth: number, originalHeight: number, MAX_WIDTH: number, MAX_HEIGHT: number) => {
+  // Calculate scaling while maintaining aspect ratio
+  const widthRatio = MAX_WIDTH / originalWidth;
+  const heightRatio = MAX_HEIGHT / originalHeight;
+
+  // Use the smaller ratio to ensure the image fits within max constraints
+  const scale = Math.min(widthRatio, heightRatio);
+
+  return {
+    width: Math.round(originalWidth * scale),
+    height: Math.round(originalHeight * scale),
+  };
+};

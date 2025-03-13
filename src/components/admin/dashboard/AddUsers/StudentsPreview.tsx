@@ -1,6 +1,7 @@
 import FormButton from "@/components/form/FormButton";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CREATE_STUDENTS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { useMutation } from "@apollo/client";
 import React from "react";
@@ -23,6 +24,7 @@ const StudentsPreview = ({}) => {
             students,
           },
         },
+        refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
       });
 
       if (result.data.admin_createStudents?.status === "error") {
