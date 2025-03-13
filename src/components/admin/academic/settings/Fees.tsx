@@ -1,4 +1,7 @@
+"use client";
+
 import ManageClassesIcon from "@/components/icons/ManageClasses";
+import { useFeesStructure } from "@/hooks/graphql/queries/admin/useFeesStructure";
 import Link from "next/link";
 import React from "react";
 
@@ -13,7 +16,9 @@ const EmptyStateIcon = () => (
 
 export default function Fees() {
   const headers = ["Class", "Fee", "Amount", "Due Date", "Category", "Duration", "Installment", "Total Fees"];
+  const { data, loading } = useFeesStructure();
 
+  console.log({ data });
   return (
     <div className="space-y-8 pb-10 w-4/5 ">
       <div className="flex justify-end">
