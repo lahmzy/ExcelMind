@@ -61,7 +61,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                             role="combobox"
                             className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
                           >
-                            <span className="text-grey-400 text-sm">
+                            <span className={cn("text-grey-400 text-sm", field.value && "text-black")}>
                               {field.value
                                 ? classLevels?.find((state) => state.id === field.value)?.className
                                 : "Select student class..."}
@@ -85,7 +85,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                                   }}
                                 >
                                   <Check className={cn("mr-2 h-4 w-4", field.value === state.id ? "opacity-100" : "opacity-0")} />
-                                  {state.className}
+                                  {state.className?.split("_").join(" ")}
                                 </CommandItem>
                               ))}
                             </CommandGroup>

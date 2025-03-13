@@ -35,6 +35,7 @@ const StudentsPreview = ({}) => {
         setStudentStep(4);
       }
     } catch (error) {
+      toast.error((error as any).message || "An error occurred while submitting the form.");
       console.log(error);
     }
   }
