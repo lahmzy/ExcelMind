@@ -1,16 +1,17 @@
 import { CustomInput } from "@/components/CustomInput";
 import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { FC, useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import ChangeSchoolPasswordSubmitButton from "./ChangeSchoolPasswordSubmitButton";
 import PopOverHeader from "./PopOverHeader";
-import { RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/admin/auth/mutations";
-import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-import { toast } from "sonner";
-import { useMutation } from "@apollo/client";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 
 interface SchoolForgotPasswordPopOverProps {
   onContinue: () => void;
@@ -33,33 +34,32 @@ const SchoolForgotPasswordPopOver: FC<SchoolForgotPasswordPopOverProps> = ({ onC
     resolver: zodResolver(FormSchema),
   });
 
-   const [forgotSchoolPassword, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
-      onCompleted: (data) => {
-        toast.success(data.resetPasswordRequest.message);
-        onContinue();
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
-  
+  const [forgotSchoolPassword, { loading }] = useMutation(RESET_PASSWORD_REQUEST, {
+    onCompleted: (data) => {
+      toast.success(data.resetPasswordRequest.message);
+      onContinue();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
 
     await forgotSchoolPassword({
       variables: {
-        resetPasswordInput: {      
+        resetPasswordInput: {
           role: "OWNER",
-          email:val.email
+          email: val.email,
         },
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });
- 
   };
 
   return (

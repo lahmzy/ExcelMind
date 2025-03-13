@@ -29,7 +29,7 @@ export default function Header() {
         </div>
 
         <div className="relative flex items-center justify-center w-10 h-10 border bg-gray-100 rounded-full cursor-pointer">
-          <SchoolLogo MAX_WIDTH={50} MAX_HEIGHT={50} />
+          <SchoolLogo MAX_WIDTH={40} MAX_HEIGHT={40} />
           {/* <Image
             src="/icons/dummy_logo.svg"
             alt="Profile"

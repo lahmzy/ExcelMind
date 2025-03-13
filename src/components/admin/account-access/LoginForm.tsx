@@ -6,6 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { useOrganizations } from "@/hooks/graphql/queries/useOrganizations";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { userCookieSetter } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -67,7 +68,7 @@ const LoginForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "21e34a5d-f7c5-4c6a-ab18-c905f9ea6576" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

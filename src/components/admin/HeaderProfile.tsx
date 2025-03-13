@@ -26,8 +26,8 @@ const HeaderProfile = () => {
   const { setIsStudentComplete, setIsTeacherComplete } = useSchoolSetupStore();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full size-[50px]">
-        <SchoolLogo MAX_WIDTH={50} MAX_HEIGHT={50} />
+      <DropdownMenuTrigger className="rounded-full size-[40px]">
+        <SchoolLogo MAX_WIDTH={40} MAX_HEIGHT={40} />
         {/* <Image
           src={user?.avatarUrl || localUser?.avatarUrl || "/icons/dummy_logo.svg"}
           alt="Profile"
