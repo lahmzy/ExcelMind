@@ -104,7 +104,7 @@ const FormSchema = z.object({
   daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })).optional(),
   endDate: z
     .date()
-    .transform((val) => new Date(val).toISOString())
+    .transform((val) => moment(val).format("YYYY-MM-DD"))
     .optional(),
   endTime: z.string().optional(),
   id: z.string().optional(),
@@ -112,12 +112,12 @@ const FormSchema = z.object({
   notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
   scheduledPublishDate: z
     .date()
-    .transform((val) => new Date(val).toISOString())
+    .transform((val) => moment(val).format("YYYY-MM-DD"))
     .optional(),
   scheduledPublishTime: z.string().optional(),
   startDate: z
     .date()
-    .transform((val) => new Date(val).toISOString())
+    .transform((val) => moment(val).format("YYYY-MM-DD"))
     .optional(),
   startTime: z.string().optional(),
   targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
@@ -181,12 +181,12 @@ function CreateAnnouncement() {
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
       endDate: val.endDate || "",
-      endTime: val.endTime ? moment(val.endTime, "HH:mm").format("HH:mm:ss") : "",
+      endTime: val.endTime ? val.endTime + ":00" : "",
       notificationChannels: val.notificationChannels,
       scheduledPublishDate: val.scheduledPublishDate || "",
-      scheduledPublishTime: val.scheduledPublishTime ? moment(val.scheduledPublishTime, "HH:mm").format("HH:mm:ss") : "",
+      scheduledPublishTime: val.scheduledPublishTime ? val.scheduledPublishTime + ":00" : "",
       startDate: val.startDate || "",
-      startTime: val.startTime ? moment(val.startTime, "HH:mm").format("HH:mm:ss") : "",
+      startTime: val.startTime ? val.startTime + ":00" : "",
       targetUserIds: val.targetUserIds.flatMap((user) => user.id),
       title: val.title,
     };
