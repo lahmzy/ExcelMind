@@ -3,43 +3,61 @@
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
 import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { UPDATE_ORGANIZATION_PROFILE } from "@/hooks/graphql/mutations/admin/settings/mutation";
+import { GET_CURRENT_USER } from "@/hooks/graphql/queries/useCurrenUser";
+import { GET_ORGANIZATION_INFO } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useFileUpload from "@/hooks/useFileUpload";
 import { SchoolProfileData } from "@/types/school-profile";
 import { useMutation } from "@apollo/client";
 import React from "react";
 import { toast } from "sonner";
 
 const SchoolProfileEditor = () => {
-  const [createAcademicSession, { loading }] = useMutation(CREATE_ACADEMIC_SESSION);
+  const [updateSchoolProfile, { loading: isUpdating }] = useMutation(UPDATE_ORGANIZATION_PROFILE, {
+    onCompleted: (data) => {
+      console.log(data);
+      if (data?.admin_updateOrganizationProfile.status === "success") {
+        toast.success(data.admin_updateOrganizationProfile.message || "School profile updated successfully");
+      }
+    },
+    onError: (error) => {
+      console.log(error);
+      toast.error(error.message);
+    },
+    refetchQueries: [{ query: GET_CURRENT_USER }, { query: GET_ORGANIZATION_INFO }],
+  });
+  const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
 
   async function onSubmit(val: SchoolProfileData) {
-    const sessionPayload = {
-      endDate: val.sessionDuration.to,
-      sessionYear: val.sessionYear,
-      startDate: val.sessionDuration.from,
-      terms: val.terms.map((item, i) => {
-        return {
-          endDate: item.duration.to,
-          startDate: item.duration.from,
-          name: `Term ${i + 1}`,
-          termPlacementPosition: i + 1,
-        };
-      }),
-    };
-    const result = await createAcademicSession({
+    let fileUploadUrl = "";
+    if (val.logo && typeof val.logo === "object" && "size" in val.logo) {
+      fileUploadUrl = (await initiateFileUpload(val.logo)) || "";
+    }
+    const updateResult = await updateSchoolProfile({
       variables: {
-        createAcademicSessionInput: {
-          ...sessionPayload,
+        updateOrganizationInput: {
+          country: val.country,
+          logo: fileUploadUrl || val.logo || "",
+          state: val.state,
         },
       },
     });
 
-    if (result.data.createAcademicSession?.status === "error") {
-      toast.error(result.data.createAcademicSession.message);
-    }
-    if (result.data?.createAcademicSession.status === "success") {
-      toast.success(result.data.createAcademicSession.message);
-    }
+    // update academic session
+
+    // if (updateResult.data.admin_updateOrganizationProfile?.status === "error") {
+    //   toast.error(updateResult.data.admin_updateOrganizationProfile.message);
+    // }
+
+    // if (
+    //   // update academic session
+    //   // result.data?.createAcademicSession.status === "success" ||
+    //   updateResult.data.admin_updateOrganizationProfile?.status === "success"
+    // ) {
+    //   toast.success("Updated Successfully");
+    // }
   }
+
   return (
     <div className="w-full space-y-16">
       <StepHeader
@@ -47,6 +65,7 @@ const SchoolProfileEditor = () => {
         formId="schoolProfileForm"
         submitText="Save changes"
         customLink="/admin/academic/settings?tab=school-profile"
+        isSubmitting={isUpdating || isFileUploading}
       />
 
       <section className="bg-[#DBE5F0] p-7 rounded-lg shadow-sm space-y-6 max-w-6xl mx-auto">

@@ -38,3 +38,12 @@ export const UPDATE_ASSESSMENT_STRUCTURE = gql`
     }
   }
 `;
+
+export const UPDATE_ORGANIZATION_PROFILE = gql`
+  mutation Admin_updateOrganizationProfile($updateOrganizationInput: UpdateOrganizationInput!) {
+    admin_updateOrganizationProfile(updateOrganizationInput: $updateOrganizationInput) {
+      message
+      status
+    }
+  }
+`;

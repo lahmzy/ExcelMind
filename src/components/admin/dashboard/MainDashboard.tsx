@@ -13,7 +13,7 @@ import UserStats from "./MainDashboard/UserStats";
 
 const MainDashboard = () => {
   return (
-    <div>
+    <div className="pt-6">
       <div className="flex justify-between items-center gap-3 mb-6 ">
         <div className=" rounded-[100px] border border-grey-100 flex items-center gap-2 bg-white shadow-sm shadow-[#DBE5F0]">
           <p className="text-sm py-[9.5px] pl-3 text-[#000]">Current academic session:</p>

@@ -8,7 +8,6 @@ import TrashIcon from "@/components/icons/TrashIcon";
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
@@ -61,6 +60,7 @@ const FormSchema = z.object({
       fees: z.array(
         z.object({
           name: z.string().min(2, "Fee name is required"),
+          academicSessionId: z.string().nonempty({ message: "Academic Year is not yet set" }),
           amount: z
             .number()
             .or(z.string().transform((val) => parseFloat(val)))
@@ -93,6 +93,7 @@ interface SchoolFeesFormProps {
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const [selectedTerm, setSelectedTerm] = useState(0);
   const { terms, isLoading } = useTerms();
+  const { academicYear } = useCurrentAcademicSession();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -128,12 +129,13 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
             category: "",
             classLevelIds: [],
             description: "",
+            academicSessionId: academicYear?.id || "",
           },
         ],
       }));
       form.reset({ fields: initialValue });
     }
-  }, [terms?.length]);
+  }, [terms?.length, academicYear?.id]);
 
   function appendNewFee(index: number) {
     const currentValues = [...form.getValues().fields];
@@ -147,6 +149,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
       description: "",
       allowInstallmentPayment: false,
       disableFeesAfterPaymentPeriod: false,
+      academicSessionId: academicYear?.id || "",
     });
     form.reset({ fields: currentValues });
   }
@@ -209,6 +212,7 @@ interface FeeSectionProps {
 
 const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, appendField }: FeeSectionProps) => {
   const { terms, isLoading } = useTerms();
+  const { academicYear } = useCurrentAcademicSession();
 
   const options = useMemo(() => {
     return terms.map((item) => {
@@ -251,7 +255,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
           </Select>
         </div>
         <section className="space-y-6">
-          {fields[index].fees?.map((val, fieldIndex) => (
+          {fields[index]?.fees?.map((val, fieldIndex) => (
             <div key={fieldIndex} className="bg-[#DBE5F0] w-[97%] p-6 rounded-lg space-y-6 relative">
               <div className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative">
                 <div className="space-y-4">
@@ -354,6 +358,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     appendField({
                       name: "",
                       amount: 0,
+                      academicSessionId: academicYear?.id || "",
                       dueDate: "",
                       duration: "",
                       category: "",
