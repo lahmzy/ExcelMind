@@ -11,20 +11,28 @@ const IntlTelInput = dynamic(() => import("intl-tel-input/reactWithUtils"), {
 });
 
 interface InputFieldProps<T extends FieldValues> {
-  name: Path<T>; 
+  name: Path<T>;
   label?: string;
   placeholder?: string;
   control: Control<T>;
   className?: string;
+  labelClassName?: string;
 }
-const PhoneField = <T extends FieldValues>({ name, label, placeholder, control, className }: InputFieldProps<T>) => {
+const PhoneField = <T extends FieldValues>({
+  name,
+  label,
+  labelClassName,
+  placeholder,
+  control,
+  className,
+}: InputFieldProps<T>) => {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="mb-2 font-medium text-xs lg:text-base text-grey-500">{label}</FormLabel>
+          <FormLabel className={cn("mb-2 font-medium text-xs lg:text-base text-grey-500", labelClassName)}>{label}</FormLabel>
           <FormControl>
             <div className="flex gap-2">
               <IntlTelInput

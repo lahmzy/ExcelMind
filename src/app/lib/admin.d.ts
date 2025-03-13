@@ -1,7 +1,9 @@
 type CreateStudent = {
   fullName: string;
   email: string;
-  parentContact: string;
+  parentPhone: string;
+  parentEmail: string;
+  parentFullName: string;
   classLevelId: string;
   admissionNumber: string;
 };

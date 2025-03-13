@@ -19,9 +19,11 @@ const FormSchema = z.object({
     z.object({
       fullName: z.string().min(2, { message: "'Full Name' is required" }),
       email: z.string().email().toLowerCase(),
-      parentContact: z.string().min(6, { message: "'Parent Contact' is required" }),
+      parentPhone: z.string().min(6, { message: "'Parent Contact' is required" }),
       classLevelId: z.string().min(2, { message: "'Student Class' is required" }),
       admissionNumber: z.string().min(1, { message: "'Admission Number' is required" }),
+      parentFullName: z.string().nonempty({ message: "Parent Name is required" }),
+      parentEmail: z.string().email().toLowerCase().nonempty({ message: "Parent Email is required" }),
     }),
   ),
 });
@@ -34,7 +36,9 @@ const AddStudentManual = () => {
 
   const form = useForm<FormType>({
     defaultValues: {
-      fields: [{ fullName: "", email: "", admissionNumber: "", parentContact: "", classLevelId: "" }],
+      fields: [
+        { fullName: "", email: "", admissionNumber: "", parentPhone: "", classLevelId: "", parentEmail: "", parentFullName: "" },
+      ],
     },
     resolver: zodResolver(FormSchema),
     reValidateMode: "onChange",
@@ -55,6 +59,8 @@ const AddStudentManual = () => {
     setStudents(val.fields);
     setStudentStep(3);
   }
+  console.log(students);
+  console.log(form.getValues());
 
   return (
     <DialogContent
@@ -92,7 +98,9 @@ const AddStudentManual = () => {
                       fullName: "",
                       email: "",
                       admissionNumber: "",
-                      parentContact: "",
+                      parentPhone: "",
+                      parentEmail: "",
+                      parentFullName: "",
                       classLevelId: "",
                     })
                   }

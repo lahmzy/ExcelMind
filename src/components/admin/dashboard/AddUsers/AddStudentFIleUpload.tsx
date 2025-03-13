@@ -51,7 +51,15 @@ const AddStudentFIleUpload = () => {
             const workbook = XLSX.read(data, { type: "array" });
             const wsname = workbook.SheetNames[0];
             const ws = workbook.Sheets[wsname];
-            const expectedHeaders = ["fullName", "email", "classLevelId", "parentContact", "admissionNumber"];
+            const expectedHeaders = [
+              "fullName",
+              "email",
+              "classLevelId",
+              "admissionNumber",
+              "parentEmail",
+              "parentFullName",
+              "parentPhone",
+            ];
             const actualHeaders = XLSX.utils.sheet_to_json(ws, { header: 1 })[0] as string[];
 
             const missingHeaders = expectedHeaders.filter((header) => !actualHeaders.includes(header));

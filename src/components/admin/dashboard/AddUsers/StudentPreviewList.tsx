@@ -21,15 +21,24 @@ const columns: TableColumn<CreateStudent>[] = [
     selector: (row: CreateStudent) => row.admissionNumber,
   },
   {
+    name: "Parent's Name",
+    selector: (row: CreateStudent) => row.parentFullName,
+  },
+  {
+    name: "Parent's Email",
+    selector: (row: CreateStudent) => row.email,
+  },
+
+  {
     name: "Parent's Phone Number",
-    selector: (row: CreateStudent) => row.parentContact,
+    selector: (row: CreateStudent) => row.parentPhone,
   },
 ];
 
 function ClassLevelIDToName({ id }: { id: string }) {
   const { classLevels } = useClassLevels();
 
-  const selectedClass = classLevels?.find(item => item.id === id)
+  const selectedClass = classLevels?.find((item) => item.id === id);
   return <span>{selectedClass?.className ?? ""}</span>;
 }
 const StudentPreviewList = () => {
@@ -38,10 +47,9 @@ const StudentPreviewList = () => {
     <div>
       <div className="flex justify-end mb-3">
         <p className=" font-medium text-base text-grey-400">
-          <span className="text-black mr-1">
-          {students?.length}
-        </span>
-          Students Added</p>
+          <span className="text-black mr-1">{students?.length}</span>
+          Students Added
+        </p>
       </div>
       <DataTable
         columns={columns}
