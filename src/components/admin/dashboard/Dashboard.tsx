@@ -1,8 +1,6 @@
 "use client";
 
 import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
-import useSchoolSetupStore from "@/store/school-setup-store";
-import React from "react";
 import MainDashboard from "./MainDashboard";
 import OnboardingCards from "./OnboardingCards";
 
