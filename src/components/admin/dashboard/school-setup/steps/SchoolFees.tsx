@@ -16,8 +16,8 @@ const SchoolFees = () => {
 
   const [createSchoolFeesSetup, { loading }] = useMutation(CREATE_SCHOOL_FEES_SETUP, {
     onCompleted: (data) => {
-      if (data?.admin_createSchoolFeesSetup.status === "success") {
-        toast.success(data.admin_createSchoolFeesSetup.message || "School fees setup created successfully");
+      if (data?.admin_createSchoolFeeSetup.status === "success") {
+        toast.success(data.admin_createSchoolFeeSetup.message || "School fees setup created successfully");
         router.push("/admin/dashboard");
       }
     },
@@ -25,22 +25,23 @@ const SchoolFees = () => {
   });
 
   async function onSubmit(val: FormType) {
-    const payload = val.fields.flatMap((item) => item.fees);
+    console.log(val);
+    // const payload = val.fields.flatMap((item) => item.feeEntries);
     try {
       const result = await createSchoolFeesSetup({
         variables: {
-          createSchoolFeesSetupInput: {
-            schoolFees: payload,
+          createSchoolFeeSetupInput: {
+            schoolFees: val.fields,
           },
         },
       });
 
-      if (result.data.admin_createSchoolFeesSetup?.status === "error") {
-        toast.error(result.data.admin_createSchoolFeesSetup.message);
+      if (result.data.admin_createSchoolFeeSetup?.status === "error") {
+        toast.error(result.data.admin_createSchoolFeeSetup.message);
       }
     } catch (error) {
       console.log(error);
-      toast.error("An error occurred while submitting the form.");
+      toast.error((error as any)?.message || "An error occurred while submitting the form.");
     }
   }
 
@@ -49,7 +50,6 @@ const SchoolFees = () => {
       <StepHeader formId="schoolFeesForm" isSubmitting={loading} />
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <StepTracker steps={steps} />
-
         <SchoolFeesForm onSubmit={onSubmit} />
       </section>
     </main>

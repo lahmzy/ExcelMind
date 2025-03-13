@@ -3,9 +3,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import moment from "moment";
+import { useEffect } from "react";
 import EmptyList from "./EmptyList";
 import EventCard from "./EventCard";
-import { useEffect } from "react";
 
 const AllEvents = () => {
   const { events, loading, refetch } = useSchoolEvents({
@@ -15,7 +15,6 @@ const AllEvents = () => {
     },
   });
 
-  
   useEffect(() => {
     const handleFocus = () => {
       refetch();

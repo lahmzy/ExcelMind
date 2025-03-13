@@ -249,11 +249,15 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
       }
     }
 
-    createEvent({
-      variables: {
-        createEventInput: payload,
-      },
-    });
+    try {
+      createEvent({
+        variables: {
+          createEventInput: payload,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
