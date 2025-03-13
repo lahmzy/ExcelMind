@@ -13,6 +13,8 @@ import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import useGetOrganizationSetup from "@/hooks/graphql/queries/admin/useGetOrganizationSetup";
 
 const FormSchema = z.object({
   name: z.string().toLowerCase().min(3, "domain name too short"),
@@ -21,8 +23,10 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 
 function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" | "start" }) {
-  const { orgDomainInfo } = useOrganisationDomain();
-  console.log(orgDomainInfo);
+  const {orgDomainSetup,isLoading} = useGetOrganizationSetup()
+  console.log(orgDomainSetup)
+
+  
 
   if (status === "pending") {
     return (
@@ -33,7 +37,7 @@ function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" 
             <p className="font-bold text-sm">DNS verification pending</p>
             <p className="mt-1 text-sm">We are verifying your DNS records. This may take up to 24 hours.</p>
           </div>
-          <Button className="rounded-[100px] py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm">
+          <Button type="button" className="rounded-[100px] hover:bg-accent py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm">
             <Refresh color="#000" size={14} /> Test Connection
           </Button>
         </div>
@@ -76,7 +80,8 @@ interface CustomDomainSetupProp {
 
 const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending }) => {
 
-  const [domainStatus,setDomainStatus] = useState<string>("")
+  const {getItem,setItem} = useLocalStorage()
+  const [domainStatus,setDomainStatus] = useState<"pending" | "rejected" | "approved" | "start" >("rejected")
   const form = useForm<FormType>({
     defaultValues: {
       name: "",
@@ -87,8 +92,10 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
   const [addCustomDomain, { loading:mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
     onCompleted: (data) => {
       toast.success(data.admin_addCustomDomain.message);
-      console.log(data.admin_addCustomDomain.status)
-     
+      setItem("cname",data.admin_addCustomDomain.data.cname)
+      setItem("txtRecordValue",data.admin_addCustomDomain.data.txtRecordValue)
+    
+      setDomainStatus("pending")
     },
     onError: (error) => {
       toast.error(error.message);
@@ -146,8 +153,8 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
           </ul>
         </div>
         <div className="flex flex-col">
-          <DomainStatus status="start" />
-          {domainStatus === "" ?  <Button className="h-[39px] self-end bg-primary-blue-300 text-background px-4 rounded-[5px]">{mutationLoading ? "loading..." : "Use Domain"}</Button> : null}
+          <DomainStatus status={domainStatus} />
+          <Button className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "rejected" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>{mutationLoading ? "loading..." : (domainStatus === "approved" ? "Change Domain" : "Use Domain")}</Button>
         </div>
         <hr className="my-6" />
 
@@ -167,11 +174,11 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
                   </div>
                   <div className="">
                     <p className=" font-medium text-black text-xs">Name</p>
-                    <p className=" font-bold text-base text-[#000]">A</p>
+                    <p className=" font-bold text-base text-[#000]">{getItem("cname")}</p>
                   </div>
                   <div className="">
                     <p className="text-start font-medium text-black text-xs">Value</p>
-                    <p className=" font-bold text-base text-[#000]">proxy.excelmind.com</p>
+                    <p className=" font-bold text-base text-[#000]">{getItem("txtRecordValue")}</p>
                   </div>
                 </div>
               </li>

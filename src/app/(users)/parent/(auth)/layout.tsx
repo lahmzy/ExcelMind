@@ -4,7 +4,7 @@ import { PropsWithChildren } from "react";
 
 const layout = ({ children }: PropsWithChildren) => {
   return (
-    <div className="flex h-screen flex-col  justify-center items-center bg-[url('/images/parents-bg.webp')] bg-no-repeat bg-cover bg-left ">
+    <div className="flex min-h-screen flex-col  justify-center items-center bg-[url('/images/parents-bg.webp')] bg-no-repeat bg-cover bg-left ">
       <div className=" w-full max-w-[539px] ">
         <LogoComp />
         <div className="bg-white rounded-[20px] mt-6 p-8">{children}</div>
