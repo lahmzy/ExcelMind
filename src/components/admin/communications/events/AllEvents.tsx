@@ -3,16 +3,29 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import moment from "moment";
+import { useEffect } from "react";
 import EmptyList from "./EmptyList";
 import EventCard from "./EventCard";
 
 const AllEvents = () => {
-  const { events, loading } = useSchoolEvents({
+  const { events, loading, refetch } = useSchoolEvents({
     sort: {
       field: "date",
-      order: "DESC",
+      order: "ASC",
     },
   });
+
+  useEffect(() => {
+    const handleFocus = () => {
+      refetch();
+    };
+
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [refetch]);
 
   return (
     <div className="pt-4">

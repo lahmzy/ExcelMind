@@ -182,15 +182,15 @@ function EditAnnouncement({
           data.daysOfTheWeek.map((day) => {
             return { title: daysOfTheWeek.find((item) => item.value === day)?.title, value: day };
           }) || [],
-        endDate: data.endDate,
-        endTime: data.endTime,
+        endDate: data.endDate || "",
+        endTime: data.endTime || "",
         id: data.id,
         isReoccuring: data.isReoccuring,
         notificationChannels: data.notificationChannels as ("IN_APP" | "EMAIL" | "WHATSAPP" | "SMS" | "PUSH")[],
         scheduledPublishDate: data.scheduledPublishAt,
         scheduledPublishTime: data.scheduledPublishAt ? moment(data.scheduledPublishAt).format("HH:mm:ss") : "",
-        startDate: data.startDate,
-        startTime: data.startTime,
+        startDate: data.startDate || "",
+        startTime: data.startTime || "",
         targetUserIds:
           data?.targetUsers.map((item) => {
             return {

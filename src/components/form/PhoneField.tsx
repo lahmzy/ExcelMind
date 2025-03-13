@@ -44,6 +44,7 @@ const PhoneField = <T extends FieldValues>({
                     className,
                   ),
                 }}
+                initialValue={field.value}
                 initOptions={{
                   initialCountry: "us",
                   containerClass: "w-full",

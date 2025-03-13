@@ -37,8 +37,8 @@ export const CREATE_CLASS_STRUCTURE = gql`
 `;
 
 export const CREATE_SCHOOL_FEES_SETUP = gql`
-  mutation Admin_createAssessmentSetup($createSchoolFeesSetupInput: CreateSchoolFeesSetupInput!) {
-    admin_createSchoolFeesSetup(createSchoolFeesSetupInput: $createSchoolFeesSetupInput) {
+  mutation Admin_createSchoolFeeSetup($createSchoolFeeSetupInput: CreateSchoolFeeSetupInput!) {
+    admin_createSchoolFeeSetup(createSchoolFeeSetupInput: $createSchoolFeeSetupInput) {
       message
       status
     }

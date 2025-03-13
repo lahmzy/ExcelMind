@@ -1,25 +1,8 @@
+import { IAnnouncementItem } from "@/hooks/graphql/queries/useAnnouncements";
 import AnnouncementInfo from "./AnnouncementInfo";
 
-interface Props {
-  title: string;
-  description: string;
-  image: string;
-  isPublished: boolean;
-  classLevels: string[];
-  createdAt: string;
-}
-
-const SentCard = ({ title, description, image, isPublished, createdAt, classLevels }: Props) => {
-  return (
-    <AnnouncementInfo
-      description={description}
-      image={image || "/images/user.png"}
-      title={title}
-      createdAt={createdAt}
-      classLevels={classLevels}
-      isPublished={isPublished}
-    />
-  );
+const SentCard = (data: IAnnouncementItem) => {
+  return <AnnouncementInfo {...data} />;
 };
 
 export default SentCard;

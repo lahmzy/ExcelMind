@@ -200,24 +200,29 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
 
   const [createEvent, { loading: isPending }] = useMutation(CREATE_EVENT, {
     onCompleted: (data) => {
-      toast.success(data.createEvent.message);
-      form.reset({
-        date: "",
-        description: "",
-        endTime: "",
-        isRecurring: false,
-        location: "",
-        parentClassLevelIds: [],
-        repeatDates: [],
-        repeatDays: [],
-        sendAs: [],
-        startTime: "",
-        studentClassLevelIds: [],
-        teacherClassLevelIds: [],
-        title: "",
-        eventBannerUrl: null,
-      });
-      setOpenModal(false);
+      if (data.createEvent.status === "error") {
+        toast.error(data.createEvent.message);
+      }
+      if (data.createEvent.status === "success") {
+        toast.success(data.createEvent.message);
+        form.reset({
+          date: "",
+          description: "",
+          endTime: "",
+          isRecurring: false,
+          location: "",
+          parentClassLevelIds: [],
+          repeatDates: [],
+          repeatDays: [],
+          sendAs: [],
+          startTime: "",
+          studentClassLevelIds: [],
+          teacherClassLevelIds: [],
+          title: "",
+          eventBannerUrl: null,
+        });
+        setOpenModal(false);
+      }
     },
     onError: (error) => {
       toast.error(error.message);
@@ -244,11 +249,15 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
       }
     }
 
-    createEvent({
-      variables: {
-        createEventInput: payload,
-      },
-    });
+    try {
+      createEvent({
+        variables: {
+          createEventInput: payload,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
   }
 
   return (
