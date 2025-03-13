@@ -62,7 +62,7 @@ export default function OnboardingCards() {
           <p className="text-center text-sm text-[#302F37] mb-4">{steps[2].description}</p>
           <TeacherUploadModal>
             <button
-              disabled={isTeacherSetupComplete || !isSchoolSetupComplete || !isSchoolSetupComplete}
+              disabled={isTeacherSetupComplete || !isSchoolSetupComplete || !isStudentSetupComplete}
               className="rounded-md flex-center h-11 w-44 bg-[#094989] text-sm font-medium text-white hover:bg-blue-700 disabled:bg-[#EDECFE] disabled:border-[0.5px] disabled:border-primary-blue-300 disabled:text-primary-blue-300/5 disabled:opacity-20"
             >
               <UsersIcon className="h-5 w-5 mr-2" />
