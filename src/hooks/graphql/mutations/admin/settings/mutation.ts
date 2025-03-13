@@ -39,6 +39,7 @@ export const UPDATE_ASSESSMENT_STRUCTURE = gql`
   }
 `;
 
+
 export const ADD_CUSTOM_DOMAIN = gql`
   mutation Admin_addCustomDomain($addCustomDomainInput: AddCustomDomainInput!) {
   admin_addCustomDomain(addCustomDomainInput: $addCustomDomainInput) {
@@ -52,3 +53,13 @@ export const ADD_CUSTOM_DOMAIN = gql`
   }
 }
 `
+
+export const UPDATE_ORGANIZATION_PROFILE = gql`
+  mutation Admin_updateOrganizationProfile($updateOrganizationInput: UpdateOrganizationInput!) {
+    admin_updateOrganizationProfile(updateOrganizationInput: $updateOrganizationInput) {
+      message
+      status
+    }
+  }
+`;
+

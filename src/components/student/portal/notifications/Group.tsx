@@ -1,12 +1,13 @@
-import { Separator } from "@/components/ui/separator";
-import { IAnnouncementItem } from "@/hooks/graphql/queries/student/useAnnouncements";
+import { MARK_ONE_AS_READ } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { GET_STUDENT_ANNOUNCEMENT, IAnnouncementItem } from "@/hooks/graphql/queries/student/useAnnouncements";
+import { useMutation } from "@apollo/client";
 import { GoogleDrive, Link, Youtube } from "iconsax-react";
 import moment from "moment";
-import React from "react";
 import Markdown from "react-markdown";
+import { toast } from "sonner";
 import TurndownService from "turndown";
 
-function Notification({ content, created_at, attachmentUrls }: IAnnouncementItem) {
+function Notification({ content, created_at, id, attachmentUrls, isRead }: IAnnouncementItem) {
   const turndownService = new TurndownService();
   const description = turndownService.turndown(content || "");
 
@@ -19,14 +20,43 @@ function Notification({ content, created_at, attachmentUrls }: IAnnouncementItem
     }
     return <Link size={24} color="#094989" />;
   }
+
+  const [markOneAsRead] = useMutation(MARK_ONE_AS_READ, {
+    onCompleted: (data) => {
+      console.log({ data });
+      if (data?.student_markAnnouncementAsRead.status === "error") {
+        toast.error(data.student_markAnnouncementAsRead.message || "An error occurred while performing the operation");
+        return;
+      }
+      if (data?.student_markAnnouncementAsRead.status === "success") {
+        toast.success(data.student_markAnnouncementAsRead.message || "Announcement marked as read successfully");
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to mark announcement as read");
+    },
+    refetchQueries: [{ query: GET_STUDENT_ANNOUNCEMENT }],
+    variables: { announcementId: id },
+  });
+
+  function markAsRead() {
+    if (isRead) return;
+    markOneAsRead();
+  }
   return (
-    <div className="group py-2 px-4 space-y-2 hover:bg-primary-blue-100 rounded-[8px] transition-all duration-300 w-full ">
+    <div
+      tabIndex={0}
+      role="button"
+      aria-label="mark notification as read"
+      onClick={markAsRead}
+      className="group py-2 px-4 space-y-2 hover:bg-primary-blue-100 rounded-[8px] transition-all duration-300 w-full "
+    >
       <div className="font-medium text-sm text-black tracking-[0%]">
         <Markdown>{description}</Markdown>
       </div>
       <div className="flex items-center gap-4">
         <p className="text-xs text-grey-500 tracking-[0%]">{moment(created_at).fromNow()}</p>
-        <div className="size-2 rounded-full bg-accent-orange-200"></div>
+        {!isRead && <div className="size-2 rounded-full bg-accent-orange-200"></div>}
       </div>
 
       {attachmentUrls?.length > 0 && (

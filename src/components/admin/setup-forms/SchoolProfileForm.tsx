@@ -11,6 +11,7 @@ import { Form } from "@/components/ui/form";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
@@ -34,15 +35,28 @@ const FormSchema = z.object({
   state: z.string().min(2, "'State' is required"),
   sessionYear: z.string().min(2, "'Session Year' is required"),
   sessionDuration: z.object({
-    from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-    to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+    from: z.union([
+      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      z.string().transform((val) => new Date(val).toISOString()),
+    ]),
+
+    to: z.union([
+      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+      z.string().transform((val) => new Date(val).toISOString()),
+    ]),
   }),
   numberOfTerms: z.string().min(1, "'Number of Terms' is required"),
   terms: z.array(
     z.object({
       duration: z.object({
-        from: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-        to: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+        from: z.union([
+          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+          z.string().transform((val) => new Date(val).toISOString()),
+        ]),
+        to: z.union([
+          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+          z.string().transform((val) => new Date(val).toISOString()),
+        ]),
       }),
     }),
   ),
@@ -58,6 +72,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const { user } = useCurrentUser();
   const { academicYear } = useCurrentAcademicSession();
+  const { orgInfo } = useOrganizationInfo();
   const { terms } = useTerms();
 
   const form = useForm<FormType>({
@@ -80,14 +95,14 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     return terms?.map((item) => {
       return {
         duration: {
-          from: item.startDate,
-          to: item.endDate,
+          from: new Date(item.startDate).toISOString(),
+          to: new Date(item.endDate).toISOString(),
         },
       };
     });
   }, [terms?.length]);
 
-  console.log({ formValues: form.getValues() });
+  console.log({ formValues: form.getValues(), err: form.formState.errors });
 
   useEffect(() => {
     if (user?.userId) {
@@ -103,24 +118,25 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         country: user.country,
         state: user.state,
         email: user.email,
-        logo: undefined,
+        logo: orgInfo?.logo || user.avatarUrl || undefined,
         schoolName: user?.schoolName,
         sessionYear: getAcademicYear,
         sessionDuration: {
-          from: academicYear?.startDate,
-          to: academicYear?.endDate,
+          from: academicYear?.startDate || "",
+          to: academicYear?.endDate || "",
         },
         numberOfTerms: terms?.length.toString() || "1",
         terms: academicTerms ?? [],
       });
     }
-  }, [form, user, academicYear, terms.length, academicTerms]);
+  }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
 
   const states = State.getStatesOfCountry(country);
 
   const handleCountrySelect = (isoCode: string) => {
     setCountry(isoCode);
   };
+  const currentLogo = orgInfo?.logo || null;
 
   const sessionYearOptions = [
     { value: "2024/2025", label: "2024/2025" },
@@ -149,6 +165,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 accept="image/jpeg,image/jpg,image/png"
                 maxSize={5}
                 className="bg-white"
+                initialImage={currentLogo}
               />
             </div>
 
@@ -187,7 +204,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                       control={form.control}
                       options={sessionYearOptions}
                       placeholder="e.g 2024/2025"
-                      key={Date.now()} //Prevents select field from reverting its field value to default after initial rending
+                      key={Date.now()}
                     />
                     {sessionYear && (
                       <p className="text-xs mt-1 flex items-start text-primary-blue-200 gap-1">

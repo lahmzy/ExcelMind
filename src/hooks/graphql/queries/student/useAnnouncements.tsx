@@ -34,6 +34,7 @@ export interface IAnnouncementItem {
   content: string;
   created_at: string;
   id: string;
+  isRead: boolean;
   title: string;
   updated_at: string;
   attachmentUrls: string[];
@@ -85,6 +86,7 @@ export const GET_STUDENT_ANNOUNCEMENT = gql`
         content
         created_at
         id
+        isRead
         title
         updated_at
       }

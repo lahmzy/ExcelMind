@@ -4,7 +4,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { cn } from "@/lib/utils";
 import { ImageIcon, X } from "lucide-react";
 import Image from "next/image";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Control, ControllerRenderProps, FieldValues, Path } from "react-hook-form";
 
 interface FileUploadProps<T extends FieldValues> {
@@ -16,6 +16,7 @@ interface FileUploadProps<T extends FieldValues> {
   maxSize?: number; // in MB
   onFileSelect?: (file: File | null) => void;
   supportedFilesLabel?: string;
+  initialImage?: string | null;
 }
 
 const FileUpload = <T extends FieldValues>({
@@ -27,10 +28,17 @@ const FileUpload = <T extends FieldValues>({
   maxSize = 5, // 5MB default
   onFileSelect,
   supportedFilesLabel = "jpg, jpeg, png files supported",
+  initialImage,
 }: FileUploadProps<T>) => {
   const [isDragging, setIsDragging] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(initialImage || null);
   const [fileName, setFileName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialImage) {
+      setPreview(initialImage);
+    }
+  }, [initialImage]);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();

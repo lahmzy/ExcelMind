@@ -3,7 +3,6 @@
 import UsersIcon from "@/components/icons/UsersIcon";
 import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
-import useSchoolSetupStore from "@/store/school-setup-store";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import StudentUploadModal from "./AddUsers/StudentUploadModal";
@@ -11,11 +10,12 @@ import TeacherUploadModal from "./AddUsers/TeacherUploadModal";
 import StepTracker from "./school-setup/StepTracker";
 
 export default function OnboardingCards() {
-  const { isStudentComplete, isTeacherComplete } = useSchoolSetupStore();
   const { data } = useOrganizationSetup();
   const { steps } = useOnboardingSteps();
 
-  const isOnboardingComplete = data?.setupCompletion === 100;
+  const isSchoolSetupComplete = data?.setupCompletion === 71;
+  const isStudentSetupComplete = data?.setupProgress.find((item) => item.step === "Student Onboarding")?.completed || false;
+  const isTeacherSetupComplete = data?.setupProgress.find((item) => item.step === "Teacher Onboarding")?.completed || false;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-7 gap-12">
@@ -29,7 +29,7 @@ export default function OnboardingCards() {
       <section className="space-y-4 w-full lg:col-span-2">
         <h1>2.</h1>
         <div className="rounded-lg bg-white p-6 shadow-md flex flex-col items-center gap-2">
-          {isOnboardingComplete && !isStudentComplete && (
+          {isSchoolSetupComplete && !isStudentSetupComplete && (
             <div className="mx-auto size-[30px] rounded-full bg-primary-blue-100 flex justify-center items-center mb-6">
               <ArrowRight color="#107FEF" size={14} />
             </div>
@@ -38,7 +38,7 @@ export default function OnboardingCards() {
           <p className="text-center text-sm text-[#302F37] mb-4">{steps[1].description}</p>
           <StudentUploadModal>
             <button
-              disabled={!isOnboardingComplete || isStudentComplete}
+              disabled={!isSchoolSetupComplete || isStudentSetupComplete}
               className="rounded-md flex-center h-11 w-44 bg-[#094989] text-sm font-medium text-white hover:bg-blue-700 disabled:bg-[#EDECFE] disabled:border-[0.5px] disabled:border-primary-blue-300 disabled:text-primary-blue-300 disabled:opacity-20"
             >
               <UsersIcon className="h-5 w-5 mr-2" />
@@ -52,7 +52,7 @@ export default function OnboardingCards() {
       <section className="space-y-4 w-full lg:col-span-2">
         <h1>3.</h1>
         <div className="rounded-lg bg-white p-6 shadow-md flex flex-col items-center gap-2">
-          {isOnboardingComplete && isStudentComplete && !isTeacherComplete && (
+          {isSchoolSetupComplete && isStudentSetupComplete && !isTeacherSetupComplete && (
             <div className="mx-auto size-[30px] rounded-full bg-primary-blue-100 flex justify-center items-center mb-6">
               <ArrowRight color="#107FEF" size={14} />
             </div>
@@ -62,7 +62,7 @@ export default function OnboardingCards() {
           <p className="text-center text-sm text-[#302F37] mb-4">{steps[2].description}</p>
           <TeacherUploadModal>
             <button
-              disabled={isTeacherComplete || !isOnboardingComplete || !isStudentComplete}
+              disabled={isTeacherSetupComplete || !isSchoolSetupComplete || !isSchoolSetupComplete}
               className="rounded-md flex-center h-11 w-44 bg-[#094989] text-sm font-medium text-white hover:bg-blue-700 disabled:bg-[#EDECFE] disabled:border-[0.5px] disabled:border-primary-blue-300 disabled:text-primary-blue-300/5 disabled:opacity-20"
             >
               <UsersIcon className="h-5 w-5 mr-2" />

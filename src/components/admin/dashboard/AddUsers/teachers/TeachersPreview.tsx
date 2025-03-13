@@ -5,6 +5,7 @@ import React from "react";
 import { toast } from "sonner";
 
 import { CREATE_TEACHERS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import { useMutation } from "@apollo/client";
 import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
 import { default as TeacherDialogCloseX } from "./TeacherDialogCloseX";
@@ -13,7 +14,9 @@ import StepControl from "./TeacherStepControl";
 
 const TeachersPreview = ({}) => {
   const { setTeacherStep, teachers, clearTeachers, selector } = useAdminCreateUserStore();
-  const [createTeacher, { loading }] = useMutation(CREATE_TEACHERS);
+  const [createTeacher, { loading }] = useMutation(CREATE_TEACHERS, {
+    refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
+  });
 
   async function submit(e: React.MouseEvent) {
     e.preventDefault();

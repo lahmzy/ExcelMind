@@ -7,10 +7,9 @@ import MainDashboard from "./MainDashboard";
 import OnboardingCards from "./OnboardingCards";
 
 const Dashboard = () => {
-  const { isStudentComplete, isTeacherComplete } = useSchoolSetupStore();
   const { data } = useOrganizationSetup();
 
-  if (data?.setupCompletion === 100 && isTeacherComplete && isStudentComplete) {
+  if (data?.setupCompletion === 100) {
     return <MainDashboard />;
   }
 

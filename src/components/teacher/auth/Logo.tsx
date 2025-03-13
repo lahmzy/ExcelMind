@@ -1,6 +1,7 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { calculateDimensions } from "@/lib/utils";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -10,19 +11,6 @@ const Logo = () => {
   const { orgInfo, isLoading } = useOrganizationInfo();
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
-  const calculateDimensions = (originalWidth: number, originalHeight: number) => {
-    // Calculate scaling while maintaining aspect ratio
-    const widthRatio = MAX_WIDTH / originalWidth;
-    const heightRatio = MAX_HEIGHT / originalHeight;
-
-    // Use the smaller ratio to ensure the image fits within max constraints
-    const scale = Math.min(widthRatio, heightRatio);
-
-    return {
-      width: Math.round(originalWidth * scale),
-      height: Math.round(originalHeight * scale),
-    };
-  };
   return (
     <div className="space-y-7">
       {isLoading ? null : orgInfo?.logo ? (
@@ -40,7 +28,7 @@ const Logo = () => {
               fill
               className="object-contain"
               onLoadingComplete={(img) => {
-                const constrainedDims = calculateDimensions(img.naturalWidth, img.naturalHeight);
+                const constrainedDims = calculateDimensions(img.naturalWidth, img.naturalHeight, MAX_WIDTH, MAX_HEIGHT);
                 setDimensions(constrainedDims);
               }}
             />
