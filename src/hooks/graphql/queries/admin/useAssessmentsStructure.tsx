@@ -4,7 +4,7 @@ interface AssessmentStructure {
   applicableClasses: {
     classArms: {
       id: string;
-      name: string;
+      classArmName: string;
     }[];
     className: string;
     id: string;
@@ -18,7 +18,7 @@ interface CompulsorySubject {
   applicableClasses: {
     classArms: {
       id: string;
-      name: string;
+      classArmName: string;
     }[];
     className: string;
     id: string;
@@ -55,7 +55,7 @@ export const GET_ASSESSMENTS_SETUP = gql`
           applicableClasses {
             classArms {
               id
-              name
+              classArmName
             }
             className
             id
@@ -68,7 +68,7 @@ export const GET_ASSESSMENTS_SETUP = gql`
           applicableClasses {
             classArms {
               id
-              name
+              classArmName
             }
             className
             id

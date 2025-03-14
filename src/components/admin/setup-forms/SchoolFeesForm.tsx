@@ -74,12 +74,13 @@ const FormSchema = z.object({
         }),
       ),
       id: z.string().optional(), //for edit
-      // installmentFrequency: z.string().optional(),
-      // basePayment: z
-      //   .number()
-      //   .or(z.string().transform((val) => parseFloat(val)))
-      //   .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
-      //   .optional(),
+      paymentFrequency: z.enum(["BI_WEEKLY", "MONTHLY", "WEEKLY"]).optional().nullish(),
+      basePaymentAmount: z
+        .number()
+        .or(z.string().transform((val) => parseFloat(val)))
+        .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
+        .optional()
+        .nullish(),
       allowInstallmentPayment: z.boolean().default(false),
       disableFeesAfterPaymentPeriod: z.boolean().default(false),
     }),
@@ -159,6 +160,8 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
             id: item.id,
             allowInstallmentPayment: item.allowInstallmentPayment || false,
             disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
+            basePaymentAmount: item.basePaymentAmount || null,
+            paymentFrequency: item.paymentFrequency || null,
           };
         }),
       });
@@ -485,7 +488,7 @@ function InstallmentForm({ control, index }: Props) {
   return (
     <div className="bg-grey-100 py-3 px-6 grid grid-cols-2 gap-4 rounded-[10px]">
       <SelectField
-        name={`fields.${index}.installmentFrequency`}
+        name={`fields.${index}.paymentFrequency`}
         control={control}
         label="Installment Frequency"
         placeholder="e.g. Weekly"
@@ -493,7 +496,7 @@ function InstallmentForm({ control, index }: Props) {
         options={installmentFrequency}
       />
       <InputField
-        name={`fields.${index}.basePayment`}
+        name={`fields.${index}.basePaymentAmount`}
         control={control}
         label="Base Payment (₦)"
         placeholder="10000"
