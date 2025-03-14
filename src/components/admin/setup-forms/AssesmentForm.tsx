@@ -133,11 +133,6 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     name: "compulsorySubjects",
   });
 
-  console.log({
-    formValues: form.getValues(),
-    endpointData: data,
-  });
-
   useEffect(() => {
     if (data) {
       if (data?.assessmentStructures.length > 0 || data?.compulsorySubjects.length > 0 || data?.gradingScales.length > 0) {

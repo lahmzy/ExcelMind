@@ -21,7 +21,6 @@ export const ClassStructureEditor = () => {
       }
     },
     onError: (error) => {
-      console.log({ error });
       toast.error(error.message);
     },
     refetchQueries: [{ query: GET_CLASS_STRUCTURES }],

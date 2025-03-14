@@ -57,7 +57,7 @@ type Sort = {
   field: string;
   order: "DESC" | "ASC";
 };
-export function useSchoolEvents(options?: { filters?: Filter; sort?: Sort }) {
+export const useSchoolEvents = (options?: { filters?: Filter; sort?: Sort }) => {
   const { data, loading, error, refetch } = useQuery<GetSchoolEventsResponse>(GET_SCHOOL_EVENTS, {
     variables: {
       filters: options?.filters || {},
@@ -73,4 +73,4 @@ export function useSchoolEvents(options?: { filters?: Filter; sort?: Sort }) {
     message: data?.getEvents.message,
     status: data?.getEvents.status,
   };
-}
+};

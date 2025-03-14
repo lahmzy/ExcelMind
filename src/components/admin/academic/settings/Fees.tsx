@@ -22,7 +22,6 @@ export default function Fees() {
   const headers = ["Class", "Fee", "Amount", "Due Date", "Category", "Duration", "Installment", "Total Fees"];
   const { data, loading } = useSchoolFees();
 
-  console.log({ data });
   return (
     <div className="space-y-8 pb-10 xl:w-4/5">
       <div className="flex justify-end ">

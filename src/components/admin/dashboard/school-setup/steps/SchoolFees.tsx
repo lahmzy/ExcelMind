@@ -25,8 +25,6 @@ const SchoolFees = () => {
   });
 
   async function onSubmit(val: FormType) {
-    console.log(val);
-    // const payload = val.fields.flatMap((item) => item.feeEntries);
     try {
       const result = await createSchoolFeesSetup({
         variables: {
@@ -40,7 +38,6 @@ const SchoolFees = () => {
         toast.error(result.data.admin_createSchoolFeeSetup.message);
       }
     } catch (error) {
-      console.log(error);
       toast.error((error as any)?.message || "An error occurred while submitting the form.");
     }
   }

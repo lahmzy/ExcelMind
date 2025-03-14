@@ -56,7 +56,12 @@ const SelectField = <T extends FieldValues>({
               </SelectTrigger>
             </FormControl>
 
-            <SelectContent>
+            <SelectContent
+              style={{
+                overflowY: "auto",
+                zIndex: 1500,
+              }}
+            >
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value} className="font-medium">
                   {option.label}

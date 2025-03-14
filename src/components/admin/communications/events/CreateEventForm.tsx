@@ -33,7 +33,7 @@ import { z } from "zod";
 export const FormSchema = z.object({
   customRecurrenceUnit: z.enum(["DAYS", "MONTHS", "WEEKS", "YEARS", "TERMS"]).optional(),
   date: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-  description: z.string(),
+  description: z.string().nonempty({ message: "Description should not be empty" }),
   endTime: z.string().nonempty({ message: "Please enter a valid end time" }),
   eventBannerUrl: z.instanceof(File).nullish(),
   isRecurring: z.boolean(),
@@ -227,7 +227,18 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_SCHOOL_EVENTS }],
+    refetchQueries: [
+      {
+        query: GET_SCHOOL_EVENTS,
+        variables: {
+          filters: {},
+          sort: {
+            field: "date",
+            order: "ASC",
+          },
+        },
+      },
+    ],
   });
 
   async function send(val: FormType) {

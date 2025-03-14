@@ -5,7 +5,6 @@ import FormButton from "@/components/form/FormButton";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { LOGIN } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-import { useOrganizations } from "@/hooks/graphql/queries/useOrganizations";
 import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { userCookieSetter } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
@@ -34,12 +33,9 @@ const LoginForm = () => {
   });
 
   const { orgInfo, isLoading } = useOrganizationInfo();
-  const { orgInfo: orgs } = useOrganizations();
-  console.log({ orgs });
 
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
-      console.log({ data });
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,
@@ -55,9 +51,6 @@ const LoginForm = () => {
     },
   });
 
-  // uthreInfo 21e34a5d-f7c5-4c6a-ab18-c905f9ea6576
-  // defaultInfo 67a1fde0-41ac-4fe5-914a-841f5b7f3d20
-  console.log({ orgInfo });
   const onSubmit = async (val: FormType) => {
     await loginOrganization({
       variables: {

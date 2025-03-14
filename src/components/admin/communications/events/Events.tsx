@@ -59,7 +59,7 @@ const Events = () => {
       order: "ASC",
     },
   });
-  console.log({ events });
+
   if (loading) {
     return (
       <div className="flex gap-6">

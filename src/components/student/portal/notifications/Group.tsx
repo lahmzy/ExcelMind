@@ -23,7 +23,6 @@ function Notification({ content, created_at, id, attachmentUrls, isRead }: IAnno
 
   const [markOneAsRead] = useMutation(MARK_ONE_AS_READ, {
     onCompleted: (data) => {
-      console.log({ data });
       if (data?.student_markAnnouncementAsRead.status === "error") {
         toast.error(data.student_markAnnouncementAsRead.message || "An error occurred while performing the operation");
         return;

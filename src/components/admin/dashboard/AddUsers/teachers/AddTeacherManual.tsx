@@ -65,8 +65,6 @@ const AddTeacherManual = () => {
     }
   }, [teachers, replace]);
 
-  console.log(form.getValues());
-
   function onSubmit(val: FormType) {
     const payload = val.fields.map((teacher) => {
       const uniqueSubjects = Array.from(new Set(teacher.subjects.map((subject) => subject.subject)));
