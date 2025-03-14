@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ArrowRight2 } from "iconsax-react";
 import React, { useState } from "react";
+import ParentSelections from "./ParentSelector";
 import Selections from "./Selections";
 
 const RecipientSelector = () => {
@@ -32,9 +33,7 @@ const RecipientSelector = () => {
       >
         {/* <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem> */}
         <Selections setTitle={setTitle} />
-        {/* <DropdownMenuItem className="py-3 px-4">Parents</DropdownMenuItem>
-        <DropdownMenuItem className="py-3 px-4">All Staff</DropdownMenuItem>
-        <DropdownMenuItem className="py-3 px-4">Custom</DropdownMenuItem> */}
+        <ParentSelections setTitle={setTitle} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

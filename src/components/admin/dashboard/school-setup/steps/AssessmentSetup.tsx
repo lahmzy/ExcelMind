@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import StepHeader from "../StepHeader";
 import StepTracker from "../StepTracker";
 
-
 const AssessmentStructure = () => {
   const { steps } = useOnboardingSteps();
   const { goToStep } = useSchoolSetupStore();
@@ -39,7 +38,6 @@ const AssessmentStructure = () => {
         toast.error(result.data.admin_createAssessmentSetup.message);
       }
     } catch (error) {
-      console.log(error);
       toast.error("An error occurred while submitting the form.");
     }
   }

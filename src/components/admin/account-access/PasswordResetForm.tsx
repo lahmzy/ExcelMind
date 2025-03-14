@@ -45,16 +45,13 @@ const PasswordResetForm = () => {
       const regex = /^(?=.*[0-9])(?=.*[!@#$%^&*])/;
       const isValid = regex.test(passwordField);
       setIsPasswordValid(isValid);
-      console.log("Password valid:", isValid);
     }
   }, [passwordField]);
 
   function onSubmit(val: FormType) {
-    console.log(val);
     router.push("/admin/reset-success");
   }
 
-  console.log(form.formState.errors);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>

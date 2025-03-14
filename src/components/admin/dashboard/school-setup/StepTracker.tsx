@@ -20,7 +20,6 @@ function StepTracker({ steps }: { steps: any[] }) {
   const { step } = useSchoolSetupStore();
   const { user } = useCurrentUser();
   const { data, isLoading, refetch } = useOrganizationSetup();
-  console.log({ data });
 
   if (isLoading) {
     return <Skeleton className="w-full h-[400px]" />;

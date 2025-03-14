@@ -67,7 +67,6 @@ const NotificationTabs = () => {
 
   const [markAsRead, { loading }] = useMutation(MARK_ALL_AS_READ, {
     onCompleted: (data) => {
-      console.log({ data });
       if (data?.student_markAllAnnouncementsAsRead.status === "error") {
         toast.error(data.student_markAllAnnouncementsAsRead.message || "An error occurred while performing the operation");
         return;

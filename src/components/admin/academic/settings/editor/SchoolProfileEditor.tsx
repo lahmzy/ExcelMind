@@ -2,26 +2,26 @@
 
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
-import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { UPDATE_ORGANIZATION_PROFILE } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import { GET_CURRENT_USER } from "@/hooks/graphql/queries/useCurrenUser";
 import { GET_ORGANIZATION_INFO } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useFileUpload from "@/hooks/useFileUpload";
 import { SchoolProfileData } from "@/types/school-profile";
 import { useMutation } from "@apollo/client";
-import React from "react";
 import { toast } from "sonner";
 
 const SchoolProfileEditor = () => {
   const [updateSchoolProfile, { loading: isUpdating }] = useMutation(UPDATE_ORGANIZATION_PROFILE, {
     onCompleted: (data) => {
-      console.log(data);
       if (data?.admin_updateOrganizationProfile.status === "success") {
         toast.success(data.admin_updateOrganizationProfile.message || "School profile updated successfully");
+        return;
+      }
+      if (data?.admin_updateOrganizationProfile.status === "error") {
+        toast.error(data.admin_updateOrganizationProfile.message || "Error updating profile");
       }
     },
     onError: (error) => {
-      console.log(error);
       toast.error(error.message);
     },
     refetchQueries: [{ query: GET_CURRENT_USER }, { query: GET_ORGANIZATION_INFO }],

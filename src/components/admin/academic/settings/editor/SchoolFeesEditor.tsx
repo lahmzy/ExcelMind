@@ -2,7 +2,6 @@
 
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import SchoolFeesForm, { FormType } from "@/components/admin/setup-forms/SchoolFeesForm";
-import { CREATE_SCHOOL_FEES_SETUP } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { UPDATE_SCHOOL_FEES_STRUCTURE } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import { GET_SCHOOL_FEES } from "@/hooks/graphql/queries/admin/useSchoolFees";
 import { useMutation } from "@apollo/client";
@@ -26,7 +25,6 @@ const SchoolFeesEditor = () => {
   });
 
   const handleSubmit = async (formData: FormType) => {
-    console.log("Form Data:", formData);
     try {
       const result = await admin_updateSchoolFeeSetup({
         variables: {
@@ -40,7 +38,6 @@ const SchoolFeesEditor = () => {
         toast.error(result.data.admin_updateSchoolFeeSetup.message);
       }
     } catch (error) {
-      console.log(error);
       toast.error((error as any)?.message || "An error occurred while submitting the form.");
     }
   };
