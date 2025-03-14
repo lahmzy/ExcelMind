@@ -141,7 +141,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
             return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
           }),
           gradingScales: data.gradingScales,
-          compulsorySubjects: data.compulsorySubjects.map((item) => {
+          compulsorySubjects: data?.compulsorySubjects.map((item) => {
             return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
           }),
         });

@@ -22,7 +22,11 @@ interface Props {
 
 const TeacherFields = ({ index, control, remove, form }: Props) => {
   const { classesWithArms } = useClassWithArms();
-  console.log(form.getValues());
+  const classArms = classesWithArms?.map((item) => ({
+    title: item.armTitle,
+    value: item.armId,
+  }));
+  const formValues = form.getValues();
   return (
     <div className="flex gap-3 ">
       <div className="flex-1 bg-grey-100 py-6 px-8 rounded-[10px] space-y-4">
@@ -85,13 +89,19 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                 <FormItem>
                   <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class Teacher For</FormLabel>
                   <FormControl>
-                    <ClassListAutoComplete
+                    <AutoComplete
+                      control={form.control}
+                      data={classArms || []}
+                      name={`fields.${index}.classTeacherFor`}
+                      placeholder="e.g. JSS 1 Gold, JSS 2 Silver"
+                    />
+                    {/* <ClassListAutoComplete
                       name={`fields.${index}.classTeacherFor`}
                       defaultValues={field.value}
                       onFieldChange={(val) => field.onChange(val)}
                       className=" bg-white h-full px-5 py-2 lg:p-3"
                       placeholder="e.g. Search Class"
-                    />
+                    /> */}
                     {/* <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -151,15 +161,17 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
           </div>
         </div>
       </div>
-      <div className="flex items-end">
-        <Button
-          onClick={() => remove(index)}
-          type="button"
-          className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
-        >
-          <Trash2 color="#DB4A35" size={20} />
-        </Button>
-      </div>
+      {formValues?.fields?.length > 1 && (
+        <div className="flex items-end">
+          <Button
+            onClick={() => remove(index)}
+            type="button"
+            className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
+          >
+            <Trash2 color="#DB4A35" size={20} />
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
@@ -257,80 +269,26 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                     label="Subject Teaching"
                     placeholder="e.g. Mathematics, English"
                   />
-                  {/* <FormField
-                    name={`fields.${index}.assignedClasses.${i}.subjectIds`}
-                    control={control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">
-                          Subject Teaching
-                        </FormLabel>
-                        <FormControl>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant="outline"
-                                  role="combobox"
-                                  className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
-                                >
-                                  <span className="text-grey-400 text-sm">
-                                    {field.value
-                                      ? data?.find((data) => data.id === field.value)?.subjectName
-                                      : "e.g. Mathematics"}
-                                  </span>
-                                  <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="p-0">
-                              <Command className="w-full">
-                                <CommandInput placeholder="Search class..." />
-                                <CommandList>
-                                  <CommandEmpty>No subject found.</CommandEmpty>
-                                  <CommandGroup>
-                                    {data?.map((level) => (
-                                      <CommandItem
-                                        key={level.id}
-                                        value={level.id}
-                                        onSelect={() => {
-                                          field.onChange(level.id);
-                                        }}
-                                      >
-                                        <Check
-                                          className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
-                                        />
-                                        {level.subjectName}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </CommandList>
-                              </Command>
-                            </PopoverContent>
-                          </Popover>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  /> */}
                 </div>
               )}
             </div>
-            <div className="flex items-end">
-              <Button
-                onClick={() => {
-                  const classes = form.getValues("fields");
-                  const currentField = classes[index].assignedClasses;
-                  const updatedClasses = currentField.filter((_, index) => index !== i);
-                  form.setValue(`fields.${index}.assignedClasses`, updatedClasses);
-                  remove(index);
-                }}
-                className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
-                type="button"
-              >
-                <Trash2 color="#DB4A35" size={20} />
-              </Button>
-            </div>
+            {fields.length > 1 && (
+              <div className="flex items-end">
+                <Button
+                  onClick={() => {
+                    const classes = form.getValues("fields");
+                    const currentField = classes[index].assignedClasses;
+                    const updatedClasses = currentField.filter((_, index) => index !== i);
+                    form.setValue(`fields.${index}.assignedClasses`, updatedClasses);
+                    remove(i);
+                  }}
+                  className="size-7 p-1 bg-[#DB4A3526] rounded-full flex items-center justify-center"
+                  type="button"
+                >
+                  <Trash2 color="#DB4A35" size={20} />
+                </Button>
+              </div>
+            )}
           </div>
         ))}
       </div>

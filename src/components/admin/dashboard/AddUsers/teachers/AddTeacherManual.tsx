@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
@@ -15,8 +17,10 @@ import StepControl from "./TeacherStepControl";
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      assignedClasses: z.array(z.object({ classId: z.string(), subjectIds: z.array(z.string()) })),
-      classTeacherFor: z.array(z.string()),
+      assignedClasses: z.array(
+        z.object({ classId: z.string(), subjectIds: z.array(z.object({ title: z.string(), value: z.string() })) }),
+      ),
+      classTeacherFor: z.array(z.object({ title: z.string(), value: z.string() })),
       email: z.string().email().toLowerCase(),
       fullName: z.string().nonempty({ message: "Name cannot be empty" }),
       // subjects: z.array(
@@ -32,6 +36,8 @@ export type FormType = z.infer<typeof FormSchema>;
 
 const AddTeacherManual = () => {
   const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
+  const { classesWithArms } = useClassWithArms();
+  const { data } = useSchoolSubjects();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -55,12 +61,27 @@ const AddTeacherManual = () => {
 
   useEffect(() => {
     if (teachers?.length > 0) {
-      // replace(
-      //   teachers.map((teacher) => ({
-      //     fullName: teacher.fullName,
-      //     subjects: teacher.subjects,
-      //   })),
-      // );
+      replace(
+        teachers.map((teacher) => ({
+          fullName: teacher.fullName,
+          classTeacherFor:
+            teacher.classTeacherFor?.map((cls) => {
+              const classMap = classesWithArms.find((clsArm) => clsArm.armId === cls);
+              return classMap ? { value: classMap.armId, title: classMap.armTitle } : { value: cls, title: "" };
+            }) || [],
+          assignedClasses: teacher.assignedClasses.map((assignedClass) => ({
+            classId: assignedClass.classId,
+            subjectIds: assignedClass.subjectIds.map((subject) => {
+              const sub = data?.find((item) => item.id === subject);
+              return {
+                value: sub?.id || "",
+                title: sub?.subjectName || "",
+              };
+            }),
+          })),
+          email: teacher.email,
+        })),
+      );
     }
   }, [teachers, replace]);
 
@@ -68,19 +89,23 @@ const AddTeacherManual = () => {
     const payload = val.fields.map((teacher) => {
       return {
         fullName: teacher.fullName,
-        assignedClasses: teacher.assignedClasses,
-        classTeacherFor: teacher.classTeacherFor,
+        assignedClasses: teacher.assignedClasses.map((item) => ({
+          classId: item.classId,
+          subjectIds: item.subjectIds.flatMap((sub) => sub.value),
+        })),
+        classTeacherFor: teacher.classTeacherFor.flatMap((teach) => teach.value),
         email: teacher.email,
         canEnroll: "no",
       };
     });
 
     console.log({ payload });
-    // setTeachers(payload);
+    setTeachers(payload);
     setTeacherStep(3);
   }
 
   console.log(form.formState.errors);
+  console.log(form.getValues());
 
   return (
     <DialogContent

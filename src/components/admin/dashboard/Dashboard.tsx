@@ -1,11 +1,19 @@
 "use client";
 
 import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
+import { Loader } from "lucide-react";
 import MainDashboard from "./MainDashboard";
 import OnboardingCards from "./OnboardingCards";
 
 const Dashboard = () => {
-  const { data } = useOrganizationSetup();
+  const { data, isLoading } = useOrganizationSetup();
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
 
   if (data?.setupCompletion === 100) {
     return <MainDashboard />;

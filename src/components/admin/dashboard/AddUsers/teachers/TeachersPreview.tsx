@@ -13,10 +13,8 @@ import TeachersTable from "./TeachersTable";
 import StepControl from "./TeacherStepControl";
 
 const TeachersPreview = ({}) => {
-  const { setTeacherStep, teachers, clearTeachers, selector } = useAdminCreateUserStore();
-  const [createTeacher, { loading }] = useMutation(CREATE_TEACHERS, {
-    refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
-  });
+  const { setTeacherStep, teachers, selector } = useAdminCreateUserStore();
+  const [createTeacher, { loading }] = useMutation(CREATE_TEACHERS);
 
   async function submit(e: React.MouseEvent) {
     e.preventDefault();
@@ -26,7 +24,6 @@ const TeachersPreview = ({}) => {
         assignedClasses: teacher.assignedClasses,
         classTeacherFor: teacher.classTeacherFor,
         email: teacher.email,
-        subjects: teacher.subjects,
       };
     });
     try {
@@ -36,6 +33,7 @@ const TeachersPreview = ({}) => {
             teachers: payload,
           },
         },
+        // refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
       });
 
       if (result.data.admin_createTeachers?.status === "error") {
