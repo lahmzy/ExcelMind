@@ -2,7 +2,7 @@ import { gql, useQuery } from "@apollo/client";
 interface ApplicableClass {
   classArms: {
     id: string;
-    name: string;
+    classArmName: string;
   }[];
   className: string;
   id: string;
@@ -88,7 +88,7 @@ export const GET_ANNOUNCEMENT = gql`
         applicableClasses {
           classArms {
             id
-            name
+            classArmName
           }
           className
           id

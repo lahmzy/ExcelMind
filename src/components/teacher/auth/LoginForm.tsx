@@ -3,6 +3,7 @@ import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
 import { TEACHER_LOGIN } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { userCookieSetter } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,9 +39,7 @@ const LoginForm = () => {
         user_type: data.login.data.user.role,
         user: data?.login.data.user,
         tenantId:
-          process.env.NODE_ENV === "development"
-            ? "08f3c6b5-1831-4949-890f-06c263eb8645"
-            : orgInfo?.id || data.login.data.user.organizationId,
+          process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id || data.login.data.user.organizationId,
       });
 
       if (!data.login.data.user.hasPasswordChanged) {
@@ -67,7 +66,7 @@ const LoginForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "08f3c6b5-1831-4949-890f-06c263eb8645" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

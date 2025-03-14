@@ -2,7 +2,7 @@ import { gql, useQuery } from "@apollo/client";
 
 interface ClassArm {
   id: string;
-  name: string;
+  classArmName: string;
 }
 
 export interface ClassLevel {
@@ -27,7 +27,7 @@ export const GET_CLASS_LEVELS = gql`
       data {
         classArms {
           id
-          name
+          classArmName
         }
         className
         id

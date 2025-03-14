@@ -14,7 +14,7 @@ interface FeesSetup {
     applicableClasses: {
       classArms: {
         id: string;
-        name: string;
+        classArmName: string;
       }[];
       className: string;
       id: string;
@@ -56,7 +56,7 @@ export const GET_SCHOOL_FEES_STRUCTURE = gql`
           applicableClasses {
             classArms {
               id
-              name
+              classArmName
             }
             className
             id

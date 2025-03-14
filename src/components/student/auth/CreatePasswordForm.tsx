@@ -4,6 +4,7 @@ import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } fr
 import { STUDENT_CHANGE_PASSWORD, UPDATE_STUDENT_PASSWORD } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -46,7 +47,6 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
   const { orgInfo } = useOrganizationInfo();
 
   const [updateStudentPassword, { loading: resetLoading }] = useMutation(UPDATE_STUDENT_PASSWORD, {
-
     onCompleted: (data) => {
       toast.success(data.updatePassword.message);
       router.replace("/student/reset-success");
@@ -79,7 +79,7 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
         },
         context: {
           headers: {
-            "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+            "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
           },
         },
       });

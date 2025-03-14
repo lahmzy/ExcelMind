@@ -15,15 +15,15 @@ import StepControl from "./TeacherStepControl";
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      assignedClasses: z.array(z.string()),
-      fullName: z.string().nonempty({ message: "Name cannot be empty" }),
+      assignedClasses: z.array(z.object({ classId: z.string(), subjectIds: z.array(z.string()) })),
+      classTeacherFor: z.array(z.string()),
       email: z.string().email().toLowerCase(),
-      classTeacherFor: z.string(),
-      subjects: z.array(
-        z.object({
-          subject: z.string(),
-        }),
-      ),
+      fullName: z.string().nonempty({ message: "Name cannot be empty" }),
+      // subjects: z.array(
+      //   z.object({
+      //     subject: z.string(),
+      //   }),
+      // ),
     }),
   ),
 });
@@ -37,11 +37,10 @@ const AddTeacherManual = () => {
     defaultValues: {
       fields: [
         {
-          fullName: "",
           email: "",
-          classTeacherFor: "",
-          subjects: [{ subject: "" }],
-          assignedClasses: [],
+          fullName: "",
+          classTeacherFor: [],
+          assignedClasses: [{ classId: "", subjectIds: [] }],
         },
       ],
     },
@@ -67,21 +66,17 @@ const AddTeacherManual = () => {
 
   function onSubmit(val: FormType) {
     const payload = val.fields.map((teacher) => {
-      const uniqueSubjects = Array.from(new Set(teacher.subjects.map((subject) => subject.subject)));
-      const uniqueClasses = Array.from(new Set(teacher.assignedClasses.map((item) => item)));
-
       return {
         fullName: teacher.fullName,
-        assignedClasses: uniqueClasses,
+        assignedClasses: teacher.assignedClasses,
         classTeacherFor: teacher.classTeacherFor,
         email: teacher.email,
-        subjects: uniqueSubjects,
         canEnroll: "no",
       };
     });
 
     console.log({ payload });
-    setTeachers(payload);
+    // setTeachers(payload);
     setTeacherStep(3);
   }
 
@@ -122,9 +117,8 @@ const AddTeacherManual = () => {
                     prepend({
                       fullName: "",
                       email: "",
-                      classTeacherFor: "",
-                      subjects: [{ subject: "" }],
-                      assignedClasses: [""],
+                      classTeacherFor: [],
+                      assignedClasses: [{ classId: "", subjectIds: [] }],
                     })
                   }
                   className="h-auto bg-[#CFE5FC] w-auto px-3 py-1 flex items-center justify-center gap-2 rounded-[100px] "
