@@ -58,6 +58,8 @@ const TeachersFileUpload = () => {
               setError([...(error || []), `Missing headers: ${missingHeaders.join(", ")}`]);
               return;
             }
+
+            // Convert numeric cells to strings
             for (const cell in ws) {
               if (cell[0] === "!") continue;
 
@@ -73,38 +75,57 @@ const TeachersFileUpload = () => {
                 }
               }
             }
+
             // Parse the modified sheet
-            const parsedData = XLSX.utils.sheet_to_json(ws, {
+            const rawData = XLSX.utils.sheet_to_json(ws, {
               raw: false,
               defval: "",
-              header: 1,
-            }) as string[][];
+            }) as Record<string, string>[];
 
-            if (parsedData.length === 0) {
+            if (rawData.length === 0) {
               setError([...(error || []), "The file is empty or contains no valid data."]);
               return;
             }
 
-            const headers = parsedData[0];
+            // Process the data with positional mapping
+            const processedData = [];
 
-            const teacherData = parsedData.slice(1).map((row) => {
-              return headers.reduce((obj, header, index) => {
-                if (header === "subjects" || header === "assignedClasses") {
-                  if (!row[index] || row[index].trim() === "") {
-                    obj[header as keyof CreateTeacher] = [] as any;
-                  } else {
-                    obj[header as keyof CreateTeacher] = row[index].split(",").map((item) => item.trim()) as any;
-                  }
-                } else {
-                  obj[header as keyof CreateTeacher] = row[index] as any;
-                }
-                return obj;
-              }, {} as CreateTeacher);
-            });
-            setTeachers(teacherData);
+            for (const row of rawData) {
+              // Get the comma-separated values from both columns
+              const commaSeparatedValues = row.assignedClasses || "";
+              const mappedValues = row.subjects || "";
+
+              // Split the comma-separated values from both columns
+              const valueArray = commaSeparatedValues.split(",").map((item) => item.trim());
+              // split by separators here
+              const mappedArray = mappedValues.split("/").map((item) => item.trim());
+
+              // Create a mapping for each value based on position
+              const mapped = valueArray.map((value, index) => {
+                // Use the corresponding mapped value if available, otherwise use empty string
+                const mappedValue = index < mappedArray.length ? mappedArray[index].split(",") : [];
+                return {
+                  classId: value,
+                  subjectIds: mappedValue.filter((item) => item !== ""),
+                };
+              });
+              processedData.push({
+                assignedClasses: mapped,
+                canEnroll: row.canEnroll,
+                classTeacherFor: row.classTeacherFor
+                  .trim()
+                  .split(",")
+                  .filter((item) => item !== ""),
+                fullName: row.fullName,
+                email: row.email,
+              });
+            }
+
+            // You can set state here with the processed data
+            setTeachers(processedData);
           }
         } catch (err) {
-          setError([...(error || []), "An Error occurred while parsing the file. Please check the file format and try again."]);
+          setError([...(error || []), "An error occurred while parsing the file. Please check the file format and try again."]);
         }
       };
       reader.onerror = () => {
