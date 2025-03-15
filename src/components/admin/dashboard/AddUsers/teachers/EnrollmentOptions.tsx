@@ -17,7 +17,7 @@ const EnrollmentOptions = ({ row }: { row: CreateTeacher }) => {
     setValue(val);
   }
   return (
-    <Select disabled={row.classTeacherFor === ""} name="permission" value={value} onValueChange={handleSelect}>
+    <Select disabled={row.classTeacherFor.length === 0} name="permission" value={value} onValueChange={handleSelect}>
       <SelectTrigger className="border-none outline-transparent">
         <SelectValue placeholder="" />
       </SelectTrigger>
