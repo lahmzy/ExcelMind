@@ -141,7 +141,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
             return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
           }),
           gradingScales: data.gradingScales,
-          compulsorySubjects: data.compulsorySubjects.map((item) => {
+          compulsorySubjects: data?.compulsorySubjects.map((item) => {
             return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
           }),
         });
@@ -291,12 +291,12 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
         {/* Compulsory Subjects Section */}
         <section className="">
           <div className="mb-6 font-semibold">
-            <h1>Compulsory Subjects</h1>
+            <h1>All Subjects</h1>
           </div>
 
           <div className="bg-white rounded-[10px]">
             <div className="bg-grey-100 text-sm px-10 py-4 grid grid-cols-3 gap-6 font-semibold rounded-t-[10px]">
-              <h1>Compulsory Subject</h1>
+              <h1>All Subject</h1>
               <h1>Applicable Classes</h1>
               <h1>Pass Mark (%)</h1>
             </div>

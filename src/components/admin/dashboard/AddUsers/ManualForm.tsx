@@ -63,7 +63,10 @@ const ManualForm = ({ index, remove, control }: Props) => {
                           >
                             <span className={cn("text-grey-400 text-sm", field.value && "text-black")}>
                               {field.value
-                                ? classLevels?.find((state) => state.id === field.value)?.className
+                                ? classLevels
+                                    ?.find((state) => state.id === field.value)
+                                    ?.className.split("_")
+                                    .join(" ")
                                 : "Select student class..."}
                             </span>{" "}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />

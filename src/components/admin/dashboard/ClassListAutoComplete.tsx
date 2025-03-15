@@ -57,7 +57,7 @@ const ClassListAutoComplete = ({
           id={name}
           options={classes}
           getOptionKey={(option) => option.value}
-          getOptionLabel={(option) => option.title}
+          getOptionLabel={(option) => option.title?.split("_").join(" ")}
           filterSelectedOptions
           isOptionEqualToValue={(option, value) => option.value === value?.value}
           onChange={(_, val) => {

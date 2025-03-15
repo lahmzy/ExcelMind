@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
@@ -15,15 +17,17 @@ import StepControl from "./TeacherStepControl";
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      assignedClasses: z.array(z.string()),
-      fullName: z.string().nonempty({ message: "Name cannot be empty" }),
-      email: z.string().email().toLowerCase(),
-      classTeacherFor: z.string(),
-      subjects: z.array(
-        z.object({
-          subject: z.string(),
-        }),
+      assignedClasses: z.array(
+        z.object({ classId: z.string(), subjectIds: z.array(z.object({ title: z.string(), value: z.string() })) }),
       ),
+      classTeacherFor: z.array(z.object({ title: z.string(), value: z.string() })),
+      email: z.string().email().toLowerCase(),
+      fullName: z.string().nonempty({ message: "Name cannot be empty" }),
+      // subjects: z.array(
+      //   z.object({
+      //     subject: z.string(),
+      //   }),
+      // ),
     }),
   ),
 });
@@ -32,16 +36,17 @@ export type FormType = z.infer<typeof FormSchema>;
 
 const AddTeacherManual = () => {
   const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
+  const { classesWithArms } = useClassWithArms();
+  const { data } = useSchoolSubjects();
 
   const form = useForm<FormType>({
     defaultValues: {
       fields: [
         {
-          fullName: "",
           email: "",
-          classTeacherFor: "",
-          subjects: [{ subject: "" }],
-          assignedClasses: [],
+          fullName: "",
+          classTeacherFor: [],
+          assignedClasses: [{ classId: "", subjectIds: [] }],
         },
       ],
     },
@@ -56,26 +61,40 @@ const AddTeacherManual = () => {
 
   useEffect(() => {
     if (teachers?.length > 0) {
-      // replace(
-      //   teachers.map((teacher) => ({
-      //     fullName: teacher.fullName,
-      //     subjects: teacher.subjects,
-      //   })),
-      // );
+      replace(
+        teachers.map((teacher) => ({
+          fullName: teacher.fullName,
+          classTeacherFor:
+            teacher.classTeacherFor?.map((cls) => {
+              const classMap = classesWithArms.find((clsArm) => clsArm.armId === cls);
+              return classMap ? { value: classMap.armId, title: classMap.armTitle } : { value: cls, title: "" };
+            }) || [],
+          assignedClasses: teacher.assignedClasses.map((assignedClass) => ({
+            classId: assignedClass.classId,
+            subjectIds: assignedClass.subjectIds.map((subject) => {
+              const sub = data?.find((item) => item.id === subject);
+              return {
+                value: sub?.id || "",
+                title: sub?.subjectName || "",
+              };
+            }),
+          })),
+          email: teacher.email,
+        })),
+      );
     }
   }, [teachers, replace]);
 
   function onSubmit(val: FormType) {
     const payload = val.fields.map((teacher) => {
-      const uniqueSubjects = Array.from(new Set(teacher.subjects.map((subject) => subject.subject)));
-      const uniqueClasses = Array.from(new Set(teacher.assignedClasses.map((item) => item)));
-
       return {
         fullName: teacher.fullName,
-        assignedClasses: uniqueClasses,
-        classTeacherFor: teacher.classTeacherFor,
+        assignedClasses: teacher.assignedClasses.map((item) => ({
+          classId: item.classId,
+          subjectIds: item.subjectIds.flatMap((sub) => sub.value),
+        })),
+        classTeacherFor: teacher.classTeacherFor.flatMap((teach) => teach.value),
         email: teacher.email,
-        subjects: uniqueSubjects,
         canEnroll: "no",
       };
     });
@@ -86,6 +105,7 @@ const AddTeacherManual = () => {
   }
 
   console.log(form.formState.errors);
+  console.log(form.getValues());
 
   return (
     <DialogContent
@@ -122,9 +142,8 @@ const AddTeacherManual = () => {
                     prepend({
                       fullName: "",
                       email: "",
-                      classTeacherFor: "",
-                      subjects: [{ subject: "" }],
-                      assignedClasses: [""],
+                      classTeacherFor: [],
+                      assignedClasses: [{ classId: "", subjectIds: [] }],
                     })
                   }
                   className="h-auto bg-[#CFE5FC] w-auto px-3 py-1 flex items-center justify-center gap-2 rounded-[100px] "

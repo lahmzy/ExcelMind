@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { STUDENT_LOGIN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { userCookieSetter } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,9 +40,7 @@ const StudentSignInForm = () => {
         user_type: data.login.data.user.role,
         user: data?.login.data.user,
         tenantId:
-          process.env.NODE_ENV === "development"
-            ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20"
-            : orgInfo?.id || data.login.data.user.organizationId,
+          process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id || data.login.data.user.organizationId,
       });
 
       if (!data.login.data.user.hasPasswordChanged) {
@@ -68,7 +67,7 @@ const StudentSignInForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

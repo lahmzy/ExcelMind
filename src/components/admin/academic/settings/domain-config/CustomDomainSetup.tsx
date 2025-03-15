@@ -120,6 +120,7 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
 
   const {getItem,setItem} = useLocalStorage()
   const [domainStatus,setDomainStatus] = useState<"pending" | "rejected" | "approved" | "start" >("pending")
+
   const form = useForm<FormType>({
     defaultValues: {
       name: "",
@@ -136,6 +137,7 @@ const domainInput = form.watch("name")
       setItem("txtRecordValue",data.admin_addCustomDomain.data.txtRecordValue)
       setItem("txtRecordName",data.admin_addCustomDomain.data.txtRecordName)
       setDomainStatus("pending")
+
     },
     onError: (error) => {
       toast.error(error.message);
@@ -195,6 +197,7 @@ const domainInput = form.watch("name")
         <div className="flex flex-col">
           <DomainStatus status={domainStatus} setDomainStatus={setDomainStatus} domainInput={domainInput} />
           <Button className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "rejected" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>{mutationLoading ? "loading..." : (domainStatus === "approved" ? "Change Domain" : "Use Domain")}</Button>
+
         </div>
         <hr className="my-6" />
 

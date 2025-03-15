@@ -11,12 +11,13 @@ interface Term {
 interface ApplicableClass {
   className: string;
   id: string;
-  classArms: { id: string; name: string }[];
+  classArms: { id: string; classArmName: string }[];
 }
 
 interface FeesResponseData {
   schoolFees: {
     allowInstallmentPayment: boolean;
+    basePaymentAmount: number;
     disableFeesAfterPaymentPeriod: boolean;
     educationLevel: string;
     feeEntries: {
@@ -30,6 +31,7 @@ interface FeesResponseData {
       name: string;
     }[];
     id: string;
+    paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
     term: Term;
   }[];
 }
@@ -45,19 +47,20 @@ interface GetFeesResponse {
 }
 
 export const GET_SCHOOL_FEES = gql`
-  query Admin_getSchoolFeeSetup {
-    admin_getSchoolFeeSetup {
+
+  query admin_getSchoolFeeSetup {
       data {
         schoolFees {
           allowInstallmentPayment
+          basePaymentAmount
           disableFeesAfterPaymentPeriod
           educationLevel
           feeEntries {
             amount
             applicableClasses {
               classArms {
+                classArmName
                 id
-                name
               }
               className
               id
@@ -70,6 +73,7 @@ export const GET_SCHOOL_FEES = gql`
             name
           }
           id
+          paymentFrequency
           term {
             endDate
             id

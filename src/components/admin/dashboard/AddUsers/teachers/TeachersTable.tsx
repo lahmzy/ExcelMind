@@ -1,31 +1,18 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import React, { useState } from "react";
 import DataTable, { TableColumn } from "react-data-table-component";
 import EnrollmentOptions from "./EnrollmentOptions";
 
 type TableType = CreateTeacher;
 
-const subjects = [
-  {
-    id: "1",
-    title: "Mathematics",
-  },
-  {
-    id: "2",
-    title: "English",
-  },
-  {
-    id: "3",
-    title: "Yoruba",
-  },
-];
-
 const TeachersTable = () => {
   const { teachers } = useAdminCreateUserStore();
+
+  const { classLevels, isLoading } = useClassLevels();
 
   const { data } = useSchoolSubjects();
   const { classesWithArms } = useClassWithArms();
@@ -42,33 +29,45 @@ const TeachersTable = () => {
     {
       name: "Subjects Teaching",
       cell: (row: TableType) => (
-        <p>
-          {row.subjects
-            .map((item) => {
-              const subject = data?.find((sub) => sub?.id === item);
-              return subject?.subjectName || item;
-            })
-            .join(", ")}
-        </p>
+        <div>
+          {row.assignedClasses.map((item, index) => {
+            const result = item.subjectIds.map((subject) => {
+              const namedSubjects = data?.find((cls) => cls.id === subject);
+              return namedSubjects?.subjectName || "";
+            });
+            return (
+              <p key={index} className="my-3">
+                {result.join(", ")}
+              </p>
+            );
+          })}
+        </div>
       ),
     },
     {
       name: "Assigned Classes",
       cell: (row: TableType) => (
         <p>
-          {row.assignedClasses
-            .map((item) => {
-              const classWithArm = classesWithArms.find((cls) => cls.classId === item);
-              return classWithArm ? classWithArm.title : item;
-            })
-            .join(", ")}
+          {row.assignedClasses.map((item, index) => {
+            const classWithName = classLevels.find((clsLevel) => clsLevel.id === item.classId);
+            return (
+              <p key={index} className="my-3">
+                {classWithName?.className}
+              </p>
+            );
+          })}
         </p>
       ),
     },
     {
       name: "Class Teacher for",
-      selector: (row: TableType) => row.classTeacherFor,
-      cell: (row: TableType) => <p>{classesWithArms.find((item) => item.armId === row.classTeacherFor)?.armTitle}</p>,
+      cell: (row: TableType) => {
+        const result = row.classTeacherFor
+          .map((item) => classesWithArms.find((c) => c.armId === item))
+          ?.flatMap((vl) => vl?.armTitle)
+          .join(", ");
+        return result || <span className="text-grey-400">None</span>;
+      },
     },
     {
       name: "Enrollment Permission",

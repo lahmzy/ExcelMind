@@ -52,7 +52,7 @@ export const ADD_CUSTOM_DOMAIN = gql`
     }
   }
 }
-`
+`;
 export const CHECK_DOMAIN_STATUS  = gql `
   mutation Admin_checkCustomDomainStatus($checkCustomDomainInput: CheckCustomDomainInput!) {
   admin_checkCustomDomainStatus(checkCustomDomainInput: $checkCustomDomainInput) {
@@ -67,8 +67,7 @@ export const CHECK_DOMAIN_STATUS  = gql `
     status
   }
 }
-`
-
+`;
 
 export const UPDATE_ORGANIZATION_PROFILE = gql`
   mutation Admin_updateOrganizationProfile($updateOrganizationInput: UpdateOrganizationInput!) {

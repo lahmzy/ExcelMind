@@ -212,7 +212,8 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
             const className = formatClassName(level.className);
             return {
               className: className,
-              classArms: level.classArms.map((arm) => ({ name: arm.name, id: arm.id })),
+
+              classArms: level.classArms.map((arm) => ({ name: arm.classArmName, id: arm.id })),
               id: level.id,
             };
           }),

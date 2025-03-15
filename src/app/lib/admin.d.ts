@@ -7,12 +7,12 @@ type CreateStudent = {
   classLevelId: string;
   admissionNumber: string;
 };
+
 type CreateTeacher = {
-  fullName: string;
+  assignedClasses: { classId: string; subjectIds: string[] }[];
+  classTeacherFor: string[];
   email: string;
-  subjects: string[];
-  assignedClasses: string[];
-  classTeacherFor: string;
+  fullName: string;
   canEnroll: string;
 };
 
