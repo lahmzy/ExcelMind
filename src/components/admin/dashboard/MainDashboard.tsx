@@ -17,7 +17,6 @@ import UserStats from "./MainDashboard/UserStats";
 
 const MainDashboard = () => {
   const { academicYear, isLoading } = useCurrentAcademicSession();
-  const {} = useTerms();
   return (
     <div className="pt-6">
       <div className="flex justify-between items-center gap-3 mb-6 ">
@@ -42,7 +41,7 @@ const MainDashboard = () => {
           <PaymentSummary />
           <Attendance />
         </main>
-        <aside className="lg:max-w-[457px] w-full xl:w-auto space-y-6 ">
+        <aside className="lg:max-w-[457px] w-full xl:w-auto xl:min-w-[457px] space-y-6 ">
           <Events />
           <Announcements />
           <Notifications />

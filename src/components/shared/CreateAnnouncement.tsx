@@ -19,7 +19,7 @@ import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } f
 import { Loader } from "lucide-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
-import React from "react";
+import React, { PropsWithChildren } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import "react-quill-new/dist/quill.snow.css";
 import { toast } from "sonner";
@@ -136,7 +136,7 @@ const style = {
   bgcolor: "background.paper",
   boxShadow: 24,
 };
-function CreateAnnouncement() {
+function CreateAnnouncement({ children }: PropsWithChildren) {
   const [open, setOpen] = React.useState(false);
   const handleClose = () => setOpen(false);
 
@@ -209,12 +209,8 @@ function CreateAnnouncement() {
   const selectedUsers = form.watch("targetUserIds");
   return (
     <div>
-      <Button
-        onClick={() => setOpen(true)}
-        className="bg-custom-blue h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm"
-      >
-        <VolumeHigh color="#FFF" size={20} />
-        Create New Announcement
+      <Button onClick={() => setOpen(true)} className="bg-transparent p-0 h-auto shadow-none">
+        {children}
       </Button>
       <Modal
         disablePortal

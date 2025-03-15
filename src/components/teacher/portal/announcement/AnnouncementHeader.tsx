@@ -21,7 +21,12 @@ const AnnouncementHeader = () => {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <CreateAnnouncement />
+        <CreateAnnouncement>
+          <div className="bg-custom-blue h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm">
+            <VolumeHigh color="#FFF" size={20} />
+            Create New Announcement
+          </div>
+        </CreateAnnouncement>
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ export interface Student {
   avatarUrl: string;
   classLevel: {
     className: string;
+    classArmName: string;
+    id: string;
   };
   id: string;
   firstName: string;
@@ -19,20 +21,22 @@ interface StudentsResponse {
 }
 
 interface GetSchoolEventsResponse {
-  getStudents: StudentsResponse;
+  teacher_getStudents: StudentsResponse;
 }
 
 export const GET_STUDENTS = gql`
-  query GetStudents($filters: StudentFilterInput) {
-    getStudents(filters: $filters) {
+  query Teacher_getStudents($filters: StudentFilterInput) {
+    teacher_getStudents(filters: $filters) {
       data {
         avatarUrl
         classLevel {
+          classArmName
           className
+          id
         }
-        id
         firstName
         fullName
+        id
         lastName
       }
       message
@@ -40,7 +44,7 @@ export const GET_STUDENTS = gql`
     }
   }
 `;
-export function useStudents(options?: { classLevelIds: string[] }) {
+export function useTeacherStudents(options?: { classLevelIds: string[] }) {
   const { data, loading, error, refetch } = useQuery<GetSchoolEventsResponse>(GET_STUDENTS, {
     variables: {
       filters: {
@@ -53,8 +57,8 @@ export function useStudents(options?: { classLevelIds: string[] }) {
     loading,
     refetch,
     error,
-    data: data?.getStudents.data ?? [],
-    message: data?.getStudents.message,
-    status: data?.getStudents.status,
+    data: data?.teacher_getStudents.data ?? [],
+    message: data?.teacher_getStudents.message,
+    status: data?.teacher_getStudents.status,
   };
 }
