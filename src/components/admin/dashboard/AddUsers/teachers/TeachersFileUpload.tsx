@@ -101,12 +101,10 @@ const TeachersFileUpload = () => {
                 return obj;
               }, {} as CreateTeacher);
             });
-            console.log({ teacherData });
             setTeachers(teacherData);
           }
         } catch (err) {
           setError([...(error || []), "An Error occurred while parsing the file. Please check the file format and try again."]);
-          console.log(err);
         }
       };
       reader.onerror = () => {

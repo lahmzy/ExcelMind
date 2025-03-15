@@ -59,8 +59,6 @@ const AddStudentManual = () => {
     setStudents(val.fields);
     setStudentStep(3);
   }
-  console.log(students);
-  console.log(form.getValues());
 
   return (
     <DialogContent

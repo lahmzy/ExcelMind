@@ -6,7 +6,12 @@ import EmptyList from "./EmptyList";
 import EventCard from "./EventCard";
 
 const UpcomingEvents = () => {
-  const { events, loading, refetch } = useSchoolEvents();
+  const { events, loading, refetch } = useSchoolEvents({
+    sort: {
+      field: "date",
+      order: "ASC",
+    },
+  });
   
   useEffect(() => {
     const handleFocus = () => {

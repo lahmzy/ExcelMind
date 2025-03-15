@@ -1,4 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Events, useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { Add, Calendar, Calendar2 } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
@@ -13,12 +15,16 @@ function EmptyList() {
   );
 }
 
-function EventCard() {
+interface Props extends Events {
+  isOngoing?: boolean;
+  isPast?: boolean;
+}
+function EventCard({ date, title }: Props) {
   return (
     <div className="pb-2 border-b border-grey-100">
       <div className="flex items-center gap-4">
         <div className="w-[50px] uppercase rounded-[5px] text-xs leading-[16.3px] px-3 py-2 text-white bg-primary-teal-300 text-center">
-          {moment().format("MMM D")}
+          {moment(date).format("MMM D")}
         </div>
         <div className="space-y-[6px]">
           <p className="font-medium text-base text-black">School Live Choir</p>
@@ -29,8 +35,8 @@ function EventCard() {
   );
 }
 
-const Events = () => {
-  const isEmpty = false;
+const EventsList = () => {
+  const { loading, events } = useSchoolEvents();
   return (
     <Card>
       <CardHeader className="space-y-3">
@@ -46,17 +52,23 @@ const Events = () => {
         <hr />
       </CardHeader>
       <CardContent>
-        {isEmpty ? (
+        {loading ? (
+          <div className="space-y-4">
+            <Skeleton className="w-full h-10" />
+            <Skeleton className="w-full h-10" />
+            <Skeleton className="w-full h-10" />
+          </div>
+        ) : events && events?.length <= 0 ? (
           <EmptyList />
         ) : (
           <div className="space-y-4">
             <div className="space-y-3">
-              <EventCard />
-              <EventCard />
-              <EventCard />
+              {events.slice(0, 4).map((e, i) => (
+                <EventCard {...e} key={i} />
+              ))}
             </div>
             <div className="flex justify-end">
-              <Link href="/admin/dashboard" className="text-sm font-bold text-primary-blue-200">
+              <Link href="/admin/events" className="text-sm font-bold text-primary-blue-200">
                 See all events
               </Link>
             </div>
@@ -67,4 +79,4 @@ const Events = () => {
   );
 };
 
-export default Events;
+export default EventsList;

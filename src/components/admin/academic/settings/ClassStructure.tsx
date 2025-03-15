@@ -56,12 +56,12 @@ const ClassStructure = () => {
                 item.classLevels.map((item) => (
                   <div key={item.id} className="grid grid-cols-2 items-start gap-4 text-sm bg-white p-5 rounded-md w-[95%]">
                     <div className="bg-grey-100 rounded-[5px] p-2 pl-4 border border-grey-100">
-                      <span className="font-medium text-sm tracking-[0%] text-[#000]">{item.className}</span>
+                      <span className="font-medium text-sm tracking-[0%] text-[#000]">{item.className.split("_").join(" ")}</span>
                     </div>
                     <div className="bg-grey-100 rounded-[5px] p-2 pl-4 border border-grey-100">
                       {item.classArms.map((arm) => (
                         <div className="py-[10.5px] px-3 border-b last:border-none" key={arm.id}>
-                          <span className="font-medium text-sm tracking-[0%] text-[#000]">{arm.name}</span>
+                          <span className="font-medium text-sm tracking-[0%] text-[#000]">{arm.classArmName}</span>
                         </div>
                       ))}
                     </div>

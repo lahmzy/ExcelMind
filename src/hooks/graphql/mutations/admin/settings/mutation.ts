@@ -39,20 +39,20 @@ export const UPDATE_ASSESSMENT_STRUCTURE = gql`
   }
 `;
 
-
 export const ADD_CUSTOM_DOMAIN = gql`
   mutation Admin_addCustomDomain($addCustomDomainInput: AddCustomDomainInput!) {
-  admin_addCustomDomain(addCustomDomainInput: $addCustomDomainInput) {
-    data {
-      cname
-      txtRecordName
-      txtRecordValue
+    admin_addCustomDomain(addCustomDomainInput: $addCustomDomainInput) {
+      data {
+        cname
+        txtRecordName
+        txtRecordValue
+      }
+      message
+      status
     }
-    message
-    status
   }
 }
-`
+`;
 export const CHECK_DOMAIN_STATUS  = gql `
   mutation Admin_checkCustomDomainStatus($checkCustomDomainInput: CheckCustomDomainInput!) {
   admin_checkCustomDomainStatus(checkCustomDomainInput: $checkCustomDomainInput) {
@@ -67,8 +67,7 @@ export const CHECK_DOMAIN_STATUS  = gql `
     status
   }
 }
-`
-
+`;
 
 export const UPDATE_ORGANIZATION_PROFILE = gql`
   mutation Admin_updateOrganizationProfile($updateOrganizationInput: UpdateOrganizationInput!) {
@@ -79,3 +78,11 @@ export const UPDATE_ORGANIZATION_PROFILE = gql`
   }
 `;
 
+export const UPDATE_SCHOOL_FEES_STRUCTURE = gql`
+  mutation Admin_updateSchoolFeeSetup($updateSchoolFeeSetupInput: UpdateSchoolFeeSetupInput!) {
+    admin_updateSchoolFeeSetup(updateSchoolFeeSetupInput: $updateSchoolFeeSetupInput) {
+      message
+      status
+    }
+  }
+`;

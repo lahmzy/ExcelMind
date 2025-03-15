@@ -1,33 +1,38 @@
-import { gql } from "@apollo/client";
+import { gql, useQuery } from "@apollo/client";
 
-interface academicSession {
+interface Term {
   endDate: string;
   id: string;
-  numberOfTerms: number;
-  sessionYear: string;
+  name: string;
   startDate: string;
+  termPlacementPosition: number;
 }
 
 interface ApplicableClass {
   className: string;
   id: string;
-  classArms: { id: string; name: string }[];
+  classArms: { id: string; classArmName: string }[];
 }
 
 interface FeesResponseData {
   schoolFees: {
-    academicSession: academicSession;
     allowInstallmentPayment: boolean;
-    amount: number;
-    applicableClasses: ApplicableClass[];
-    category: string;
-    description: string;
+    basePaymentAmount: number;
     disableFeesAfterPaymentPeriod: boolean;
-    dueDate: string;
-    duration: string;
     educationLevel: string;
+    feeEntries: {
+      amount: number;
+      applicableClasses: ApplicableClass[];
+      category: string;
+      description: string;
+      dueDate: string;
+      duration: string;
+      id: string;
+      name: string;
+    }[];
     id: string;
-    name: string;
+    paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
+    term: Term;
   }[];
 }
 
@@ -38,39 +43,44 @@ interface FeesResponse {
 }
 
 interface GetFeesResponse {
-  admin_getSchoolFeesSetup: FeesResponse;
+  admin_getSchoolFeeSetup: FeesResponse;
 }
 
 export const GET_SCHOOL_FEES = gql`
-  query Admin_getSchoolFeesSetup {
-    admin_getSchoolFeesSetup {
+  query SchoolFees {
+    admin_getSchoolFeeSetup {
       data {
         schoolFees {
-          academicSession {
+          allowInstallmentPayment
+          basePaymentAmount
+          disableFeesAfterPaymentPeriod
+          educationLevel
+          feeEntries {
+            amount
+            applicableClasses {
+              classArms {
+                classArmName
+                id
+              }
+              className
+              id
+            }
+            category
+            description
+            dueDate
+            duration
+            id
+            name
+          }
+          id
+          paymentFrequency
+          term {
             endDate
             id
-            numberOfTerms
-            sessionYear
+            name
             startDate
+            termPlacementPosition
           }
-          allowInstallmentPayment
-          amount
-          applicableClasses {
-            classArms {
-              id
-              name
-            }
-            className
-            id
-          }
-          category
-          description
-          disableFeesAfterPaymentPeriod
-          dueDate
-          duration
-          educationLevel
-          id
-          name
         }
       }
       message
@@ -78,3 +88,16 @@ export const GET_SCHOOL_FEES = gql`
     }
   }
 `;
+
+export const useSchoolFees = () => {
+  const { data, loading, error, refetch } = useQuery<GetFeesResponse>(GET_SCHOOL_FEES);
+
+  return {
+    data: data?.admin_getSchoolFeeSetup?.data?.schoolFees,
+    message: data?.admin_getSchoolFeeSetup?.message,
+    status: data?.admin_getSchoolFeeSetup?.status,
+    loading,
+    error,
+    refetch,
+  };
+};

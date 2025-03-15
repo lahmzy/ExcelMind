@@ -4,8 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import React from "react";
 
 const StepControl = () => {
-  const { decrementStudentStep, studentStep } = useAdminCreateUserStore();
-  console.log({ studentStep });
+  const { decrementStudentStep } = useAdminCreateUserStore();
 
   return (
     <Button onClick={() => decrementStudentStep()} className="size-8 border border-[#d9d8de] bg-white p-2 rounded-full">

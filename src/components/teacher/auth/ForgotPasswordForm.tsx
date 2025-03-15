@@ -6,6 +6,7 @@ import { Form } from "@/components/ui/form";
 import { TEACHER_RESET_PASSWORD_REQUEST } from "@/hooks/graphql/mutations/teacher/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -45,7 +46,6 @@ const ForgotPasswordForm = () => {
 
   const onSubmit = async (val: FormType) => {
     setItem("email", val.email);
-    console.log(val.email);
     await resetPasswordRequest({
       variables: {
         resetPasswordInput: {
@@ -55,7 +55,7 @@ const ForgotPasswordForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

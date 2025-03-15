@@ -162,6 +162,30 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
   );
 });
 
+const formatClassName = (className: string) => {
+  const classMapping: { [key: string]: string } = {
+    CRECHE: "CRE",
+    NURSERY_1: "NUR1",
+    NURSERY_2: "NUR2",
+    PRIMARY_1: "PRY1",
+    PRIMARY_2: "PRY2",
+    PRIMARY_3: "PRY3",
+    PRIMARY_4: "PRY4",
+    PRIMARY_5: "PRY5",
+    PRIMARY_6: "PRY6",
+    JSS1: "JSS1",
+    JSS2: "JSS2",
+    JSS3: "JSS3",
+    SS1: "SS1",
+    SS2: "SS2",
+    SS3: "SS3",
+    KINDERGARTEN_1: "KG1",
+    KINDERGARTEN_2: "KG2",
+  };
+
+  return classMapping[className] || className;
+};
+
 ArmsSection.displayName = "ArmsSection";
 const ClassForm = ({ onSubmit }: ClassFormProps) => {
   const { data, isLoading } = useClassStructure();
@@ -184,17 +208,18 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
         classStructure: data.map((structure) => ({
           structureType: structure.structureType,
           id: structure.id,
-          classLevels: structure.classLevels.map((level) => ({
-            className: level.className,
-            classArms: level.classArms.map((arm) => ({ name: arm.name, id: arm.id })),
-            id: level.id,
-          })),
+          classLevels: structure.classLevels.map((level) => {
+            const className = formatClassName(level.className);
+            return {
+              className: className,
+              classArms: level.classArms.map((arm) => ({ name: arm.classArmName, id: arm.id })),
+              id: level.id,
+            };
+          }),
         })),
       });
     }
   }, [data?.length]);
-
-  console.log(form.getValues());
 
   if (isLoading)
     return (

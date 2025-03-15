@@ -4,6 +4,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { RESEND_ORG_USER_VERIFICATION_OTP, VERIFY_ORG_USER_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useLocalStorage from "@/hooks/useLocalStorage";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { formatTime } from "@/lib/utils";
 import useChangePassword from "@/store/change-school-password-store";
 import { useMutation } from "@apollo/client";
@@ -57,7 +58,6 @@ const VerifyEmailForm = () => {
   const onSubmit = async (val: FormType) => {
     setItem("otp", val.otp);
     router.push("/student/reset-password");
-
   };
 
   const resendOTP = async () => {
@@ -71,7 +71,7 @@ const VerifyEmailForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "67a1fde0-41ac-4fe5-914a-841f5b7f3d20" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });
@@ -107,9 +107,7 @@ const VerifyEmailForm = () => {
           <p className="text-sm font-medium text-grey-500 text-center">
             Code expires in <span className="text-black">{formatTime(timeLeft)}</span>
           </p>
-          <Button className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">
-            Continue
-          </Button>
+          <Button className="text-background lg:h-[50px] px-4 rounded-[5px] mt-3 bg-primary-blue-300">Continue</Button>
           <div className="text-sm font-medium text-grey-500 flex items-center gap-1">
             <p>Didnt recieve code ?</p>
             <span className="inline-block text-primary-blue-200 cursor-pointer font-bold" onClick={resendOTP}>

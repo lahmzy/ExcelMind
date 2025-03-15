@@ -1,4 +1,5 @@
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import useSchoolSetupStore from "@/store/school-setup-store";
@@ -10,10 +11,12 @@ const TeacherStepFour = () => {
   const { setTeacherStep, teachers, clearTeachers } = useAdminCreateUserStore();
   const { setIsTeacherComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
+  const { refetch } = useOrganizationSetup();
 
   function handleNextStep(e: React.MouseEvent) {
     e.preventDefault();
     clearTeachers();
+    refetch();
     setIsTeacherComplete(true);
     setTeacherStep(1);
   }
