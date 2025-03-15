@@ -47,8 +47,8 @@ interface GetFeesResponse {
 }
 
 export const GET_SCHOOL_FEES = gql`
-  query SchoolFees {
-    admin_getSchoolFeeSetup {
+
+  query admin_getSchoolFeeSetup {
       data {
         schoolFees {
           allowInstallmentPayment
