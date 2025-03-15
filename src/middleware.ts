@@ -32,6 +32,7 @@ const PUBLIC_PATHS = [
   "/parent/forgot-password",
   "/parent/verify-otp",
   "/parent/reset-password",
+  "/parent/change-password",
   "/",
 ];
 

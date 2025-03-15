@@ -5,7 +5,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ADD_CUSTOM_DOMAIN } from "@/hooks/graphql/mutations/admin/settings/mutation";
-import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
+import { CHECK_DOMAIN_STATUS } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoCircle, Refresh, TickCircle, Warning2 } from "iconsax-react";
@@ -13,6 +13,9 @@ import React, { FC } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
+import { Loader } from "lucide-react";
 
 const FormSchema = z.object({
   name: z.string().toLowerCase().min(3, "domain name too short"),
@@ -20,9 +23,48 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" | "start" }) {
-  const { orgDomainInfo } = useOrganisationDomain();
-  console.log(orgDomainInfo);
+interface DomainStatusProps {
+  status : "pending" | "rejected" | "approved" | "start" 
+  setDomainStatus: React.Dispatch<React.SetStateAction<"pending" | "rejected" | "approved" | "start">>
+  domainInput: string
+}
+
+function DomainStatus({status,setDomainStatus,domainInput}:DomainStatusProps){
+
+  const {orgDomainInfo} = useOrganisationDomain()
+  
+  const [checkDomainStatus, { loading:statusCheckLoading }] = useMutation(CHECK_DOMAIN_STATUS, {
+    onCompleted: (data) => {
+      toast.success(data.admin_checkCustomDomainStatus.message);
+      console.log(data.admin_checkCustomDomainStatus)
+      if(data.admin_checkCustomDomainStatus.data.isActive){
+        setDomainStatus("approved")
+      }
+      
+    },
+    onError: (error) => {
+      toast.error(error.message);
+      setDomainStatus("rejected")
+    },
+  });
+ 
+  const handleConnectionTest = async () => {
+
+    if(!domainInput){
+      toast.error("please enter test domain name")
+      return
+    }
+
+    const findSpecificDomainAttributes = orgDomainInfo?.find((item)=> item.host === domainInput)
+
+    await checkDomainStatus({
+      variables: {
+        checkCustomDomainInput: {
+          domainId: findSpecificDomainAttributes?.id,
+        },
+      },
+    });
+  }
 
   if (status === "pending") {
     return (
@@ -33,8 +75,8 @@ function DomainStatus({ status }: { status: "pending" | "rejected" | "approved" 
             <p className="font-bold text-sm">DNS verification pending</p>
             <p className="mt-1 text-sm">We are verifying your DNS records. This may take up to 24 hours.</p>
           </div>
-          <Button className="rounded-[100px] py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm">
-            <Refresh color="#000" size={14} /> Test Connection
+          <Button type="button" onClick={handleConnectionTest} className="rounded-[100px] hover:bg-accent py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm">
+            {statusCheckLoading ? <Loader className="animate-spin" /> : <Refresh color="#000" size={14} />} Test Connection
           </Button>
         </div>
       </div>
@@ -76,7 +118,9 @@ interface CustomDomainSetupProp {
 
 const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending }) => {
 
-  const [domainStatus,setDomainStatus] = useState<string>("")
+  const {getItem,setItem} = useLocalStorage()
+  const [domainStatus,setDomainStatus] = useState<"pending" | "rejected" | "approved" | "start" >("pending")
+
   const form = useForm<FormType>({
     defaultValues: {
       name: "",
@@ -84,11 +128,16 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
     resolver: zodResolver(FormSchema),
   });
 
+const domainInput = form.watch("name")
+
   const [addCustomDomain, { loading:mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
     onCompleted: (data) => {
       toast.success(data.admin_addCustomDomain.message);
-      console.log(data.admin_addCustomDomain.status)
-     
+      setItem("cname",data.admin_addCustomDomain.data.cname)
+      setItem("txtRecordValue",data.admin_addCustomDomain.data.txtRecordValue)
+      setItem("txtRecordName",data.admin_addCustomDomain.data.txtRecordName)
+      setDomainStatus("pending")
+
     },
     onError: (error) => {
       toast.error(error.message);
@@ -146,8 +195,9 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
           </ul>
         </div>
         <div className="flex flex-col">
-          <DomainStatus status="start" />
-          {domainStatus === "" ?  <Button className="h-[39px] self-end bg-primary-blue-300 text-background px-4 rounded-[5px]">{mutationLoading ? "loading..." : "Use Domain"}</Button> : null}
+          <DomainStatus status={domainStatus} setDomainStatus={setDomainStatus} domainInput={domainInput} />
+          <Button className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "rejected" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>{mutationLoading ? "loading..." : (domainStatus === "approved" ? "Change Domain" : "Use Domain")}</Button>
+
         </div>
         <hr className="my-6" />
 
@@ -163,15 +213,15 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
                 <div className="bg-white py-3 px-6 flex my-3 gap-3 w-fit rounded-[5px]">
                   <div className="">
                     <p className="font-medium text-black text-xs">Type</p>
-                    <p className="font-bold text-base text-[#000]">A</p>
+                    <p className="font-bold text-base text-[#000]">{getItem("txtRecordName")}</p>
                   </div>
                   <div className="">
                     <p className=" font-medium text-black text-xs">Name</p>
-                    <p className=" font-bold text-base text-[#000]">A</p>
+                    <p className=" font-bold text-base text-[#000]">{getItem("cname")}</p>
                   </div>
                   <div className="">
                     <p className="text-start font-medium text-black text-xs">Value</p>
-                    <p className=" font-bold text-base text-[#000]">proxy.excelmind.com</p>
+                    <p className=" font-bold text-base text-[#000]">{getItem("txtRecordValue")}</p>
                   </div>
                 </div>
               </li>

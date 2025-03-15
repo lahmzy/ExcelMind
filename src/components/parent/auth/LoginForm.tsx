@@ -44,7 +44,7 @@ const LoginForm = () => {
       });
 
       if (!data.login.data.user.hasPasswordChanged) {
-        router.replace("/parent/create-password");
+        router.replace("/parent/change-password");
       } else {
         router.replace("/parent/dashboard");
       }

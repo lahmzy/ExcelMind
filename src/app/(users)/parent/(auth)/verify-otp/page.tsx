@@ -1,14 +1,15 @@
 
 
+import ParentVerifyOtpForm from '@/components/parent/auth/ParentVerifyOtpForm'
 import React from 'react'
-import OtpForm from '@/components/teacher/auth/OtpForm'
+
 
 const VerifyOtpPage = () => {
 
 
   return (
     <div>
-      <OtpForm />
+     <ParentVerifyOtpForm />
     </div>
   )
 }

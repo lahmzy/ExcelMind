@@ -5,6 +5,7 @@ interface AdminGetOrgDomain {
         host:string,
         hostType:string,
         isActive:boolean
+        id:string
     }[]
     message:string
     status:string
@@ -21,6 +22,7 @@ const ADMIN_GET_ORGANIZATION_DOMAIN = gql`
         host
         hostType
         isActive
+        id
       }
       message
       status

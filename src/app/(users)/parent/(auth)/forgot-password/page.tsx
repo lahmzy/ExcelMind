@@ -1,10 +1,10 @@
-import ForgotPasswordForm from "@/components/teacher/auth/ForgotPasswordForm";
+import ParentForgotPasswordForm from "@/components/parent/auth/ParentForgotPasswordForm";
 import React from "react";
 
 const Page = () => {
   return (
     <div>
-      {/* <ForgotPasswordForm /> */}
+      <ParentForgotPasswordForm />
     </div>
   );
 };
