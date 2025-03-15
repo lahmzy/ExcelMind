@@ -2,9 +2,8 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { Student, useStudents } from "@/hooks/graphql/queries/teacher/useStudents";
+import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
 import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +21,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   const classLevelIds = form.watch("classLevelIds");
   const users = form.watch("targetUserIds");
 
-  const { data, loading: isStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
+  const { data, loading: isStudentsLoading } = useTeacherStudents({ classLevelIds: classLevelIds || [] });
 
   const classes = useMemo(() => {
     return classLevels?.map((item) => ({

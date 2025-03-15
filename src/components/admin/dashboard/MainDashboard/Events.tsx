@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Events, useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
@@ -5,6 +6,7 @@ import { Add, Calendar, Calendar2 } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
 import React from "react";
+import CreateEvent from "../../communications/events/CreateEvent";
 
 function EmptyList() {
   return (
@@ -15,11 +17,7 @@ function EmptyList() {
   );
 }
 
-interface Props extends Events {
-  isOngoing?: boolean;
-  isPast?: boolean;
-}
-function EventCard({ date, title }: Props) {
+function EventCard({ date, title, startTime, endTime }: Events) {
   return (
     <div className="pb-2 border-b border-grey-100">
       <div className="flex items-center gap-4">
@@ -27,8 +25,8 @@ function EventCard({ date, title }: Props) {
           {moment(date).format("MMM D")}
         </div>
         <div className="space-y-[6px]">
-          <p className="font-medium text-base text-black">School Live Choir</p>
-          <p className="font-medium text-xs text-grey-500">{`${moment().format("HH:mm A")} - ${moment().format("HH:mm A")}`}</p>
+          <p className="font-medium text-base text-black">{title || ""}</p>
+          <p className="font-medium text-xs text-grey-500">{`${startTime} - ${endTime}`}</p>
         </div>
       </div>
     </div>
@@ -45,9 +43,11 @@ const EventsList = () => {
             <Calendar size={24} color="#5FAEDF" />
             <CardTitle className="text-lg text-black font-bold tracking-[0%]">Events</CardTitle>
           </div>
-          <Link href="/admin/dashboard" className="rounded-full size-8 bg-primary-blue-100 flex items-center justify-center">
-            <Add size={20} color="#107FEF" />
-          </Link>
+          <CreateEvent>
+            <Button className="rounded-full p-0 size-8 bg-primary-blue-100 flex items-center justify-center">
+              <Add size={20} color="#107FEF" />
+            </Button>
+          </CreateEvent>
         </div>
         <hr />
       </CardHeader>
@@ -68,7 +68,7 @@ const EventsList = () => {
               ))}
             </div>
             <div className="flex justify-end">
-              <Link href="/admin/events" className="text-sm font-bold text-primary-blue-200">
+              <Link href="/admin/communication/events" className="text-sm font-bold text-primary-blue-200">
                 See all events
               </Link>
             </div>

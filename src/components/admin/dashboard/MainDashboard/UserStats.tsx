@@ -1,10 +1,10 @@
+import { useParents } from "@/hooks/graphql/queries/teacher/useParents";
 import Image from "next/image";
 import React from "react";
 
 interface Props {
   title: string;
-  value: string;
-  id: number;
+  value: string | number;
   image: string;
 }
 
@@ -21,15 +21,9 @@ const data = [
     value: "35",
     image: "/icons/teachers.png",
   },
-  {
-    id: 3,
-    title: "Total Parents",
-    value: "21",
-    image: "/icons/parents.png",
-  },
 ];
 
-function Stat({ title, value, id, image }: Props) {
+function Stat({ title, value, image }: Props) {
   return (
     <div className="rounded-[10px] border border-grey-100 py-5 px-6 flex justify-between items-end gap-6">
       <div className="space-y-2">
@@ -44,11 +38,14 @@ function Stat({ title, value, id, image }: Props) {
 }
 
 const UserStats = () => {
+  const { data: result, loading } = useParents();
+
   return (
     <div className="grid grid-cols-3 gap-4">
       {data.map((item) => (
         <Stat key={item.id} {...item} />
       ))}
+      <Stat image="/icons/parents.png" title="Total Parents" value={result.length || 0} />
     </div>
   );
 };
