@@ -1,13 +1,16 @@
 "use client";
 
 import ManageClassesIcon from "@/components/icons/ManageClasses";
+import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
+import { useClassSchoolFees } from "@/hooks/graphql/queries/admin/useClassSchoolFees";
+import { useClassStructure } from "@/hooks/graphql/queries/admin/useClassStructure";
 import { useFeesStructure } from "@/hooks/graphql/queries/admin/useFeesStructure";
 import { useSchoolFees } from "@/hooks/graphql/queries/admin/useSchoolFees";
 import { moneyFormatter } from "@/lib/utils";
 import { Money3 } from "iconsax-react";
 import { Loader } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const EmptyStateIcon = () => (
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -21,7 +24,26 @@ const EmptyStateIcon = () => (
 export default function Fees() {
   const headers = ["Class", "Fee", "Amount", "Due Date", "Category", "Duration", "Installment", "Total Fees"];
   const { data, loading } = useSchoolFees();
+  const [classValue, setClassValue] = useState("");
+  const { data: testData } = useClassSchoolFees({ educationLevel: classValue });
 
+  const { data: classStructure } = useClassStructure();
+  console.log({ testData, classStructure });
+
+  const radioData = useMemo(() => {
+    return classStructure.map((item) => ({
+      label: item.structureType,
+      value: item.structureType,
+    }));
+  }, [classStructure]);
+
+  useEffect(() => {
+    if (radioData.length > 0) {
+      setClassValue(radioData[0].value);
+    }
+  }, [radioData]);
+
+  console.log(radioData);
   return (
     <div className="space-y-8 pb-10 xl:w-4/5">
       <div className="flex justify-end ">
@@ -34,6 +56,9 @@ export default function Fees() {
         </Link>
       </div>
 
+      <div className="flex">
+        <CustomRadio data={radioData || []} value={classValue} setValue={setClassValue} />
+      </div>
       <div className="bg-white border rounded-lg overflow-x-auto">
         {/* Table Header */}
         <div className="bg-[#DBE5F0] grid grid-cols-8 gap-2 text-sm font-medium">

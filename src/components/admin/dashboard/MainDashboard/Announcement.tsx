@@ -50,9 +50,9 @@ const Announcements = () => {
             <CardTitle className="tracking-[0%] text-lg text-black font-bold">Announcements</CardTitle>
           </div>
           <CreateAnnouncement>
-            <Button className="rounded-full size-8 bg-primary-blue-100 flex items-center justify-center">
+            <div className="rounded-full size-8 bg-primary-blue-100 flex items-center justify-center">
               <Add size={20} color="#107FEF" />
-            </Button>
+            </div>
           </CreateAnnouncement>
         </div>
         <hr />

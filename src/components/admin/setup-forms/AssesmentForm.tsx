@@ -3,11 +3,13 @@ import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import PlusIcon from "@/components/icons/PlusIcon";
 import TrashIcon from "@/components/icons/TrashIcon";
-import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { SCHOOL_SUBJECTS } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Tag } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -78,6 +80,7 @@ const FormSchema = z.object({
         subjectName: z.string().min(2, "'Subject' is required"),
         classLevelIds: z.array(z.string().min(2, "'Applicable Classes' is required")),
         id: z.string().optional(),
+        isCoreSubject: z.boolean().default(false),
         passMark: z
           .number()
           .or(z.string().transform((val) => parseFloat(val)))
@@ -101,11 +104,12 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     defaultValues: {
       assessmentStructures: [{ assessmentType: "", classLevelIds: [] }],
       gradingScales: [{ grade: "", remarks: "" }],
-      compulsorySubjects: [{ subjectName: "", classLevelIds: [] }],
+      compulsorySubjects: [{ subjectName: "", classLevelIds: [], isCoreSubject: false }],
     },
     resolver: zodResolver(FormSchema),
   });
 
+  console.log(form.getValues());
   const {
     fields: assessmentFields,
     append: appendAssessment,
@@ -142,7 +146,11 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
           }),
           gradingScales: data.gradingScales,
           compulsorySubjects: data?.compulsorySubjects.map((item) => {
-            return { ...item, classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [] };
+            return {
+              ...item,
+              classLevelIds: item.applicableClasses ? item.applicableClasses.flatMap((cls) => cls.id) : [],
+              isCoreSubject: item.isCoreSubject || false,
+            };
           }),
         });
       }
@@ -302,42 +310,58 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
             </div>
             <div className="py-4 bg-white">
               {subjectFields.map((field, index) => (
-                <div key={field.id} className="bg-white mb-3 px-5 relative">
-                  <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md w-[95%]">
-                    <ComboBox
-                      control={form.control}
-                      data={SCHOOL_SUBJECTS}
-                      name={`compulsorySubjects.${index}.subjectName`}
-                      placeholder="e.g. Mathematics"
-                      className="lg:p-3 placeholder:text-grey-100"
-                    />
-                    {isLoading ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <FormField
-                        name={`compulsorySubjects.${index}.classLevelIds`}
+                <div key={field.id} className="bg-white mb-3 px-5 flex items-end gap-2">
+                  <div className="w-[95%]">
+                    <div className="grid border grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md ">
+                      <ComboBox
                         control={form.control}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <ClassListAutoComplete
-                                name={`compulsorySubjects.${index}.classLevelIds`}
-                                defaultValues={field.value}
-                                onFieldChange={(val) => field.onChange(val)}
-                                className=" bg-white h-full px-5 py-2 lg:p-3"
-                                placeholder="e.g. JSS1"
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
+                        data={SCHOOL_SUBJECTS}
+                        name={`compulsorySubjects.${index}.subjectName`}
+                        placeholder="e.g. Mathematics"
+                        className="lg:p-3 placeholder:text-grey-100"
                       />
-                    )}
+                      {isLoading ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <FormField
+                          name={`compulsorySubjects.${index}.classLevelIds`}
+                          control={form.control}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <ClassListAutoComplete
+                                  name={`compulsorySubjects.${index}.classLevelIds`}
+                                  defaultValues={field.value}
+                                  onFieldChange={(val) => field.onChange(val)}
+                                  className=" bg-white h-full px-5 py-2 lg:p-3"
+                                  placeholder="e.g. JSS1"
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      )}
 
-                    <InputField
-                      name={`compulsorySubjects.${index}.passMark`}
-                      placeholder="e.g. 50"
+                      <InputField
+                        name={`compulsorySubjects.${index}.passMark`}
+                        placeholder="e.g. 50"
+                        control={form.control}
+                        type="number"
+                      />
+                    </div>
+                    <FormField
                       control={form.control}
-                      type="number"
+                      name={`compulsorySubjects.${index}.isCoreSubject`}
+                      render={({ field }) => (
+                        <FormItem className="flex justify-end items-center gap-2">
+                          <FormControl>
+                            <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                          </FormControl>
+                          <FormLabel className="font-medium text-xs lg:text-sm text-black flex gap-[6px] items-center py-[6px] px-3 rounded-[5px] bg-grey-100">
+                            <Tag size={16} color="#094989" /> Tag as a core subject
+                          </FormLabel>
+                        </FormItem>
+                      )}
                     />
                   </div>
 
@@ -345,7 +369,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                     <button
                       type="button"
                       onClick={() => removeSubject(index)}
-                      className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 absolute bottom-4 right-5"
+                      className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 "
                       disabled={subjectFields.length === 1}
                     >
                       <TrashIcon />
@@ -357,7 +381,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
             <div className="p-5 border-t">
               <button
                 type="button"
-                onClick={() => appendSubject({ subjectName: "", classLevelIds: [], passMark: 0 })}
+                onClick={() => appendSubject({ subjectName: "", classLevelIds: [], isCoreSubject: false, passMark: 0 })}
                 className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
               >
                 <PlusIcon />

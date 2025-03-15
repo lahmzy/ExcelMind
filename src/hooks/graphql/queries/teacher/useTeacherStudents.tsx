@@ -1,5 +1,5 @@
+import useUserInfo from "@/hooks/useUserInfo";
 import { gql, useQuery } from "@apollo/client";
-import React from "react";
 
 export interface Student {
   avatarUrl: string;
@@ -45,12 +45,14 @@ export const GET_STUDENTS = gql`
   }
 `;
 export function useTeacherStudents(options?: { classLevelIds: string[] }) {
+  const user = useUserInfo();
   const { data, loading, error, refetch } = useQuery<GetSchoolEventsResponse>(GET_STUDENTS, {
     variables: {
       filters: {
         classLevelIds: options?.classLevelIds || [],
       },
     },
+    skip: user?.role !== "teacher",
   });
 
   return {

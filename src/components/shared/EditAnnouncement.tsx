@@ -19,6 +19,7 @@ import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } f
 import { Loader } from "lucide-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
+import { format } from "path";
 import React, { useEffect } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import "react-quill-new/dist/quill.snow.css";
@@ -91,17 +92,19 @@ const radioOptions = [
   },
 ];
 const FormSchema = z.object({
-  attachmentUrls: z.array(
-    z.union([
-      z.object({
-        name: z.string(),
-        size: z.number().optional(),
-        link: z.string(),
-        type: z.string(),
-      }),
-      z.string(),
-    ]),
-  ),
+  attachmentUrls: z
+    .array(
+      z.union([
+        z.object({
+          name: z.string(),
+          size: z.number().optional(),
+          link: z.string(),
+          type: z.string(),
+        }),
+        z.string(),
+      ]),
+    )
+    .optional(),
   classLevelIds: z.array(z.string()),
   content: z.string(),
   daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })).optional(),
@@ -116,13 +119,15 @@ const FormSchema = z.object({
   id: z.string().optional(),
   isReoccuring: z.boolean(),
   notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
-  scheduledPublishDate: z.union([
-    z
-      .date()
-      .transform((val) => new Date(val).toISOString())
-      .optional(),
-    z.string(),
-  ]),
+  scheduledPublishDate: z
+    .union([
+      z
+        .date()
+        .transform((val) => new Date(val).toISOString())
+        .optional(),
+      z.string(),
+    ])
+    .optional(),
   scheduledPublishTime: z.string().optional(),
   startDate: z.union([
     z
@@ -174,23 +179,19 @@ function EditAnnouncement({
 
   useEffect(() => {
     if (data?.id) {
-      form.reset({
-        attachmentUrls: data.attachmentUrls || [],
+      const CompulsoryData: Partial<FormType> = {
         classLevelIds: data.applicableClasses.flatMap((item) => item.id),
         content: data.content,
         daysOfTheWeek:
-          data.daysOfTheWeek.map((day) => {
-            return { title: daysOfTheWeek.find((item) => item.value === day)?.title, value: day };
-          }) || [],
-        endDate: data.endDate || "",
-        endTime: data.endTime || "",
+          data.daysOfTheWeek
+            .map((day) => {
+              const title = daysOfTheWeek.find((item) => item.value === day)?.title;
+              return title ? { title, value: day } : null;
+            })
+            .filter((day): day is { title: string; value: string } => day !== null) || [],
         id: data.id,
-        isReoccuring: data.isReoccuring,
+        isReoccuring: data.isReoccuring || false,
         notificationChannels: data.notificationChannels as ("IN_APP" | "EMAIL" | "WHATSAPP" | "SMS" | "PUSH")[],
-        scheduledPublishDate: data.scheduledPublishAt,
-        scheduledPublishTime: data.scheduledPublishAt ? moment(data.scheduledPublishAt).format("HH:mm:ss") : "",
-        startDate: data.startDate || "",
-        startTime: data.startTime || "",
         targetUserIds:
           data?.targetUsers.map((item) => {
             return {
@@ -199,9 +200,20 @@ function EditAnnouncement({
             };
           }) || [],
         title: data.title,
-      });
+        ...(data.attachmentUrls.length > 0 && { attachmentUrls: data.attachmentUrls }),
+        ...(data.endDate && { endDate: data.endDate }),
+        ...(data.endTime && { endTime: data.endTime }),
+        ...(data.startDate && { startDate: data.startDate }),
+        ...(data.startTime && { startTime: data.startTime }),
+      };
+      if (data.scheduledPublishAt) {
+        CompulsoryData.scheduledPublishDate = data.scheduledPublishAt;
+        CompulsoryData.scheduledPublishTime = moment(data.scheduledPublishAt).format("HH:mm:ss");
+      }
+
+      form.reset(CompulsoryData);
     }
-  }, [data?.id]);
+  }, [data?.id, form, daysOfTheWeek]);
 
   const isRecurring = form.watch("isReoccuring");
 
@@ -230,7 +242,7 @@ function EditAnnouncement({
   async function submit(val: FormType) {
     const payload = {
       ...val,
-      attachmentUrls: val.attachmentUrls.flatMap((item) => item.link),
+      attachmentUrls: val.attachmentUrls?.flatMap((item) => item.link),
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
       endDate: val.endDate || "",
@@ -244,10 +256,12 @@ function EditAnnouncement({
       title: val.title,
     };
     delete payload.file;
+    const cleanedPayload = Object.fromEntries(Object.entries(payload).filter(([_, value]) => value !== ""));
+
     try {
       await createAnnouncement({
         variables: {
-          createUpdateAnnouncementInput: payload,
+          createUpdateAnnouncementInput: cleanedPayload,
         },
       });
     } catch (error) {
@@ -255,6 +269,7 @@ function EditAnnouncement({
     }
   }
 
+  console.log(form.formState.errors);
   const selectedUsers = form.watch("targetUserIds");
   return (
     <div className="w-full">

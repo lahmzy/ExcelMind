@@ -14,21 +14,21 @@ interface RadioProps {
 const CustomRadio = ({ value, setValue, data }: RadioProps) => {
   return (
     <RadioGroup
-      defaultValue={data[0].value ?? ""}
+      defaultValue={data?.[0]?.value || ""}
       onValueChange={(e) => setValue(e)}
       className="flex w-fit rounded-[100px] p-[2px] border border-grey-200 bg-[#FBFDFE]"
     >
       {data?.map((item) => (
-        <div className="flex items-center relative" key={item.value}>
-          <RadioGroupItem value={item.value} id={item.value} className="absolute opacity-0 inset-0" />
+        <div className="flex items-center relative" key={item?.value}>
+          <RadioGroupItem value={item?.value} id={item?.value} className="absolute opacity-0 inset-0" />
           <Label
-            htmlFor={item.value}
+            htmlFor={item?.value}
             className={cn(
               "py-[6px] h-full px-3 text-xs font-medium cursor-pointer",
-              value === item.value && "bg-primary-blue-300 text-white rounded-[100px]",
+              value === item?.value && "bg-primary-blue-300 text-white rounded-[100px]",
             )}
           >
-            {item.label}
+            {item?.label || ""}
           </Label>
         </div>
       ))}
