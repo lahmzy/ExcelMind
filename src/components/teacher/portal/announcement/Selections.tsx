@@ -7,6 +7,7 @@ import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherSt
 import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
@@ -21,6 +22,9 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   const classLevelIds = form.watch("classLevelIds");
   const users = form.watch("targetUserIds");
 
+  // admin
+  const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
+  // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents({ classLevelIds: classLevelIds || [] });
 
   const classes = useMemo(() => {
@@ -29,6 +33,8 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
       value: item.id,
     }));
   }, [classLevels?.length]);
+
+  const students = [...admin_students, ...data];
 
   return (
     <div className="relative">
@@ -72,7 +78,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                                 <Checkbox
                                   className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
                                   onCheckedChange={(checked) => {
-                                    const allStudents = data.map((student) => ({
+                                    const allStudents = students.map((student) => ({
                                       id: student.id,
                                       fullName: student.fullName,
                                     }));
@@ -84,7 +90,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                                       );
                                     } else {
                                       const usersWithoutParents = users.filter(
-                                        (item) => !data.some((parent) => parent.id === item.id),
+                                        (item) => !students.some((parent) => parent.id === item.id),
                                       );
                                       form.setValue("targetUserIds", usersWithoutParents);
                                     }
@@ -138,14 +144,14 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
             )}
           />
           <div className="space-y-4  overflow-y-scroll">
-            {isStudentsLoading ? (
+            {isStudentsLoading || isAdminStudentsLoading ? (
               <div className="space-y-4">
                 <Skeleton className="w-full h-16" />
                 <Skeleton className="w-full h-16" />
                 <Skeleton className="w-full h-16" />
               </div>
-            ) : data.length > 0 ? (
-              data?.map((item, i) => (
+            ) : students.length > 0 ? (
+              students?.map((item, i) => (
                 <FormField
                   key={item.id}
                   control={form.control}

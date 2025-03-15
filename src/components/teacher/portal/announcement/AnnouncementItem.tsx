@@ -148,7 +148,7 @@ function Menu({
       <PopoverContent className="p-4 sm:w-72 space-y-6 flex items-start flex-col" align="end">
         <Button
           onClick={() => setOpen(true)}
-          className="h-auto text-start shadow-none p-2 w-full rounded-[5px] bg-transparent flex justify-start hover:bg-transparent"
+          className="h-auto text-start shadow-none p-2 w-full rounded-[5px] bg-transparent flex justify-start hover:bg-grey-100"
         >
           <p className="text-base text-start font-medium text-grey-500 tracking-[0%]">Edit</p>
         </Button>

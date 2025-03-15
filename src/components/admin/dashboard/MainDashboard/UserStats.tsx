@@ -1,3 +1,4 @@
+import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
 import { useParents } from "@/hooks/graphql/queries/teacher/useParents";
 import Image from "next/image";
 import React from "react";
@@ -8,20 +9,20 @@ interface Props {
   image: string;
 }
 
-const data = [
-  {
-    id: 1,
-    title: "Total Students",
-    value: "40",
-    image: "/icons/students.png",
-  },
-  {
-    id: 2,
-    title: "Total Staff",
-    value: "35",
-    image: "/icons/teachers.png",
-  },
-];
+// const data = [
+//   {
+//     id: 1,
+//     title: "Total Students",
+//     value: "40",
+//     image: "/icons/students.png",
+//   },
+//   {
+//     id: 2,
+//     title: "Total Staff",
+//     value: "35",
+//     image: "/icons/teachers.png",
+//   },
+// ];
 
 function Stat({ title, value, image }: Props) {
   return (
@@ -39,13 +40,13 @@ function Stat({ title, value, image }: Props) {
 
 const UserStats = () => {
   const { data: result, loading } = useParents();
+  const { data: students } = useStudents();
 
   return (
     <div className="grid grid-cols-3 gap-4">
-      {data.map((item) => (
-        <Stat key={item.id} {...item} />
-      ))}
-      <Stat image="/icons/parents.png" title="Total Parents" value={result.length || 0} />
+      <Stat image="/icons/students.png" title="Total Students" value={students?.length || 0} />
+      <Stat image="/icons/teachers.png" title="Total Staff" value={0} />
+      <Stat image="/icons/parents.png" title="Total Parents" value={result?.length || 0} />
     </div>
   );
 };
