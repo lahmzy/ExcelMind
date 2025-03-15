@@ -24,8 +24,6 @@ const ScheduleAnnouncement = ({ loading }: { loading: boolean }) => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const scheduleDate = form.watch("scheduledPublishDate");
   const scheduleTime = form.watch("scheduledPublishTime");
-
-  console.log({ scheduleDate, scheduleTime });
   return (
     <Dialog>
       <DialogTrigger>

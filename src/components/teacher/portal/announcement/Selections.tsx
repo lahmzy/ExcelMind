@@ -20,6 +20,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   const { classLevels, isLoading: isClassLoading } = useClassLevels();
 
   const classLevelIds = form.watch("classLevelIds");
+  const users = form.watch("targetUserIds");
 
   const { data, loading: isStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
 
@@ -58,6 +59,44 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                   </div>
                 ) : (
                   <div className="flex gap-4 flex-wrap">
+                    <FormField
+                      control={form.control}
+                      name="classLevelIds"
+                      render={() => {
+                        return (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                            <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                              <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                                <span className="text-black font-medium">All Students</span>
+                              </span>
+                              <FormControl>
+                                <Checkbox
+                                  className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
+                                  onCheckedChange={(checked) => {
+                                    const allStudents = data.map((student) => ({
+                                      id: student.id,
+                                      fullName: student.fullName,
+                                    }));
+
+                                    if (checked) {
+                                      form.setValue(
+                                        "targetUserIds",
+                                        Array.from(new Set([...form.getValues("targetUserIds"), ...allStudents])),
+                                      );
+                                    } else {
+                                      const usersWithoutParents = users.filter(
+                                        (item) => !data.some((parent) => parent.id === item.id),
+                                      );
+                                      form.setValue("targetUserIds", usersWithoutParents);
+                                    }
+                                  }}
+                                />
+                              </FormControl>
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
+                    />
                     {classes.map((item) => (
                       <FormField
                         key={item.value}

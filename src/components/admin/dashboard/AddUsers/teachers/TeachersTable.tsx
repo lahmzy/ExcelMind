@@ -30,7 +30,6 @@ const TeachersTable = () => {
   const { data } = useSchoolSubjects();
   const { classesWithArms } = useClassWithArms();
 
-  console.log({ classesWithArms });
   const columns: TableColumn<TableType>[] = [
     {
       name: "Full name",

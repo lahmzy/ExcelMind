@@ -1,10 +1,10 @@
 "use client";
 
-import ManageClassesIcon from "@/components/icons/ManageClasses";
 import { Badge } from "@/components/ui/badge";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { cn } from "@/lib/utils";
 import { Add, Book1 } from "iconsax-react";
+import { Loader } from "lucide-react";
 import Link from "next/link";
 
 const Grading = () => {
@@ -23,6 +23,14 @@ const Grading = () => {
       default:
         return "text-error-red bg-[#E8503A33]";
     }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
   }
   return (
     <div className="space-y-8 pb-10 w-2/3 ">
@@ -54,10 +62,10 @@ const Grading = () => {
               >
                 <p className="tracking-[0%]">{item.assessmentType || ""}</p>
                 <p className="font-medium text-sm tracking-[0%] text-center">{item.totalScore || 0}</p>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   {item.applicableClasses.map((cls) => (
                     <p className="text-sm font-medium tracking-[0%]" key={cls.id}>
-                      {cls.className}
+                      {cls.className?.split("_").join(" ")}
                     </p>
                   ))}
                 </div>
@@ -139,7 +147,7 @@ const Grading = () => {
                 <div className="flex flex-col gap-2 ">
                   {item.applicableClasses.map((cls) => (
                     <h3 className="border-b last:border-none py-4" key={cls.id}>
-                      {cls.className}
+                      {cls.className?.split("_").join(" ")}
                     </h3>
                   ))}
                 </div>

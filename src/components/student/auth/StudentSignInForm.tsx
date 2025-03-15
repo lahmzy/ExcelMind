@@ -34,8 +34,6 @@ const StudentSignInForm = () => {
 
   const [loginStudent, { loading }] = useMutation(STUDENT_LOGIN, {
     onCompleted: (data) => {
-      console.log(data?.login.data.user.hasPasswordChanged, "hey");
-
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,

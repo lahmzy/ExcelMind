@@ -13,6 +13,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { DEVELOPMENT_ORG_ID } from "../../../lib/constant";
 
 const FormSchema = z.object({
   email: z.string(),
@@ -68,7 +69,7 @@ const LoginForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "2b4a6fab-02bd-4414-8f05-0c5472fdfedc" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

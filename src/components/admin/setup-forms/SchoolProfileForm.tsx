@@ -102,8 +102,6 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     });
   }, [terms?.length]);
 
-  console.log({ formValues: form.getValues(), err: form.formState.errors });
-
   useEffect(() => {
     if (user?.userId) {
       if (user.country) {

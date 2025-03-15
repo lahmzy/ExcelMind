@@ -26,18 +26,7 @@ const ScheduledAnnouncements = () => {
           </div>
         ) : ScheduledAnnouncementsList?.length > 0 ? (
           ScheduledAnnouncementsList?.filter((announcement) => announcement.isScheduled)?.map((item) => (
-            <ScheduledCard
-              key={item.id}
-              title={item.title}
-              description={item.content}
-              image={item.author.avatarUrl}
-              isPublished={item.isPublished}
-              createdAt={item.created_at}
-              classLevels={item.applicableClasses.flatMap((cls) =>
-                cls.classArms.flatMap((arm) => `${cls.className} ${arm.name}`),
-              )}
-              scheduledPublishAt={item.scheduledPublishAt}
-            />
+            <ScheduledCard key={item.id} {...item} />
           ))
         ) : (
           <div className="px-4">

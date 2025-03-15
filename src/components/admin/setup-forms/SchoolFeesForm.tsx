@@ -9,6 +9,7 @@ import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/for
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useSchoolFees } from "@/hooks/graphql/queries/admin/useSchoolFees";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -56,30 +57,31 @@ const installmentFrequency = [
 const FormSchema = z.object({
   fields: z.array(
     z.object({
-      name: z.string(),
-      fees: z.array(
+      termId: z.string(),
+      feeEntries: z.array(
         z.object({
-          name: z.string().min(2, "Fee name is required"),
-          academicSessionId: z.string().nonempty({ message: "Academic Year is not yet set" }),
           amount: z
             .number()
             .or(z.string().transform((val) => parseFloat(val)))
             .refine((val) => !isNaN(val), "'Amount' must be a valid number"),
-          dueDate: z.date().transform((val) => new Date(val).toISOString()),
-          duration: z.string().min(1, "Duration is required"),
           category: z.string().min(1, "Category is required"),
-          description: z.string().optional(),
           classLevelIds: z.array(z.string()),
-          allowInstallmentPayment: z.boolean().default(false),
-          disableFeesAfterPaymentPeriod: z.boolean().default(false),
-          // installmentFrequency: z.string().optional(),
-          // basePayment: z
-          //   .number()
-          //   .or(z.string().transform((val) => parseFloat(val)))
-          //   .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
-          //   .optional(),
+          description: z.string().optional(),
+          dueDate: z.union([z.date().transform((val) => new Date(val).toISOString()), z.string()]),
+          duration: z.string().min(1, "Duration is required"),
+          name: z.string().min(2, "Fee name is required"),
+          id: z.string().optional(), //for edit
         }),
       ),
+      id: z.string().optional(), //for edit
+      // installmentFrequency: z.string().optional(),
+      // basePayment: z
+      //   .number()
+      //   .or(z.string().transform((val) => parseFloat(val)))
+      //   .refine((val) => !isNaN(val), "'Base Payment' must be a valid number")
+      //   .optional(),
+      allowInstallmentPayment: z.boolean().default(false),
+      disableFeesAfterPaymentPeriod: z.boolean().default(false),
     }),
   ),
 });
@@ -93,14 +95,16 @@ interface SchoolFeesFormProps {
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const [selectedTerm, setSelectedTerm] = useState(0);
   const { terms, isLoading } = useTerms();
-  const { academicYear } = useCurrentAcademicSession();
+  const { data, loading } = useSchoolFees();
+
+  const firstTerm = terms?.find((term) => term.termPlacementPosition === 1);
 
   const form = useForm<FormType>({
     defaultValues: {
       fields: [
         {
-          name: "Term 1",
-          fees: [
+          termId: firstTerm?.id || "",
+          feeEntries: [
             {
               name: "",
               dueDate: "",
@@ -110,6 +114,8 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
               description: "",
             },
           ],
+          allowInstallmentPayment: false,
+          disableFeesAfterPaymentPeriod: false,
         },
       ],
     },
@@ -117,11 +123,55 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   });
 
   useEffect(() => {
-    // set fields based on term length
-    if (terms) {
-      const initialValue = terms.map((item) => ({
-        name: item.name,
-        fees: [
+    // if new setup
+    if (data && data.length > 0) {
+      return;
+    }
+    if (!isLoading && terms?.length > 0) {
+      const firstTerm = terms.find((term) => term.termPlacementPosition === 1);
+      form.reset({
+        fields: [
+          {
+            ...form.getValues().fields[0],
+            termId: firstTerm?.id || "",
+          },
+        ],
+      });
+    }
+  }, [isLoading, terms, form, data]);
+
+  useEffect(() => {
+    if (data && data.length > 0) {
+      form.reset({
+        fields: data.map((item) => {
+          return {
+            termId: item.term.id,
+            feeEntries: item.feeEntries.map((fee) => ({
+              name: fee.name,
+              dueDate: fee.dueDate,
+              duration: fee.duration,
+              category: fee.category,
+              description: fee.description || "",
+              amount: fee.amount,
+              classLevelIds: fee.applicableClasses.map((cls) => cls.id),
+              id: fee.id,
+            })),
+            id: item.id,
+            allowInstallmentPayment: item.allowInstallmentPayment || false,
+            disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
+          };
+        }),
+      });
+    }
+  }, [data, loading]);
+
+  function appendNewTerm(termId: string) {
+    const currentFields = [...form.getValues().fields];
+    const fieldExist = currentFields.find((item) => item.termId === termId);
+    if (!fieldExist) {
+      const initialValue = {
+        termId,
+        feeEntries: [
           {
             name: "",
             dueDate: "",
@@ -129,17 +179,18 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
             category: "",
             classLevelIds: [],
             description: "",
-            academicSessionId: academicYear?.id || "",
           },
         ],
-      }));
-      form.reset({ fields: initialValue });
+        allowInstallmentPayment: false,
+        disableFeesAfterPaymentPeriod: false,
+      };
+      form.reset({ fields: [...currentFields, initialValue] });
     }
-  }, [terms?.length, academicYear?.id]);
+  }
 
   function appendNewFee(index: number) {
     const currentValues = [...form.getValues().fields];
-    currentValues[index].fees.push({
+    currentValues[index].feeEntries.push({
       name: "",
       amount: 0,
       dueDate: "",
@@ -147,16 +198,13 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
       category: "",
       classLevelIds: [],
       description: "",
-      allowInstallmentPayment: false,
-      disableFeesAfterPaymentPeriod: false,
-      academicSessionId: academicYear?.id || "",
     });
     form.reset({ fields: currentValues });
   }
 
   function removeFee(index: number, feeIndex: number) {
     const currentValues = [...form.getValues().fields];
-    currentValues[index].fees.splice(feeIndex, 1);
+    currentValues[index].feeEntries.splice(feeIndex, 1);
     form.reset({ fields: currentValues });
   }
 
@@ -181,6 +229,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
               onRemove={removeFee}
               setSelectedTerm={setSelectedTerm}
               selectedTerm={selectedTerm}
+              appendNewTerm={appendNewTerm}
             />
           </form>
         </FormProvider>
@@ -201,16 +250,22 @@ interface FeeField {
 }
 
 interface FeeSectionProps {
-  fields: { name: string; fees: FeeField[] }[];
+  fields: {
+    termId: string;
+    feeEntries: FeeField[];
+    allowInstallmentPayment?: boolean;
+    disableFeesAfterPaymentPeriod?: boolean;
+  }[];
   control: Control<FormType>;
   onRemove: (index: number, fieldIndex: number) => void;
   index: number;
   appendField: UseFieldArrayAppend<FormType>;
   selectedTerm: number;
+  appendNewTerm: (termId: string) => void;
   setSelectedTerm: React.Dispatch<React.SetStateAction<number>>;
 }
 
-const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, appendField }: FeeSectionProps) => {
+const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, appendField, appendNewTerm }: FeeSectionProps) => {
   const { terms, isLoading } = useTerms();
   const { academicYear } = useCurrentAcademicSession();
 
@@ -218,20 +273,23 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
     return terms.map((item) => {
       return {
         label: item.name,
-        value: item.name,
+        value: item.id,
       };
     });
   }, [terms.length]);
+
   const { control } = useFormContext();
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-lg p-6">
+      <div className="bg-white rounded-lg p-5">
         {/* NOT PART OF THE FORM */}
         <div className="w-fit mb-6">
           <Select
             onValueChange={(value) => {
               setSelectedTerm(Number(value));
+              const selectedTerm = terms.find((term) => term.termPlacementPosition === Number(value) + 1);
+              appendNewTerm(selectedTerm?.id || "");
             }}
             value={String(selectedTerm)}
           >
@@ -255,15 +313,15 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
           </Select>
         </div>
         <section className="space-y-6">
-          {fields[index]?.fees?.map((val, fieldIndex) => (
-            <div key={fieldIndex} className="bg-[#DBE5F0] w-[97%] p-6 rounded-lg space-y-6 relative">
-              <div className="bg-gray-50 w-[97%] p-6 rounded-lg space-y-6 relative">
+          {fields[index]?.feeEntries?.map((val, fieldIndex) => (
+            <div key={fieldIndex} className=" rounded-lg space-y-6 relative">
+              <div className="bg-grey-100 w-[97%] p-4 rounded-lg space-y-6 relative">
                 <div className="space-y-4">
                   {/* Fee Name and Amount */}
                   <div className="flex gap-4">
                     <div className="flex-1">
                       <InputField
-                        name={`fields.${index}.fees.${fieldIndex}.name`}
+                        name={`fields.${index}.feeEntries.${fieldIndex}.name`}
                         control={control}
                         label="Name of fees"
                         placeholder={"e.g. Tuition"}
@@ -271,7 +329,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                       />
                     </div>
                     <InputField
-                      name={`fields.${index}.fees.${fieldIndex}.amount`}
+                      name={`fields.${index}.feeEntries.${fieldIndex}.amount`}
                       control={control}
                       label="Amount in Naira (₦)"
                       placeholder="20,000"
@@ -284,14 +342,14 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     <div className="flex flex-col justify-between ">
                       <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>
                       <DatePicker
-                        name={`fields.${index}.fees.${fieldIndex}.dueDate`}
+                        name={`fields.${index}.feeEntries.${fieldIndex}.dueDate`}
                         control={control}
                         className="flex-1 border-grey-200 rounded-[5px] text-sm"
                       />
                     </div>
 
                     <SelectField
-                      name={`fields.${index}.fees.${fieldIndex}.duration`}
+                      name={`fields.${index}.feeEntries.${fieldIndex}.duration`}
                       control={control}
                       label="Duration of fees"
                       placeholder="e.g. Termly"
@@ -300,7 +358,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     />
 
                     <SelectField
-                      name={`fields.${index}.fees.${fieldIndex}.category`}
+                      name={`fields.${index}.feeEntries.${fieldIndex}.category`}
                       control={control}
                       label="Category"
                       placeholder="Mandatory fees"
@@ -311,14 +369,14 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
 
                   {/* Applicable Classes */}
                   <FormField
-                    name={`fields.${index}.fees.${fieldIndex}.classLevelIds`}
+                    name={`fields.${index}.feeEntries.${fieldIndex}.classLevelIds`}
                     control={control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Applicable Classes</FormLabel>
                         <FormControl>
                           <ClassListAutoComplete
-                            name={`fields.${index}.fees.${fieldIndex}.classLevelIds`}
+                            name={`fields.${index}.feeEntries.${fieldIndex}.classLevelIds`}
                             defaultValues={field.value}
                             onFieldChange={(val) => field.onChange(val)}
                             className=" bg-white h-full px-5 py-2 lg:p-3"
@@ -331,7 +389,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                   {/* Description */}
                   <div>
                     <InputField
-                      name={`fields.${index}.fees.${fieldIndex}.description`}
+                      name={`fields.${index}.feeEntries.${fieldIndex}.description`}
                       control={control}
                       label="Description of Fees (Optional)"
                       placeholder="e.g. This fee is for all students of Junior Secondary School"
@@ -343,7 +401,7 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                 </div>
 
                 {/* Delete Fee Button */}
-                {fields[index].fees.length > 1 && (
+                {fields[index].feeEntries.length > 1 && (
                   <button
                     type="button"
                     onClick={() => onRemove(index, fieldIndex)}
@@ -352,77 +410,73 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
                     <TrashIcon />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    appendField({
-                      name: "",
-                      amount: 0,
-                      academicSessionId: academicYear?.id || "",
-                      dueDate: "",
-                      duration: "",
-                      category: "",
-                      description: "",
-                      classLevelIds: [],
-                      allowInstallmentPayment: false,
-                      disableFeesAfterPaymentPeriod: false,
-                    })
-                  }
-                  className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
-                >
-                  <PlusIcon />
-                  <span>Add new fee</span>
-                </button>
-              </div>
-              <div className="bg-white rounded-lg p-6 ">
-                <div className="space-y-2 mb-4">
-                  <FormField
-                    control={control}
-                    name={`fields.${index}.fees.${fieldIndex}.disableFeesAfterPaymentPeriod`}
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
-                        <FormLabel className="text-sm font-normal">Disable fees after period for payment passes</FormLabel>
-                        <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={control}
-                    name={`fields.${index}.fees.${fieldIndex}.allowInstallmentPayment`}
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
-                        <FormLabel className="text-sm font-normal">
-                          Allow payment by installment (applied on total fees)
-                        </FormLabel>
-                        <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <InstallmentForm control={control} fieldIndex={fieldIndex} index={index} />
               </div>
             </div>
           ))}
+          <button
+            type="button"
+            onClick={() =>
+              appendField({
+                name: "",
+                amount: 0,
+
+                dueDate: "",
+                duration: "",
+                category: "",
+                description: "",
+                classLevelIds: [],
+              })
+            }
+            className="bg-[#CFE5FC] font-medium rounded-full px-4 py-2 flex gap-1 text-sm items-center"
+          >
+            <PlusIcon />
+            <span>Add new fee</span>
+          </button>
         </section>
+      </div>
+      <div className=" bg-white rounded-lg p-6 ">
+        <p className="text-sm font-bold text-black tracking-[0%] mb-4">Additional Settings</p>
+        <div className="space-y-2 mb-4">
+          <FormField
+            control={control}
+            name={`fields.${index}.disableFeesAfterPaymentPeriod`}
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
+                <FormLabel className="text-sm font-normal">Disable fees after period for payment passes</FormLabel>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`fields.${index}.allowInstallmentPayment`}
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
+                <FormLabel className="text-sm font-normal">Allow payment by installment (applied on total fees)</FormLabel>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
+        <InstallmentForm control={control} index={index} />
       </div>
     </div>
   );
 };
 
 interface Props {
-  fieldIndex: number;
   control: Control<FieldValues>;
   index: number;
 }
 
-function InstallmentForm({ control, index, fieldIndex }: Props) {
+function InstallmentForm({ control, index }: Props) {
   const { watch } = useFormContext();
 
-  const allowsInstallment = watch(`fields.${index}.fees.${fieldIndex}.allowInstallmentPayment`);
+  const allowsInstallment = watch(`fields.${index}.allowInstallmentPayment`);
 
   if (!allowsInstallment) {
     return null;
@@ -431,7 +485,7 @@ function InstallmentForm({ control, index, fieldIndex }: Props) {
   return (
     <div className="bg-grey-100 py-3 px-6 grid grid-cols-2 gap-4 rounded-[10px]">
       <SelectField
-        name={`fields.${index}.fees.${fieldIndex}.installmentFrequency`}
+        name={`fields.${index}.installmentFrequency`}
         control={control}
         label="Installment Frequency"
         placeholder="e.g. Weekly"
@@ -439,7 +493,7 @@ function InstallmentForm({ control, index, fieldIndex }: Props) {
         options={installmentFrequency}
       />
       <InputField
-        name={`fields.${index}.fees.${fieldIndex}.basePayment`}
+        name={`fields.${index}.basePayment`}
         control={control}
         label="Base Payment (₦)"
         placeholder="10000"

@@ -4,6 +4,7 @@ import { useCurrentAcademicSession } from "./useCurrentAcademicSession";
 export interface Term {
   endDate: string;
   name: string;
+  id: string;
   startDate: string;
   termPlacementPosition: number;
 }
@@ -24,6 +25,7 @@ export const GET_SCHOOL_TERMS = gql`
       data {
         endDate
         name
+        id
         startDate
         termPlacementPosition
       }

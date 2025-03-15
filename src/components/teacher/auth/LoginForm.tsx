@@ -12,6 +12,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 
 const FormSchema = z.object({
   email: z.string(),
@@ -44,7 +45,7 @@ const LoginForm = () => {
       });
 
       if (!data.login.data.user.hasPasswordChanged) {
-        router.replace("/teacher/create-password");
+        router.replace("/teacher/change-password");
       } else {
         router.replace("/teacher/dashboard");
       }
@@ -67,7 +68,7 @@ const LoginForm = () => {
       },
       context: {
         headers: {
-          "x-tenant-id": process.env.NODE_ENV === "development" ? "08f3c6b5-1831-4949-890f-06c263eb8645" : orgInfo?.id,
+          "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
         },
       },
     });

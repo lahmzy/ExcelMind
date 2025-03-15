@@ -20,8 +20,7 @@ interface Props {
   showLegend?: string;
 }
 
-const Donut = ({ data, children, showLegend, chartConfig, centeredLabel, centeredText, ContainerClassName }: Props) => {
-  console.log({ centeredLabel, centeredText });
+const Donut = ({ data, children, chartConfig, centeredLabel, centeredText, ContainerClassName }: Props) => {
   return (
     <div className="relative flex flex-wrap gap-6  md:gap-12 items-center">
       <ChartContainer className={cn("h-[200px] w-[200px] mx-auto lg:mx-0", ContainerClassName)} config={chartConfig}>
