@@ -1,4 +1,5 @@
 import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { useParents } from "@/hooks/graphql/queries/teacher/useParents";
 import Image from "next/image";
 import React from "react";
@@ -41,11 +42,12 @@ function Stat({ title, value, image }: Props) {
 const UserStats = () => {
   const { data: result, loading } = useParents();
   const { data: students } = useStudents();
+  const { data: teachers } = useTeachers();
 
   return (
     <div className="grid grid-cols-3 gap-4">
       <Stat image="/icons/students.png" title="Total Students" value={students?.length || 0} />
-      <Stat image="/icons/teachers.png" title="Total Staff" value={0} />
+      <Stat image="/icons/teachers.png" title="Total Staff" value={teachers?.length || 0} />
       <Stat image="/icons/parents.png" title="Total Parents" value={result?.length || 0} />
     </div>
   );

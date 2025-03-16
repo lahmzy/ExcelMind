@@ -28,7 +28,7 @@ function AnnouncementCard() {
 }
 
 const PayrollSummary = () => {
-  const isEmpty = false;
+  const isEmpty = true;
   return (
     <Card>
       <CardHeader className="space-y-3">
