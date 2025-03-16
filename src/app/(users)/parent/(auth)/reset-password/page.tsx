@@ -1,10 +1,10 @@
-import ResetPasswordForm from "@/components/teacher/auth/ResetPasswordForm";
+import ParentResetPasswordForm from "@/components/parent/auth/ParentResetPasswordForm";
 import React from "react";
 
 const PasswordReset = () => {
   return (
     <div>
-      {/* <ResetPasswordForm forgotten  /> */}
+      <ParentResetPasswordForm forgotten />
     </div>
   );
 };

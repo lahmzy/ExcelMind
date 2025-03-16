@@ -74,6 +74,7 @@ const FormSchema = z.object({
         }),
       ),
       id: z.string().optional(), //for edit
+
       paymentFrequency: z.enum(["BI_WEEKLY", "MONTHLY", "WEEKLY"]).optional().nullish(),
       basePaymentAmount: z
         .number()
@@ -162,6 +163,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
             disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
             basePaymentAmount: item.basePaymentAmount || null,
             paymentFrequency: item.paymentFrequency || null,
+
           };
         }),
       });

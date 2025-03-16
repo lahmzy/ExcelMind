@@ -1,0 +1,167 @@
+"use client";
+
+import FormButton from "@/components/form/FormButton";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { RESEND_ORG_USER_VERIFICATION_OTP } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { formatTime } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+
+const FormSchema = z.object({
+    otp: z.string().min(6, {
+      message: "Your one-time password must be 6 characters.",
+    }),
+  });
+  
+type FormType = z.infer<typeof FormSchema>;
+  
+
+const ParentVerifyOtpForm = () => {
+
+    const [timeLeft, setTimeLeft] = useState(120);
+      const router = useRouter();
+      const { getItem, setItem } = useLocalStorage();
+      const { orgInfo } = useOrganizationInfo();
+      const [email, setEmail] = useState<string | null>(null);
+    
+      const form = useForm({
+        defaultValues: {
+          otp: "",
+        },
+        resolver: zodResolver(FormSchema),
+      });
+    
+      useEffect(() => {
+        setEmail(getItem("email"));
+        if (timeLeft <= 0) return; // Stop countdown when time reaches 0
+    
+        const timer = setTimeout(() => {
+          setTimeLeft(timeLeft - 1);
+        }, 1000);
+    
+        return () => clearTimeout(timer);
+      }, [timeLeft]);
+    
+      const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_USER_VERIFICATION_OTP, {
+        onCompleted: (data) => {
+          toast.success(data?.resendOrgOwnerVerificationOtp?.message);
+        },
+        onError: (error) => {
+          toast.error(error.message);
+        },
+      });
+    
+      const onSubmit = async (val: FormType) => {
+        setItem("otp", val.otp);
+        router.push("/parent/reset-password");
+      };
+    
+      const resendOTP = async () => {
+        setTimeLeft(120);
+        await resend({
+          variables: {
+            resendOtpInput: {
+              email: getItem("email"),
+              role: "PARENT",
+            },
+          },
+          context: {
+            headers: {
+              "x-tenant-id": process.env.NODE_ENV === "development" ? "2b4a6fab-02bd-4414-8f05-0c5472fdfedc" : orgInfo?.id,
+            },
+          },
+        });
+      };
+    
+  return (
+   <div className="">
+         <div className="mb-6">
+          <Button className='text-background h-[31px] rounded-[2px] px-[14px] bg-primary-teal-300'>Parents</Button>
+           <h1 className="font-bold text-xl text-black mb-2 mt-4">Check your email</h1>
+           <p className="text-grey-500 text-sm leading-[18.9px]">Please enter the six digit verification code we sent to {email}</p>
+         </div>
+         <Form {...form}>
+           <form onSubmit={form.handleSubmit(onSubmit)} className="">
+             <FormField
+               control={form.control}
+               name="otp"
+               render={({ field }) => (
+                 <FormItem>
+                   <FormLabel className="sr-only">One-Time Password</FormLabel>
+                   <FormControl>
+                     <InputOTP maxLength={6} {...field} className="w-full" placeholder="0">
+                       <InputOTPGroup className="w-full justify-start lg:justify-between gap-1">
+                         <InputOTPSlot
+                           index={0}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                         <InputOTPSlot
+                           index={1}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                         <InputOTPSlot
+                           index={2}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                         <InputOTPSlot
+                           index={3}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                         <InputOTPSlot
+                           index={4}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                         <InputOTPSlot
+                           index={5}
+                           className="w-[60px] h-[54px] px-[17.5px] lg:px-6 py-[14px] lg:py-4 rounded border text-grey-400 placeholder:text-grey-400"
+                         />
+                       </InputOTPGroup>
+                     </InputOTP>
+                   </FormControl>
+                   <FormMessage />
+                 </FormItem>
+               )}
+             />
+             <p className="text-sm font-medium text-grey-500 text-left mt-2">
+               Code expires in <span className="text-black">{formatTime(timeLeft)}</span>
+             </p>
+             <div className=" my-2 flex items-center gap-2">
+               <p onClick={resendOTP} className="text-xs lg:text-sm font-medium text-grey-500 ">
+                 Didn&apos;t receive code?
+               </p>
+               <span className="inline-block text-primary-blue-200 cursor-pointer font-bold" onClick={resendOTP}>
+                 Resend
+               </span>
+             </div>
+             <div className="">
+               <FormButton isLoading={resendLoading} type="submit">
+                 Continue
+               </FormButton>
+             </div>
+           </form>
+         </Form>
+         <hr className="my-3 lg:my-6" />
+         <div className="flex justify-between items-center gap-2 flex-wrap">
+           <p className="text-center font-medium text-xs lg:text-base text-black">Inputted a wrong email?</p>
+           <Link
+             href="/parent/forgot-password"
+             className="text-xs lg:text-sm rounded-[5px] font-medium py-[10px] px-4 text-[#094989] bg-white border-[0.5px] border-[#094989]"
+           >
+             Change Email Address
+           </Link>
+         </div>
+       </div>
+  )
+}
+
+export default ParentVerifyOtpForm
