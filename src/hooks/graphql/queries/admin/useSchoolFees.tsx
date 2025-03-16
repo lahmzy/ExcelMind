@@ -47,45 +47,43 @@ interface GetFeesResponse {
 }
 
 export const GET_SCHOOL_FEES = gql`
-
   query admin_getSchoolFeeSetup {
-      data {
-        schoolFees {
-          allowInstallmentPayment
-          basePaymentAmount
-          disableFeesAfterPaymentPeriod
-          educationLevel
-          feeEntries {
-            amount
-            applicableClasses {
-              classArms {
-                classArmName
-                id
-              }
-              className
+    data {
+      schoolFees {
+        allowInstallmentPayment
+        basePaymentAmount
+        disableFeesAfterPaymentPeriod
+        educationLevel
+        feeEntries {
+          amount
+          applicableClasses {
+            classArms {
+              classArmName
               id
             }
-            category
-            description
-            dueDate
-            duration
+            className
             id
-            name
           }
+          category
+          description
+          dueDate
+          duration
           id
-          paymentFrequency
-          term {
-            endDate
-            id
-            name
-            startDate
-            termPlacementPosition
-          }
+          name
+        }
+        id
+        paymentFrequency
+        term {
+          endDate
+          id
+          name
+          startDate
+          termPlacementPosition
         }
       }
-      message
-      status
     }
+    message
+    status
   }
 `;
 

@@ -20,7 +20,7 @@ interface StudentsResponse {
   status: string;
 }
 
-interface GetSchoolEventsResponse {
+interface GetTeacherStudentsResponse {
   teacher_getStudents: StudentsResponse;
 }
 
@@ -46,7 +46,7 @@ export const GET_STUDENTS = gql`
 `;
 export function useTeacherStudents(options?: { classLevelIds: string[] }) {
   const user = useUserInfo();
-  const { data, loading, error, refetch } = useQuery<GetSchoolEventsResponse>(GET_STUDENTS, {
+  const { data, loading, error, refetch } = useQuery<GetTeacherStudentsResponse>(GET_STUDENTS, {
     variables: {
       filters: {
         classLevelIds: options?.classLevelIds || [],

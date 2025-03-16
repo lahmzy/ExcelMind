@@ -51,7 +51,6 @@ export const ADD_CUSTOM_DOMAIN = gql`
       status
     }
   }
-}
 `;
 export const CHECK_DOMAIN_STATUS  = gql `
   mutation Admin_checkCustomDomainStatus($checkCustomDomainInput: CheckCustomDomainInput!) {

@@ -8,7 +8,7 @@ import Grading from "@/components/admin/academic/settings/Grading";
 import SchoolProfile from "@/components/admin/academic/settings/school-profile/SchoolProfile";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const SettingsPage = () => {
   const router = useRouter();

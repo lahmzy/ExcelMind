@@ -9,11 +9,9 @@ import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 
 const FormSchema = z.object({
   email: z.string(),
