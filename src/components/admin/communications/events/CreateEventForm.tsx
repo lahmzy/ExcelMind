@@ -32,7 +32,7 @@ import { z } from "zod";
 
 export const FormSchema = z.object({
   customRecurrenceUnit: z.enum(["DAYS", "MONTHS", "WEEKS", "YEARS", "TERMS"]).optional(),
-  date: z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
+  date: z.date({ required_error: "Please enter a valid date" }).transform((val) => moment(val).format("YYYY-MM-DD")),
   description: z.string().nonempty({ message: "Description should not be empty" }),
   endTime: z.string().nonempty({ message: "Please enter a valid end time" }),
   eventBannerUrl: z.instanceof(File).nullish(),
