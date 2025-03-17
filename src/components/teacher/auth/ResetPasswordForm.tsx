@@ -83,7 +83,7 @@ const ResetPasswordForm: FC<ResetPasswordFormProp> = ({ forgotten }) => {
       await changePassword({
         variables: {
           changePasswordInput: {
-            password: val,
+            password: val.password,
           },
         },
       });
