@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { CREATE_EVENT } from "@/hooks/graphql/mutations/admin/auth/mutations";
+
+import { UPDATE_EVENT } from "@/hooks/graphql/mutations/events";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { Events, GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents";
@@ -156,27 +157,55 @@ const EditEventsForm = ({ data }: { data: Events }) => {
     }
   }, [recurrenceType]);
 
-  useEffect(() => {}, []);
-
-  const [createEvent, { loading: isPending }] = useMutation(CREATE_EVENT, {
-    onCompleted: (data) => {
-      toast.success(data.createEvent.message);
+  useEffect(() => {
+    if (data) {
       form.reset({
-        date: "",
-        description: "",
-        endTime: "",
-        isRecurring: false,
-        location: "",
-        parentClassLevelIds: [],
-        repeatDates: [],
-        repeatDays: [],
-        sendAs: [],
-        startTime: "",
-        studentClassLevelIds: [],
-        teacherClassLevelIds: [],
-        title: "",
-        eventBannerUrl: null,
+        date: data.date,
+        description: data.description,
+        endTime: data.endTime,
+        // isRecurring: data.
+        location: data.location,
+        // sendAs: data.sendAs
+        startTime: data.startTime,
+        // studentClassLevelIds: data.classLevels,
+        // teacherClassLevelIds: data.teacherClassLevelsIds,
+        title: data.title,
       });
+      // eventBannerUrl
+      // parentClassLevelsIds
+      // recurrenceType
+      // repeatDates
+      // repeatDays
+      // repeatInterval,
+      // repeatUntil
+      // skipWeekends
+      //
+    }
+  }, [data]);
+
+  const [updateEvent, { loading: isPending }] = useMutation(UPDATE_EVENT, {
+    onCompleted: (data) => {
+      if (data.updateEvent.status === "success") {
+        toast.success(data.updateEvent.message);
+        form.reset({
+          date: "",
+          description: "",
+          endTime: "",
+          isRecurring: false,
+          location: "",
+          parentClassLevelIds: [],
+          repeatDates: [],
+          repeatDays: [],
+          sendAs: [],
+          startTime: "",
+          studentClassLevelIds: [],
+          teacherClassLevelIds: [],
+          title: "",
+          eventBannerUrl: null,
+        });
+      } else {
+        toast.error(data.updateEvent.message);
+      }
     },
     onError: (error) => {
       toast.error(error.message);
@@ -203,7 +232,7 @@ const EditEventsForm = ({ data }: { data: Events }) => {
       }
     }
 
-    createEvent({
+    updateEvent({
       variables: {
         createEventInput: payload,
       },

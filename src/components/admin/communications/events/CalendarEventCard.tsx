@@ -8,12 +8,14 @@ import { EllipsisVertical } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
 import React from "react";
+import EventItemOptions from "./EventItemOptions";
 
 interface Props extends Events {
   isOngoing?: boolean;
   isPast?: boolean;
 }
-const CalendarEventCard = ({ isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title }: Props) => {
+const CalendarEventCard = (data: Props) => {
+  const { isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title } = data;
   return (
     <Card
       className={cn(
@@ -45,7 +47,7 @@ const CalendarEventCard = ({ isOngoing, isPast, classLevels, date, description, 
           </div>
         </div>
         <div className="ml-auto">
-          <MorePopover />
+          <EventItemOptions {...data} />
         </div>
       </CardHeader>
       <CardContent className="space-y-2 pb-0 px-0">

@@ -1,4 +1,5 @@
 import { gql, useQuery } from "@apollo/client";
+import { useTeacherCurrentAcademicSession } from "../teacher/useAcademicSession";
 import { useCurrentAcademicSession } from "./useCurrentAcademicSession";
 
 export interface Term {
@@ -37,17 +38,18 @@ export const GET_SCHOOL_TERMS = gql`
 
 export function useTerms() {
   const { academicYear, isLoading: isAcademicYearLoading } = useCurrentAcademicSession();
+  const { academicYear: teacherAcademicYear, isLoading: isTeacherAcademicYearLoading } = useTeacherCurrentAcademicSession();
 
   const { data, loading, error, refetch } = useQuery<GetTermResponse>(GET_SCHOOL_TERMS, {
-    variables: { academicSessionId: academicYear?.id || "" },
-    skip: !academicYear?.id,
+    variables: { academicSessionId: academicYear?.id || teacherAcademicYear?.id || "" },
+    skip: !academicYear?.id && !teacherAcademicYear?.id,
   });
 
   return {
     terms: data?.getTerms.data ?? [],
     message: data?.getTerms.message,
     status: data?.getTerms.status,
-    isLoading: loading || isAcademicYearLoading,
+    isLoading: loading || isAcademicYearLoading || isTeacherAcademicYearLoading,
     error,
     refetch,
   };
