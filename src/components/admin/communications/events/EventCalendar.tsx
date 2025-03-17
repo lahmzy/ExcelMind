@@ -12,12 +12,15 @@ interface DayProps extends DayContentProps {
 }
 function DayContent({ date, events }: DayProps) {
   const eventDays = useMemo(() => {
-    return events?.map((event) => event.date);
+    return events?.map((event) => moment(event.date).format("YYYY-MM-DD"));
   }, [events?.length]);
+
   return (
     <div
       className={cn(
-        eventDays?.includes(date.toISOString()) ? "bg-primary-teal-300 text-white !rounded-full" : "bg-transparent text-black",
+        eventDays?.includes(moment(date).format("YYYY-MM-DD"))
+          ? "bg-primary-teal-300 text-white !rounded-full"
+          : "bg-transparent text-black",
         "w-full h-full flex justify-center items-center rounded",
       )}
     >

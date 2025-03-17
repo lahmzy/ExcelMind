@@ -1,17 +1,17 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { cn } from "@/lib/utils";
-import { More } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
+import EventItemOptions from "./EventItemOptions";
 
 interface Props extends Events {
   isOngoing?: boolean;
   isPast?: boolean;
 }
-const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title }: Props) => {
+const EventCard = (data: Props) => {
+  const { isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title } = data;
   return (
     <Card className={cn("w-full border border-grey-100 max-w-[826px] rounded-lg", isOngoing && "border border-primary-teal-300")}>
       <CardHeader className="flex flex-row justify-between pt-4 gap-4 pb-2">
@@ -46,7 +46,7 @@ const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime,
           </div>
         </div>
         <div className="ml-auto">
-          <MorePopover />
+          <EventItemOptions {...data} />
         </div>
       </CardHeader>
       <CardContent className="space-y-2 pb-4">
@@ -70,19 +70,5 @@ const EventCard = ({ isOngoing, isPast, classLevels, date, description, endTime,
   );
 };
 
-function MorePopover() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger>
-        <More className="rotate-90" color="#566676" size={20} />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="sm:w-[300px] space-y-4 ">
-        <DropdownMenuItem>Edit</DropdownMenuItem>
-        <DropdownMenuItem>Duplicate</DropdownMenuItem>
-        <DropdownMenuItem>Delete</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 export default EventCard;

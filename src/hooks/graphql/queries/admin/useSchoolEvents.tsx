@@ -5,6 +5,7 @@ export interface Events {
     className: string;
   }[];
   date: string;
+  id: string;
   description: string;
   endTime: string;
   eventBannerUrl: string;

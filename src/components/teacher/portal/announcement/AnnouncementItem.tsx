@@ -109,7 +109,7 @@ function DeleteAnnouncement({ id }: { id: string }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Announcement</AlertDialogTitle>
         </AlertDialogHeader>
-        <AlertDialogDescription>Are you sure you want to Duplicate this Announcement?</AlertDialogDescription>
+        <AlertDialogDescription>Are you sure you want to delete this Announcement?</AlertDialogDescription>
         <Separator />
         {loading ? (
           <Loader className="animate-spin" />

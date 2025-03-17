@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
+import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
@@ -18,6 +19,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   const [open, setOpen] = useState(false);
   const form = useFormContext<FormType>();
   const { classLevels, isLoading: isClassLoading } = useClassLevels();
+  const { classLevels: teacherClasses, isLoading: isTeacherClassLoading } = useTeacherClassLevels();
 
   const classLevelIds = form.watch("classLevelIds");
   const users = form.watch("targetUserIds");
@@ -25,14 +27,16 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   // admin
   const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
   // teacher
-  const { data, loading: isStudentsLoading } = useTeacherStudents({ classLevelIds: classLevelIds || [] });
+  const { data, loading: isStudentsLoading } = useTeacherStudents();
+
+  const combinedClasses = [...teacherClasses, ...classLevels];
 
   const classes = useMemo(() => {
-    return classLevels?.map((item) => ({
+    return combinedClasses?.map((item) => ({
       label: item.className,
       value: item.id,
     }));
-  }, [classLevels?.length]);
+  }, [classLevels?.length, teacherClasses?.length]);
 
   const students = [...admin_students, ...data];
 

@@ -1,3 +1,4 @@
+import useUserInfo from "@/hooks/useUserInfo";
 import { gql, useQuery } from "@apollo/client";
 
 export interface SessionData {
@@ -35,7 +36,10 @@ export const GET_CURRENT_ACADEMIC_SESSION = gql`
 `;
 
 export function useCurrentAcademicSession() {
-  const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_CURRENT_ACADEMIC_SESSION);
+  const user = useUserInfo();
+  const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_CURRENT_ACADEMIC_SESSION, {
+    skip: user?.role !== "owner" && user?.role !== "admin",
+  });
   return {
     academicYear: data?.getAcademicSession.data,
     message: data?.getAcademicSession.message,

@@ -1,3 +1,4 @@
+import useUserInfo from "@/hooks/useUserInfo";
 import { gql, useQuery } from "@apollo/client";
 
 interface ClassArm {
@@ -39,7 +40,11 @@ export const GET_CLASS_LEVELS = gql`
 `;
 
 export function useClassLevels() {
-  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS);
+  const user = useUserInfo();
+
+  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS, {
+    skip: user?.role !== "owner",
+  });
 
   return {
     classLevels: data?.getClassLevels.data ?? [],
