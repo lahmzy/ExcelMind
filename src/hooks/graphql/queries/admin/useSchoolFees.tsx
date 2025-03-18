@@ -1,63 +1,47 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface Term {
-  endDate: string;
-  id: string;
-  name: string;
-  startDate: string;
-  termPlacementPosition: number;
-}
-
-interface ApplicableClass {
-  className: string;
-  id: string;
-  classArms: { id: string; classArmName: string }[];
-}
-
 interface FeesResponseData {
-  schoolFees: {
-    allowInstallmentPayment: boolean;
-    basePaymentAmount: number;
-    disableFeesAfterPaymentPeriod: boolean;
-    educationLevel: string;
-    feeEntries: {
-      amount: number;
-      applicableClasses: ApplicableClass[];
-      category: string;
-      description: string;
-      dueDate: string;
-      duration: string;
+  className: string;
+  fees: {
+    amount: number;
+    applicableClasses: {
+      childClasses: {
+        classArmName: string;
+        id: string;
+      }[];
+      className: string;
       id: string;
-      name: string;
     }[];
+    category: string;
+    dueDate: string;
+    duration: string;
     id: string;
-    paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
-    term: Term;
+    installment: string;
+    name: string;
   }[];
+  id: string;
+  totalFees: number;
 }
 
 interface FeesResponse {
-  data: FeesResponseData;
+  data: FeesResponseData[];
   message: string;
   status: string;
 }
 
 interface GetFeesResponse {
-  admin_getSchoolFeeSetup: FeesResponse;
+  admin_getSchoolFees: FeesResponse;
 }
 
 export const GET_SCHOOL_FEES = gql`
-  query admin_getSchoolFeeSetup {
-    data {
-      schoolFees {
-        allowInstallmentPayment
-        basePaymentAmount
-        disableFeesAfterPaymentPeriod
-        educationLevel
-        feeEntries {
+  query Admin_getSchoolFees($filters: SchoolFeeFilter) {
+    admin_getSchoolFees(filters: $filters) {
+      data {
+        className
+        fees {
           amount
           applicableClasses {
-            classArms {
+            childClasses {
               classArmName
               id
             }
@@ -65,35 +49,32 @@ export const GET_SCHOOL_FEES = gql`
             id
           }
           category
-          description
           dueDate
           duration
           id
+          installment
           name
         }
         id
-        paymentFrequency
-        term {
-          endDate
-          id
-          name
-          startDate
-          termPlacementPosition
-        }
+        totalFees
       }
+      message
+      status
     }
-    message
-    status
   }
 `;
 
-export const useSchoolFees = () => {
-  const { data, loading, error, refetch } = useQuery<GetFeesResponse>(GET_SCHOOL_FEES);
+export const useSchoolFees = (filters?: { classLevelIds?: string[] | null; educationLevel?: string }) => {
+  const { data, loading, error, refetch } = useQuery<GetFeesResponse>(GET_SCHOOL_FEES, {
+    variables: {
+      filters,
+    },
+  });
 
   return {
-    data: data?.admin_getSchoolFeeSetup?.data?.schoolFees,
-    message: data?.admin_getSchoolFeeSetup?.message,
-    status: data?.admin_getSchoolFeeSetup?.status,
+    data: data?.admin_getSchoolFees?.data || [],
+    message: data?.admin_getSchoolFees?.message,
+    status: data?.admin_getSchoolFees?.status,
     loading,
     error,
     refetch,

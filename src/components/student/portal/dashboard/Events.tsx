@@ -96,27 +96,30 @@ const EventsList = () => {
     );
   }
 
-  return (
-    <div className="space-y-[25px] w-full">
-      <Carousel
-        className="w-full max-w-full"
-        opts={{
-          align: "start",
-        }}
-      >
-        <Header />
-        <CarouselContent className="mt-[25px] ">
-          {data?.map((item, index) => (
-            <CarouselItem key={index} className=" sm:basis-1/2">
-              <div className="h-full ">
-                <EventCard {...item} />
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </Carousel>
-    </div>
-  );
+  if (data?.length > 0) {
+    return (
+      <div className="space-y-[25px] w-full">
+        <Carousel
+          className="w-full max-w-full"
+          opts={{
+            align: "start",
+          }}
+        >
+          <Header />
+          <CarouselContent className="mt-[25px] ">
+            {data?.map((item, index) => (
+              <CarouselItem key={index} className=" sm:basis-1/2">
+                <div className="h-full ">
+                  <EventCard {...item} />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
+      </div>
+    );
+  }
+  return null;
 };
 
 export default EventsList;

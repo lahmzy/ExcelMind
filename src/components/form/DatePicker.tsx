@@ -40,8 +40,8 @@ const DatePicker = <T extends FieldValues>({
                     type="button"
                     disabled={disabled}
                     className={cn(
-                      "flex flex-1 h-auto  items-center text-left font-medium text-gray-700 placeholder:text-gray-400 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white border-grey-200 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:text-base rounded-md border-gray-300",
-                      !field.value && "text-gray-400",
+                      "flex flex-1 h-auto  items-center text-left font-medium text-black placeholder:text-grey-400 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white border-grey-200 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:text-base rounded-md border-gray-300",
+                      !field.value && "text-grey-400",
                       className,
                     )}
                   >
@@ -50,7 +50,7 @@ const DatePicker = <T extends FieldValues>({
                   </button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-auto h-[360px]  p-0" align="start" style={{ zIndex: 1500 }}>
+              <PopoverContent className="w-auto h-[360px]  p-0" align="start" style={{ zIndex: 3500 }}>
                 <Calendar
                   mode="single"
                   selected={field.value}

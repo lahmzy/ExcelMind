@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { cn } from "@/lib/utils";
-import { Add, Book1 } from "iconsax-react";
+import { Add, Book1, Tag } from "iconsax-react";
 import { Loader } from "lucide-react";
 import Link from "next/link";
 
@@ -144,7 +144,7 @@ const Grading = () => {
           {data?.compulsorySubjects && data?.compulsorySubjects?.length > 0 ? (
             data?.compulsorySubjects.map((item) => (
               <div className="grid grid-cols-3 gap-6 px-10 text-sm font-medium border-b last:border-none" key={item.id}>
-                <h3 className="border-r py-4">{item.subjectName || ""}</h3>
+                <h3 className="border-r py-4">{`${item.isCompulsory && <Tag size={14} color="#094989" />} ${item.subjectName || ""}`}</h3>
                 <div className="flex flex-col gap-2 ">
                   {item.applicableClasses.map((cls) => (
                     <h3 className="border-b last:border-none py-4" key={cls.id}>
@@ -159,7 +159,7 @@ const Grading = () => {
             <div className="p-12 flex flex-col items-center justify-center text-slate-400 space-y-4 ">
               <div className="space-y-2 flex flex-col justify-center items-center">
                 <Book1 size={24} color="#8999A9" />
-                <p>No compulsory subjects added yet</p>
+                <p>No subjects added yet</p>
               </div>
               <Link
                 href="/admin/academic/settings/manage-assessment"

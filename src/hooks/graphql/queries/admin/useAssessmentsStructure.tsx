@@ -26,7 +26,7 @@ interface CompulsorySubject {
   id: string;
   passMark: number;
   subjectName: string;
-  isCoreSubject: boolean;
+  isCompulsory: boolean;
 }
 interface GradingScales {
   grade: string;
@@ -77,7 +77,7 @@ export const GET_ASSESSMENTS_SETUP = gql`
           id
           passMark
           subjectName
-          isCoreSubject
+          isCompulsory
         }
         gradingScales {
           grade
