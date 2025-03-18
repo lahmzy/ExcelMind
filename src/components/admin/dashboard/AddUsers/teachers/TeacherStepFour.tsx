@@ -4,6 +4,7 @@ import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import useSchoolSetupStore from "@/store/school-setup-store";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import React from "react";
 import DialogCloseX from "./TeacherDialogCloseX";
 
@@ -12,6 +13,9 @@ const TeacherStepFour = () => {
   const { setIsTeacherComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
   const { refetch } = useOrganizationSetup();
+  const pathname = usePathname();
+
+  const isDashboard = pathname === "/admin/dashboard";
 
   function handleNextStep(e: React.MouseEvent) {
     e.preventDefault();
@@ -44,12 +48,21 @@ const TeacherStepFour = () => {
                 We sent emails to the teachers with registration steps to get started on the app.
               </p>
               <div className="flex justify-center">
-                <DialogClose
-                  onClick={handleNextStep}
-                  className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
-                >
-                  Save and go to next step
-                </DialogClose>
+                {isDashboard ? (
+                  <DialogClose
+                    onClick={handleNextStep}
+                    className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                  >
+                    Save and Close
+                  </DialogClose>
+                ) : (
+                  <DialogClose
+                    onClick={handleNextStep}
+                    className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                  >
+                    Save and go to next step
+                  </DialogClose>
+                )}
               </div>
             </div>
           </div>

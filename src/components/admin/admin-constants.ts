@@ -1,5 +1,5 @@
-import { ClipboardList, GraduationCap, Grid, Mail, Users, MessageSquareMore } from "lucide-react";
-import { Message } from "iconsax-react";
+import { Buildings, Category2, Data2, Message, People, Sms } from "iconsax-react";
+import { NavItems } from "../layout/Sidebar";
 
 export const SCHOOL_SETUP_STEPS = [
   {
@@ -32,79 +32,76 @@ interface MenuItem {
 }
 
 interface Menu {
-  key: string;
   icon: React.ElementType;
   title: string;
   link: string;
   items: MenuItem[];
 }
 
-export const adminMenuList: Menu[] = [
+export const SIDEBAR_LIST: NavItems[] = [
   {
-    key: "dashboard",
-    icon: Grid,
+    icon: Category2,
     title: "Dashboard",
-    link: "/admin/dashboard",
+    url: "/admin/dashboard",
     items: [],
   },
   {
-    key: "academic",
-    icon: GraduationCap,
+    icon: Buildings,
     title: "Academic",
-    link: "/academic",
+    url: "/academic",
+    isCollapsible: true,
     items: [
-      { title: "Admissions", link: "/admin/academic/admissions" },
-      { title: "Attendance", link: "/admin/academic/attendance" },
-      { title: "Payments", link: "/admin/academic/payments" },
-      { title: "Result Management", link: "/admin/academic/result-management" },
-      { title: "Document Center", link: "/admin/academic/document-center" },
-      { title: "Settings", link: "/admin/academic/settings" },
+      { title: "Admissions", url: "/admin/academic/admissions" },
+      { title: "Attendance", url: "/admin/academic/attendance" },
+      { title: "Payments", url: "/admin/academic/payments" },
+      { title: "Result Management", url: "/admin/academic/result-management" },
+      { title: "Document Center", url: "/admin/academic/document-center" },
+      { title: "Settings", url: "/admin/academic/settings" },
     ],
   },
   {
-    key: "userManagement",
-    icon: Users,
+    icon: People,
     title: "User Management",
-    link: "/user-management",
+    url: "/user-management",
+    isCollapsible: true,
     items: [
-      { title: "Students", link: "/user-management/students" },
-      { title: "Staff", link: "/admin/user-management/staff" },
-      { title: "Parents", link: "/user-management/parents" },
+      { title: "Students", url: "/user-management/students" },
+      { title: "Staff", url: "/admin/user-management/staff" },
+      { title: "Parents", url: "/user-management/parents" },
     ],
   },
   {
-    key: "hrAdmin",
-    icon: ClipboardList,
+    icon: Data2,
     title: "HR Administration",
-    link: "/hr-administration",
+    url: "/hr-administration",
+    isCollapsible: true,
     items: [
-      { title: "Staff Records", link: "/hr-administration/staff-records" },
-      { title: "Payroll Setup", link: "/hr-administration/payroll-setup" },
+      { title: "Staff Records", url: "/hr-administration/staff-records" },
+      { title: "Payroll Setup", url: "/hr-administration/payroll-setup" },
       {
         title: "Performance Review",
-        link: "/hr-administration/performance-review",
+        url: "/hr-administration/performance-review",
       },
       {
         title: "Leave Management",
-        link: "/hr-administration/leave-management",
+        url: "/hr-administration/leave-management",
       },
     ],
   },
   {
-    key: "communication",
-    icon: Mail,
+    icon: Sms,
     title: "Communication",
-    link: "/admin/communication",
+    url: "/admin/communication",
+    isCollapsible: true,
     items: [
-      { title: "Announcements", link: "/admin/communication/announcements" },
-      { title: "Events", link: "/admin/communication/events" },
+      { title: "Announcements", url: "/admin/communication/announcements" },
+      { title: "Events", url: "/admin/communication/events" },
     ],
   },
   {
-    key: "message",
-    icon: MessageSquareMore,
+    icon: Message,
     title: "Message",
-    link: "/admin/message",
+    url: "/admin/message",
     items: [],
   },
 ];
