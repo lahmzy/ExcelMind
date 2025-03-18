@@ -1,22 +1,40 @@
 "use client";
 
+import { Menu } from "iconsax-react";
 import { Bell, Search } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { AlertDialog } from "../ui/alert-dialog";
+import { useSidebar } from "../ui/sidebar";
 import HeaderProfile from "./HeaderProfile";
 
 const Header = () => {
+  const { setOpenMobile } = useSidebar();
   return (
     <header className="px-2 lg:px-10 flex items-center justify-between p-4 border-b border-gray-200 bg-white">
       {/* Search Bar */}
-      <div className="flex items-center w-full max-w-sm border border-gray-200 rounded-md px-3 py-2">
-        <Search size={18} className="text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search"
-          className="ml-2 w-full bg-transparent text-gray-600 placeholder-gray-400 focus:outline-none"
+      <div className="flex w-full items-center">
+        <Menu
+          size={24}
+          color="#302F37"
+          className="lg:hidden"
+          tabIndex={0}
+          role="button"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              setOpenMobile(true);
+            }
+          }}
+          onClick={() => setOpenMobile(true)}
         />
+        <div className="flex items-center w-full max-w-sm border border-gray-200 rounded-md px-3 py-2">
+          <Search size={18} className="text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search"
+            className="ml-2 w-full bg-transparent text-gray-600 placeholder-gray-400 focus:outline-none"
+          />
+        </div>
       </div>
 
       {/* Right Section */}

@@ -1,11 +1,11 @@
 "use client";
-
 import AltHeader from "@/components/admin/AltHeader";
 import Header from "@/components/admin/Header";
-import Sidebar from "@/components/admin/Sidebar";
+import { default as AdminSidebar } from "@/components/admin/Sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ALT_LAYOUT_CONFIG } from "@/lib/data";
 import { usePathname } from "next/navigation";
-import React, { PropsWithChildren, Suspense } from "react";
+import { PropsWithChildren, Suspense } from "react";
 
 const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
   const pathname = usePathname();
@@ -25,20 +25,17 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
-      <div className="relative flex flex-1 overflow-y-hidden">
-        <aside className="hidden shrink-0 overflow-y-auto grow-0 basis-64 border-r border-[#E7E7EB] lg:block">
-          <Sidebar />
-        </aside>
-
+    <SidebarProvider>
+      <AdminSidebar />
+      <SidebarInset>
         <div className="flex h-full flex-1 flex-col">
           <Header />
           <main className="flex flex-1 flex-col overflow-y-auto">
             <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
           </main>
         </div>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
 
