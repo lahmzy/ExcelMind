@@ -15,27 +15,29 @@ interface ApplicableClass {
 }
 
 interface FeesResponseData {
-  allowInstallmentPayment: boolean;
-  basePaymentAmount: number;
-  disableFeesAfterPaymentPeriod: boolean;
-  educationLevel: string;
-  feeEntries: {
-    amount: number;
-    applicableClasses: ApplicableClass[];
-    category: string;
-    description: string;
-    dueDate: string;
-    duration: string;
+  schoolFees: {
+    allowInstallmentPayment: boolean;
+    basePaymentAmount: number;
+    disableFeesAfterPaymentPeriod: boolean;
+    educationLevel: string;
+    feeEntries: {
+      amount: number;
+      applicableClasses: ApplicableClass[];
+      category: string;
+      description: string;
+      dueDate: string;
+      duration: string;
+      id: string;
+      name: string;
+    }[];
     id: string;
-    name: string;
+    paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
+    term: Term;
   }[];
-  id: string;
-  paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
-  term: Term;
 }
 
 interface FeesResponse {
-  data: FeesResponseData[];
+  data: FeesResponseData;
   message: string;
   status: string;
 }
@@ -44,39 +46,41 @@ interface GetFeesResponse {
   admin_getSchoolFees: FeesResponse;
 }
 
-export const GET_CLASS_SCHOOL_FEES = gql`
-  query Admin_getSchoolFees($filters: SchoolFeeFilter) {
-    admin_getSchoolFees(filters: $filters) {
+export const GET_SCHOOL_FEES_STRUCTURE = gql`
+  query Admin_getSchoolFeeSetup {
+    admin_getSchoolFeeSetup {
       data {
-        allowInstallmentPayment
-        basePaymentAmount
-        disableFeesAfterPaymentPeriod
-        educationLevel
-        feeEntries {
-          amount
-          applicableClasses {
-            classArms {
-              classArmName
+        schoolFees {
+          allowInstallmentPayment
+          basePaymentAmount
+          disableFeesAfterPaymentPeriod
+          educationLevel
+          feeEntries {
+            amount
+            applicableClasses {
+              classArms {
+                classArmName
+                id
+              }
+              className
               id
             }
-            className
+            category
+            description
+            dueDate
+            duration
             id
+            name
           }
-          category
-          description
-          dueDate
-          duration
           id
-          name
-        }
-        id
-        paymentFrequency
-        term {
-          endDate
-          id
-          name
-          startDate
-          termPlacementPosition
+          paymentFrequency
+          term {
+            endDate
+            id
+            name
+            startDate
+            termPlacementPosition
+          }
         }
       }
       message
@@ -85,15 +89,15 @@ export const GET_CLASS_SCHOOL_FEES = gql`
   }
 `;
 
-export const useClassSchoolFees = (filters?: { classLevelIds?: string[]; educationLevel?: string }) => {
-  const { data, loading, error, refetch } = useQuery<GetFeesResponse>(GET_CLASS_SCHOOL_FEES, {
+export const useSchoolFeeStructure = (filters?: { classLevelIds?: string[]; educationLevel?: string }) => {
+  const { data, loading, error, refetch } = useQuery<GetFeesResponse>(GET_SCHOOL_FEES_STRUCTURE, {
     variables: {
       filters: filters,
     },
   });
 
   return {
-    data: data?.admin_getSchoolFees?.data || [],
+    data: data?.admin_getSchoolFees?.data.schoolFees || [],
     message: data?.admin_getSchoolFees?.message,
     status: data?.admin_getSchoolFees?.status,
     loading,

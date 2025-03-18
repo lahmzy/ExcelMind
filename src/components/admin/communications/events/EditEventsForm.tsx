@@ -159,27 +159,32 @@ const EditEventsForm = ({ data }: { data: Events }) => {
 
   useEffect(() => {
     if (data) {
-      form.reset({
-        date: data.date,
+      const formattedData: Partial<FormType> = {
+        date: moment(data.date).format("YYYY-MM-DD"),
         description: data.description,
         endTime: data.endTime,
-        // isRecurring: data.
+        isRecurring: data.isRecurring,
         location: data.location,
-        // sendAs: data.sendAs
+        sendAs: data.sendAs as [string, ...string[]],
         startTime: data.startTime,
-        // studentClassLevelIds: data.classLevels,
-        // teacherClassLevelIds: data.teacherClassLevelsIds,
         title: data.title,
-      });
-      // eventBannerUrl
-      // parentClassLevelsIds
-      // recurrenceType
-      // repeatDates
-      // repeatDays
-      // repeatInterval,
-      // repeatUntil
-      // skipWeekends
-      //
+        studentClassLevelIds: data?.studentClassLevelIds
+          ?.map((item) => classes.find((cls) => cls.title === item.className))
+          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
+        teacherClassLevelIds: data?.teacherClassLevelIds
+          ?.map((item) => classes.find((cls) => cls.title === item.className))
+          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
+        parentClassLevelIds: data?.parentClassLevelIds
+          ?.map((item) => classes.find((cls) => cls.title === item.className))
+          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
+        ...(data.recurrenceType && { recurrenceType: data.recurrenceType as "CUSTOM" | "DAILY" | "MONTHLY" | "WEEKLY" }),
+        ...(data.repeatDates && { repeatDates: data.repeatDates }),
+        ...(data.repeatDays && { repeatDays: data.repeatDays }),
+        ...(data.repeatInterval && { repeatInterval: Number(data.repeatInterval) }),
+        ...(data.repeatUntil && { repeatUntil: data.repeatUntil }),
+        ...(data.skipWeekends && { skipWeekends: data.skipWeekends }),
+      };
+      form.reset(formattedData);
     }
   }, [data]);
 
@@ -238,6 +243,7 @@ const EditEventsForm = ({ data }: { data: Events }) => {
       },
     });
   }
+
   return (
     <div>
       <FormProvider {...form}>

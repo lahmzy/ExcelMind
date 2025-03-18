@@ -20,6 +20,7 @@ import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import useFileUpload from "@/hooks/useFileUpload";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -158,19 +159,23 @@ const daysOfWeek = [
 const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
   const { isLoading } = useClassWithArms();
   const { classLevels } = useClassLevels();
+  const { classLevels: teacherClassLevel } = useTeacherClassLevels();
+
+  const levels = [...classLevels, ...teacherClassLevel];
+
   const [open, setOpen] = useState(false);
 
   const { loading, initiateFileUpload } = useFileUpload();
 
   const classes = useMemo(() => {
-    if (classLevels) {
-      return classLevels.map((item) => ({
+    if (levels) {
+      return levels.map((item) => ({
         title: item.className,
         value: item.id,
       }));
     }
     return [];
-  }, [classLevels?.length]);
+  }, [levels?.length]);
 
   const form = useForm<FormType>({
     defaultValues: {

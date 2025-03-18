@@ -1,4 +1,6 @@
+import CreateEvent from "@/components/admin/communications/events/CreateEvent";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Add, ArrowLeft3, ArrowRight3 } from "iconsax-react";
 import { Navigate, ToolbarProps } from "react-big-calendar";
 import AddEvents from "./AddEvents";
@@ -7,8 +9,9 @@ import { EventType } from "./BigEventCalendar";
 interface Props {
   toolbar: ToolbarProps<EventType, object>;
   setView: React.Dispatch<React.SetStateAction<"month" | "week" | "work_week" | "day" | "agenda">>;
+  view: "month" | "week" | "work_week" | "day" | "agenda";
 }
-function CalendarToolbar({ toolbar, setView }: Props) {
+function CalendarToolbar({ toolbar, setView, view }: Props) {
   const goToBack = () => {
     toolbar.onNavigate(Navigate.PREVIOUS);
   };
@@ -42,18 +45,30 @@ function CalendarToolbar({ toolbar, setView }: Props) {
         <div className="flex">
           <Button
             onClick={() => setView("day")}
-            className="bg-custom-blue border border-custom-blue h-auto py-[10px] px-6 rounded-[5px] shadow-none hover:bg-custom-blue text-sm rounded-r-none border-r-0"
+            className={cn(
+              "bg-white e text-custom-blue h-auto py-[10px] px-6 rounded-[5px] shadow-none hover:bg-grey-200 text-sm rounded-r-none border-r-0",
+              view === "day" && "bg-custom-blue text-white border-white",
+            )}
           >
             Day
           </Button>
           <Button
             onClick={() => setView("month")}
-            className="border border-custom-blue text-custom-blue bg-white h-auto py-[10px] px-6 rounded-[5px] shadow-none hover:bg-white text-sm rounded-l-none"
+            className={cn(
+              "border border-custom-blue text-custom-blue  bg-white h-auto py-[10px] px-6 rounded-[5px] shadow-none hover:bg-grey-200 text-sm rounded-l-none",
+              view === "month" && "bg-custom-blue text-white border-white",
+            )}
           >
             Month
           </Button>
         </div>
-        <AddEvents />
+        <CreateEvent>
+          <div className="bg-custom-blue h-auto py-[11.5px] px-4 rounded-[5px] shadow-none text-sm flex items-center text-white gap-1 cursor-pointer">
+            <Add color="#FFF" size={20} />
+            Add Events
+          </div>
+        </CreateEvent>
+        {/* <AddEvents /> */}
       </div>
     </div>
   );

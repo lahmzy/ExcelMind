@@ -8,8 +8,8 @@ import TrashIcon from "@/components/icons/TrashIcon";
 import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useSchoolFeeStructure } from "@/hooks/graphql/queries/admin/useClassSchoolFees";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import { useSchoolFees } from "@/hooks/graphql/queries/admin/useSchoolFees";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -96,9 +96,8 @@ interface SchoolFeesFormProps {
 
 const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   const [selectedTerm, setSelectedTerm] = useState(0);
+  const { data, loading } = useSchoolFeeStructure();
   const { terms, isLoading } = useTerms();
-  const { data, loading } = useSchoolFees();
-
   const firstTerm = terms?.find((term) => term.termPlacementPosition === 1);
 
   const form = useForm<FormType>({
@@ -125,51 +124,53 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   });
 
   useEffect(() => {
-    // if new setup
-    if (data && data.length > 0) {
+    if (isLoading || loading) return;
+
+    // is Edit form
+    if (data?.length > 0) {
+      form.reset({
+        fields: data.map((item) => ({
+          termId: item.term.id,
+          feeEntries: item.feeEntries.map((fee) => ({
+            name: fee.name,
+            dueDate: fee.dueDate,
+            duration: fee.duration,
+            category: fee.category,
+            description: fee.description || "",
+            amount: fee.amount,
+            classLevelIds: fee.applicableClasses.map((cls) => cls.id),
+            id: fee.id,
+          })),
+          id: item?.id,
+          allowInstallmentPayment: item.allowInstallmentPayment || false,
+          disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
+          basePaymentAmount: item.basePaymentAmount || null,
+          paymentFrequency: item.paymentFrequency || null,
+        })),
+      });
       return;
     }
-    if (!isLoading && terms?.length > 0) {
+
+    //  No data means new form
+    if (terms?.length > 0) {
       const firstTerm = terms.find((term) => term.termPlacementPosition === 1);
-      form.reset({
-        fields: [
-          {
-            ...form.getValues().fields[0],
-            termId: firstTerm?.id || "",
-          },
-        ],
-      });
+      if (firstTerm) {
+        const currentFields = form.getValues().fields;
+        if (currentFields.length > 0) {
+          form.reset({
+            fields: [
+              {
+                ...(currentFields?.[0] || {}),
+                termId: firstTerm.id,
+              },
+            ],
+          });
+        }
+      }
     }
-  }, [isLoading, terms, form, data]);
+  }, [isLoading, loading, data, terms]);
 
-  useEffect(() => {
-    if (data && data.length > 0) {
-      form.reset({
-        fields: data.map((item) => {
-          return {
-            termId: item.term.id,
-            feeEntries: item.feeEntries.map((fee) => ({
-              name: fee.name,
-              dueDate: fee.dueDate,
-              duration: fee.duration,
-              category: fee.category,
-              description: fee.description || "",
-              amount: fee.amount,
-              classLevelIds: fee.applicableClasses.map((cls) => cls.id),
-              id: fee.id,
-            })),
-            id: item.id,
-            allowInstallmentPayment: item.allowInstallmentPayment || false,
-            disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
-            basePaymentAmount: item.basePaymentAmount || null,
-            paymentFrequency: item.paymentFrequency || null,
-
-          };
-        }),
-      });
-    }
-  }, [data, loading]);
-
+  console.log({ data, terms, values: form.getValues() });
   function appendNewTerm(termId: string) {
     const currentFields = [...form.getValues().fields];
     const fieldExist = currentFields.find((item) => item.termId === termId);
@@ -277,8 +278,8 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
   const options = useMemo(() => {
     return terms.map((item) => {
       return {
-        label: item.name,
-        value: item.id,
+        label: item?.name,
+        value: item?.id,
       };
     });
   }, [terms.length]);

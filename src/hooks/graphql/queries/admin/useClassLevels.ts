@@ -43,7 +43,7 @@ export function useClassLevels() {
   const user = useUserInfo();
 
   const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS, {
-    skip: user?.role !== "owner",
+    skip: user?.role !== "owner" && user?.role !== "admin",
   });
 
   return {

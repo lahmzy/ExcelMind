@@ -1,6 +1,6 @@
 import Header from "@/components/student/portal/Header";
 import StudentSidebar from "@/components/student/Sidebar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { PropsWithChildren, Suspense } from "react";
 
 const Layout = ({ children }: PropsWithChildren) => {

@@ -20,8 +20,8 @@ interface GetAcademicSessionResponse {
 }
 
 export const GET_CURRENT_ACADEMIC_SESSION = gql`
-  query GetAcademicSession {
-    getAcademicSession {
+  query GetAcademicSession($sessionYear: String) {
+    getAcademicSession(sessionYear: $sessionYear) {
       data {
         endDate
         id

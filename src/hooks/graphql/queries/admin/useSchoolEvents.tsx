@@ -4,14 +4,30 @@ export interface Events {
   classLevels: {
     className: string;
   }[];
+  createdBy: {
+    firstName: string;
+    id: string;
+    lastName: string;
+  };
   date: string;
-  id: string;
   description: string;
   endTime: string;
   eventBannerUrl: string;
+  id: string;
+  isRecurring: boolean;
   location: string;
+  parentClassLevelIds: { className: string }[];
   startTime: string;
   title: string;
+  recurrenceType: string;
+  repeatDates: string[];
+  repeatDays: string[];
+  repeatInterval: string;
+  repeatUntil: string;
+  sendAs: string[];
+  skipWeekends: boolean;
+  studentClassLevelIds: { className: string }[];
+  teacherClassLevelIds: { className: string }[];
 }
 
 interface EventsResponse {
@@ -31,13 +47,36 @@ export const GET_SCHOOL_EVENTS = gql`
         classLevels {
           className
         }
+        createdBy {
+          firstName
+          id
+          lastName
+        }
         date
         description
         endTime
         eventBannerUrl
+        isRecurring
         location
         startTime
         title
+        id
+        parentClassLevelIds {
+          className
+        }
+        recurrenceType
+        repeatDates
+        repeatDays
+        repeatInterval
+        repeatUntil
+        sendAs
+        skipWeekends
+        studentClassLevelIds {
+          className
+        }
+        teacherClassLevelIds {
+          className
+        }
       }
       message
       status
