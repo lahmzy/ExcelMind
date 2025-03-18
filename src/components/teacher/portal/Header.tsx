@@ -1,3 +1,5 @@
+"use client";
+
 import { useSidebar } from "@/components/ui/sidebar";
 import { Menu, Message, Notification, SearchNormal } from "iconsax-react";
 import UserPopover from "./UserPopover";
