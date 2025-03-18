@@ -6,6 +6,9 @@ import arm from "../../../../../public/images/arm.png"
 import { AssessmentGuageCardProps } from "./students/assessment/AssessmentGuageCard"
 import { AttendanceCardProp } from "./students/attendance/AttendanceCard"
 import { TermPaymentCardProps } from "./students/payments/TermPaymentCard"
+import { People } from "iconsax-react"
+import { Profile } from "iconsax-react"
+import { SubjectCardProps } from "./subjects/SubjectCard"
 
 export const sortBy = [
     {
@@ -310,8 +313,141 @@ export const paymentHistoryData = [
   },
 ];
 
+export const subjectLists:SubjectCardProps[] = [
+  {
+    subjectName:"English Language",
+    peopleIcon: <People size="16" color="#24B7C9" />,
+    profileIcon: <Profile size="16" color="#24B7C9" />,
+    teachers: "4 Teachers",
+    studentsAmount: "30 students",
+    clipBg:"#24B7C9",
+    bgColor:"#E9F8FA"
+  },
+  {
+    subjectName:"Mathematics",
+    peopleIcon: <People size="16" color="#F8A60A" />,
+    profileIcon: <Profile size="16" color="#F8A60A" />,
+    teachers: "4 Teachers",
+    studentsAmount: "30 students",
+    clipBg:"#F8A60A",
+    bgColor:"#FEF6E6"
+  },
+  {
+    subjectName:"Futher Mathematics",
+    peopleIcon: <People size="16" color="#298ECE" />,
+    profileIcon: <Profile size="16" color="#298ECE" />,
+    teachers: "4 Teachers",
+    studentsAmount: "30 students",
+    clipBg:"#298ECE",
+    bgColor:"#EAF4FA"
+  },
+  {
+    subjectName: "Basic Science",
+    peopleIcon: <People size="16" color="#38BDF8" />,
+    profileIcon: <Profile size="16" color="#38BDF8" />,
+    teachers: "3 Teachers",
+    studentsAmount: "30 Students",
+    clipBg: "#38BDF8",
+    bgColor:"#F0EFFB"
+  },
+  {
+    subjectName: "Basic Technology",
+    peopleIcon: <People size="16" color="#A78BFA" />,
+    profileIcon: <Profile size="16" color="#A78BFA" />,
+    teachers: "3 Teachers",
+    studentsAmount: "30 Students",
+    clipBg: "#A78BFA",
+    bgColor:"#EAF4FA"
+  },
+  {
+    subjectName: "Civic Education",
+    peopleIcon: <People size="16" color="#F97316" />,
+    profileIcon: <Profile size="16" color="#F97316" />,
+    teachers: "2 Teachers",
+    studentsAmount: "30 Students",
+    clipBg: "#F97316",
+    bgColor:"#FEF5E7"
+  },
+  {
+    subjectName: "History",
+    peopleIcon: <People size="16" color="#E11D48" />,
+    profileIcon: <Profile size="16" color="#E11D48" />,
+    teachers: "2 Teachers",
+    studentsAmount: "30 Students",
+    clipBg: "#E11D48",
+    bgColor:"#EBEDF5"
+  },
+  {
+    subjectName: "French",
+    peopleIcon: <People size="16" color="#FB7185" />,
+    profileIcon: <Profile size="16" color="#FB7185" />,
+    teachers: "1 Teacher",
+    studentsAmount: "30 Students",
+    clipBg: "#FB7185",
+    bgColor:"#FDEFED"
+  },
+  {
+    subjectName: "Computer Science",
+    peopleIcon: <People size="16" color="#34D399" />,
+    profileIcon: <Profile size="16" color="#34D399" />,
+    teachers: "3 Teachers",
+    studentsAmount: "30 Students",
+    clipBg: "#34D399",
+    bgColor:"#E9F8FA"
+  },
+]
 
-
-
-
+export const subjectsData = [
+  {
+    teacher: "Mr. John Doe",
+    weeks: [
+      { title: "Week 1 (12/02/2024 - 18/02/2024)", startDate: "10/02/2024", endDate: "18/02/2024" },
+      { title: "Week 2 (12/02/2024 - 18/02/2024)", startDate: "19/02/2024", endDate: "25/02/2024" },
+    ],
+  },
+  {
+    teacher: "Mrs. Anna Smith",
+    weeks: [
+      { title: "Week 1 (12/02/2024 - 18/02/2024)", startDate: "10/02/2024", endDate: "18/02/2024" },
+      { title: "Week 1 (12/02/2024 - 18/02/2024)", startDate: "19/02/2024", endDate: "25/02/2024" },
+    ],
+  },
   
+];
+
+export const pastClasses = [
+  {
+    title: "Advanced Concord",
+    date: "08 Nov, 2025. 11:00AM - 11:40AM",
+    attendance: { present: 100, late: 1, absent: 1 },
+    students: [
+      { name: "Annette Black", status: "Attended" },
+      { name: "Annette Black", status: "Attended" },
+      { name: "Annette Black", status: "Attended" },
+      { name: "Annette Black", status: "Absent" },
+      { name: "Annette Black", status: "Late" },
+    ],
+  },
+  {
+    title: "Grammar Essentials",
+    date: "10 Nov, 2025. 9:00AM - 9:40AM",
+    attendance: { present: 95, late: 2, absent: 3 },
+    students: [
+      { name: "John Doe", status: "Attended" },
+      { name: "Jane Doe", status: "Late" },
+      { name: "John Doe", status: "Absent" },
+      { name: "Jane Doe", status: "Attended" },
+    ],
+  },
+];
+
+export const studentsAttendane = [
+  { name: "Annette Black", status: "Attended" },
+  { name: "Annette Black", status: "Attended" },
+  { name: "Annette Black", status: "Attended" },
+  { name: "Annette Black", status: "Attended" },
+  { name: "Annette Black", status: "Attended" },
+  { name: "Annette Black", status: "Absent" },
+  { name: "Annette Black", status: "Late" }
+];
+
