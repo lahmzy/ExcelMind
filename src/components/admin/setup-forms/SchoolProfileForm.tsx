@@ -6,63 +6,20 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
-import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
-import useUserInfo from "@/hooks/useUserInfo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Country, State } from "country-state-city";
 import { InfoCircle } from "iconsax-react";
-import { format } from "path";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { FormSchema, FormType } from "../dashboard/school-setup/steps/SchoolProfile";
 
 const countries = Country.getAllCountries();
-
-type SchoolProfileType = {
-  step: number;
-};
-
-const FormSchema = z.object({
-  logo: z.any().optional(),
-  schoolName: z.string().min(2, "'School Name' is required"),
-  email: z.string().email("'Email' is invalid"),
-  country: z.string().min(2, "'Country' is required"),
-  state: z.string().min(2, "'State' is required"),
-  sessionYear: z.string().min(2, "'Session Year' is required"),
-  sessionDuration: z.object({
-    from: z.union([
-      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-      z.string().transform((val) => new Date(val).toISOString()),
-    ]),
-
-    to: z.union([
-      z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-      z.string().transform((val) => new Date(val).toISOString()),
-    ]),
-  }),
-  numberOfTerms: z.string().min(1, "'Number of Terms' is required"),
-  terms: z.array(
-    z.object({
-      duration: z.object({
-        from: z.union([
-          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-          z.string().transform((val) => new Date(val).toISOString()),
-        ]),
-        to: z.union([
-          z.date({ required_error: "Please enter a valid date" }).transform((val) => new Date(val).toISOString()),
-          z.string().transform((val) => new Date(val).toISOString()),
-        ]),
-      }),
-    }),
-  ),
-});
-
-type FormType = z.infer<typeof FormSchema>;
 
 interface SchoolProfileProps {
   onSubmit: (data: FormType) => void;
@@ -88,6 +45,9 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     resolver: zodResolver(FormSchema),
   });
 
+  console.log(form.getValues());
+  console.log(form.formState.errors);
+
   const sessionYear = form.watch("sessionYear");
   const numberOfTerms = form.watch("numberOfTerms");
 
@@ -112,20 +72,19 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
         ? `${academicYear.sessionYear.slice(0, 4)}/${academicYear.sessionYear.slice(4)}`
         : "";
 
-      form.reset({
+      const data = {
         country: user.country,
         state: user.state,
         email: user.email,
         logo: orgInfo?.logo || user.avatarUrl || undefined,
         schoolName: user?.schoolName,
         sessionYear: getAcademicYear,
-        sessionDuration: {
-          from: academicYear?.startDate || "",
-          to: academicYear?.endDate || "",
-        },
+        id: academicYear?.id,
         numberOfTerms: terms?.length.toString() || "1",
         terms: academicTerms ?? [],
-      });
+        ...(academicYear?.startDate && { sessionDuration: { from: academicYear.startDate, to: academicYear.endDate } }),
+      };
+      form.reset(data);
     }
   }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
 
@@ -241,6 +200,22 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                       <div className="space-y-2">
                         <p className="text-grey-500 font-medium text-base tracking-[0%]">Term Duration</p>
                         <DateRangePicker name={`terms.${index}.duration`} control={form.control} placeholder="start" />
+                      </div>
+                      <div className="space-y-2 flex justify-end">
+                        <label className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            {...form.register(`terms.${index}.isActive`)}
+                            onChange={(e) => {
+                              const checkboxes = form.getValues("terms").map((term, i) => ({
+                                ...term,
+                                isActive: i === index ? e.target.checked : false,
+                              }));
+                              form.setValue("terms", checkboxes);
+                            }}
+                          />
+                          <span className="text-sm font-medium text-gray-500">Active Term</span>
+                        </label>
                       </div>
                     </div>
                   ))}
