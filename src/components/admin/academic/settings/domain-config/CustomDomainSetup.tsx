@@ -1,61 +1,61 @@
 "use client";
-import { useEffect,useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ADD_CUSTOM_DOMAIN } from "@/hooks/graphql/mutations/admin/settings/mutation";
-import { CHECK_DOMAIN_STATUS } from "@/hooks/graphql/mutations/admin/settings/mutation";
+import { ADD_CUSTOM_DOMAIN, CHECK_DOMAIN_STATUS } from "@/hooks/graphql/mutations/admin/settings/mutation";
+import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
+import useLocalStorage from "@/hooks/useLocalStorage";
+import { useDomainStore } from "@/store/domain-store";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InfoCircle, Refresh, TickCircle, Warning2 } from "iconsax-react";
-import React, { FC } from "react";
+import { Loader } from "lucide-react";
+import React, { FC, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import useLocalStorage from "@/hooks/useLocalStorage";
-import useOrganisationDomain from "@/hooks/graphql/queries/admin/useOrganizationDomain";
-import { Loader } from "lucide-react";
+
+const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
 
 const FormSchema = z.object({
-  name: z.string().toLowerCase().min(3, "domain name too short"),
+  name: z.string().min(3, "Domain name too short").regex(domainRegex, "Invalid domain format (e.g., example.com)"),
 });
 
 type FormType = z.infer<typeof FormSchema>;
 
 interface DomainStatusProps {
-  status : "pending" | "rejected" | "approved" | "start" 
-  setDomainStatus: React.Dispatch<React.SetStateAction<"pending" | "rejected" | "approved" | "start">>
-  domainInput: string
+  status: "pending" | "rejected" | "approved" | "start";
+  domainInput: string;
 }
 
-function DomainStatus({status,setDomainStatus,domainInput}:DomainStatusProps){
+function DomainStatus({ status, domainInput }: DomainStatusProps) {
+  const { orgDomainInfo } = useOrganisationDomain();
+  const { setDomainStatus } = useDomainStore();
+  console.log(orgDomainInfo);
 
-  const {orgDomainInfo} = useOrganisationDomain()
-  
-  const [checkDomainStatus, { loading:statusCheckLoading }] = useMutation(CHECK_DOMAIN_STATUS, {
+  const [checkDomainStatus, { loading: statusCheckLoading }] = useMutation(CHECK_DOMAIN_STATUS, {
     onCompleted: (data) => {
       toast.success(data.admin_checkCustomDomainStatus.message);
-      console.log(data.admin_checkCustomDomainStatus)
-      if(data.admin_checkCustomDomainStatus.data.isActive){
-        setDomainStatus("approved")
+      console.log(data.admin_checkCustomDomainStatus);
+      if (data.admin_checkCustomDomainStatus.data.isVerified) {
+        setDomainStatus("approved");
       }
-      
     },
     onError: (error) => {
       toast.error(error.message);
-      setDomainStatus("rejected")
+      setDomainStatus("rejected");
     },
   });
- 
-  const handleConnectionTest = async () => {
 
-    if(!domainInput){
-      toast.error("please enter test domain name")
-      return
+  const handleConnectionTest = async () => {
+    if (!domainInput) {
+      toast.error("please enter test domain name");
+      return;
     }
 
-    const findSpecificDomainAttributes = orgDomainInfo?.find((item)=> item.host === domainInput)
+    const findSpecificDomainAttributes = orgDomainInfo?.find((item) => item.host === domainInput);
+    console.log(findSpecificDomainAttributes);
 
     await checkDomainStatus({
       variables: {
@@ -64,7 +64,7 @@ function DomainStatus({status,setDomainStatus,domainInput}:DomainStatusProps){
         },
       },
     });
-  }
+  };
 
   if (status === "pending") {
     return (
@@ -75,7 +75,11 @@ function DomainStatus({status,setDomainStatus,domainInput}:DomainStatusProps){
             <p className="font-bold text-sm">DNS verification pending</p>
             <p className="mt-1 text-sm">We are verifying your DNS records. This may take up to 24 hours.</p>
           </div>
-          <Button type="button" onClick={handleConnectionTest} className="rounded-[100px] hover:bg-accent py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm">
+          <Button
+            type="button"
+            onClick={handleConnectionTest}
+            className="rounded-[100px] hover:bg-accent py-2 px-3 h-auto shadow-none bg-white text-[#000]  text-sm"
+          >
             {statusCheckLoading ? <Loader className="animate-spin" /> : <Refresh color="#000" size={14} />} Test Connection
           </Button>
         </div>
@@ -116,11 +120,9 @@ interface CustomDomainSetupProp {
   handlePending: (val: boolean) => void;
 }
 
-const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending }) => {
-
-  const {getItem,setItem} = useLocalStorage()
-  const [domainStatus,setDomainStatus] = useState<"pending" | "rejected" | "approved" | "start" >("pending")
-
+const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending, handlePending }) => {
+  const { getItem, setItem } = useLocalStorage();
+  const { domainStatus, setDomainStatus } = useDomainStore();
   const form = useForm<FormType>({
     defaultValues: {
       name: "",
@@ -128,20 +130,18 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending,handlePending 
     resolver: zodResolver(FormSchema),
   });
 
-const domainInput = form.watch("name")
+  const domainInput = form.watch("name");
 
-  const [addCustomDomain, { loading:mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
+  const [addCustomDomain, { loading: mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
     onCompleted: (data) => {
       toast.success(data.admin_addCustomDomain.message);
-      setItem("cname",data.admin_addCustomDomain.data.cname)
-      setItem("txtRecordValue",data.admin_addCustomDomain.data.txtRecordValue)
-      setItem("txtRecordName",data.admin_addCustomDomain.data.txtRecordName)
-      setDomainStatus("pending")
-
+      setItem("cname", data.admin_addCustomDomain.data.cname);
+      setItem("txtRecordValue", data.admin_addCustomDomain.data.txtRecordValue);
+      setItem("txtRecordName", data.admin_addCustomDomain.data.txtRecordName);
+      setDomainStatus("pending");
     },
     onError: (error) => {
       toast.error(error.message);
-      
     },
   });
 
@@ -150,8 +150,6 @@ const domainInput = form.watch("name")
   //     handlePending(true);
   //   }
   // }, [mutationLoading, handlePending]);
-
-
 
   const onSubmit = async (val: FormType) => {
     await addCustomDomain({
@@ -195,9 +193,18 @@ const domainInput = form.watch("name")
           </ul>
         </div>
         <div className="flex flex-col">
-          <DomainStatus status={domainStatus} setDomainStatus={setDomainStatus} domainInput={domainInput} />
-          <Button className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "rejected" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>{mutationLoading ? "loading..." : (domainStatus === "approved" ? "Change Domain" : "Use Domain")}</Button>
-
+          <DomainStatus status={domainStatus} domainInput={domainInput} />
+          {domainStatus === "rejected" ? (
+            <Button onClick={()=> setDomainStatus("pending")} className={`h-[39px] mt-4 self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>
+              Retry Domain
+            </Button>
+          ) : (
+            <Button
+              className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}
+            >
+              {mutationLoading ? "loading..." : domainStatus === "approved" ? "Change Domain" : "Use Domain"}
+            </Button>
+          )}
         </div>
         <hr className="my-6" />
 

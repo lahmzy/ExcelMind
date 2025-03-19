@@ -1,0 +1,43 @@
+import SheetModal from "@/components/modal/SheetModal";
+import { Badge } from "@/components/ui/badge";
+import React, { FC } from "react";
+import TimeTableDetail from "./TimeTableDetail";
+
+interface TimeTableProp {
+  subjectTitle: string;
+  startTime: string;
+  endTime: string;
+  teacher: string;
+  classType: string;
+}
+
+const TimeTableCard: FC<TimeTableProp> = ({ subjectTitle, startTime, endTime, teacher, classType }) => {
+  return (
+    <div className="px-2 pt-4 pb-2 bg-background rounded-[8px]">
+      <main className="flex flex-col gap-3 border-b border-b-grey-300 pb-2">
+        <div className="flex flex-col gap-1">
+          <Badge
+            className={` px-2 py-[1px] max-w-[70px] rounded-[4px] font-bold text-[10px] ${classType === "Live Class" ? "text-primary-blue-300 bg-[#E7F2FD]" : "text-primary-teal-300 bg-[#E9F9FB]"}`}
+          >
+            {classType}
+          </Badge>
+          <h3 className="text-sm font-bold text-em-black">{subjectTitle}</h3>
+        </div>
+        <span className="text-grey-500 text-sm font-normal inline-block">{teacher}</span>
+        <p className={`text-primary-blue-300 font-medium text-xs`}>
+          {startTime} - {endTime}
+        </p>
+      </main>
+      <footer className="flex justify-between items-center pt-1">
+        <span className="inline-block text-[10px] text-em-black">Lesson note</span>
+        <div>
+          <SheetModal side="right" className="lg:min-w-[658px]" content={<TimeTableDetail endTime={endTime} startTime={startTime} classType={classType} />}>
+            <span className="text-[10px] text-primary-blue-300 underline cursor-pointer">View</span>
+          </SheetModal>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default TimeTableCard;
