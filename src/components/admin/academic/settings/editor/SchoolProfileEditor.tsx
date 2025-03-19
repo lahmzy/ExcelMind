@@ -1,12 +1,12 @@
 "use client";
 
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
+import { FormType } from "@/components/admin/dashboard/school-setup/steps/SchoolProfile";
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
 import { UPDATE_ORGANIZATION_PROFILE } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import { GET_CURRENT_USER } from "@/hooks/graphql/queries/useCurrenUser";
 import { GET_ORGANIZATION_INFO } from "@/hooks/graphql/queries/useOrganizationInfo";
 import useFileUpload from "@/hooks/useFileUpload";
-import { SchoolProfileData } from "@/types/school-profile";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
 
@@ -24,11 +24,14 @@ const SchoolProfileEditor = () => {
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_CURRENT_USER }, { query: GET_ORGANIZATION_INFO }],
+    refetchQueries: [{ query: GET_ORGANIZATION_INFO }, { query: GET_CURRENT_USER }],
   });
+
+  // const [updateAcademicSession, { loading }] = useMutation(CREATE_OR_UPDATE_ACADEMIC_SESSION);
+
   const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
 
-  async function onSubmit(val: SchoolProfileData) {
+  async function onSubmit(val: FormType) {
     let fileUploadUrl = "";
     if (val.logo && typeof val.logo === "object" && "size" in val.logo) {
       fileUploadUrl = (await initiateFileUpload(val.logo)) || "";
@@ -44,18 +47,44 @@ const SchoolProfileEditor = () => {
     });
 
     // update academic session
+    const sessionPayload = {
+      endDate: val.sessionDuration.to,
+      startDate: val.sessionDuration.from,
+      sessionYear: val.sessionYear,
+      id: val.id,
+      terms: val.terms.map((item, i) => {
+        return {
+          endDate: item.duration.to,
+          startDate: item.duration.from,
+          name: `Term ${i + 1}`,
+          termPlacementPosition: i + 1,
+          isActive: item.isActive || false,
+        };
+      }),
+    };
+    // const result = await updateAcademicSession({
+    //   variables: {
+    //     createAcademicSessionInput: {
+    //       ...sessionPayload,
+    //     },
+    //   },
+    //   refetchQueries: [{ query: GET_ORGANIZATION_INFO }],
+    // });
 
-    // if (updateResult.data.admin_updateOrganizationProfile?.status === "error") {
-    //   toast.error(updateResult.data.admin_updateOrganizationProfile.message);
-    // }
+    if (updateResult.data.admin_updateOrganizationProfile?.status === "error") {
+      toast.error(updateResult.data.admin_updateOrganizationProfile.message);
+    }
 
-    // if (
-    //   // update academic session
-    //   // result.data?.createAcademicSession.status === "success" ||
-    //   updateResult.data.admin_updateOrganizationProfile?.status === "success"
-    // ) {
-    //   toast.success("Updated Successfully");
+    // if (result.data.admin_createAcademicSession?.status === "error") {
+    //   toast.error(result.data.admin_createAcademicSession.message);
     // }
+    if (
+      // update academic session
+      // result.data?.createAcademicSession.status === "success" &&
+      updateResult.data.admin_updateOrganizationProfile?.status === "success"
+    ) {
+      toast.success("Updated Successfully");
+    }
   }
 
   return (

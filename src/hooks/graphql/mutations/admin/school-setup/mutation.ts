@@ -9,7 +9,7 @@ export const CREATE_STUDENTS = gql`
   }
 `;
 
-export const CREATE_ACADEMIC_SESSION = gql`
+export const CREATE_OR_UPDATE_ACADEMIC_SESSION = gql`
   mutation Admin_createAcademicSession($createAcademicSessionInput: CreateAcademicSessionInput!) {
     admin_createAcademicSession(createAcademicSessionInput: $createAcademicSessionInput) {
       message
