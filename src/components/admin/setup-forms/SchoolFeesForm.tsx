@@ -125,11 +125,8 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
 
   useEffect(() => {
     if (isLoading || loading) return;
-
-    console.log({ data });
     // is Edit form
     if (data?.length > 0) {
-      console.log("calling data");
       form.reset({
         fields: data.map((item) => ({
           termId: item.term.id,
@@ -155,7 +152,6 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
 
     //  No data means new form
     if (terms?.length > 0) {
-      console.log("calling new");
       const firstTerm = terms.find((term) => term.termPlacementPosition === 1);
       if (firstTerm) {
         const currentFields = form.getValues().fields;
@@ -173,7 +169,6 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
     }
   }, [isLoading, loading, data, terms]);
 
-  console.log({ data, terms, values: form.getValues() });
   function appendNewTerm(termId: string) {
     const currentFields = [...form.getValues().fields];
     const fieldExist = currentFields.find((item) => item.termId === termId);
