@@ -60,7 +60,7 @@ const BigEventsCalendar = () => {
         startTime: moment(`${moment(item.date).format("YYYY-MM-DD")} ${item.startTime}`, "YYYY-MM-DD HH:mm:ss").toDate(),
         endTime: moment(`${moment(item.date).format("YYYY-MM-DD")} ${item.endTime}`, "YYYY-MM-DD HH:mm:ss").toDate(),
         location: item.location,
-        applicableClasses: item.classLevels.map((item) => item.className),
+        applicableClasses: item.studentClassLevels.map((item) => item.className),
         description: item.description,
       }));
   }, [events]);
