@@ -99,13 +99,9 @@ const AddTeacherManual = () => {
       };
     });
 
-    console.log({ payload });
     setTeachers(payload);
     setTeacherStep(3);
   }
-
-  console.log(form.formState.errors);
-  console.log(form.getValues());
 
   return (
     <DialogContent

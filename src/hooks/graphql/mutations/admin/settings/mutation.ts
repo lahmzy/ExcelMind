@@ -53,17 +53,18 @@ export const ADD_CUSTOM_DOMAIN = gql`
   }
 `;
 
-export const CHECK_DOMAIN_STATUS  = gql `
+export const CHECK_DOMAIN_STATUS = gql`
   mutation Admin_checkCustomDomainStatus($checkCustomDomainInput: CheckCustomDomainInput!) {
-  admin_checkCustomDomainStatus(checkCustomDomainInput: $checkCustomDomainInput) {
-    data {
-      host
-      id
-      hostType
-      isVerified
-    } 
-    message
-    status
+    admin_checkCustomDomainStatus(checkCustomDomainInput: $checkCustomDomainInput) {
+      data {
+        host
+        id
+        hostType
+        isVerified
+      }
+      message
+      status
+    }
   }
 `;
 

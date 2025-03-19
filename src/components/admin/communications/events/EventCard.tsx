@@ -17,7 +17,6 @@ const EventCard = (data: Props) => {
   const [openEdit, setOpenEdit] = useState(false);
   const { user } = useCurrentUser();
   const { isOngoing, isPast, studentClassLevels, date, description, endTime, location, startTime, title, createdBy } = data;
-  console.log({ studentClassLevels });
   return (
     <>
       <Card

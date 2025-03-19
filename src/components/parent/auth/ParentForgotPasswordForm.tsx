@@ -47,7 +47,6 @@ const ParentForgotPasswordForm = () => {
     
       const onSubmit = async (val: FormType) => {
         setItem("email", val.email);
-        console.log(val.email);
         await resetPasswordRequest({
           variables: {
             resetPasswordInput: {
