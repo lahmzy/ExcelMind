@@ -9,7 +9,6 @@ import Link from "next/link";
 
 const Grading = () => {
   const { data, isLoading } = useAssessmentsStructure();
-  console.log({ data });
 
   function generateColor(status: string) {
     switch (status.toLowerCase()) {

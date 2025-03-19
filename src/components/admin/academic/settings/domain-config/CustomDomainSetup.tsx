@@ -32,12 +32,11 @@ interface DomainStatusProps {
 function DomainStatus({ status, domainInput }: DomainStatusProps) {
   const { orgDomainInfo } = useOrganisationDomain();
   const { setDomainStatus } = useDomainStore();
-  console.log(orgDomainInfo);
 
   const [checkDomainStatus, { loading: statusCheckLoading }] = useMutation(CHECK_DOMAIN_STATUS, {
     onCompleted: (data) => {
       toast.success(data.admin_checkCustomDomainStatus.message);
-      console.log(data.admin_checkCustomDomainStatus);
+
       if (data.admin_checkCustomDomainStatus.data.isVerified) {
         setDomainStatus("approved");
       }
@@ -55,7 +54,6 @@ function DomainStatus({ status, domainInput }: DomainStatusProps) {
     }
 
     const findSpecificDomainAttributes = orgDomainInfo?.find((item) => item.host === domainInput);
-    console.log(findSpecificDomainAttributes);
 
     await checkDomainStatus({
       variables: {
@@ -195,7 +193,10 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending, handlePending
         <div className="flex flex-col">
           <DomainStatus status={domainStatus} domainInput={domainInput} />
           {domainStatus === "rejected" ? (
-            <Button onClick={()=> setDomainStatus("pending")} className={`h-[39px] mt-4 self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}>
+            <Button
+              onClick={() => setDomainStatus("pending")}
+              className={`h-[39px] mt-4 self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}
+            >
               Retry Domain
             </Button>
           ) : (

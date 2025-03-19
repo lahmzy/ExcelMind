@@ -192,8 +192,6 @@ const EditEventsForm = ({ data }: { data: Events }) => {
     }
   }, [data]);
 
-  console.log({ classes });
-
   const [updateEvent, { loading: isPending }] = useMutation(UPDATE_EVENT, {
     onCompleted: (data) => {
       if (data.updateEvent.status === "success") {
@@ -604,21 +602,6 @@ function CustomOptions({ open, setOpen }: { open: boolean; setOpen: React.Dispat
             </div>
           </div>
           <div className="border-b border-grey-100 pb-6 gap-4 space-y-3">
-            {/* <FormField
-              control={form.control}
-              name="skipWeekends"
-              render={({ field }) => (
-                <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
-                  <div className="space-y-0.5">
-                    <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip public holidays</FormLabel>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <Separator /> */}
             <FormField
               control={form.control}
               name="skipWeekends"

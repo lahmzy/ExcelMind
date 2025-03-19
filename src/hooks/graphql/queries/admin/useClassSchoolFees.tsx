@@ -95,8 +95,6 @@ export const useSchoolFeeStructure = (filters?: { classLevelIds?: string[]; educ
       filters: filters,
     },
   });
-  console.log({ data });
-
   return {
     data: data?.admin_getSchoolFeeSetup?.data.schoolFees || [],
     message: data?.admin_getSchoolFeeSetup?.message,

@@ -109,7 +109,6 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     resolver: zodResolver(FormSchema),
   });
 
-  console.log(form.getValues());
   const {
     fields: assessmentFields,
     append: appendAssessment,
