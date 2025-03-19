@@ -3,12 +3,14 @@ import { Add } from "iconsax-react";
 import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StudentTab from "@/components/teacher/portal/class/StudentTab";
+import SubjectTab from "@/components/teacher/portal/class/subjects/SubjectTab";
+import TimeTableTab from "@/components/teacher/portal/class/timetable/TimeTableTab";
 
 
 const tabs = [
     { id: "students", label: "Students", component: <StudentTab /> },
-    { id: "subjects", label: "Subjects", component: <div>Subjects</div> },
-    { id: "time-table", label: "Time Table", component: <div>Time Table</div> },
+    { id: "subjects", label: "Subjects", component: <SubjectTab /> },
+    { id: "time-table", label: "Time Table", component: <TimeTableTab /> },
     { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
     { id: "tests", label: "Tests", component: <div>Tests</div> },
     { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },
