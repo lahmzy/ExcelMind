@@ -1,13 +1,16 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import { cn } from "@/lib/utils";
 import { Check, Clock, Send, X } from "lucide-react";
-import React from "react";
+import React, { useMemo } from "react";
 
 interface Props {
   Icon: React.ReactNode;
   title: string;
-  value: string;
+  value: string | number;
   action?: boolean;
 }
 function StatCard({ Icon, title, value, action }: Props) {
@@ -32,7 +35,22 @@ function StatCard({ Icon, title, value, action }: Props) {
 }
 
 const AnnouncementSidebar = () => {
-  const data = [
+  const { data } = useAnnouncements();
+
+  const ScheduledAnnouncementsList = useMemo(() => {
+    if (data) {
+      return data.filter((announcement) => announcement.isScheduled);
+    }
+    return [];
+  }, [data]);
+  const SentAnnouncementsList = useMemo(() => {
+    if (data) {
+      return data.filter((announcement) => !announcement.isScheduled);
+    }
+    return [];
+  }, [data]);
+
+  const options = [
     {
       title: "Total Sent",
       value: "0",
@@ -57,9 +75,10 @@ const AnnouncementSidebar = () => {
   ];
   return (
     <div className="space-y-3">
-      {data.map((item) => (
-        <StatCard key={item.title} {...item} />
-      ))}
+      <StatCard Icon={options[0].Icon} title={options[0].title} value={SentAnnouncementsList?.length || 0} />
+      <StatCard Icon={options[1].Icon} title={options[1].title} value={ScheduledAnnouncementsList?.length || 0} />
+      <StatCard Icon={options[2].Icon} title={options[2].title} value="0" />
+      <StatCard Icon={options[3].Icon} title={options[3].title} value="0" />
     </div>
   );
 };

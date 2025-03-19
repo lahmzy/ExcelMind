@@ -1,7 +1,7 @@
 "use client";
 
 import SchoolProfileForm from "@/components/admin/setup-forms/SchoolProfileForm";
-import { CREATE_OR_UPDATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
+import { CREATE_ACADEMIC_SESSION } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import useOnboardingSteps from "@/hooks/useOnboardingSteps";
 import useSchoolSetupStore from "@/store/school-setup-store";
@@ -43,6 +43,7 @@ export const FormSchema = z.object({
         ]),
       }),
       isActive: z.boolean().optional(),
+      id: z.string().optional(),
     }),
   ),
 });
@@ -52,7 +53,7 @@ export type FormType = z.infer<typeof FormSchema>;
 const SchoolProfile = () => {
   const { steps } = useOnboardingSteps();
   const { goToStep } = useSchoolSetupStore();
-  const [createAcademicSession, { loading }] = useMutation(CREATE_OR_UPDATE_ACADEMIC_SESSION);
+  const [createAcademicSession, { loading }] = useMutation(CREATE_ACADEMIC_SESSION);
 
   async function onSubmit(val: FormType) {
     const sessionPayload = {

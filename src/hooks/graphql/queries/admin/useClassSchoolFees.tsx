@@ -31,7 +31,7 @@ interface FeesResponseData {
       name: string;
     }[];
     id: string;
-    paymentFrequency?: "BI_WEEKLY" | "MONTHLY" | "WEEKLY";
+    paymentFrequency?: ["BI_WEEKLY" | "MONTHLY" | "WEEKLY"];
     term: Term;
   }[];
 }
@@ -43,7 +43,7 @@ interface FeesResponse {
 }
 
 interface GetFeesResponse {
-  admin_getSchoolFees: FeesResponse;
+  admin_getSchoolFeeSetup: FeesResponse;
 }
 
 export const GET_SCHOOL_FEES_STRUCTURE = gql`
@@ -95,11 +95,12 @@ export const useSchoolFeeStructure = (filters?: { classLevelIds?: string[]; educ
       filters: filters,
     },
   });
+  console.log({ data });
 
   return {
-    data: data?.admin_getSchoolFees?.data.schoolFees || [],
-    message: data?.admin_getSchoolFees?.message,
-    status: data?.admin_getSchoolFees?.status,
+    data: data?.admin_getSchoolFeeSetup?.data.schoolFees || [],
+    message: data?.admin_getSchoolFeeSetup?.message,
+    status: data?.admin_getSchoolFeeSetup?.status,
     loading,
     error,
     refetch,

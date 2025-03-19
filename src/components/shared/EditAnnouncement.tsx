@@ -217,7 +217,7 @@ function EditAnnouncement({
 
   const isRecurring = form.watch("isReoccuring");
 
-  const [createAnnouncement, { loading }] = useMutation(CREATE_OR_EDIT_ANNOUNCEMENT, {
+  const [editAnnouncement, { loading }] = useMutation(CREATE_OR_EDIT_ANNOUNCEMENT, {
     onCompleted: (data) => {
       toast.success(data.createUpdateAnnouncement.message);
       form.reset({
@@ -236,12 +236,23 @@ function EditAnnouncement({
       console.error("Failed to update Announcement:", error.message);
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_ANNOUNCEMENT }],
+    refetchQueries: [
+      { query: GET_ANNOUNCEMENT },
+      {
+        query: GET_ANNOUNCEMENT,
+        variables: {
+          filters: {
+            isDraft: true,
+          },
+        },
+      },
+    ],
   });
 
   async function submit(val: FormType) {
     const payload = {
       ...val,
+      isDraft: false,
       attachmentUrls: val.attachmentUrls?.flatMap((item) => item.link),
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
@@ -259,7 +270,7 @@ function EditAnnouncement({
     const cleanedPayload = Object.fromEntries(Object.entries(payload).filter(([_, value]) => value !== ""));
 
     try {
-      await createAnnouncement({
+      await editAnnouncement({
         variables: {
           createUpdateAnnouncementInput: cleanedPayload,
         },
@@ -269,7 +280,6 @@ function EditAnnouncement({
     }
   }
 
-  console.log(form.formState.errors);
   const selectedUsers = form.watch("targetUserIds");
   return (
     <div className="w-full">

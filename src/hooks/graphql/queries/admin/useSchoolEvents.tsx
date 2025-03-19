@@ -1,14 +1,24 @@
 import { gql, useQuery } from "@apollo/client";
 
-export interface Events {
-  classLevels: {
-    className: string;
+interface ClassInfo {
+  classArms: {
+    id: string;
+    classArmName: string;
   }[];
+  className: string;
+  id: string;
+}
+
+export interface Events {
+  // classLevels: {
+  //   className: string;
+  // }[];
   createdBy: {
     firstName: string;
     id: string;
     lastName: string;
   };
+  customRecurrenceUnit: string;
   date: string;
   description: string;
   endTime: string;
@@ -16,9 +26,7 @@ export interface Events {
   id: string;
   isRecurring: boolean;
   location: string;
-  parentClassLevelIds: { className: string }[];
-  startTime: string;
-  title: string;
+  parentClassLevels: ClassInfo[];
   recurrenceType: string;
   repeatDates: string[];
   repeatDays: string[];
@@ -26,8 +34,10 @@ export interface Events {
   repeatUntil: string;
   sendAs: string[];
   skipWeekends: boolean;
-  studentClassLevelIds: { className: string }[];
-  teacherClassLevelIds: { className: string }[];
+  startTime: string;
+  studentClassLevels: ClassInfo[];
+  teacherClassLevels: ClassInfo[];
+  title: string;
 }
 
 interface EventsResponse {
@@ -44,25 +54,26 @@ export const GET_SCHOOL_EVENTS = gql`
   query GetEvents($filters: EventFilterInput, $sort: EventSortInput) {
     getEvents(filters: $filters, sort: $sort) {
       data {
-        classLevels {
-          className
-        }
         createdBy {
           firstName
           id
           lastName
         }
+        customRecurrenceUnit
         date
         description
         endTime
         eventBannerUrl
+        id
         isRecurring
         location
-        startTime
-        title
-        id
-        parentClassLevelIds {
+        parentClassLevels {
+          classArms {
+            classArmName
+            id
+          }
           className
+          id
         }
         recurrenceType
         repeatDates
@@ -71,12 +82,24 @@ export const GET_SCHOOL_EVENTS = gql`
         repeatUntil
         sendAs
         skipWeekends
-        studentClassLevelIds {
+        startTime
+        studentClassLevels {
+          classArms {
+            classArmName
+            id
+          }
           className
+          id
         }
-        teacherClassLevelIds {
+        teacherClassLevels {
+          classArms {
+            classArmName
+            id
+          }
           className
+          id
         }
+        title
       }
       message
       status

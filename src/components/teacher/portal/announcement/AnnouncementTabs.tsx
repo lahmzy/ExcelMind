@@ -5,40 +5,52 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
+import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import { VolumeHigh } from "iconsax-react";
+import { useState } from "react";
 import All from "./All";
-
-const tabs = [
-  {
-    id: "all",
-    label: "All Announcements",
-    component: <All />,
-  },
-  {
-    id: "draft",
-    label: "Draft",
-    component: <p>Specific Announcement</p>,
-  },
-];
+import Drafts from "./Drafts";
 
 const AnnouncementTabs = () => {
-  // const [] = useState()
-  const { terms, isLoading } = useTerms();
+  const { classLevels, isLoading } = useTeacherClassLevels();
+
+  const [classFilter, setClassFilter] = useState("");
+
+  const tabs = [
+    {
+      id: "all",
+      label: "All Announcements",
+      component: <All filterByClass={classFilter} />,
+    },
+    {
+      id: "draft",
+      label: "Draft",
+      component: <Drafts filterByClass={classFilter} />,
+    },
+  ];
+  const selectOption = classLevels?.map((item) => ({
+    title: item.className,
+    value: item.id,
+  }));
+
   return (
     <section className="space-y-[38px]">
       <div className="flex justify-between gap-3 mb-6 ">
         <p className="text-2xl tracking-[0%] text-black py-[9.5px] pl-3 font-bold">Announcement</p>
         <div className="flex items-center gap-4">
-          <Select>
+          <Select onValueChange={setClassFilter} value={classFilter}>
             <SelectTrigger className="px-4 py-[10px] text-sm font-medium text-custom-blue border-[0.5px] border-custom-blue h-auto bg-transparent">
               <SelectValue placeholder="Class" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="2025/2026 Term 1">2025/2026 Term 1</SelectItem>
-                <SelectItem value="2025/2026 Term 2">2025/2026 Term 2</SelectItem>
-                <SelectItem value="2026/2027 Term 1">2026/2027 Term 1</SelectItem>
-                <SelectItem value="2026/2027 Term 2">2026/2027 Term 2</SelectItem>
+                {selectOption?.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.title}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>

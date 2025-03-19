@@ -15,7 +15,7 @@ import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Modal } from "@mui/material";
-import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } from "iconsax-react";
+import { Document, DocumentText, Link1, Message, PresentionChart, Trash } from "iconsax-react";
 import { Loader } from "lucide-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
@@ -28,6 +28,18 @@ import DocUpload from "../teacher/portal/announcement/DocumentUpload";
 import RecipientSelector from "../teacher/portal/announcement/RecipientSelector";
 import ScheduleAnnouncement from "../teacher/portal/announcement/ScheduleAnnouncement";
 import UploadLink from "../teacher/portal/announcement/UploadLink";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "../ui/alert-dialog";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), {
   loading: () => (
@@ -108,6 +120,7 @@ const FormSchema = z.object({
     .optional(),
   endTime: z.string().optional(),
   id: z.string().optional(),
+  isDraft: z.boolean().default(false).optional(),
   isReoccuring: z.boolean(),
   notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
   scheduledPublishDate: z
@@ -149,6 +162,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
       classLevelIds: [],
       daysOfTheWeek: [],
       isReoccuring: false,
+      isDraft: false,
     },
     resolver: zodResolver(FormSchema),
   });
@@ -165,18 +179,63 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         classLevelIds: [],
         daysOfTheWeek: [],
         isReoccuring: false,
+        isDraft: false,
       });
       handleClose();
     },
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_ANNOUNCEMENT }],
+    refetchQueries: [
+      { query: GET_ANNOUNCEMENT },
+      {
+        query: GET_ANNOUNCEMENT,
+        variables: {
+          filters: {
+            isDraft: true,
+          },
+        },
+      },
+    ],
   });
 
   async function submit(val: FormType) {
     const payload = {
       ...val,
+      isDraft: false,
+      attachmentUrls: val.attachmentUrls.flatMap((item) => item.link),
+      classLevelIds: val.classLevelIds,
+      daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
+      endDate: val.endDate || "",
+      endTime: val.endTime ? val.endTime + ":00" : "",
+      notificationChannels: val.notificationChannels,
+      scheduledPublishDate: val.scheduledPublishDate || "",
+      scheduledPublishTime: val.scheduledPublishTime ? val.scheduledPublishTime + ":00" : "",
+      startDate: val.startDate || "",
+      startTime: val.startTime ? val.startTime + ":00" : "",
+      targetUserIds: val.targetUserIds.flatMap((user) => user.id),
+      title: val.title,
+    };
+    delete payload.file;
+    const cleanedPayload = Object.fromEntries(
+      Object.entries(payload).filter(([_, value]) => Array.isArray(value) || value !== ""),
+    );
+
+    try {
+      await createAnnouncement({
+        variables: {
+          createUpdateAnnouncementInput: cleanedPayload,
+        },
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  async function SaveAsDraft() {
+    const val = form.getValues();
+    const payload = {
+      ...val,
+      isDraft: true,
       attachmentUrls: val.attachmentUrls.flatMap((item) => item.link),
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
@@ -376,12 +435,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                     <UploadLink type="link" />
                   </div>
                   <div className="flex items-center justify-end gap-[10px]">
-                    <Button
-                      onClick={handleClose}
-                      className="text-custom-blue font-medium text-sm tracking-[0%] border-[0.5px] border-custom-blue bg-white rounded-[5px] py-[15.5px] px-4 h-auto hover:bg-custom-blue hover:text-white"
-                    >
-                      Cancel
-                    </Button>
+                    <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
                     <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                       <div className="py-[15.5px] pl-4">
                         <ScheduleAnnouncement loading={loading} />
@@ -454,6 +508,62 @@ function Attachments() {
         </div>
       ))}
     </div>
+  );
+}
+
+function SaveDraft({
+  handleClose,
+  submit,
+  isSubmitting,
+}: {
+  handleClose: VoidFunction;
+  submit: VoidFunction;
+  isSubmitting: boolean;
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          // onClick={handleClose}
+          className="text-custom-blue font-medium text-sm tracking-[0%] border-[0.5px] border-custom-blue bg-white rounded-[5px] py-[15.5px] px-4 h-auto hover:bg-custom-blue hover:text-white"
+        >
+          Cancel
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogOverlay>
+        <AlertDialogContent style={{ zIndex: 3000 }} className="max-w-[762px] lg:w-full">
+          <AlertDialogHeader className="space-y-0">
+            <div className="">
+              <AlertDialogTitle className="font-bold text-xl text-black">Save as a draft</AlertDialogTitle>
+              <hr className="mt-4" />
+              <AlertDialogDescription className="text-black py-[29px] ">
+                Drafts let you save your edits, so that you can complete it later
+              </AlertDialogDescription>
+            </div>
+          </AlertDialogHeader>
+          <hr />
+          <AlertDialogFooter className="flex justify-between md:justify-between mt-4">
+            <AlertDialogCancel onClick={handleClose} className="text-custom-blue h-auto py-2.5 px-4 rounded-[5px] text-sm">
+              <Trash size={16} color="#094989" />
+              Discard
+            </AlertDialogCancel>
+            <div className="flex items-center gap-4">
+              <AlertDialogCancel className="ml-auto text-custom-blue h-auto py-2.5 px-4 rounded-[5px] text-sm">
+                Cancel
+              </AlertDialogCancel>
+              <FormButton
+                type="button"
+                onClick={submit}
+                isLoading={isSubmitting}
+                className="bg-primary-blue-300 text-white h-auto py-2.5 px-4 rounded-[5px] text-sm"
+              >
+                Confirm
+              </FormButton>
+            </div>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialogOverlay>
+    </AlertDialog>
   );
 }
 export default CreateAnnouncement;
