@@ -451,3 +451,206 @@ export const studentsAttendane = [
   { name: "Annette Black", status: "Late" }
 ];
 
+export const schedule = [
+  {
+    weekday: "Mon",
+    subjects: [
+      {
+        subjectTitle: "Further Mathematics",
+        startTime: "08:00 AM",
+        endTime: "09:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "Basic Science",
+        startTime: "09:00 AM",
+        endTime: "10:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Mathematics",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Mathematics",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+    ],
+  },
+  {
+    weekday: "Tue",
+    subjects: [
+      {
+        subjectTitle: "Social Science",
+        startTime: "09:00 AM",
+        endTime: "10:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "10:00 AM",
+        endTime: "11:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Fine Art",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "PHE",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Mathematics",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+    ],
+  },
+  {
+    weekday: "Wed",
+    subjects: [
+      {
+        subjectTitle: "Home Economics",
+        startTime: "09:00 AM",
+        endTime: "10:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Mathematics",
+        startTime: "10:00 AM",
+        endTime: "11:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "ICT",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+    ],
+  },
+  {
+    weekday: "Thu",
+    subjects: [
+      {
+        subjectTitle: "Further Mathematics",
+        startTime: "08:00 AM",
+        endTime: "09:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Basic Science",
+        startTime: "09:00 AM",
+        endTime: "10:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "Mathematics",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+    ],
+  },
+  {
+    weekday: "Fri",
+    subjects: [
+      {
+        subjectTitle: "Social Science",
+        startTime: "09:00 AM",
+        endTime: "10:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "10:00 AM",
+        endTime: "11:00 AM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "Fine Art",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+      {
+        subjectTitle: "PHE",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Live Class",
+      },
+      {
+        subjectTitle: "English",
+        startTime: "02:00 PM",
+        endTime: "03:00 PM",
+        teacher: "Cameron Wilkinson",
+        classType: "Physical",
+      },
+    ],
+  },
+] 
+
