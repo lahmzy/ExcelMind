@@ -126,8 +126,10 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
   useEffect(() => {
     if (isLoading || loading) return;
 
+    console.log({ data });
     // is Edit form
     if (data?.length > 0) {
+      console.log("calling data");
       form.reset({
         fields: data.map((item) => ({
           termId: item.term.id,
@@ -145,7 +147,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
           allowInstallmentPayment: item.allowInstallmentPayment || false,
           disableFeesAfterPaymentPeriod: item.disableFeesAfterPaymentPeriod || false,
           basePaymentAmount: item.basePaymentAmount || null,
-          paymentFrequency: item.paymentFrequency || null,
+          paymentFrequency: item.paymentFrequency?.[0] || null,
         })),
       });
       return;
@@ -153,6 +155,7 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
 
     //  No data means new form
     if (terms?.length > 0) {
+      console.log("calling new");
       const firstTerm = terms.find((term) => term.termPlacementPosition === 1);
       if (firstTerm) {
         const currentFields = form.getValues().fields;

@@ -16,7 +16,8 @@ interface Props extends Events {
 const EventCard = (data: Props) => {
   const [openEdit, setOpenEdit] = useState(false);
   const { user } = useCurrentUser();
-  const { isOngoing, isPast, classLevels, date, description, endTime, location, startTime, title, createdBy } = data;
+  const { isOngoing, isPast, studentClassLevels, date, description, endTime, location, startTime, title, createdBy } = data;
+  console.log({ studentClassLevels });
   return (
     <>
       <Card
@@ -74,7 +75,7 @@ const EventCard = (data: Props) => {
           <div className="flex gap-2 items-center">
             <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />
             <div className="flex gap-2">
-              {classLevels?.map((item) => (
+              {studentClassLevels?.map((item) => (
                 <Badge key={item.className} className="bg-grey-100 rounded-[5px] p-1 px-2 hover:bg-grey-100">
                   <span className="font-medium text-[10px] text-grey-500">{item.className}</span>
                 </Badge>

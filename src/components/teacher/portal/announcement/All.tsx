@@ -6,8 +6,10 @@ import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import React from "react";
 import AnnouncementItem from "./AnnouncementItem";
 
-const All = () => {
-  const { data, isLoading } = useAnnouncements();
+const All = ({ filterByClass }: { filterByClass?: string }) => {
+  const { data, isLoading } = useAnnouncements({
+    classIds: filterByClass ? [filterByClass] : [],
+  });
 
   return (
     <div>

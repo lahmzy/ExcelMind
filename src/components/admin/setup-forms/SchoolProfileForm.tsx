@@ -25,6 +25,20 @@ interface SchoolProfileProps {
   onSubmit: (data: FormType) => void;
 }
 
+const sessionYearOptions = [
+  { value: "2024/2025", label: "2024/2025" },
+  { value: "2025/2026", label: "2025/2026" },
+  { value: "2026/2027", label: "2026/2027" },
+  { value: "2027/2028", label: "2027/2028" },
+  { value: "2028/2029", label: "2028/2029" },
+];
+
+const termOptions = [
+  { value: "1", label: "1" },
+  { value: "2", label: "2" },
+  { value: "3", label: "3" },
+];
+
 const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const [country, setCountry] = useState("");
   const { user } = useCurrentUser();
@@ -45,12 +59,18 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
     resolver: zodResolver(FormSchema),
   });
 
-  console.log(form.getValues());
-  console.log(form.formState.errors);
-
   const sessionYear = form.watch("sessionYear");
   const numberOfTerms = form.watch("numberOfTerms");
 
+  const states = State.getStatesOfCountry(country);
+
+  const handleCountrySelect = (isoCode: string) => {
+    setCountry(isoCode);
+  };
+
+  const currentLogo = orgInfo?.logo || null;
+
+  // for edit form
   const academicTerms = useMemo(() => {
     return terms?.map((item) => {
       return {
@@ -58,10 +78,12 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
           from: new Date(item.startDate).toISOString(),
           to: new Date(item.endDate).toISOString(),
         },
+        id: item.id,
       };
     });
   }, [terms?.length]);
 
+  // for edit form
   useEffect(() => {
     if (user?.userId) {
       if (user.country) {
@@ -87,27 +109,6 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
       form.reset(data);
     }
   }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
-
-  const states = State.getStatesOfCountry(country);
-
-  const handleCountrySelect = (isoCode: string) => {
-    setCountry(isoCode);
-  };
-  const currentLogo = orgInfo?.logo || null;
-
-  const sessionYearOptions = [
-    { value: "2024/2025", label: "2024/2025" },
-    { value: "2025/2026", label: "2025/2026" },
-    { value: "2026/2027", label: "2026/2027" },
-    { value: "2027/2028", label: "2027/2028" },
-    { value: "2028/2029", label: "2028/2029" },
-  ];
-
-  const termOptions = [
-    { value: "1", label: "1" },
-    { value: "2", label: "2" },
-    { value: "3", label: "3" },
-  ];
 
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">

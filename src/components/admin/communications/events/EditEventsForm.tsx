@@ -162,21 +162,25 @@ const EditEventsForm = ({ data }: { data: Events }) => {
       const formattedData: Partial<FormType> = {
         date: moment(data.date).format("YYYY-MM-DD"),
         description: data.description,
-        endTime: data.endTime,
+        endTime: moment(data.endTime, "h:mm A").format("HH:mm"),
         isRecurring: data.isRecurring,
         location: data.location,
         sendAs: data.sendAs as [string, ...string[]],
-        startTime: data.startTime,
+        startTime: moment(data.startTime, "h:mm A").format("HH:mm"),
         title: data.title,
-        studentClassLevelIds: data?.studentClassLevelIds
-          ?.map((item) => classes.find((cls) => cls.title === item.className))
-          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
-        teacherClassLevelIds: data?.teacherClassLevelIds
-          ?.map((item) => classes.find((cls) => cls.title === item.className))
-          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
-        parentClassLevelIds: data?.parentClassLevelIds
-          ?.map((item) => classes.find((cls) => cls.title === item.className))
-          .filter((item) => !item?.title) as [{ value: string; title: string }, ...{ value: string; title: string }[]],
+        id: data.id,
+        studentClassLevelIds: data?.studentClassLevels?.map((item) => ({ title: item.className, value: item.id })) as [
+          { value: string; title: string },
+          ...{ value: string; title: string }[],
+        ],
+        teacherClassLevelIds: data?.teacherClassLevels?.map((item) => ({ title: item.className, value: item.id })) as [
+          { value: string; title: string },
+          ...{ value: string; title: string }[],
+        ],
+        parentClassLevelIds: data?.parentClassLevels?.map((item) => ({ title: item.className, value: item.id })) as [
+          { value: string; title: string },
+          ...{ value: string; title: string }[],
+        ],
         ...(data.recurrenceType && { recurrenceType: data.recurrenceType as "CUSTOM" | "DAILY" | "MONTHLY" | "WEEKLY" }),
         ...(data.repeatDates && { repeatDates: data.repeatDates }),
         ...(data.repeatDays && { repeatDays: data.repeatDays }),
@@ -187,6 +191,8 @@ const EditEventsForm = ({ data }: { data: Events }) => {
       form.reset(formattedData);
     }
   }, [data]);
+
+  console.log({ classes });
 
   const [updateEvent, { loading: isPending }] = useMutation(UPDATE_EVENT, {
     onCompleted: (data) => {
@@ -239,7 +245,7 @@ const EditEventsForm = ({ data }: { data: Events }) => {
 
     updateEvent({
       variables: {
-        createEventInput: payload,
+        updateEventInput: payload,
       },
     });
   }

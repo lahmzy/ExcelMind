@@ -11,13 +11,16 @@ interface ApplicableClass {
 interface Author {
   admissionNumber: string;
   assignedClasses: {
+    classArmName: string;
     className: string;
   }[];
   avatarUrl: string;
   classLevel: {
+    classArmName: string;
     className: string;
   };
   classTeacherFor: {
+    classArmName: string;
     className: string;
   };
   country: string;
@@ -28,6 +31,7 @@ interface Author {
   state: string;
   subjects: {
     applicableClasses: {
+      classArmName: string;
       className: string;
     }[];
     isCompulsory: boolean;
@@ -45,15 +49,14 @@ interface TargetUser {
 }
 export interface IAnnouncementItem {
   applicableClasses: ApplicableClass[];
+  attachmentUrls: string[];
   author: Author;
   content: string;
   created_at: string;
-  id: string;
-  title: string;
-  updated_at: string;
-  attachmentUrls: string[];
+  daysOfTheWeek: string[];
   endDate: string;
   endTime: string;
+  id: string;
   isPublished: boolean;
   isReoccuring: boolean;
   isScheduled: boolean;
@@ -66,9 +69,11 @@ export interface IAnnouncementItem {
   scheduledPublishAt: string;
   startDate: string;
   startTime: string;
-  unpublishedAt: string;
-  daysOfTheWeek: string[];
   targetUsers: TargetUser[];
+  title: string;
+
+  updated_at: string;
+  unpublishedAt: string;
 }
 
 interface ResponseData {
@@ -82,27 +87,31 @@ interface AnnouncementResponse {
 }
 
 export const GET_ANNOUNCEMENT = gql`
-  query GetAnnouncements {
-    getAnnouncements {
+  query GetAnnouncements($filters: AnnouncementFilter) {
+    getAnnouncements(filters: $filters) {
       data {
         applicableClasses {
           classArms {
-            id
             classArmName
+            id
           }
           className
           id
         }
+        attachmentUrls
         author {
           admissionNumber
           assignedClasses {
+            classArmName
             className
           }
           avatarUrl
           classLevel {
+            classArmName
             className
           }
           classTeacherFor {
+            classArmName
             className
           }
           country
@@ -113,6 +122,7 @@ export const GET_ANNOUNCEMENT = gql`
           state
           subjects {
             applicableClasses {
+              classArmName
               className
             }
             isCompulsory
@@ -123,11 +133,10 @@ export const GET_ANNOUNCEMENT = gql`
         }
         content
         created_at
-        id
-        title
-        updated_at
+        daysOfTheWeek
         endDate
         endTime
+        id
         isPublished
         isReoccuring
         isScheduled
@@ -140,9 +149,6 @@ export const GET_ANNOUNCEMENT = gql`
         scheduledPublishAt
         startDate
         startTime
-        unpublishedAt
-        attachmentUrls
-        daysOfTheWeek
         targetUsers {
           avatarUrl
           email
@@ -150,6 +156,9 @@ export const GET_ANNOUNCEMENT = gql`
           id
           lastName
         }
+        title
+        unpublishedAt
+        updated_at
       }
       message
       status
@@ -157,8 +166,17 @@ export const GET_ANNOUNCEMENT = gql`
   }
 `;
 
-export const useAnnouncements = () => {
-  const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_ANNOUNCEMENT);
+export const useAnnouncements = (filters?: {
+  classIds?: string[];
+  isDraft?: boolean;
+  isPublished?: boolean;
+  isReoccuring?: boolean;
+}) => {
+  const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_ANNOUNCEMENT, {
+    variables: {
+      filters,
+    },
+  });
   return {
     data: data?.getAnnouncements.data,
     message: data?.getAnnouncements.message,
