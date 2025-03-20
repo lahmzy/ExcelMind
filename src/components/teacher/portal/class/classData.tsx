@@ -652,5 +652,23 @@ export const schedule = [
       },
     ],
   },
-] 
+]
 
+export const alternativePeriodDay = [
+  { label: "Monday", value: "monday" },
+  { label: "Tuesday", value: "tuesday" },
+  { label: "Wednesday", value: "wednesday" },
+  { label: "Thursday", value: "thursday" },
+  { label: "Friday", value: "friday" },
+];
+
+export const periods = [
+  { label: "First Period", value: "first" },
+  { label: "Second Period", value: "second" },
+  { label: "Third Period", value: "third" },
+  { label: "Fourth Period", value: "fourth" },
+  { label: "Fifth Period", value: "fifth" },
+  { label: "Sixth Period", value: "sixth" },
+  { label: "Seventh Period", value: "seventh" },
+  { label: "Eighth Period", value: "eighth" },
+];

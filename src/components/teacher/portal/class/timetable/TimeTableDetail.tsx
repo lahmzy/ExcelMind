@@ -1,14 +1,19 @@
+"use client";
+
 import { gaugeData } from "@/components/admin/academic/attendance/attendanceData";
 import GuageCard from "@/components/admin/academic/attendance/GuageCard";
+import ControlledModal from "@/components/modal/ControlledModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import React, { FC } from "react";
+import React, { FC, useState } from "react";
 import cameron from "../../../../../../public/images/cameronWwilliamson.png";
 import concordFRules from "../../../../../../public/images/concordRules.png";
 import lessonNote from "../../../../../../public/images/lessonNote.png";
 import { studentsAttendane } from "../classData";
 import AttendancePie from "../students/attendance/AttendancePie";
+import ConfimTimeTable from "./ConfimTimeTable";
+import RejectTimeTable from "./RejectTimeTable";
 
 interface TimeTableDetailProp {
   classType: string;
@@ -17,22 +22,39 @@ interface TimeTableDetailProp {
 }
 
 const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTime }) => {
+  const [modals, setModals] = useState({
+    confirmTimeTable: false,
+    rejectTimeTable: false,
+  });
+
+  const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
+    setModals((prev) => ({
+      confirmTimeTable: false,
+      rejectTimeTable: false,
+      [modal]: state, // Ensure only the target modal is open
+    }));
+  };
   return (
     <div className="py-8 px-[22px]">
-      <header className="flex items-center justify-between border-b border-b-grey-300 pb-2">
+      <header className="flex items-center justify-between border-b border-b-grey-300 mt-6 pb-2">
         <h2 className="text-em-black font-bold text-2xl">Week 2 (7 Jan 2025 )</h2>
-        <Badge className="hover:text-background text-xs text-primary-blue-300 font-medium">Review & Respond to Timetable</Badge>
+        <Badge
+          onClick={() => handleOpenModal("confirmTimeTable", true)}
+          className="hover:text-background bg-background border p-2 cursor-pointer rounded-lg border-primary-blue-300 text-xs text-primary-blue-300 font-medium"
+        >
+          Review & Respond to Timetable
+        </Badge>
       </header>
-      <main>
-        <div className="border-b border-b-grey-300 pb-2">
+      <main className="mt-4">
+        <div className="border-b border-b-grey-300 pb-2 flex flex-col gap-2 pt-4 px-2">
           <div className="flex justify-between items-center">
-            <div className="flex item-center gap-2">
+            <div className="flex items-center gap-4">
               <Image width={48} height={48} src={cameron} alt="cameron" />
               <span>Cameron William</span>
             </div>
             <Button className="text-background bg-primary-blue-300 h-10 px-2 rounded-[8px]">Message</Button>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-[10px]">
             <Badge
               className={` px-2 py-[1px] max-w-[70px] rounded-[4px] font-bold text-[10px] ${classType === "Live Class" ? "text-primary-blue-300 bg-[#E7F2FD]" : "text-primary-teal-300 bg-[#E9F9FB]"}`}
             >
@@ -77,18 +99,33 @@ const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTim
             <span className="inline-block text-sm text-em-black font-medium">Status</span>
           </div>
           <div className="flex flex-col gap-4 py-4 overflow-y-scroll default-scroll border-x-grey-300 border-b border-b-grey-300 border-x">
-            {studentsAttendane.map((item,index) => (
+            {studentsAttendane.map((item, index) => (
               <div key={index} className="flex justify-around">
                 <div className="flex items-center gap-4">
                   <Image src={cameron} alt="annet" width={30} height={30} />
                   <span className="text-sm font-medium text-em-black">{item.name}</span>
                 </div>
-                <Badge className={`px-3 py-1 rounded-[5px] flex justify-center min-w-[83px] ${item.status === "Attended" ? "text-success-green bg-[#E4F4E3]" : item.status === "Late" ? "text-error-red bg-[#FAE4E1]" : "text-warning-yellow bg-[#FEF2DA]"}`}>{item.status}</Badge>
+                <Badge
+                  className={`px-3 py-1 rounded-[5px] flex justify-center min-w-[83px] ${item.status === "Attended" ? "text-success-green bg-[#E4F4E3]" : item.status === "Late" ? "text-error-red bg-[#FAE4E1]" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                >
+                  {item.status}
+                </Badge>
               </div>
             ))}
           </div>
         </div>
+        <textarea  rows={3} className="outline-none border border-grey-200 rounded-[5px] placeholder:text-grey-400 p-4 h-[95px]" placeholder="Give a reason for raising conflict" />
       </main>
+      <ControlledModal
+        open={modals.confirmTimeTable}
+        handleOpen={(state) => handleOpenModal("confirmTimeTable", state)}
+        content={<ConfimTimeTable handleRejectOpen={() => handleOpenModal("rejectTimeTable", true)} />}
+      />
+      <ControlledModal
+        open={modals.rejectTimeTable}
+        handleOpen={(state) => handleOpenModal("rejectTimeTable", state)}
+        content={<RejectTimeTable handleOpen={() => handleOpenModal("rejectTimeTable", false)} />}
+      />
     </div>
   );
 };
