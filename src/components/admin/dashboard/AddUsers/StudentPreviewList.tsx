@@ -26,7 +26,7 @@ const columns: TableColumn<CreateStudent>[] = [
   },
   {
     name: "Parent's Email",
-    selector: (row: CreateStudent) => row.email,
+    selector: (row: CreateStudent) => row.parentEmail,
   },
 
   {
