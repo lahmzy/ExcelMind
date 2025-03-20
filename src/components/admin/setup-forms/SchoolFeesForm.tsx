@@ -13,7 +13,7 @@ import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurr
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Control, FieldValues, FormProvider, useFieldArray, UseFieldArrayAppend, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import ClassListAutoComplete from "../dashboard/ClassListAutoComplete";
@@ -156,18 +156,11 @@ const SchoolFeesForm = ({ onSubmit }: SchoolFeesFormProps) => {
       if (firstTerm) {
         const currentFields = form.getValues().fields;
         if (currentFields.length > 0) {
-          form.reset({
-            fields: [
-              {
-                ...(currentFields?.[0] || {}),
-                termId: firstTerm.id,
-              },
-            ],
-          });
+          form.setValue(`fields.${0}.termId`, firstTerm.id);
         }
       }
     }
-  }, [isLoading, loading, data, terms]);
+  }, [isLoading, loading, data, terms, form]);
 
   function appendNewTerm(termId: string) {
     const currentFields = [...form.getValues().fields];
@@ -271,8 +264,6 @@ interface FeeSectionProps {
 
 const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, appendField, appendNewTerm }: FeeSectionProps) => {
   const { terms, isLoading } = useTerms();
-  const { academicYear } = useCurrentAcademicSession();
-
   const options = useMemo(() => {
     return terms.map((item) => {
       return {
@@ -284,19 +275,21 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
 
   const { control } = useFormContext();
 
+  const handleTermChange = useCallback(
+    (value: string) => {
+      setSelectedTerm(Number(value));
+      const selectedTerm = terms.find((term) => term.termPlacementPosition === Number(value) + 1);
+      appendNewTerm(selectedTerm?.id || "");
+    },
+    [terms, appendNewTerm],
+  );
+
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg p-5">
         {/* NOT PART OF THE FORM */}
         <div className="w-fit mb-6">
-          <Select
-            onValueChange={(value) => {
-              setSelectedTerm(Number(value));
-              const selectedTerm = terms.find((term) => term.termPlacementPosition === Number(value) + 1);
-              appendNewTerm(selectedTerm?.id || "");
-            }}
-            value={String(selectedTerm)}
-          >
+          <Select onValueChange={handleTermChange} value={String(selectedTerm)}>
             <FormControl>
               <SelectTrigger
                 className={cn(

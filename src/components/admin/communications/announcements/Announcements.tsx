@@ -4,7 +4,6 @@ import CustomTabs from "@/components/tabs/Tabs";
 import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState } from "react";
 import SentAnnouncements from "./SentAnnouncements";
 
 const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), {
@@ -17,7 +16,6 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 
 const Announcements = () => {
   const { data } = useAnnouncements();
-  const [filter, setFilter] = useState("all");
   return (
     <section>
       <div>
