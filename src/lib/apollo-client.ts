@@ -37,7 +37,6 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
         graphQLError.extensions?.status === 401 ||
         graphQLError.message === "Unauthorized"
       ) {
-        
         logoutUser();
         window.location.href = "/login";
       }

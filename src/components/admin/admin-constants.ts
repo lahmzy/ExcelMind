@@ -53,6 +53,7 @@ export const SIDEBAR_LIST: NavItems[] = [
     items: [
       { title: "Admissions", url: "/admin/academic/admissions" },
       { title: "Attendance", url: "/admin/academic/attendance" },
+      { title: "Timetable", url: "/admin/academic/timetable" },
       { title: "Payments", url: "/admin/academic/payments" },
       { title: "Result Management", url: "/admin/academic/result-management" },
       { title: "Document Center", url: "/admin/academic/document-center" },

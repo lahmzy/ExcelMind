@@ -5,4 +5,4 @@ export const USER_ID_KEYWORD = "userId";
 export const EXCELMIND_USER = "excelmindUser";
 export const ORG_ID = "excelmindOrganizationId";
 
-export const DEVELOPMENT_ORG_ID = "5462d62b-edbd-410d-93ad-bdb38853ac3f";
+export const DEVELOPMENT_ORG_ID = "712345b2-5800-44a6-819c-c8f46ab51cae";

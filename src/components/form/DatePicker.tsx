@@ -32,7 +32,7 @@ const DatePicker = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem className="flex flex-col">
           {label && <FormLabel className="font-medium text-xs lg:text-sm text-gray-500">{label}</FormLabel>}
-          <div className="">
+          <div className="flex-1">
             <Popover>
               <PopoverTrigger asChild>
                 <FormControl>

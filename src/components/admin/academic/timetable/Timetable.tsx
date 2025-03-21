@@ -1,0 +1,94 @@
+"use client";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import React, { useState } from "react";
+import AssessmentTimetable from "./Assessment/AssessmentTimetable";
+import ClassTimetable from "./ClassTimetable";
+import Settings from "./Settings";
+
+const Timetable = () => {
+  const { terms, isLoading } = useTerms();
+
+  const [termFilter, setTermFilter] = useState("");
+
+  const tabs = [
+    {
+      id: "class",
+      label: "Class Timetable",
+      component: <ClassTimetable />,
+    },
+    {
+      id: "assessments",
+      label: "Assessment timetable",
+      component: <AssessmentTimetable />,
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      component: <Settings />,
+    },
+  ];
+
+  const selectOption = terms?.map((item) => ({
+    title: item.name,
+    value: item.id,
+  }));
+  return (
+    <section className="space-y-[38px]">
+      <div className="flex justify-between gap-3 mb-6 px-12 py-6 ">
+        <div className="space-y-2">
+          <h1 className="text-2xl tracking-[0%] text-black font-bold">Timetable</h1>
+          <p className="tracking-[0%] text-grey-500">An appropriate subheading goes in here</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <Select onValueChange={setTermFilter} value={termFilter}>
+            <SelectTrigger className="px-4 py-[10px] text-sm font-medium text-custom-blue border-[0.5px] border-custom-blue h-auto bg-transparent">
+              <SelectValue placeholder="Term" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {selectOption?.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.title}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <main>
+        <Card className="shadow-none border-none">
+          <CardContent className="py-3 px-0">
+            <Tabs defaultValue={tabs[0].id} className="w-full ">
+              <TabsList className="border-b w-full flex justify-start gap-5 bg-grey-100 rounded-none h-auto px-10">
+                {tabs.map((tab) => (
+                  <TabsTrigger
+                    key={tab.id}
+                    value={tab.id}
+                    className="data-[state=active]:border-b-2 text-grey-400 font-bold data-[state=active]:border-[#107FEF] data-[state=active]:shadow-none py-3 my-0
+                        data-[state=active]:text-black tracking-[0px] rounded-none px-4  
+                        data-[state=active]:bg-transparent hover:text-black transition-colors"
+                  >
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              {tabs.map((tab) => (
+                <TabsContent key={tab.id} value={tab.id} className="pt-6 px-10">
+                  <div className="">{tab.component}</div>
+                </TabsContent>
+              ))}
+            </Tabs>
+          </CardContent>
+        </Card>
+      </main>
+    </section>
+  );
+};
+
+export default Timetable;

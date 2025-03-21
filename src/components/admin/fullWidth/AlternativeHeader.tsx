@@ -25,7 +25,7 @@ export default function AlternativeHeader() {
       .filter((part) => part)
       .filter((item) => item !== "admin");
     return pathParts.map((part, index) => {
-      const path = `/${pathParts.slice(0, index + 1).join("/")}`;
+      const path = `/admin/${pathParts.slice(0, index + 1).join("/")}`;
       return {
         label: part.charAt(0).toUpperCase() + part.slice(1),
         path,
