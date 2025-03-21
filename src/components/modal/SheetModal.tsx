@@ -22,12 +22,12 @@ interface ISheetOverlay {
 
 const SheetModal:React.FC<ISheetOverlay> = ({children,content,side,className}) => {
   return (
-   <Sheet>
+   <Sheet >
      <SheetTrigger asChild>
           {children}
      </SheetTrigger>
      <SheetTitle></SheetTitle>
-     <SheetContent side={side} className='lg:max-w-[649px] overflow-y-scroll default-scroll'>
+     <SheetContent autoFocus={false} side={side} className='lg:max-w-[649px] overflow-y-scroll default-scroll'>
 
         {content}
      </SheetContent>
