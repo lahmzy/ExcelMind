@@ -29,7 +29,6 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
       <AlertDialogTitle></AlertDialogTitle>
       <AlertDialogContent
         className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}
-        autoFocus={false}
       >
         <X
           fontSize={28}
