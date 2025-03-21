@@ -2,6 +2,7 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { StringDecoder } from "node:string_decoder";
 import React from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
 
@@ -18,6 +19,7 @@ interface SelectFieldProps<T extends FieldValues> {
   className?: string;
   placeholder?: string;
   onChange?: (value: string) => void;
+  labelClassName?: string;
 }
 
 const SelectField = <T extends FieldValues>({
@@ -28,6 +30,7 @@ const SelectField = <T extends FieldValues>({
   className,
   placeholder = "Select an option",
   onChange,
+  labelClassName,
 }: SelectFieldProps<T>) => {
   return (
     <FormField
@@ -35,7 +38,9 @@ const SelectField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          {label && <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">{label}</FormLabel>}
+          {label && (
+            <FormLabel className={cn("mb-2 font-medium text-xs lg:text-sm text-gray-500", labelClassName)}>{label}</FormLabel>
+          )}
 
           <Select
             onValueChange={(value) => {

@@ -441,7 +441,12 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
               <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
                 <FormLabel className="text-sm font-normal">Disable fees after period for payment passes</FormLabel>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-grey-200 data-[state=unchecked]:bg-grey-200"
+                    thumbClassName="size-3 data-[state=checked]:translate-x-3 bg-primary-blue-200"
+                  />
                 </FormControl>
               </FormItem>
             )}
@@ -453,7 +458,12 @@ const FeeSection = ({ index, setSelectedTerm, fields, selectedTerm, onRemove, ap
               <FormItem className="flex flex-row items-center justify-between w-fit gap-[35px]">
                 <FormLabel className="text-sm font-normal">Allow payment by installment (applied on total fees)</FormLabel>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-grey-200 data-[state=unchecked]:bg-grey-200"
+                    thumbClassName="size-3 data-[state=checked]:translate-x-3 bg-primary-blue-200"
+                  />
                 </FormControl>
               </FormItem>
             )}
