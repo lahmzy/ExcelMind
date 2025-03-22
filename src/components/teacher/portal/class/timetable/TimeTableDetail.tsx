@@ -12,28 +12,17 @@ import concordFRules from "../../../../../../public/images/concordRules.png";
 import lessonNote from "../../../../../../public/images/lessonNote.png";
 import { studentsAttendane } from "../classData";
 import AttendancePie from "../students/attendance/AttendancePie";
-import ConfimTimeTable from "./ConfimTimeTable";
-import RejectTimeTable from "./RejectTimeTable";
+
 
 interface TimeTableDetailProp {
   classType: string;
   startTime: string;
   endTime: string;
+  handleOpenModal:(modal:"confirmTimeTable"|"rejectTimeTable", state:boolean) => void
 }
 
-const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTime }) => {
-  const [modals, setModals] = useState({
-    confirmTimeTable: false,
-    rejectTimeTable: false,
-  });
+const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTime,handleOpenModal }) => {
 
-  const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
-    setModals((prev) => ({
-      confirmTimeTable: false,
-      rejectTimeTable: false,
-      [modal]: state, // Ensure only the target modal is open
-    }));
-  };
   return (
     <>
       <div className="py-8 px-[22px]">
@@ -115,24 +104,8 @@ const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTim
               ))}
             </div>
           </div>
-          <textarea
-            
-            rows={3}
-            className="outline-none border border-grey-200 rounded-[5px] placeholder:text-grey-400 p-4 h-[95px]"
-            placeholder="Give a reason for raising conflict"
-          />
         </main>
       </div>
-      <ControlledModal
-        open={modals.confirmTimeTable}
-        handleOpen={(state) => handleOpenModal("confirmTimeTable", state)}
-        content={<ConfimTimeTable handleRejectOpen={() => handleOpenModal("rejectTimeTable", true)} />}
-      />
-      <ControlledModal
-        open={modals.rejectTimeTable}
-        handleOpen={(state) => handleOpenModal("rejectTimeTable", state)}
-        content={<RejectTimeTable handleOpen={() => handleOpenModal("rejectTimeTable", false)} />}
-      />
     </>
   );
 };
