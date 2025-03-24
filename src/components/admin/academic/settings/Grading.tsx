@@ -143,7 +143,10 @@ const Grading = () => {
           {data?.compulsorySubjects && data?.compulsorySubjects?.length > 0 ? (
             data?.compulsorySubjects.map((item) => (
               <div className="grid grid-cols-3 gap-6 px-10 text-sm font-medium border-b last:border-none" key={item.id}>
-                <h3 className="border-r py-4">{`${item.isCompulsory && <Tag size={14} color="#094989" />} ${item.subjectName || ""}`}</h3>
+                <h3 className="border-r py-4 flex items-center">
+                  {item.isCompulsory && <Tag size={14} color="#094989" />}
+                  {item.subjectName || ""}
+                </h3>
                 <div className="flex flex-col gap-2 ">
                   {item.applicableClasses.map((cls) => (
                     <h3 className="border-b last:border-none py-4" key={cls.id}>
