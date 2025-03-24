@@ -12,10 +12,10 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       <DashboardHeader />
-      <div className="flex flex-col lg:flex-row items-start gap-4">
+      <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="flex-1 w-full space-y-4">
           <TimeTable />
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
             <div className="flex-1">
               <ClassPerformance />
             </div>
