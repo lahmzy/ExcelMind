@@ -17,6 +17,7 @@ import { TableColumn } from "react-data-table-component";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
+import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
 
 type TableContent = {
   id: string;
@@ -35,6 +36,8 @@ const AttendanceTable = () => {
   const [markAll, setMarkAll] = useState("");
   const [date, setDate] = React.useState<Date>();
   const [classGrade, setClassGrade] = useState("");
+
+  const {data:studentList,loading} = useTeacherStudents([classGrade])
 
   const markPresent = (id: string) => {
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
@@ -90,14 +93,14 @@ const AttendanceTable = () => {
         <div className=" flex items-center gap-2">
           <Badge
             onClick={() => markPresent(row.id)}
-            className={`border bg-background hover:bg-accent  flex gap-2 rounded-[5px]  ${presentIds.includes(row.id) ? "text-success-green border-success-green" : "text-grey-500 border-grey-300"} text-xs font-medium p-2`}
+            className={`border bg-background hover:bg-accent whitespace-nowrap flex gap-2 rounded-[5px]  ${presentIds.includes(row.id) ? "text-success-green border-success-green" : "text-grey-500 border-grey-300"} text-xs font-medium p-2`}
           >
             Present
             {presentIds.includes(row.id) ? <RecordCircle size={16} color="#4BB543" /> : <Record size={16} color="#566676" />}
           </Badge>
           <Badge
             onClick={() => markAbsent(row.id)}
-            className={`border hover:bg-accent bg-background flex gap-2 rounded-[5px] ${absentIds.includes(row.id) ? "text-error-red border-error-red" : " border-grey-300 text-grey-500"}  text-xs font-medium p-2`}
+            className={`border hover:bg-accent bg-background whitespace-nowrap flex gap-2 rounded-[5px] ${absentIds.includes(row.id) ? "text-error-red border-error-red" : " border-grey-300 text-grey-500"}  text-xs font-medium p-2`}
           >
             Absent
             {absentIds.includes(row.id) ? <RecordCircle size={16} color="#DB4A35" /> : <Record size={16} color="#566676" />}
@@ -107,19 +110,19 @@ const AttendanceTable = () => {
       sortable: true,
     },
     {
-      name: "Total Present",
+      name: "Total Present to Date",
       selector: (row: TableContent) => row.totalPresent,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalPresent}</p>,
       sortable: true,
     },
     {
-      name: "Total Lateness",
+      name: "Total Lateness to Date",
       selector: (row: TableContent) => row.totalLate,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalLate}</p>,
       sortable: true,
     },
     {
-      name: "Total Absent",
+      name: "Total Absent to Date",
       selector: (row: TableContent) => row.totalAbsent,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalAbsent}</p>,
       sortable: true,
@@ -145,10 +148,10 @@ const AttendanceTable = () => {
               <PopoverTrigger className="max-w-[126px]" asChild>
                 <Button
                   variant={"outline"}
-                  className={cn("w-[240px] justify-start text-left font-normal", !date && "text-muted-foreground")}
+                  className={cn("w-[240px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
                 >
                   <CalendarIcon />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  {date ? format(date, "PPP") : <span className="truncate max-w-[120px]">Pick a date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -161,7 +164,7 @@ const AttendanceTable = () => {
               </SelectTrigger>
               <SelectContent className="bg-grey-100">
                 {classGradeData.map((item, index) => (
-                  <SelectItem className="text-em-black font-medium text-xs" key={index} value={item.value}>
+                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.value}>
                     {item.label}
                   </SelectItem>
                 ))}
@@ -173,7 +176,7 @@ const AttendanceTable = () => {
           <h3 className="text-lg font-medium text-em-black">Mark all as</h3>
           <div className="flex gap-3 items-center">
             <div
-              className={`flex justify-between gap-4 items-center border  ${markAll === "Present" ? "border-success-green" : "border-grey-300"} px-2 py-3 rounded-lg `}
+              className={`flex justify-between gap-4 items-center border ${markAll === "Present" ? "border-success-green" : "border-grey-300"} px-2 py-3 rounded-lg `}
             >
               <p className="flex gap-2 items-center">
                 <Check size={16} color="#566676" /> <span className="text-grey-500 text-xs font-semibold">Mark All Present</span>
@@ -200,7 +203,7 @@ const AttendanceTable = () => {
         </div>
       </header>
       <main className="mt-2">
-        <Table columns={columns} data={attendanceData} customStyles={customStyles} />
+        <Table columns={columns} data={attendanceData || studentList} customStyles={customStyles} />
       </main>
       <ControlledModal open={open} handleOpen={handleOpen} content={<Message />} />
     </div>

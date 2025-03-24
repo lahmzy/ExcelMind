@@ -1,5 +1,5 @@
 import React from 'react'
-import AttendanceTable from '@/components/teacher/portal/attendace/AttendanceTable'
+import AttendanceTable from '@/components/teacher/portal/attendance/AttendanceTable'
 
 const AttendancePage = () => {
   return (
