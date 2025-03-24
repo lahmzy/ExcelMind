@@ -21,7 +21,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
   {
     title: "Classes",
-    url: "/student/class",
+    url: "/student/classes",
     icon: People,
     isActive: false,
   },

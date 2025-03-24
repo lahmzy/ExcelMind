@@ -9,6 +9,7 @@ import {
   Setting2,
   Teacher,
   VolumeHigh,
+  MedalStar
 } from "iconsax-react";
 import { NavItems } from "../layout/Sidebar";
 
@@ -41,6 +42,12 @@ export const SIDEBAR_LIST: NavItems[] = [
     title: "Attendance",
     url: "/teacher/attendance",
     icon: Teacher,
+    isActive: false,
+  },
+  {
+    title: "Result Management",
+    url: "/teacher/results-management",
+    icon: MedalStar,
     isActive: false,
   },
   {

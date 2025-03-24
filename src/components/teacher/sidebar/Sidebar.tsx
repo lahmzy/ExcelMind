@@ -1,4 +1,4 @@
-"use client";
+ "use client";
 
 import UserSidebar from "@/components/layout/Sidebar";
 import { SIDEBAR_LIST } from "../teacher-constants";
