@@ -71,6 +71,7 @@ interface Options{
     startDate: Date
     endDate: Date
   }
+  termId?:string
 }
 
 export function useAdminGetStudentsAttendanceSummary(options?: Options) {
@@ -80,7 +81,8 @@ export function useAdminGetStudentsAttendanceSummary(options?: Options) {
     variables: {
       filters: {
         classLevelId: options?.classLevelId,
-         dateRange: options?.dateRange,
+        dateRange: options?.dateRange,
+        termId: options?.termId
       },
     },
     skip: user?.role !== "owner" && user?.role !== "admin",
