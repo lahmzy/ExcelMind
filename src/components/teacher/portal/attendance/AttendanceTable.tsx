@@ -7,13 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TEACHER_CREATE_ATTENDANCE } from "@/hooks/graphql/mutations/teacher/attendance/mutation";
+import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
 import { cn } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { format } from "date-fns";
 import { Message2, Record, RecordCircle, TicketExpired } from "iconsax-react";
-import { Ban, CalendarIcon, Check } from "lucide-react";
+import { Ban, CalendarIcon, Check, Loader } from "lucide-react";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { FC, useState } from "react";
 import { TableColumn } from "react-data-table-component";
+import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
@@ -28,13 +32,19 @@ type TableContent = {
   class: string;
 };
 
-const AttendanceTable = () => {
+interface AttendanceTableProp {
+  handleAttendanceTaken: () => void;
+}
+
+const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => {
   const [open, setOpen] = useState(false);
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
   const [date, setDate] = React.useState<Date>();
   const [classGrade, setClassGrade] = useState("");
+
+  const { data: studentList, loading } = useTeacherStudents([classGrade]);
 
   const markPresent = (id: string) => {
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
@@ -90,14 +100,14 @@ const AttendanceTable = () => {
         <div className=" flex items-center gap-2">
           <Badge
             onClick={() => markPresent(row.id)}
-            className={`border bg-background hover:bg-accent  flex gap-2 rounded-[5px]  ${presentIds.includes(row.id) ? "text-success-green border-success-green" : "text-grey-500 border-grey-300"} text-xs font-medium p-2`}
+            className={`border bg-background hover:bg-accent whitespace-nowrap flex gap-2 rounded-[5px]  ${presentIds.includes(row.id) ? "text-success-green border-success-green" : "text-grey-500 border-grey-300"} text-xs font-medium p-2`}
           >
             Present
             {presentIds.includes(row.id) ? <RecordCircle size={16} color="#4BB543" /> : <Record size={16} color="#566676" />}
           </Badge>
           <Badge
             onClick={() => markAbsent(row.id)}
-            className={`border hover:bg-accent bg-background flex gap-2 rounded-[5px] ${absentIds.includes(row.id) ? "text-error-red border-error-red" : " border-grey-300 text-grey-500"}  text-xs font-medium p-2`}
+            className={`border hover:bg-accent bg-background whitespace-nowrap flex gap-2 rounded-[5px] ${absentIds.includes(row.id) ? "text-error-red border-error-red" : " border-grey-300 text-grey-500"}  text-xs font-medium p-2`}
           >
             Absent
             {absentIds.includes(row.id) ? <RecordCircle size={16} color="#DB4A35" /> : <Record size={16} color="#566676" />}
@@ -107,19 +117,19 @@ const AttendanceTable = () => {
       sortable: true,
     },
     {
-      name: "Total Present",
+      name: "Total Present to Date",
       selector: (row: TableContent) => row.totalPresent,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalPresent}</p>,
       sortable: true,
     },
     {
-      name: "Total Lateness",
+      name: "Total Lateness to Date",
       selector: (row: TableContent) => row.totalLate,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalLate}</p>,
       sortable: true,
     },
     {
-      name: "Total Absent",
+      name: "Total Absent to Date",
       selector: (row: TableContent) => row.totalAbsent,
       cell: (row: TableContent) => <p className="text-sm font-medium text-em-black">{row.totalAbsent}</p>,
       sortable: true,
@@ -135,6 +145,30 @@ const AttendanceTable = () => {
   const handleOpen = (state: boolean) => {
     setOpen(state);
   };
+
+  const [submitAttendance, { loading: submitLoading }] = useMutation(TEACHER_CREATE_ATTENDANCE, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_createStudentAttendance.message);
+      handleAttendanceTaken();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("ikay")
+    await submitAttendance({
+      variables: {
+        // changePasswordInput: {
+        //   currentPassword: val.currentPassword,
+        //   newPassword: val.newPassword,
+        //   confirmPassword: val.confirmPassword,
+        // },
+      },
+    });
+  };
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
@@ -145,10 +179,10 @@ const AttendanceTable = () => {
               <PopoverTrigger className="max-w-[126px]" asChild>
                 <Button
                   variant={"outline"}
-                  className={cn("w-[240px] justify-start text-left font-normal", !date && "text-muted-foreground")}
+                  className={cn("w-[240px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
                 >
                   <CalendarIcon />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  {date ? format(date, "PPP") : <span className="truncate max-w-[120px]">Pick a date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -161,7 +195,7 @@ const AttendanceTable = () => {
               </SelectTrigger>
               <SelectContent className="bg-grey-100">
                 {classGradeData.map((item, index) => (
-                  <SelectItem className="text-em-black font-medium text-xs" key={index} value={item.value}>
+                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.value}>
                     {item.label}
                   </SelectItem>
                 ))}
@@ -173,7 +207,7 @@ const AttendanceTable = () => {
           <h3 className="text-lg font-medium text-em-black">Mark all as</h3>
           <div className="flex gap-3 items-center">
             <div
-              className={`flex justify-between gap-4 items-center border  ${markAll === "Present" ? "border-success-green" : "border-grey-300"} px-2 py-3 rounded-lg `}
+              className={`flex justify-between gap-4 items-center border ${markAll === "Present" ? "border-success-green" : "border-grey-300"} px-2 py-3 rounded-lg `}
             >
               <p className="flex gap-2 items-center">
                 <Check size={16} color="#566676" /> <span className="text-grey-500 text-xs font-semibold">Mark All Present</span>
@@ -199,9 +233,17 @@ const AttendanceTable = () => {
           </div>
         </div>
       </header>
-      <main className="mt-2">
-        <Table columns={columns} data={attendanceData} customStyles={customStyles} />
-      </main>
+      <form onSubmit={handleSubmit} className="mt-2">
+        <Table columns={columns} data={attendanceData || studentList} customStyles={customStyles} />
+        <div className="p-4 border-x border-x-grey-200  flex flex-col">
+          <Button
+            disabled={submitLoading}
+            className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
+          >
+            {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}
+          </Button>
+        </div>
+      </form>
       <ControlledModal open={open} handleOpen={handleOpen} content={<Message />} />
     </div>
   );

@@ -44,10 +44,18 @@ export const GET_STUDENTS = gql`
     }
   }
 `;
-export function useTeacherStudents() {
+
+export function useTeacherStudents(classIds?:string[]) {
+// passIn an array
+  
   const user = useUserInfo();
   const { data, loading, error, refetch } = useQuery<GetTeacherStudentsResponse>(GET_STUDENTS, {
     skip: user?.role !== "teacher",
+    variables:{
+      filters:{
+        classLevelIds:classIds
+      }
+    }
   });
 
   return {
