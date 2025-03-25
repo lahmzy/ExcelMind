@@ -1,0 +1,125 @@
+"use client";
+import ClassLeaderboard from "@/components/admin/academic/result-management/ClassLeaderboard";
+import BasicInfo from "@/components/admin/academic/result-management/teacher/BasicInfo";
+import Remarks from "@/components/admin/academic/result-management/teacher/Remarks";
+import StudentAttributes from "@/components/admin/academic/result-management/teacher/StudentAttributes";
+import StudentProfile from "@/components/admin/academic/result-management/teacher/StudentProfile";
+import StudentResults from "@/components/admin/academic/result-management/teacher/StudentResults";
+import StudentResultStats from "@/components/admin/academic/result-management/teacher/StudentResultStats";
+import SubjectPerformance from "@/components/admin/academic/result-management/teacher/SubjectPerformance";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import React from "react";
+
+type BreadcrumbItem = {
+  label: string;
+  path: string;
+  isActive?: boolean;
+};
+
+const Page = () => {
+  const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
+    const pathParts = pathname
+      .split("/")
+      .filter((part) => part)
+      .filter((item) => item !== "teacher");
+    return pathParts.map((part, index) => {
+      const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
+      return {
+        label: part.charAt(0).toUpperCase() + part.slice(1),
+        path,
+        isActive: index === pathParts.length - 1,
+      };
+    });
+  };
+
+  const pathname = usePathname();
+  const breadcrumbs = generateBreadcrumbs(pathname);
+
+  return (
+    <section className="flex flex-col gap-[30px]">
+      <header className="flex flex-col gap-1 justify-between">
+        <h1 className="text-2xl font-bold text-em-black">Result Management - Grade 2B</h1>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {breadcrumbs.map((item) => (
+              <React.Fragment key={item.path}>
+                {item.isActive ? (
+                  <h1 className="text-black">{item.label}</h1>
+                ) : (
+                  <>
+                    <Link href={item.path} className="text-gray-400 hover:text-gray-600">
+                      <h1>{item.label}</h1>
+                    </Link>
+                    <ChevronRight className="h-5 w-4 font-bold" />
+                  </>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="w-fit">
+              <Button className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
+                Download result
+              </Button>
+            </div>
+
+            <div className="w-fit">
+              <Select>
+                <SelectTrigger className="px-4 py-[10px] text-xs tracking-[0%] text-black font-medium border-[0.5px] border-grey-300 h-auto bg-grey-100">
+                  <SelectValue placeholder="Class - Term" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2025/2026 Term 1">2025/2026 - Term 1</SelectItem>
+                  <SelectItem value="2025/2026 Term 2">2025/2026 - Term 2</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex gap-6 flex-col">
+        <div className="grid grid-cols-3 gap-6">
+          <BasicInfo />
+          <StudentProfile />
+          <SubjectPerformance />
+        </div>
+
+        <div className="">
+          <StudentResultStats />
+        </div>
+        <StudentResults />
+
+        <div>
+          <StudentAttributes />
+          <Remarks />
+        </div>
+
+        <div className="grow bg-background border border-grey-200 rounded-lg  pb-8">
+          <h3 className="border-b bg-[#FBFCFE] border-b-grey-300 text-sm font-medium text-em-black px-4 pb-2 rounded-t-lg pt-3">
+            Next term begin on
+          </h3>
+          <main className="px-4 py-4 flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
+              <input
+                disabled
+                className="border focus:outline-none h-[30px] rounded-[5px] border-grey-300 px-2 py-[14px]"
+                value="14, Dec  2025"
+              />
+            </div>
+          </main>
+        </div>
+
+        <ClassLeaderboard parentClass="w-full max-w-full" />
+      </main>
+    </section>
+  );
+};
+
+export default Page;
