@@ -7,17 +7,20 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TEACHER_CREATE_ATTENDANCE } from "@/hooks/graphql/mutations/teacher/attendance/mutation";
+import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
 import { cn } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { format } from "date-fns";
 import { Message2, Record, RecordCircle, TicketExpired } from "iconsax-react";
-import { Ban, CalendarIcon, Check } from "lucide-react";
+import { Ban, CalendarIcon, Check, Loader } from "lucide-react";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { FC, useState } from "react";
 import { TableColumn } from "react-data-table-component";
+import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
-import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
 
 type TableContent = {
   id: string;
@@ -29,7 +32,11 @@ type TableContent = {
   class: string;
 };
 
-const AttendanceTable = () => {
+interface AttendanceTableProp {
+  handleAttendanceTaken: () => void;
+}
+
+const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => {
   const [open, setOpen] = useState(false);
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
@@ -37,7 +44,7 @@ const AttendanceTable = () => {
   const [date, setDate] = React.useState<Date>();
   const [classGrade, setClassGrade] = useState("");
 
-  const {data:studentList,loading} = useTeacherStudents([classGrade])
+  const { data: studentList, loading } = useTeacherStudents([classGrade]);
 
   const markPresent = (id: string) => {
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
@@ -138,6 +145,30 @@ const AttendanceTable = () => {
   const handleOpen = (state: boolean) => {
     setOpen(state);
   };
+
+  const [submitAttendance, { loading: submitLoading }] = useMutation(TEACHER_CREATE_ATTENDANCE, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_createStudentAttendance.message);
+      handleAttendanceTaken();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("ikay")
+    await submitAttendance({
+      variables: {
+        // changePasswordInput: {
+        //   currentPassword: val.currentPassword,
+        //   newPassword: val.newPassword,
+        //   confirmPassword: val.confirmPassword,
+        // },
+      },
+    });
+  };
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
@@ -202,9 +233,17 @@ const AttendanceTable = () => {
           </div>
         </div>
       </header>
-      <main className="mt-2">
+      <form onSubmit={handleSubmit} className="mt-2">
         <Table columns={columns} data={attendanceData || studentList} customStyles={customStyles} />
-      </main>
+        <div className="p-4 border-x border-x-grey-200  flex flex-col">
+          <Button
+            disabled={submitLoading}
+            className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
+          >
+            {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}
+          </Button>
+        </div>
+      </form>
       <ControlledModal open={open} handleOpen={handleOpen} content={<Message />} />
     </div>
   );
