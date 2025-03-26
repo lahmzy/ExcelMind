@@ -9,12 +9,17 @@ const StudentsAttendance = () => {
 
   const {classesWithArms} = useClassWithArms()
 
+  const transformedArms = classesWithArms?.map((item) => ({
+    value: item.classId,
+    label: `${item.armTitle}`
+  }));
+
   console.log(classesWithArms)
   return (
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect options={dateOptions} label="Today:" />
-        <CustomSelect withArms={classesWithArms} label="Class" />
+        <CustomSelect options={transformedArms} label="Class" />
         <CustomSelect options={logOptions} label="Log:" />
       </header>
       <main className="pl-3 flex gap-7">
