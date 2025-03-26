@@ -1,93 +1,92 @@
-import jones from "../../../../../public/images/jacobJones.png"
-import run from "../../../../../public/images/run.png"
-import clap from "../../../../../public/images/clap.png"
-import burner from "../../../../../public/images/burner.png"
-import arm from "../../../../../public/images/arm.png"
-import { AssessmentGuageCardProps } from "./students/assessment/AssessmentGuageCard"
-import { AttendanceCardProp } from "./students/attendance/AttendanceCard"
-import { TermPaymentCardProps } from "./students/payments/TermPaymentCard"
-import { People } from "iconsax-react"
-import { Profile } from "iconsax-react"
-import { SubjectCardProps } from "./subjects/SubjectCard"
+import { People, Profile } from "iconsax-react";
+import arm from "../../../../../public/images/arm.png";
+import burner from "../../../../../public/images/burner.png";
+import clap from "../../../../../public/images/clap.png";
+import jones from "../../../../../public/images/jacobJones.png";
+import run from "../../../../../public/images/run.png";
+import { AssessmentGuageCardProps } from "./students/assessment/AssessmentGuageCard";
+import { AttendanceCardProp } from "./students/attendance/AttendanceCard";
+import { TermPaymentCardProps } from "./students/payments/TermPaymentCard";
+import { SubjectCardProps } from "./subjects/SubjectCard";
 
 export const sortBy = [
-    {
-      value: "position",
-      label: "Position"
-    },
-    {
-      value: "attendance",
-      label: "Attendance"
-    },
-  ]
+  {
+    value: "position",
+    label: "Position",
+  },
+  {
+    value: "attendance",
+    label: "Attendance",
+  },
+];
 
 export const studentsData = [
-    {
-        image:jones,
-        name: "Jacob Jones",
-        subText: "ANS/07019/078",
-        email: "michalle.niora@example.com",
-        phone: "(270) 555-0117",
-        attendance: "88%",
-        position: "1st",
-      },
-      {
-        image: jones,
-        name: "Ronald Richards",
-        subText: "ANS/07019/079",
-        email: "kenzi.lawson@example.com",
-        phone: "(808) 555-0118",
-        attendance: "88%",
-        position: "2nd",
-      },
-      {
-        image: jones,
-        name: "Kathryn Murphy",
-        subText: "ANS/07019/080",
-        email: "sara.cruz@example.com",
-        phone: "(219) 555-0114",
-        attendance: "55%",
-        position: "3rd",
-      },
-      {
-        image: jones,
-        name: "Floyd Miles",
-        subText: "ANS/07019/081",
-        email: "bill.anders@example.com",
-        phone: "(907) 555-0133",
-        attendance: "N/A",
-        position: "4th",
-      },
-      {
-        image: jones,
-        name: "Curtis Weaver",
-        subText: "ANS/07019/082",
-        email: "curtis.weaver@example.com",
-        phone: "(507) 555-0133",
-        attendance: "N/A",
-        position: "5th",
-      },
-      {
-        image: jones,
-        name: "Kathryn Murphy",
-        subText: "ANS/07019/083",
-        email: "artus.leason@example.com",
-        phone: "(379) 555-0116",
-        attendance: "N/A",
-        position: "6th",
-      },
-  ];
+  {
+    image: jones,
+    name: "Jacob Jones",
+    subText: "ANS/07019/078",
+    email: "michalle.niora@example.com",
+    phone: "(270) 555-0117",
+    attendance: "88%",
+    position: "1st",
+  },
+  {
+    image: jones,
+    name: "Ronald Richards",
+    subText: "ANS/07019/079",
+    email: "kenzi.lawson@example.com",
+    phone: "(808) 555-0118",
+    attendance: "88%",
+    position: "2nd",
+  },
+  {
+    image: jones,
+    name: "Kathryn Murphy",
+    subText: "ANS/07019/080",
+    email: "sara.cruz@example.com",
+    phone: "(219) 555-0114",
+    attendance: "55%",
+    position: "3rd",
+  },
+  {
+    image: jones,
+    name: "Floyd Miles",
+    subText: "ANS/07019/081",
+    email: "bill.anders@example.com",
+    phone: "(907) 555-0133",
+    attendance: "N/A",
+    position: "4th",
+  },
+  {
+    image: jones,
+    name: "Curtis Weaver",
+    subText: "ANS/07019/082",
+    email: "curtis.weaver@example.com",
+    phone: "(507) 555-0133",
+    attendance: "N/A",
+    position: "5th",
+  },
+  {
+    image: jones,
+    name: "Kathryn Murphy",
+    subText: "ANS/07019/083",
+    email: "artus.leason@example.com",
+    phone: "(379) 555-0116",
+    attendance: "N/A",
+    position: "6th",
+  },
+];
 
 export const basicInfo = [
-    { label: "Class Position", value: "1st Position 🏅" },
-    { label: "Registration Number", value: "ANS/2019/089" },
-    { label: "Student’s Email", value: "lyka@gmail.com" },
-    { label: "Student’s Phone Number", value: "+234800" },
-    { label: "Gender", value: "Female" },
-    { label: "Date of Birth", value: "12/12/2009" },
-    { label: "Age", value: "16" },
-    { label: "Address", value: "2, Western Avenue, Lagos." },
-  ];
+  { label: "Class Position", value: "1st Position 🏅" },
+  { label: "Registration Number", value: "ANS/2019/089" },
+  { label: "Student’s Email", value: "lyka@gmail.com" },
+  { label: "Student’s Phone Number", value: "+234800" },
+  { label: "Gender", value: "Female" },
+  { label: "Date of Birth", value: "12/12/2009" },
+  { label: "Age", value: "16" },
+  { label: "Address", value: "2, Western Avenue, Lagos." },
+];
 
 export const classAndYear = [
   { label: "Current Class", value: "Grade 2B" },
@@ -96,7 +95,18 @@ export const classAndYear = [
   { label: "Subject Enrolled", value: "17" },
 ];
 
-export const sujects = ["F/Mathematics", "Mathematics", "English", "Biology", "Physics", "Economics", "Geograpy","French", "History","Automech"]
+export const sujects = [
+  "F/Mathematics",
+  "Mathematics",
+  "English",
+  "Biology",
+  "Physics",
+  "Economics",
+  "Geograpy",
+  "French",
+  "History",
+  "Automech",
+];
 
 export const sponsorDetails = [
   { label: "Sponsor’s Name", value: "Dr Williamson Peter" },
@@ -163,7 +173,7 @@ export const assignmentStatus: AssessmentGuageCardProps[] = [
     amount: "6",
     bgColor: "red",
     itemIndex: 4,
-  }
+  },
 ];
 
 export const assignmentsList = [
@@ -177,7 +187,6 @@ export const assignmentsList = [
         status: "SUBMITTED",
         graded: "Graded",
         score: "99/100",
-
       },
       {
         title: "Matrix - Assignment",
@@ -274,7 +283,7 @@ export const attendanceData: { week: string; subject: string; classes: Attendanc
   },
 ];
 
-export const termPaymentData:TermPaymentCardProps[] = [
+export const termPaymentData: TermPaymentCardProps[] = [
   {
     term: "First Term",
     grade: "3D",
@@ -313,33 +322,33 @@ export const paymentHistoryData = [
   },
 ];
 
-export const subjectLists:SubjectCardProps[] = [
+export const subjectLists: SubjectCardProps[] = [
   {
-    subjectName:"English Language",
+    subjectName: "English Language",
     peopleIcon: <People size="16" color="#24B7C9" />,
     profileIcon: <Profile size="16" color="#24B7C9" />,
     teachers: "4 Teachers",
     studentsAmount: "30 students",
-    clipBg:"#24B7C9",
-    bgColor:"#E9F8FA"
+    clipBg: "#24B7C9",
+    bgColor: "#E9F8FA",
   },
   {
-    subjectName:"Mathematics",
+    subjectName: "Mathematics",
     peopleIcon: <People size="16" color="#F8A60A" />,
     profileIcon: <Profile size="16" color="#F8A60A" />,
     teachers: "4 Teachers",
     studentsAmount: "30 students",
-    clipBg:"#F8A60A",
-    bgColor:"#FEF6E6"
+    clipBg: "#F8A60A",
+    bgColor: "#FEF6E6",
   },
   {
-    subjectName:"Futher Mathematics",
+    subjectName: "Futher Mathematics",
     peopleIcon: <People size="16" color="#298ECE" />,
     profileIcon: <Profile size="16" color="#298ECE" />,
     teachers: "4 Teachers",
     studentsAmount: "30 students",
-    clipBg:"#298ECE",
-    bgColor:"#EAF4FA"
+    clipBg: "#298ECE",
+    bgColor: "#EAF4FA",
   },
   {
     subjectName: "Basic Science",
@@ -348,7 +357,7 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "3 Teachers",
     studentsAmount: "30 Students",
     clipBg: "#38BDF8",
-    bgColor:"#F0EFFB"
+    bgColor: "#F0EFFB",
   },
   {
     subjectName: "Basic Technology",
@@ -357,7 +366,7 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "3 Teachers",
     studentsAmount: "30 Students",
     clipBg: "#A78BFA",
-    bgColor:"#EAF4FA"
+    bgColor: "#EAF4FA",
   },
   {
     subjectName: "Civic Education",
@@ -366,7 +375,7 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "2 Teachers",
     studentsAmount: "30 Students",
     clipBg: "#F97316",
-    bgColor:"#FEF5E7"
+    bgColor: "#FEF5E7",
   },
   {
     subjectName: "History",
@@ -375,7 +384,7 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "2 Teachers",
     studentsAmount: "30 Students",
     clipBg: "#E11D48",
-    bgColor:"#EBEDF5"
+    bgColor: "#EBEDF5",
   },
   {
     subjectName: "French",
@@ -384,7 +393,7 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "1 Teacher",
     studentsAmount: "30 Students",
     clipBg: "#FB7185",
-    bgColor:"#FDEFED"
+    bgColor: "#FDEFED",
   },
   {
     subjectName: "Computer Science",
@@ -393,9 +402,9 @@ export const subjectLists:SubjectCardProps[] = [
     teachers: "3 Teachers",
     studentsAmount: "30 Students",
     clipBg: "#34D399",
-    bgColor:"#E9F8FA"
+    bgColor: "#E9F8FA",
   },
-]
+];
 
 export const subjectsData = [
   {
@@ -412,7 +421,6 @@ export const subjectsData = [
       { title: "Week 1 (12/02/2024 - 18/02/2024)", startDate: "19/02/2024", endDate: "25/02/2024" },
     ],
   },
-  
 ];
 
 export const pastClasses = [
@@ -448,7 +456,7 @@ export const studentsAttendane = [
   { name: "Annette Black", status: "Attended" },
   { name: "Annette Black", status: "Attended" },
   { name: "Annette Black", status: "Absent" },
-  { name: "Annette Black", status: "Late" }
+  { name: "Annette Black", status: "Late" },
 ];
 
 export const schedule = [
@@ -652,7 +660,7 @@ export const schedule = [
       },
     ],
   },
-]
+];
 
 export const alternativePeriodDay = [
   { label: "Monday", value: "monday" },
@@ -671,4 +679,15 @@ export const periods = [
   { label: "Sixth Period", value: "sixth" },
   { label: "Seventh Period", value: "seventh" },
   { label: "Eighth Period", value: "eighth" },
+];
+
+export const basicInfoResultMgt = [
+  { label: "Class", value: "JSS2 - Gold" },
+  { label: "Session", value: "2024/2025" },
+  { label: "Gender", value: "Male" },
+  { label: "DOB", value: "25th Oct 2003" },
+  { label: "Age", value: "15 years" },
+  { label: "Club/Society", value: "Jet Club" },
+  { label: "House", value: "Blue House" },
+  { label: "Height/Weight", value: "76cm" },
 ];

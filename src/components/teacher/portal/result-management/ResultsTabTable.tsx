@@ -1,11 +1,9 @@
-import SheetModal from "@/components/modal/SheetModal";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
-import { studentsData } from "../class/classData";
 import { resultsData } from "./data";
 const headers = ["Student Name", "Subjects Taken", "Overall Score", "Grade", "Positions", "Remarks", "Status", ""];
 
@@ -68,10 +66,13 @@ const ResultsTabTable = () => {
               </Badge>
             </TableCell>
             <TableCell className="text-[#094989] font-bold">
-              <Button className="font-bold" variant="ghost">
-                View Result
-                <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#566676" />
-              </Button>
+              <Link
+                href={`/teacher/results-management/${student.id}`}
+                className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-200 py-[10px] px-4 rounded-[5px] bg-white"
+              >
+                <span>View result</span>
+                <ArrowRight2 size={16} color="#107FEF" fontWeight={700} fontSize="500px" />
+              </Link>
             </TableCell>
           </TableRow>
         ))}
