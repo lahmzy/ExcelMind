@@ -6,6 +6,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, Loader2, Trash2 } from "lucide-react";
 import { Control } from "react-hook-form";
@@ -18,8 +19,9 @@ interface Props {
 }
 
 const ManualForm = ({ index, remove, control }: Props) => {
-  const { classLevels, isLoading } = useClassLevels();
+  const { classesWithArms, isLoading } = useClassWithArms();
 
+  console.log({ classesWithArms });
   return (
     <div className="flex gap-3 ">
       <div className="flex-1 bg-grey-100 py-6 px-8 rounded-[10px] space-y-4">
@@ -63,32 +65,31 @@ const ManualForm = ({ index, remove, control }: Props) => {
                           >
                             <span className={cn("text-grey-400 text-sm", field.value && "text-black")}>
                               {field.value
-                                ? classLevels
-                                    ?.find((state) => state.id === field.value)
-                                    ?.className.split("_")
-                                    .join(" ")
+                                ? classesWithArms?.find((state) => state.armId === field.value)?.armTitle
                                 : "Select student class..."}
                             </span>{" "}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="p-0">
+                      <PopoverContent className="p-0" style={{ zIndex: 2500 }}>
                         <Command className="w-full">
                           <CommandInput placeholder="Search class..." />
                           <CommandList>
                             <CommandEmpty>No class found.</CommandEmpty>
                             <CommandGroup>
-                              {classLevels?.map((state) => (
+                              {classesWithArms?.map((classArm) => (
                                 <CommandItem
-                                  key={state.className}
-                                  value={state.id}
+                                  key={classArm.armId}
+                                  value={classArm.armTitle}
                                   onSelect={() => {
-                                    field.onChange(state.id);
+                                    field.onChange(classArm.armId);
                                   }}
                                 >
-                                  <Check className={cn("mr-2 h-4 w-4", field.value === state.id ? "opacity-100" : "opacity-0")} />
-                                  {state.className?.split("_").join(" ")}
+                                  <Check
+                                    className={cn("mr-2 h-4 w-4", field.value === classArm.armId ? "opacity-100" : "opacity-0")}
+                                  />
+                                  {classArm.armTitle}
                                 </CommandItem>
                               ))}
                             </CommandGroup>
