@@ -3,15 +3,20 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AssessmentTimetable from "./Assessment/AssessmentTimetable";
 import ClassTimetable from "./ClassTimetable";
 import Settings from "./Settings";
 
 const Timetable = () => {
   const { terms, isLoading } = useTerms();
+  const [options, setOptions] = useState<{ title: string; value: string }[]>();
+  const { academicYear } = useCurrentAcademicSession();
 
+  console.log({ terms, academicYear: academicYear?.sessionYear });
   const [termFilter, setTermFilter] = useState("");
 
   const tabs = [
@@ -32,10 +37,21 @@ const Timetable = () => {
     },
   ];
 
-  const selectOption = terms?.map((item) => ({
-    title: item.name,
-    value: item.id,
-  }));
+  useEffect(() => {
+    if (terms && academicYear?.sessionYear) {
+      const refinedYear = `${academicYear.sessionYear?.slice(0, 4)}/${academicYear.sessionYear?.slice(4)}`;
+      const opts = terms.map((item) => ({
+        title: refinedYear + " " + item.name,
+        value: item.id,
+      }));
+      setOptions(opts);
+      // Set initial value if termFilter is empty and we have options
+      if (!termFilter && opts.length > 0) {
+        setTermFilter(opts[0].value);
+      }
+    }
+  }, [academicYear?.sessionYear, terms?.length, termFilter]);
+
   return (
     <section className="space-y-[38px]">
       <div className="flex justify-between gap-3 mb-6 px-12 py-6 ">
@@ -44,14 +60,14 @@ const Timetable = () => {
           <p className="tracking-[0%] text-grey-500">An appropriate subheading goes in here</p>
         </div>
         <div className="flex items-center gap-4">
-          <Select onValueChange={setTermFilter} value={termFilter}>
+          <Select onValueChange={(val) => setTermFilter(val)} value={termFilter}>
             <SelectTrigger className="px-4 py-[10px] text-sm font-medium text-custom-blue border-[0.5px] border-custom-blue h-auto bg-transparent">
               <SelectValue placeholder="Term" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {selectOption?.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
+                {options?.map((item) => (
+                  <SelectItem key={item?.value} value={item?.value}>
                     {item.title}
                   </SelectItem>
                 ))}

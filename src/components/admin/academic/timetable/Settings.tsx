@@ -1,118 +1,258 @@
+import FormButton from "@/components/form/FormButton";
 import SelectField from "@/components/form/SelectField";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { CREATE_TIMETABLE_CONFIG } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { cn } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+const FormSchema = z.object({
+  allowBackToBackRestrictions: z.boolean(),
+  classSpecificScheduling: z.string(),
+  doublePeriodsAllowed: z.boolean(),
+  maxLessonsPerCoreSubject: z
+    .number()
+    .or(z.string().transform((val) => parseFloat(val)))
+    .refine((val) => !isNaN(val), "Value must be a valid number"),
+  maxLessonsPerOtherSubjects: z
+    .number()
+    .or(z.string().transform((val) => parseFloat(val)))
+    .refine((val) => !isNaN(val), "Value must be a valid number"),
+  subjectsPerClass: z
+    .number()
+    .or(z.string().transform((val) => parseFloat(val)))
+    .refine((val) => !isNaN(val), "Value must be a valid number"),
+});
+
+type FormType = z.infer<typeof FormSchema>;
+
+const total = Array.from({ length: 14 }, (_, i) => (i + 1).toString());
+const subjectsPerClass = Array.from({ length: 14 }, (_, i) => ({
+  label: (i + 1).toString(),
+  value: (i + 1).toString(),
+}));
 
 const Settings = () => {
-  const form = useForm();
-  function submit() {}
+  const { academicYear } = useCurrentAcademicSession();
+  const form = useForm<FormType>({
+    defaultValues: {
+      allowBackToBackRestrictions: false,
+      classSpecificScheduling: "false",
+      doublePeriodsAllowed: false,
+      subjectsPerClass: 0,
+    },
+    resolver: zodResolver(FormSchema),
+  });
+
+  const [createTimetableConfig, { loading }] = useMutation(CREATE_TIMETABLE_CONFIG, {
+    onCompleted: (data) => {
+      if (data?.admin_createTimetableConfig.status === "success") {
+        toast.success(data.admin_createTimetableConfig.message || "Config setup created successfully");
+      }
+    },
+    onError: (error) => {
+      console.error("Error creating timetable config", error);
+      toast.error(error.message || "Failed to create config setup");
+    },
+  });
+  async function submit(val: FormType) {
+    const payload = {
+      ...val,
+      classSpecificScheduling: val.classSpecificScheduling === "true" ? true : false,
+      academicSessionId: academicYear?.id || "",
+    };
+    await createTimetableConfig({
+      variables: {
+        createTimetableInput: payload,
+      },
+    });
+  }
+
+  console.log(form.getValues());
   return (
-    <div>
-      <div className="flex justify-end items-center gap-3 mb-8">
-        <Button className="bg-white border border-grey-200 py-2.5 px-4 rounded-5px text-custom-blue">Reset to default</Button>
-        <Button className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px ">Save Changes</Button>
-      </div>
-      <main>
-        <Card className="border border-grey-100 shadow-sm shadow-[#DBE5F066] rounded-[10px]">
-          <CardHeader>
-            <CardTitle className="font-bol text-lg text-black tracking-[0%]">Customization Rules</CardTitle>
-            <Separator className="bg-grey-200" />
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(submit)}>
-                <div className="flex gap-[66px]">
-                  <div className="basis-3/5 space-y-4">
-                    <SelectField
-                      label="Subjects Per Class"
-                      control={form.control}
-                      name=""
-                      options={[]}
-                      placeholder="Select maximum subject per class"
-                    />
-                    <SelectField
-                      label="Class-Specific Scheduling"
-                      control={form.control}
-                      name=""
-                      options={[]}
-                      placeholder="Uniform"
-                    />
-                    <FormField
-                      control={form.control}
-                      name="sameForAll"
-                      render={({ field }) => (
-                        <FormItem className="flex items-center border-[0.5px] border-grey-300 justify-between px-2 py-4 gap-3 space-y-0 ">
-                          <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">
-                            Double Periods Allowed?
-                          </FormLabel>
-                          <FormControl>
-                            <Switch
-                              className="data-[state=checked]:bg-success-green h-5 w-8"
-                              thumbClassName="size-4 data-[state=checked]:translate-x-3"
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="basis-2/5 space-y-4">
-                    <Card className="mb-4 border border-grey-100 shadow-sm shadow-[#DBE5F066] rounded-[10px]">
-                      <CardHeader className="pb-5">
-                        <CardTitle className="font-medium text-base text-black tracking-[0%]">
-                          Maximum Lessons Per Subject
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="basis-3/5 space-y-4">
-                          <SelectField
-                            label="Apply to All Core Subjects (Math, English, Science)"
-                            control={form.control}
-                            name=""
-                            options={[]}
-                            placeholder="Select maximum subject per class"
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(submit)} id="timetableCustomization">
+        <div className="flex justify-end items-center gap-3 mb-8">
+          <Button type="button" className="bg-white border border-grey-200 py-2.5 px-4 rounded-5px text-custom-blue">
+            Reset to default
+          </Button>
+          <div>
+            <FormButton
+              isLoading={loading}
+              className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px "
+            >
+              Save Changes
+            </FormButton>
+          </div>
+        </div>
+        <main>
+          <Card className="border border-grey-100 shadow-sm shadow-[#DBE5F066] rounded-[10px]">
+            <CardHeader>
+              <CardTitle className="font-bol text-lg text-black tracking-[0%]">Customization Rules</CardTitle>
+              <Separator className="bg-grey-200" />
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-[66px]">
+                <div className="basis-3/5 space-y-4">
+                  <SelectField
+                    label="Subjects Per Class"
+                    control={form.control}
+                    name="subjectsPerClass"
+                    options={subjectsPerClass}
+                    placeholder="Select maximum subject per class"
+                  />
+                  <SelectField
+                    label="Class-Specific Scheduling"
+                    control={form.control}
+                    name="classSpecificScheduling"
+                    options={[
+                      { label: "Uniform for all class arms", value: "false" },
+                      { label: "Unique for each class arm  ", value: "true" },
+                    ]}
+                    placeholder="Uniform"
+                  />
+                  <FormField
+                    control={form.control}
+                    name="doublePeriodsAllowed"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center border-[0.5px] border-grey-300 justify-between px-2 py-4 gap-3 space-y-0 ">
+                        <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">Double Periods Allowed?</FormLabel>
+                        <FormControl>
+                          <Switch
+                            className="data-[state=checked]:bg-success-green h-5 w-8"
+                            thumbClassName="size-4 data-[state=checked]:translate-x-3"
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
                           />
-                          <SelectField
-                            label="Apply to other subjects"
-                            control={form.control}
-                            name=""
-                            options={[]}
-                            placeholder="Uniform"
-                          />
-                        </div>
-                      </CardContent>
-                    </Card>
-                    <FormField
-                      control={form.control}
-                      name="sameForAll"
-                      render={({ field }) => (
-                        <FormItem className="flex items-center justify-between gap-3 space-y-0 ">
-                          <FormLabel className="font-normal text-base tracking-[0%] text-grey-400">
-                            Allow back-to-back restrictions on core subject
-                          </FormLabel>
-                          <FormControl>
-                            <Switch
-                              className="data-[state=checked]:bg-success-green h-5 w-8"
-                              thumbClassName="size-4 data-[state=checked]:translate-x-3"
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+                <div className="basis-2/5 space-y-4">
+                  <Card className="mb-4 border border-grey-100 shadow-sm shadow-[#DBE5F066] rounded-[10px]">
+                    <CardHeader className="pb-5">
+                      <CardTitle className="font-medium text-base text-black tracking-[0%]">
+                        Maximum Lessons Per Subject
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="basis-3/5 space-y-4">
+                        <FormField
+                          control={form.control}
+                          name="maxLessonsPerCoreSubject"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">
+                                Apply to All Core Subjects (Math, English, Science)
+                              </FormLabel>
+
+                              <Select
+                                onValueChange={(value) => {
+                                  field.onChange(value);
+                                }}
+                                value={String(field.value)}
+                              >
+                                <FormControl>
+                                  <SelectTrigger
+                                    className={cn(
+                                      "flex h-auto text-gray-700 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white focus-visible:ring-[1px] focus:border-0 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium lg:text-base rounded-md border-gray-300",
+                                      !field.value && "text-gray-400",
+                                    )}
+                                  >
+                                    <SelectValue placeholder="Select maximum subject per class" />
+                                  </SelectTrigger>
+                                </FormControl>
+
+                                <SelectContent>
+                                  {total.map((option) => (
+                                    <SelectItem key={option} value={String(option)} className="font-medium">
+                                      {option}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="maxLessonsPerOtherSubjects"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">
+                                Apply to other subjects
+                              </FormLabel>
+
+                              <Select
+                                onValueChange={(value) => {
+                                  field.onChange(value);
+                                }}
+                                value={String(field.value)}
+                              >
+                                <FormControl>
+                                  <SelectTrigger
+                                    className={cn(
+                                      "flex h-auto text-gray-700 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white focus-visible:ring-[1px] focus:border-0 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-medium lg:text-base rounded-md border-gray-300",
+                                      !field.value && "text-gray-400",
+                                    )}
+                                  >
+                                    <SelectValue placeholder="Select Maximum lessons" />
+                                  </SelectTrigger>
+                                </FormControl>
+
+                                <SelectContent>
+                                  {total.map((option) => (
+                                    <SelectItem key={option} value={String(option)} className="font-medium">
+                                      {option}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <FormField
+                    control={form.control}
+                    name="allowBackToBackRestrictions"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center justify-between gap-3 space-y-0 ">
+                        <FormLabel className="font-normal text-base tracking-[0%] text-grey-400">
+                          Allow back-to-back restrictions on core subject
+                        </FormLabel>
+                        <FormControl>
+                          <Switch
+                            className="data-[state=checked]:bg-success-green h-5 w-8"
+                            thumbClassName="size-4 data-[state=checked]:translate-x-3"
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+      </form>
+    </Form>
   );
 };
 
