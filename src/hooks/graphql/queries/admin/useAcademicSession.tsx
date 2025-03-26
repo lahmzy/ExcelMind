@@ -38,6 +38,7 @@ export function useAcademicSession(sessionYear?: string) {
     skip: !sessionYear,
   });
 
+  console.log(data);
   return {
     academicYear: data?.getAcademicSession.data,
     message: data?.getAcademicSession.message,

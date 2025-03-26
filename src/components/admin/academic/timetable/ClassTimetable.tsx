@@ -1,25 +1,44 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { useTimetables } from "@/hooks/graphql/queries/admin/useTimetable";
+import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { Calendar2 } from "iconsax-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ActiveClassTimetable from "./ActiveClassTimetable";
 import CreateTimetable from "./CreateTimetable";
 
 const ClassTimetable = () => {
   const { classLevels } = useClassLevels();
+  const [selectedClass, setSelectedClass] = useState("");
+  const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
+  const { data, isLoading } = useTimetables({ timetableStructureId: "", classLevelId: selectedClass });
 
   const classes = classLevels?.map((cls) => ({
     label: cls.className,
     value: cls.id,
   }));
 
-  const isEmpty = false;
+  useEffect(() => {
+    if (classes) {
+      if (classes.length > 0) {
+        setSelectedClass(classes[0].value);
+      } else {
+        setSelectedClass("");
+      }
+    }
+  }, [classes?.length]);
+  const isEmpty = true;
   if (isEmpty) {
     return (
       <div>
         <div className="w-fit mb-4">
-          <CustomSelect label="Class" options={classes} />
+          <CustomSelect
+            label="Class"
+            options={classes}
+            onChange={(e) => setSelectedClass(e.target.value)}
+            value={selectedClass}
+          />
         </div>
         <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
           <div className="grid place-items-center min-h-[70vh] ">

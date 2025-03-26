@@ -1,6 +1,8 @@
+"use client";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { Edit2, Information } from "iconsax-react";
 import React from "react";
 import CreateTimetable from "./CreateTimetable";
@@ -23,6 +25,9 @@ const periods = [
 ];
 
 const CreateTimetableForm = () => {
+  const { data, isLoading } = useTimetableStructures();
+
+  console.log({ data });
   return (
     <div className="space-y-4">
       <div className="flex gap-4">
@@ -47,11 +52,11 @@ const CreateTimetableForm = () => {
           <div className="grid grid-cols-4 gap-6">
             <div className="space-y-2">
               <p className="text-sm text-black">School Days Per Week</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">0</p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Total Periods Per Day</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">0</p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Period Duration</p>
@@ -59,7 +64,7 @@ const CreateTimetableForm = () => {
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Lunch Break</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">0</p>
             </div>
           </div>
         </div>

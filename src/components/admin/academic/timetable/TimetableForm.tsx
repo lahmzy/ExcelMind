@@ -4,35 +4,39 @@ import AutoComplete from "@/components/form/AutoComplete";
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
+import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { CREATE_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Information } from "iconsax-react";
+import { Add, Information } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const TimetableFormSchema = z.object({
-  sameForAll: z.boolean(),
-  daysOfTheWeek: z.array(z.string()),
-  startTime: z.string(),
-  endTime: z.string(),
-  assemblyDays: z.array(z.string()),
-  assemblyStartTime: z.string(),
+  assemblyDays: z.array(z.object({ title: z.string(), value: z.string() })),
   assemblyEndTime: z.string(),
-  periodPerDay: z
-    .number()
-    .or(z.string().transform((val) => parseFloat(val)))
-    .refine((val) => !isNaN(val), "'Total Score' must be a valid number"),
-  breakPeriod: z.array(
+  assemblyStartTime: z.string(),
+  breakPeriods: z.array(
     z.object({
       name: z.string(),
       startTime: z.string(),
       endTime: z.string(),
     }),
   ),
+  schoolActivitiesEndTime: z.string(),
+  schoolActivitiesStartTime: z.string(),
+  schoolDays: z.array(z.object({ title: z.string(), value: z.string() })),
+  isDefault: z.boolean(),
+  totalPeriodsPerDay: z
+    .number()
+    .or(z.string().transform((val) => parseFloat(val)))
+    .refine((val) => !isNaN(val), "'Total Score' must be a valid number"),
 });
 
 type TimetableFormType = z.infer<typeof TimetableFormSchema>;
@@ -75,27 +79,60 @@ const TimetableForm = () => {
       assemblyDays: [],
       assemblyEndTime: "",
       assemblyStartTime: "",
-      breakPeriod: [{ name: "", startTime: "", endTime: "" }],
-      daysOfTheWeek: [],
-      endTime: "",
-      periodPerDay: 1,
-      sameForAll: false,
-      startTime: "",
+      breakPeriods: [{ name: "", startTime: "", endTime: "" }],
+      isDefault: false,
+      schoolActivitiesStartTime: "",
+      schoolActivitiesEndTime: "",
+      schoolDays: [],
+      totalPeriodsPerDay: 1,
     },
     resolver: zodResolver(TimetableFormSchema),
   });
 
   const { fields, append } = useFieldArray({
-    name: "breakPeriod",
+    name: "breakPeriods",
     control: form.control,
   });
+
+  const classPeriods = Array.from({ length: 14 }, (_, i) => ({
+    label: (i + 1).toString(),
+    value: (i + 1).toString(),
+  }));
+
+  const [createTimetableStructure, { loading }] = useMutation(CREATE_TIMETABLE_STRUCTURE, {
+    onCompleted: (data) => {
+      if (data?.admin_createTimetableStructure.status === "success") {
+        toast.success(data?.admin_createTimetableStructure.message);
+        router.push("/admin/academic/timetable/create-timetable");
+      } else {
+        toast.error(data?.admin_createTimetableStructure.message);
+      }
+    },
+    onError: (error) => {
+      toast.success(error.message);
+      console.error("Error creating timetable structure", error);
+      // TODO: Add error handling
+    },
+  });
+
+  function submit(val: TimetableFormType) {
+    const payload = {
+      ...val,
+      assemblyDays: val.assemblyDays.flatMap((item) => item.value),
+      schoolDays: val.schoolDays.flatMap((item) => item.value),
+    };
+    createTimetableStructure({
+      variables: { createTimetableInput: payload },
+    });
+  }
+
   return (
     <Form {...form}>
-      <form>
+      <form onSubmit={form.handleSubmit(submit)}>
         <div className="space-y-8">
           <FormField
             control={form.control}
-            name="sameForAll"
+            name="isDefault"
             render={({ field }) => (
               <FormItem className="flex items-center border-b-0 flex-row justify-between p-3 bg-[#E1F8F9] rounded-[5px]">
                 <div className="space-y-0.5 flex gap-3 items-center">
@@ -113,7 +150,7 @@ const TimetableForm = () => {
           <section className="space-y-6 px-8">
             <AutoComplete
               control={form.control}
-              name="daysOfTheWeek"
+              name="schoolDays"
               label="School Days Per Week"
               placeholder=""
               data={daysOfWeek}
@@ -124,14 +161,14 @@ const TimetableForm = () => {
             <div className="grid grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="startTime"
+                name="schoolActivitiesStartTime"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="font-medium text-xs lg:text-sm text-black">School Activities Start Time</FormLabel>
                     <FormControl>
                       <input
                         type="time"
-                        id="startTime"
+                        id="schoolActivitiesStartTime"
                         className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         {...field}
                       />
@@ -141,14 +178,14 @@ const TimetableForm = () => {
               />
               <FormField
                 control={form.control}
-                name="endTime"
+                name="schoolActivitiesEndTime"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="font-medium text-xs lg:text-sm text-black">School Activities End Time</FormLabel>
                     <FormControl>
                       <input
                         type="time"
-                        id="endTime"
+                        id="schoolActivitiesEndTime"
                         className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3  border  bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         {...field}
                       />
@@ -174,14 +211,14 @@ const TimetableForm = () => {
                 <div className="flex gap-4">
                   <FormField
                     control={form.control}
-                    name="startTime"
+                    name="assemblyStartTime"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">Start Time</FormLabel>
                         <FormControl>
                           <input
                             type="time"
-                            id="startTime"
+                            id="assemblyStartTime"
                             className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                             {...field}
                           />
@@ -191,14 +228,14 @@ const TimetableForm = () => {
                   />
                   <FormField
                     control={form.control}
-                    name="endTime"
+                    name="assemblyEndTime"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">End Time</FormLabel>
                         <FormControl>
                           <input
                             type="time"
-                            id="endTime"
+                            id="assemblyEndTime"
                             className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                             {...field}
                           />
@@ -210,31 +247,37 @@ const TimetableForm = () => {
                 <div className="grid grid-cols-2">
                   <SelectField
                     control={form.control}
-                    name="periodPerDay"
+                    name="totalPeriodsPerDay"
                     placeholder="Choose total periods to be taken a day"
                     label="Total Periods Per Day"
-                    options={[
-                      { label: "1", value: "1" },
-                      { label: "2", value: "2" },
-                    ]}
+                    options={classPeriods}
                     className="placeholder:text-sm px-5 py-2 lg:p-3 h-auto"
                   />
                 </div>
               </div>
             </div>
             <div className="px-4 py-3 bg-[#FBFDFE] border border-grey-100 space-y-5">
-              <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Break Period</Label>
+              <div className="flex justify-between items-center">
+                <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Break Period</Label>
+                <Button
+                  type="button"
+                  className="p-2 rounded-full size-[30px] flex justify-center items-center bg-primary-blue-100"
+                  onClick={() => append({ endTime: "", name: "", startTime: "" })}
+                >
+                  <Add size={14} color="#107FEF" />
+                </Button>
+              </div>
               <hr />
               <div className="items-center text-sm border-b-0 flex gap-3 p-3 bg-[#E1F8F9] rounded-[5px]">
                 <Information size={16} color="#08CCD5" />
                 Select a name and time period for the break, you can create more than one
               </div>
-              <div className="">
-                {fields?.map((field, index) => (
+              <div className="space-y-4">
+                {fields?.map((_, index) => (
                   <div className="grid grid-cols-2 gap-4" key={index}>
                     <InputField
                       control={form.control}
-                      name={`breakPeriod.${index}.name`}
+                      name={`breakPeriods.${index}.name`}
                       label="Break Name"
                       placeholder="e.g. Lunch"
                     />
@@ -242,7 +285,7 @@ const TimetableForm = () => {
                     <div className="grid grid-cols-2 gap-3">
                       <FormField
                         control={form.control}
-                        name={`breakPeriod.${index}.startTime`}
+                        name={`breakPeriods.${index}.startTime`}
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">Start Time</FormLabel>
@@ -259,7 +302,7 @@ const TimetableForm = () => {
                       />
                       <FormField
                         control={form.control}
-                        name={`breakPeriod.${index}.endTime`}
+                        name={`breakPeriods.${index}.endTime`}
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">End Time</FormLabel>
@@ -284,7 +327,7 @@ const TimetableForm = () => {
             <DialogClose className="font-medium text-[#094989] py-[14px] px-4 border border-grey-200 rounded-[5px]">
               Cancel
             </DialogClose>
-            <FormButton type="button" className="w-fit" onClick={() => router.push("/admin/academic/timetable/create-timetable")}>
+            <FormButton isLoading={loading} className="w-fit">
               Create Timetable Structure
             </FormButton>
           </div>

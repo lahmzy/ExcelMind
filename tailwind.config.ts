@@ -89,6 +89,7 @@ export default {
       },
       backgroundImage: {
         overlay: "linear-gradient(270deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.713328) 84%, rgba(0, 0, 0, 0.75) 100%)",
+        activeClass: "linear-gradient(101.97deg, #2F327D 49.27%, #427FFF 115.6%)",
       },
       borderRadius: {
         lg: "var(--radius)",
