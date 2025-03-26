@@ -92,7 +92,7 @@ export function useAdminGetStudentsAttendanceSummary(options?: Options) {
     loading,
     refetch,
     error,
-    data: data?.Admin_getStudentAttendanceSummary.data ?? [],
+    data: data?.Admin_getStudentAttendanceSummary,
     message: data?.Admin_getStudentAttendanceSummary.message,
     status: data?.Admin_getStudentAttendanceSummary.status,
   };

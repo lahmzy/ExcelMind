@@ -2,7 +2,7 @@ import React,{FC} from 'react'
 
 export interface GuageCardProps {
     status: string,
-    amount: string,
+    amount: number,
     bgColor: "green" | "yellow" | "red"
 }
 
