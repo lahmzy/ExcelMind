@@ -57,19 +57,23 @@ export const ADMIN_GET_STUDENTS_ATTENDANCE = gql`
 `;
 
 export function useAdminGetStudentsAttendance(options?: {
-  date?: Date;
   classLevelId?: string;
   status?: "PRESENT" | "ABSENT" | "LATE";
   termId?:string
+  academicSessionId?:string
+  studentId?:string
+  attendanceDate?:string
 }) {
   const user = useUserInfo();
   const { data, loading, error, refetch } = useQuery<AdminGetStudentAttendanceResponse>(ADMIN_GET_STUDENTS_ATTENDANCE, {
     variables: {
       filters: {
         classLevelId: options?.classLevelId,
-        attendanceDate: options?.date,
         status: options?.status,
-        termId:options?.termId
+        termId:options?.termId,
+        attendanceDate:options?.attendanceDate,
+        studentId:options?.studentId
+
       },
     },
     skip: user?.role !== "owner" && user?.role !== "admin",

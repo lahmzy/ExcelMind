@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
+import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 
 type TableContent = {
   id: string;
@@ -42,9 +43,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
   const [date, setDate] = React.useState<Date>();
-  const [classGrade, setClassGrade] = useState("");
 
+  const [classGrade, setClassGrade] = useState("");
+  const {classesWithArms} = useTeacherClassWithArms()
   const { data: studentList, loading } = useTeacherStudents([classGrade]);
+  
+  console.log(studentList)
+ 
 
   const markPresent = (id: string) => {
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
@@ -158,7 +163,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("ikay")
+  
     await submitAttendance({
       variables: {
         // changePasswordInput: {
@@ -194,11 +199,11 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
                 <SelectValue className="text-grey-400 font-medium text-base" placeholder="Choose Grade" />
               </SelectTrigger>
               <SelectContent className="bg-grey-100">
-                {classGradeData.map((item, index) => (
-                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.value}>
-                    {item.label}
+                {classesWithArms.map((item, index) => (
+                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.armId}>
+                    {item.armTitle}
                   </SelectItem>
-                ))}
+                ))} 
               </SelectContent>
             </Select>
           </div>

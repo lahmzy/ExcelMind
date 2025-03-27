@@ -167,15 +167,15 @@ export const logOptions = [
     label:"All"
   },
   {
-    value:"present",
+    value:"PRESENT",
     label:"Present"
   },
   {
-    value:"Late",
+    value:"LATE",
     label:"late"
   },
   {
-    value:"Absent",
+    value:"ABSENT",
     label:"absent"
   }
 ]
