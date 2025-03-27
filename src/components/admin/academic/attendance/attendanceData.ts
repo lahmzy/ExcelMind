@@ -288,9 +288,9 @@ export const studentsAttendanceData = [
 ];
 
 export const gaugeData: GuageCardProps[] = [
-  { status: "Present", amount: "100", bgColor: "green" },
-  { status: "Late", amount: "15", bgColor: "yellow" },
-  { status: "Absent", amount: "13", bgColor: "red" },
+  { status: "Present", amount: 100, bgColor: "green" },
+  { status: "Late", amount: 15, bgColor: "yellow" },
+  { status: "Absent", amount: 13, bgColor: "red" },
 ];
 
 export const classInfoData = [
