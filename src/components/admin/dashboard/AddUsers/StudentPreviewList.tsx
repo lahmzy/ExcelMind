@@ -1,4 +1,5 @@
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import DataTable, { TableColumn } from "react-data-table-component";
 
@@ -36,10 +37,10 @@ const columns: TableColumn<CreateStudent>[] = [
 ];
 
 function ClassLevelIDToName({ id }: { id: string }) {
-  const { classLevels } = useClassLevels();
+  const { classesWithArms } = useClassWithArms();
 
-  const selectedClass = classLevels?.find((item) => item.id === id);
-  return <span>{selectedClass?.className ?? ""}</span>;
+  const selectedClass = classesWithArms?.find((item) => item.armId === id);
+  return <span>{selectedClass?.armTitle ?? ""}</span>;
 }
 const StudentPreviewList = () => {
   const { students } = useAdminCreateUserStore();

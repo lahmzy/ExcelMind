@@ -20,7 +20,7 @@ const Attendance = () => {
     const {setTerm,term} = useTimetableStore()
 
     const tabs = [
-        { id: "time-table", label: "Time Table", component: <TimeTable />},
+        // { id: "time-table", label: "Time Table", component: <TimeTable />},
         { id: "students-attendnce", label: "Students Attendance", component:<StudentsAttendance />},
         { id: "teachers-attendance", label: "Teachers Attendance", component:<TeachersAttendance />},
       ];

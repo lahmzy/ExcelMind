@@ -55,9 +55,9 @@ const columns: TableColumn<TableType>[] = [
   },
 ];
 
-const ClassLeaderboard = () => {
+const ClassLeaderboard = ({ parentClass }: { parentClass?: string }) => {
   return (
-    <Card className="max-w-[604px] border-none rounded-[20px]">
+    <Card className={`max-w-[604px] border-none rounded-[20px] ${parentClass}`}>
       <CardHeader>
         <div className="flex gap-4">
           <Rank size={24} color="#F29E0D" />
