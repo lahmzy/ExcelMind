@@ -129,7 +129,6 @@ export const GET_TIMETABLE_QUERY = gql`
           }
         }
         isForAllArms
-        name
         structure {
           assemblyDays
           assemblyEndTime

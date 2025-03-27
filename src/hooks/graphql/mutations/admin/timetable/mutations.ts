@@ -1,8 +1,8 @@
 import { gql } from "@apollo/client";
 
 export const CREATE_TIMETABLE_STRUCTURE = gql`
-  mutation Admin_createTimetableStructure($createTimetableInput: CreateTimetableStructureInput!) {
-    admin_createTimetableStructure(createTimetableInput: $createTimetableInput) {
+  mutation Admin_createTimetableStructure($createTimetableStructureInput: CreateTimetableStructureInput!) {
+    admin_createTimetableStructure(createTimetableStructureInput: $createTimetableStructureInput) {
       data {
         assemblyDays
         assemblyEndTime
@@ -12,6 +12,7 @@ export const CREATE_TIMETABLE_STRUCTURE = gql`
           name
           startTime
         }
+        id
         isDefault
         schoolActivitiesEndTime
         schoolActivitiesStartTime
@@ -35,6 +36,27 @@ export const CREATE_TIMETABLE_CONFIG = gql`
         maxLessonsPerCoreSubject
         maxLessonsPerOtherSubjects
         subjectsPerClass
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const CREATE_ASSESSMENT_TIMETABLE_CONFIG = gql`
+  mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
+    admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
+      message
+      status
+    }
+  }
+`;
+
+export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
+  mutation Admin_createAssessmentTimetableStructure($createAssessmentTimetableInput: CreateAssessmentTimetableStructureInput!) {
+    admin_createAssessmentTimetableStructure(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
+      data {
+        id
       }
       message
       status

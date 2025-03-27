@@ -122,7 +122,7 @@ const TimetableForm = () => {
       schoolDays: val.schoolDays.flatMap((item) => item.value),
     };
     createTimetableStructure({
-      variables: { createTimetableInput: payload },
+      variables: { createTimetableStructureInput: payload },
     });
   }
 
@@ -142,7 +142,11 @@ const TimetableForm = () => {
                   </FormLabel>
                 </div>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    className="data-[state=checked]:bg-success-green"
+                  />
                 </FormControl>
               </FormItem>
             )}

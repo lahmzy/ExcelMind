@@ -1,28 +1,82 @@
 import AutoComplete from "@/components/form/AutoComplete";
 import DatePicker from "@/components/form/DatePicker";
 import FormButton from "@/components/form/FormButton";
-import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import { DialogClose } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Information } from "iconsax-react";
 import { useRouter } from "next/navigation";
-import React from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const FormSchema = z.object({
+  assessmentDate: z.string().nonempty(),
+  assessmentType: z.string().nonempty(),
+  classIds: z.array(z.object({ label: z.string().nonempty(), value: z.string().nonempty() })),
+  endDate: z.string(),
+  endTime: z.string(),
+  invigilatorIds: z.array(z.object({ label: z.string().nonempty(), value: z.string().nonempty() })),
+  numberOfSubjectsPerDay: z.number().or(z.string().transform((val) => parseFloat(val))),
+  startDate: z.string().nonempty(),
+  startTime: z.string().nonempty(),
+  subjectIds: z.array(z.object({ label: z.string().nonempty(), value: z.string().nonempty() })),
+  timeAllocationPerSubject: z.string(),
+  useSameScheduleForAllClasses: z.boolean(),
+});
+
+type FormType = z.infer<typeof FormSchema>;
 
 const CreateAssessmentTimetableForm = () => {
-  const form = useForm();
+  const form = useForm<FormType>({
+    defaultValues: {
+      assessmentDate: "",
+      assessmentType: "",
+      classIds: [],
+      endDate: "",
+      endTime: "",
+      invigilatorIds: [],
+      startDate: "",
+      startTime: "",
+      subjectIds: [],
+      timeAllocationPerSubject: "",
+      useSameScheduleForAllClasses: false,
+    },
+    resolver: zodResolver(FormSchema),
+  });
+
+  const assessmentTypes = [
+    {
+      label: "Continuous Assessment",
+      value: "CONTINUOUS_ASSESSMENT",
+    },
+    {
+      label: "Examination",
+      value: "EXAMINATION",
+    },
+    {
+      label: "Test",
+      value: "TEST",
+    },
+  ];
+  console.log(form.formState.errors);
+
   const router = useRouter();
+
+  function onSubmit(val: FormType) {
+    console.log(val);
+    router.push("/admin/academic/timetable/create-assessment-timetable");
+  }
 
   return (
     <Form {...form}>
-      <form>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
         <div className="space-y-8">
           <FormField
             control={form.control}
-            name="sameForAll"
+            name="useSameScheduleForAllClasses"
             render={({ field }) => (
               <FormItem className="flex items-center border-b-0 flex-row justify-between p-3 bg-[#E1F8F9] rounded-[5px]">
                 <div className="space-y-0.5 flex gap-3 items-center">
@@ -47,8 +101,8 @@ const CreateAssessmentTimetableForm = () => {
             <SelectField
               label="Assessment Types"
               control={form.control}
-              name=""
-              options={[{ label: "End Term Exam", value: "end term" }]}
+              name="assessmentType"
+              options={assessmentTypes}
               className="w-full md:max-w-[70%] rounded-[5px]"
               labelClassName="text-black"
             />
@@ -58,7 +112,7 @@ const CreateAssessmentTimetableForm = () => {
                 <div className="grid grid-cols-2 gap-4 items-end">
                   <DatePicker
                     control={form.control}
-                    name=""
+                    name="assessmentDate"
                     label="Date"
                     placeholder="Select assessment dates on calendar"
                     className="lg:py-3 rounded-[5px]"
@@ -66,7 +120,7 @@ const CreateAssessmentTimetableForm = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <FormField
                       control={form.control}
-                      name=""
+                      name="startTime"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">Start Time</FormLabel>
@@ -83,7 +137,7 @@ const CreateAssessmentTimetableForm = () => {
                     />
                     <FormField
                       control={form.control}
-                      name=""
+                      name="endTime"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="font-medium text-xs lg:text-sm text-grey-500">End Time</FormLabel>
@@ -107,7 +161,7 @@ const CreateAssessmentTimetableForm = () => {
               <div className="grid grid-cols-2 gap-6 bg-[#FBFDFE] border border-grey-100 px-4 py-3 rounded-[10px]">
                 <AutoComplete
                   control={form.control}
-                  name="assemblyDays"
+                  name="subjectIds"
                   label="Subject Allocation"
                   placeholder=""
                   data={[]}
@@ -117,7 +171,7 @@ const CreateAssessmentTimetableForm = () => {
                 />
                 <AutoComplete
                   control={form.control}
-                  name="assemblyDays"
+                  name="classIds"
                   label="Class Allocation"
                   placeholder=""
                   data={[]}
@@ -133,13 +187,13 @@ const CreateAssessmentTimetableForm = () => {
                 <div className="flex-1">
                   <SelectField
                     control={form.control}
-                    name=""
-                    options={[{ label: "End Term Exam", value: "end term" }]}
+                    name="invigilatorIds"
+                    options={assessmentTypes}
                     className="w-full rounded-[5px]"
                     labelClassName="text-black"
                   />
                 </div>
-                <FormField
+                {/* <FormField
                   control={form.control}
                   name="sameForAll"
                   render={({ field }) => (
@@ -155,7 +209,7 @@ const CreateAssessmentTimetableForm = () => {
                       </FormControl>
                     </FormItem>
                   )}
-                />
+                /> */}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-6 rounded-[10px]">
@@ -163,14 +217,14 @@ const CreateAssessmentTimetableForm = () => {
                 label="Number of Subjects Per Assessment Day"
                 placeholder="Select number of assessment to be taken a day"
                 control={form.control}
-                name=""
+                name="numberOfSubjectsPerDay"
                 options={[{ label: "End Term Exam", value: "end term" }]}
                 className="rounded-[5px]"
                 labelClassName="text-black"
               />
               <FormField
                 control={form.control}
-                name=""
+                name="timeAllocationPerSubject"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="font-medium text-xs lg:text-sm text-black">Time Allocation for each Subjects</FormLabel>
@@ -191,7 +245,7 @@ const CreateAssessmentTimetableForm = () => {
             <DialogClose className="font-medium text-[#094989] py-[14px] px-4 border border-grey-200 rounded-[5px]">
               Cancel
             </DialogClose>
-            <FormButton type="button" className="w-fit" onClick={() => router.push("/admin/academic/timetable/create-assessment-timetable")}>
+            <FormButton type="button" className="w-fit">
               Create Timetable Structure
             </FormButton>
           </div>

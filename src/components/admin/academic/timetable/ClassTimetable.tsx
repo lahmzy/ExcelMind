@@ -12,7 +12,7 @@ const ClassTimetable = () => {
   const { classLevels } = useClassLevels();
   const [selectedClass, setSelectedClass] = useState("");
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
-  const { data, isLoading } = useTimetables({ timetableStructureId: "", classLevelId: selectedClass });
+  const { data, isLoading } = useTimetables({ timetableStructureId: timetableStructure?.[0].id, classLevelId: selectedClass });
 
   const classes = classLevels?.map((cls) => ({
     label: cls.className,
