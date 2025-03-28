@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { cn } from "@/lib/utils";
 import { Add, Book1, Tag } from "iconsax-react";
 import { Loader } from "lucide-react";
@@ -9,6 +10,7 @@ import Link from "next/link";
 
 const Grading = () => {
   const { data, isLoading } = useAssessmentsStructure();
+  const { classLevels } = useClassLevels();
 
   function generateColor(status: string) {
     switch (status.toLowerCase()) {
@@ -33,7 +35,7 @@ const Grading = () => {
     );
   }
   return (
-    <div className="space-y-8 pb-10 w-2/3 ">
+    <div className="space-y-8 pb-10 w-[644px] ">
       <div className="flex justify-end">
         <Link
           href="/admin/academic/settings/manage-assessment"
@@ -63,11 +65,15 @@ const Grading = () => {
                 <p className="tracking-[0%]">{item.assessmentType || ""}</p>
                 <p className="font-medium text-sm tracking-[0%] text-center">{item.totalScore || 0}</p>
                 <div className="flex gap-2 flex-wrap">
-                  {item.applicableClasses.map((cls) => (
-                    <p className="text-sm font-medium tracking-[0%]" key={cls.id}>
-                      {cls.className?.split("_").join(" ")}
-                    </p>
-                  ))}
+                  {item.applicableClasses?.length === classLevels?.length ? (
+                    <p className="text-sm font-medium tracking-[0%]">All Classes</p>
+                  ) : (
+                    item.applicableClasses.map((cls) => (
+                      <p className="text-sm font-medium tracking-[0%]" key={cls.id}>
+                        {cls.className?.split("_").join(" ")}
+                      </p>
+                    ))
+                  )}
                 </div>
               </div>
             ))
@@ -143,16 +149,20 @@ const Grading = () => {
           {data?.compulsorySubjects && data?.compulsorySubjects?.length > 0 ? (
             data?.compulsorySubjects.map((item) => (
               <div className="grid grid-cols-3 gap-6 px-10 text-sm font-medium border-b last:border-none" key={item.id}>
-                <h3 className="border-r py-4 flex items-center">
+                <h3 className="border-r py-4 flex items-start">
                   {item.isCompulsory && <Tag size={14} color="#094989" />}
                   {item.subjectName || ""}
                 </h3>
                 <div className="flex flex-col gap-2 ">
-                  {item.applicableClasses.map((cls) => (
-                    <h3 className="border-b last:border-none py-4" key={cls.id}>
-                      {cls.className?.split("_").join(" ")}
-                    </h3>
-                  ))}
+                  {item.applicableClasses?.length === classLevels?.length ? (
+                    <h3 className="border-b last:border-none py-4">All Classes</h3>
+                  ) : (
+                    item.applicableClasses.map((cls) => (
+                      <h3 className="border-b last:border-none py-4" key={cls.id}>
+                        {cls.className?.split("_").join(" ")}
+                      </h3>
+                    ))
+                  )}
                 </div>
                 <h3 className="py-4 font-bold text-sm tracking-[0%] text-black border-l px-4">{item.passMark || 0}</h3>
               </div>

@@ -238,6 +238,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
       console.log(error);
     }
   }
+
   async function SaveAsDraft() {
     const val = form.getValues();
     const payload = {
@@ -404,7 +405,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                           </FormDescription>
                         </div>
                         <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                          <Switch checked={field.value} onCheckedChange={field.onChange} className="data-[state=checked]:bg-success-green" />
                         </FormControl>
                       </FormItem>
                     )}

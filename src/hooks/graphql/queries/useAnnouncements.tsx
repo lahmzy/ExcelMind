@@ -172,11 +172,11 @@ export const useAnnouncements = (filters?: {
   isPublished?: boolean;
   isReoccuring?: boolean;
 }) => {
-
   const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_ANNOUNCEMENT, {
     variables: {
       filters,
     },
+    pollInterval: 8000,
   });
 
   return {
