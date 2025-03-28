@@ -6,6 +6,10 @@ import { DialogClose } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Information } from "iconsax-react";
 import { useRouter } from "next/navigation";
@@ -15,6 +19,7 @@ import { z } from "zod";
 const FormSchema = z.object({
   assessmentDate: z.string().nonempty(),
   assessmentType: z.string().nonempty(),
+  autoAssignInvigilators: z.boolean(),
   classIds: z.array(z.object({ label: z.string().nonempty(), value: z.string().nonempty() })),
   endDate: z.string(),
   endTime: z.string(),
@@ -30,10 +35,17 @@ const FormSchema = z.object({
 type FormType = z.infer<typeof FormSchema>;
 
 const CreateAssessmentTimetableForm = () => {
+  const router = useRouter();
+  const { classLevels } = useClassLevels();
+  const { data, isLoading } = useAssessmentsStructure();
+
+  const { data: teachers, isLoading: isTeachersLoading } = useTeachers();
+
   const form = useForm<FormType>({
     defaultValues: {
       assessmentDate: "",
       assessmentType: "",
+      autoAssignInvigilators: false,
       classIds: [],
       endDate: "",
       endTime: "",
@@ -47,23 +59,26 @@ const CreateAssessmentTimetableForm = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  const assessmentTypes = [
-    {
-      label: "Continuous Assessment",
-      value: "CONTINUOUS_ASSESSMENT",
-    },
-    {
-      label: "Examination",
-      value: "EXAMINATION",
-    },
-    {
-      label: "Test",
-      value: "TEST",
-    },
-  ];
-  console.log(form.formState.errors);
+  const sameForAllClasses = form.watch("useSameScheduleForAllClasses");
 
-  const router = useRouter();
+  const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
+
+  const subjects = data?.compulsorySubjects.map((item) => ({
+    title: item.subjectName,
+    value: item.id,
+  }));
+
+  const classes = classLevels?.map((item) => ({
+    title: item.className,
+    value: item.id,
+  }));
+
+  const teachersList = teachers?.map((teacher) => ({
+    label: `${teacher.firstName} ${teacher.lastName}`,
+    value: teacher.id,
+  }));
+
+  const subjectsPerDay = Array.from({ length: 14 }, (_, i) => ({ label: (i + 1).toString(), value: (i + 1).toString() }));
 
   function onSubmit(val: FormType) {
     console.log(val);
@@ -164,7 +179,7 @@ const CreateAssessmentTimetableForm = () => {
                   name="subjectIds"
                   label="Subject Allocation"
                   placeholder=""
-                  data={[]}
+                  data={subjects || []}
                   inputStyles={{
                     paddingBlock: ".75rem !important",
                   }}
@@ -174,7 +189,7 @@ const CreateAssessmentTimetableForm = () => {
                   name="classIds"
                   label="Class Allocation"
                   placeholder=""
-                  data={[]}
+                  data={classes || []}
                   inputStyles={{
                     paddingBlock: ".75rem !important",
                   }}
@@ -188,28 +203,32 @@ const CreateAssessmentTimetableForm = () => {
                   <SelectField
                     control={form.control}
                     name="invigilatorIds"
-                    options={assessmentTypes}
+                    options={teachersList || []}
                     className="w-full rounded-[5px]"
                     labelClassName="text-black"
                   />
                 </div>
-                {/* <FormField
-                  control={form.control}
-                  name="sameForAll"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center border-b-0 justify-between p-3 gap-3 space-y-0 ">
-                      <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">Auto-assign Invigilators</FormLabel>
-                      <FormControl>
-                        <Switch
-                          className="data-[state=checked]:bg-success-green h-5 w-8"
-                          thumbClassName="size-4 data-[state=checked]:translate-x-3"
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                /> */}
+                {!sameForAllClasses && (
+                  <FormField
+                    control={form.control}
+                    name="autoAssignInvigilators"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center border-b-0 justify-between p-3 gap-3 space-y-0 ">
+                        <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">
+                          Auto-assign Invigilators
+                        </FormLabel>
+                        <FormControl>
+                          <Switch
+                            className="data-[state=checked]:bg-success-green h-5 w-8"
+                            thumbClassName="size-4 data-[state=checked]:translate-x-3"
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-6 rounded-[10px]">
@@ -218,7 +237,7 @@ const CreateAssessmentTimetableForm = () => {
                 placeholder="Select number of assessment to be taken a day"
                 control={form.control}
                 name="numberOfSubjectsPerDay"
-                options={[{ label: "End Term Exam", value: "end term" }]}
+                options={subjectsPerDay || []}
                 className="rounded-[5px]"
                 labelClassName="text-black"
               />

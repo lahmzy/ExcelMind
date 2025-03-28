@@ -27,8 +27,8 @@ export const GET_CLASS_LEVELS = gql`
     getClassLevels {
       data {
         classArms {
-          id
           classArmName
+          id
         }
         className
         id

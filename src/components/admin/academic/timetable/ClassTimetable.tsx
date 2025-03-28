@@ -10,6 +10,7 @@ import CreateTimetable from "./CreateTimetable";
 
 const ClassTimetable = () => {
   const { classLevels } = useClassLevels();
+
   const [selectedClass, setSelectedClass] = useState("");
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
   const { data, isLoading } = useTimetables({ timetableStructureId: timetableStructure?.[0].id, classLevelId: selectedClass });
