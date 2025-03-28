@@ -36,7 +36,7 @@ const TimetableFormSchema = z.object({
   totalPeriodsPerDay: z
     .number()
     .or(z.string().transform((val) => parseFloat(val)))
-    .refine((val) => !isNaN(val), "'Total Period' must be a valid number"),
+    .refine((val) => !isNaN(val), "'Total Period Per Day' must be a valid number"),
 });
 
 type TimetableFormType = z.infer<typeof TimetableFormSchema>;
