@@ -284,172 +284,161 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
   return (
     <div>
       <FormProvider {...form}>
-        {isPending || loading ? (
-          <div className="flex items-center justify-center">
-            <Loader className="animate-spin" />
-          </div>
-        ) : (
-          <form onSubmit={form.handleSubmit(send)}>
-            <div className="grid grid-cols-2 gap-16">
-              <div className="space-y-4">
-                <FileUpload control={form.control} name="eventBannerUrl" label="Event Banner (Optional)" />
-                <InputField control={form.control} name="title" label="Event Title" placeholder="e.g. PTA Meeting" />
+        <form onSubmit={form.handleSubmit(send)}>
+          <div className="grid grid-cols-2 gap-16">
+            <div className="space-y-4">
+              <FileUpload control={form.control} name="eventBannerUrl" label="Event Banner (Optional)" />
+              <InputField control={form.control} name="title" label="Event Title" placeholder="e.g. PTA Meeting" />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Event Description</FormLabel>
+                    <FormControl>
+                      <textarea
+                        className="border p-3 text-black font-medium rounded-[5px] border-grey-200 px-4 placeholder:text-grey-400 focus:ring-0 focus:outline-none w-full resize-none placeholder:font-medium"
+                        placeholder="Type your message here"
+                        rows={3}
+                        {...field}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <div className="rounded-[10px] border border-grey-200 space-y-4 p-4">
+                <DatePicker control={form.control} name="date" label="Date" placeholder="DD/MM/YYYY" className="text-gray-400" />
+                <div className="grid sm:grid-cols-2 gap-4 items-end">
+                  <InputField control={form.control} name="startTime" type="time" label="Start Time" placeholder="00:00 AM" />
+                  <InputField control={form.control} name="endTime" type="time" label="End Time" placeholder="00:00 AM" />
+                </div>
                 <FormField
                   control={form.control}
-                  name="description"
+                  name="isRecurring"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">Event Description</FormLabel>
+                    <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
+                      <div className="space-y-0.5">
+                        <FormLabel className="font-medium text-sm tracking-[0%] text-black">Make Event Recurring</FormLabel>
+                        <FormDescription className="text-xs font-medium text-grey-500 tracking-[0px]">
+                          Enable this option to automatically repeat the event at regular intervals
+                        </FormDescription>
+                      </div>
                       <FormControl>
-                        <textarea
-                          className="border p-3 text-black font-medium rounded-[5px] border-grey-200 px-4 placeholder:text-grey-400 focus:ring-0 focus:outline-none w-full resize-none placeholder:font-medium"
-                          placeholder="Type your message here"
-                          rows={3}
-                          {...field}
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          className="data-[state=checked]:bg-success-green"
                         />
                       </FormControl>
                     </FormItem>
                   )}
                 />
-                <div className="rounded-[10px] border border-grey-200 space-y-4 p-4">
-                  <DatePicker
-                    control={form.control}
-                    name="date"
-                    label="Date"
-                    placeholder="DD/MM/YYYY"
-                    className="text-gray-400"
-                  />
-                  <div className="grid sm:grid-cols-2 gap-4 items-end">
-                    <InputField control={form.control} name="startTime" type="time" label="Start Time" placeholder="00:00 AM" />
-                    <InputField control={form.control} name="endTime" type="time" label="End Time" placeholder="00:00 AM" />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="isRecurring"
-                    render={({ field }) => (
-                      <FormItem className="flex border-b-0 flex-row items-center justify-between rounded-lg">
-                        <div className="space-y-0.5">
-                          <FormLabel className="font-medium text-sm tracking-[0%] text-black">Make Event Recurring</FormLabel>
-                          <FormDescription className="text-xs font-medium text-grey-500 tracking-[0px]">
-                            Enable this option to automatically repeat the event at regular intervals
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  {isRecurring && (
-                    <SelectField
-                      control={form.control}
-                      label="Repeat event"
-                      name="recurrenceType"
-                      options={eventRecurringOption}
-                    />
-                  )}
-                </div>
-              </div>
-              <div className="space-y-4">
-                {isLoading ? (
-                  <Loader className="animate-spin" />
-                ) : (
-                  <>
-                    <div className="">
-                      <AutoComplete
-                        control={form.control}
-                        name="studentClassLevelIds"
-                        label="Add Students"
-                        placeholder=""
-                        data={classes}
-                        inputStyles={{
-                          paddingBlock: ".75rem !important",
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <AutoComplete
-                        control={form.control}
-                        name="teacherClassLevelIds"
-                        label="Add Teachers"
-                        placeholder=""
-                        data={classes}
-                        inputStyles={{
-                          paddingBlock: ".75rem !important",
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <AutoComplete
-                        control={form.control}
-                        name="parentClassLevelIds"
-                        label="Add Parents"
-                        placeholder=""
-                        data={classes}
-                        inputStyles={{
-                          paddingBlock: ".75rem !important",
-                        }}
-                      />
-                    </div>
-                  </>
+                {isRecurring && (
+                  <SelectField control={form.control} label="Repeat event" name="recurrenceType" options={eventRecurringOption} />
                 )}
-                <InputField control={form.control} name="location" label="Location" placeholder="e.g School Auditorium" />
-                <FormField
-                  control={form.control}
-                  name="sendAs"
-                  render={() => (
-                    <FormItem>
-                      <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
-                      <div className="flex gap-4 flex-wrap">
-                        {radioOptions.map((item) => (
-                          <FormField
-                            key={item.value}
-                            control={form.control}
-                            name="sendAs"
-                            render={({ field }) => {
-                              return (
-                                <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
-                                  <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
-                                    <span className="flex flex-1  items-center gap-3 min-w-[100px]">
-                                      {item.Icon}
-                                      <span className="text-black font-medium">{item.label}</span>
-                                    </span>
-                                    <FormControl>
-                                      <Checkbox
-                                        className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
-                                        checked={field.value?.includes(item.value)}
-                                        onCheckedChange={(checked) => {
-                                          const currentValues = [...(field.value || [])];
-                                          if (checked) {
-                                            field.onChange([...currentValues, item.value]);
-                                          } else {
-                                            field.onChange(currentValues.filter((value) => value !== item.value));
-                                          }
-                                        }}
-                                      />
-                                    </FormControl>
-                                  </FormLabel>
-                                </FormItem>
-                              );
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
             </div>
-            <div className="flex justify-end gap-[15px] mt-[31px]">
-              <DialogClose className=" h-auto text-primary-blue-300 bg-white border border-grey-200 rounded-[5px] py-[14px] px-4">
-                Cancel
-              </DialogClose>
-              <FormButton className="w-fit">Send Event</FormButton>
+            <div className="space-y-4">
+              {isLoading ? (
+                <Loader className="animate-spin" />
+              ) : (
+                <>
+                  <div className="">
+                    <AutoComplete
+                      control={form.control}
+                      name="studentClassLevelIds"
+                      label="Add Students"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <AutoComplete
+                      control={form.control}
+                      name="teacherClassLevelIds"
+                      label="Add Teachers"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <AutoComplete
+                      control={form.control}
+                      name="parentClassLevelIds"
+                      label="Add Parents"
+                      placeholder=""
+                      data={classes}
+                      inputStyles={{
+                        paddingBlock: ".75rem !important",
+                      }}
+                    />
+                  </div>
+                </>
+              )}
+              <InputField control={form.control} name="location" label="Location" placeholder="e.g School Auditorium" />
+              <FormField
+                control={form.control}
+                name="sendAs"
+                render={() => (
+                  <FormItem>
+                    <FormLabel className="font-medium text-sm tracking-[0%] text-black">Send As</FormLabel>
+                    <div className="flex gap-4 flex-wrap">
+                      {radioOptions.map((item) => (
+                        <FormField
+                          key={item.value}
+                          control={form.control}
+                          name="sendAs"
+                          render={({ field }) => {
+                            return (
+                              <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                                <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                                  <span className="flex flex-1  items-center gap-3 min-w-[100px]">
+                                    {item.Icon}
+                                    <span className="text-black font-medium">{item.label}</span>
+                                  </span>
+                                  <FormControl>
+                                    <Checkbox
+                                      className="size-4 bg-white data-[state=checked]:bg-primary-blue-300 border-[1.5px] border-grey-400"
+                                      checked={field.value?.includes(item.value)}
+                                      onCheckedChange={(checked) => {
+                                        const currentValues = [...(field.value || [])];
+                                        if (checked) {
+                                          field.onChange([...currentValues, item.value]);
+                                        } else {
+                                          field.onChange(currentValues.filter((value) => value !== item.value));
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-            <CustomEvent open={open} setOpen={setOpen} />
-          </form>
-        )}
+          </div>
+          <div className="flex justify-end gap-[15px] mt-[31px]">
+            <DialogClose className=" h-auto text-primary-blue-300 bg-white border border-grey-200 rounded-[5px] py-[14px] px-4">
+              Cancel
+            </DialogClose>
+            <FormButton isLoading={loading} className="w-fit">
+              Send Event
+            </FormButton>
+          </div>
+          <CustomEvent open={open} setOpen={setOpen} />
+        </form>
       </FormProvider>
     </div>
   );
