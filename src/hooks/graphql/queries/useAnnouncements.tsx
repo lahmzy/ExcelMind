@@ -172,11 +172,13 @@ export const useAnnouncements = (filters?: {
   isPublished?: boolean;
   isReoccuring?: boolean;
 }) => {
+
   const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_ANNOUNCEMENT, {
     variables: {
       filters,
     },
   });
+
   return {
     data: data?.getAnnouncements.data,
     message: data?.getAnnouncements.message,

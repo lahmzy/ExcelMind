@@ -187,7 +187,14 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
       toast.error(error.message);
     },
     refetchQueries: [
-      { query: GET_ANNOUNCEMENT },
+      {
+        query: GET_ANNOUNCEMENT,
+        variables: {
+          filters: {
+            classIds: [],
+          },
+        },
+      },
       {
         query: GET_ANNOUNCEMENT,
         variables: {

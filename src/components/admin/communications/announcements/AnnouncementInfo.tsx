@@ -58,7 +58,16 @@ function DeleteAnnouncement({ id }: { id: string }) {
       toast.error(error.message);
     },
     variables: { deleteAnnouncementId: id },
-    refetchQueries: [{ query: GET_ANNOUNCEMENT }],
+    refetchQueries: [
+      {
+        query: GET_ANNOUNCEMENT,
+        variables: {
+          filters: {
+            classIds: [],
+          },
+        },
+      },
+    ],
   });
 
   function submit(e: React.MouseEvent<HTMLButtonElement>) {

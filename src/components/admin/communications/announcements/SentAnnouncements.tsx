@@ -9,6 +9,7 @@ import SentCard from "./SentCard";
 const SentAnnouncements = () => {
   const { data, isLoading } = useAnnouncements();
 
+  console.log({ data });
   const sentAnnouncementsList = useMemo(() => {
     if (data) {
       return data.filter((announcement) => announcement.isPublished);
