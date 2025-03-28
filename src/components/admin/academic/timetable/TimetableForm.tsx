@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const TimetableFormSchema = z.object({
-  assemblyDays: z.array(z.object({ title: z.string(), value: z.string() })),
+  assemblyDays: z.array(z.string()),
   assemblyEndTime: z.string(),
   assemblyStartTime: z.string(),
   breakPeriods: z.array(
@@ -76,7 +76,7 @@ const TimetableForm = () => {
   const router = useRouter();
   const form = useForm<TimetableFormType>({
     defaultValues: {
-      assemblyDays: [],
+      assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
       assemblyEndTime: "",
       assemblyStartTime: "",
       breakPeriods: [{ name: "", startTime: "", endTime: "" }],
@@ -103,7 +103,7 @@ const TimetableForm = () => {
     onCompleted: (data) => {
       if (data?.admin_createTimetableStructure.status === "success") {
         toast.success(data?.admin_createTimetableStructure.message);
-        router.push("/admin/academic/timetable/create-timetable");
+        router.push(`/admin/academic/timetable/create-timetable?id=${data?.admin_createTimetableStructure.data.id}`);
       } else {
         toast.error(data?.admin_createTimetableStructure.message);
       }
@@ -111,20 +111,23 @@ const TimetableForm = () => {
     onError: (error) => {
       toast.success(error.message);
       console.error("Error creating timetable structure", error);
-      // TODO: Add error handling
     },
   });
 
   function submit(val: TimetableFormType) {
     const payload = {
       ...val,
-      assemblyDays: val.assemblyDays.flatMap((item) => item.value),
-      schoolDays: val.schoolDays.flatMap((item) => item.value),
+      schoolDays: val.schoolDays.flatMap((day) => day.value),
     };
+
+    console.log(payload);
     createTimetableStructure({
       variables: { createTimetableStructureInput: payload },
     });
   }
+
+  console.log(form.formState.errors);
+  console.log(form.getValues());
 
   return (
     <Form {...form}>
@@ -202,7 +205,7 @@ const TimetableForm = () => {
               <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Assembly Period</Label>
               <hr />
               <div className="mt-5 space-y-5">
-                <AutoComplete
+                {/* <AutoComplete
                   control={form.control}
                   name="assemblyDays"
                   //   label="School Days Per Week"
@@ -211,7 +214,7 @@ const TimetableForm = () => {
                   inputStyles={{
                     paddingBlock: ".75rem !important",
                   }}
-                />
+                /> */}
                 <div className="flex gap-4">
                   <FormField
                     control={form.control}
