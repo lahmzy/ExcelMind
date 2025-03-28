@@ -27,7 +27,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
   // admin
   const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
   // teacher
-  const { data, loading: isStudentsLoading } = useTeacherStudents();
+  const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
   const combinedClasses = [...teacherClasses, ...classLevels];
 
