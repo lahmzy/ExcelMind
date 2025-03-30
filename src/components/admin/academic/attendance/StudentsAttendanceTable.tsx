@@ -3,18 +3,27 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
-import React from "react";
+import React,{FC} from "react";
 import { studentsAttendanceData } from "./attendanceData";
 import DetailSheet from "./DetailSheet";
 import { useAdminGetStudentsAttendance } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentsAttendance";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import useTermSession from "@/store/attendance-store";
 
 const headers = ["Student Class", "Log", "Classes Attended"];
 
-const StudentsAttendanceTable = () => {
-  
+interface StudentsAttendanceTableProp {
+  filterOptions: {date:string,classLevelId:string,log:string}
+}
+
+const StudentsAttendanceTable:FC<StudentsAttendanceTableProp> = ({filterOptions}) => {
+
+  const {term:termId,setTerm} = useTermSession()
+  const {academicYear} = useCurrentAcademicSession()
+
   const {data:studentAttendance, loading:studentLoading} = useAdminGetStudentsAttendance()
 
-  console.log(studentAttendance)
+   console.log(termId.termId, academicYear?.id);
 
   return (
     <main className="max-w-[60%] mt-6 grow">

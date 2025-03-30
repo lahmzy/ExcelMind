@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
+import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
+import useTransfomedToFitTable from "@/hooks/graphql/queries/teacher/useTransfomedToFitTable";
 
 type TableContent = {
   id: string;
@@ -30,6 +32,7 @@ type TableContent = {
   totalLate: string;
   totalAbsent: string;
   class: string;
+  avatarUrl:string | null
 };
 
 interface AttendanceTableProp {
@@ -41,10 +44,18 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
-  const [date, setDate] = React.useState<Date>();
-  const [classGrade, setClassGrade] = useState("");
+  const [date, setDate] = useState<string | null>(null);
 
-  const { data: studentList, loading } = useTeacherStudents([classGrade]);
+  const [classGrade, setClassGrade] = useState("");
+  const {classesWithArms} = useTeacherClassWithArms()
+
+  const { data: studentList, loading } = useTeacherStudents(classGrade ? [classGrade]: []);
+  
+  const tranformedTable = useTransfomedToFitTable(studentList)
+  
+  console.log(tranformedTable)
+
+  
 
   const markPresent = (id: string) => {
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
@@ -61,7 +72,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       setPresentIds([]);
       setMarkAll("");
     } else {
-      setPresentIds(attendanceData.map((s) => s.id));
+      setPresentIds(tranformedTable.map((s) => s.id));
       setMarkAll("Present");
       setAbsentIds([]);
     }
@@ -72,7 +83,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       setAbsentIds([]);
       setMarkAll("");
     } else {
-      setAbsentIds(attendanceData.map((s) => s.id));
+      setAbsentIds(tranformedTable.map((s) => s.id));
       setMarkAll("Absent");
       setPresentIds([]);
     }
@@ -86,7 +97,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
         <div className="flex items-center gap-2">
           <Image src={jacobJones} alt="profile" width={44} height={44} className="size-6 w-11 h-11 rounded-full" />
           <div>
-            <p className="font-medium text-sm text-black leading-[18.9px]">{row.students}</p>
+            <p className="font-medium text-sm text-black leading-[18.9px] whitespace-nowrap">{row.students}</p>
             <span className="inline-block text-em-black font-medium text-sm">{row.class}</span>
           </div>
         </div>
@@ -158,14 +169,32 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("ikay")
+
+
+    if (!date) {
+      toast.error("Please select a date for attendance.");
+      return;
+    }
+
+    if (!classGrade) {
+      toast.error("Please select a class level.");
+      return;
+    }
+
+    const hasNoStudents = !presentIds.length && !absentIds.length;
+    if (hasNoStudents) {
+      toast.error("No students selected. Please mark attendance.");
+      return;
+    }
+
     await submitAttendance({
       variables: {
-        // changePasswordInput: {
-        //   currentPassword: val.currentPassword,
-        //   newPassword: val.newPassword,
-        //   confirmPassword: val.confirmPassword,
-        // },
+        createStudentAttendanceInput: {
+          attendanceDate: date,
+          classLevelId: classGrade,
+          status: markAll === "Present" ? "PRESENT" : markAll === "Absent" ? "ABSENT" : presentIds.length ? "PRESENT" : absentIds.length ? "ABSENT" : "",
+          studentIds: presentIds.length ? presentIds : absentIds.length ? absentIds : [],
+        },
       },
     });
   };
@@ -176,17 +205,26 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
           <h3 className="text-lg font-bold text-em-black">2nd Jan 2025</h3>
           <div className="flex items-center gap-2">
             <Popover>
-              <PopoverTrigger className="max-w-[126px]" asChild>
+              <PopoverTrigger className="max-w-[160px]" asChild>
                 <Button
                   variant={"outline"}
-                  className={cn("w-[240px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
+                  className={cn("min-w-[160px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
                 >
                   <CalendarIcon />
-                  {date ? format(date, "PPP") : <span className="truncate max-w-[120px]">Pick a date</span>}
+                  {date ? format(date, "yyyy-MM-dd") : <span className="max-w-[130px]">Pick a date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
-                <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
+                <Calendar
+                  mode="single"
+                  selected={date ? new Date(date) : undefined}
+                  onSelect={(selectedDate) => {
+                    if (selectedDate) {
+                      setDate(format(selectedDate, "yyyy-MM-dd")); // Format before setting state
+                    }
+                  }}
+                  initialFocus
+                />
               </PopoverContent>
             </Popover>
             <Select value={classGrade} onValueChange={(value) => setClassGrade(value)}>
@@ -194,9 +232,9 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
                 <SelectValue className="text-grey-400 font-medium text-base" placeholder="Choose Grade" />
               </SelectTrigger>
               <SelectContent className="bg-grey-100">
-                {classGradeData.map((item, index) => (
-                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.value}>
-                    {item.label}
+                {classesWithArms.map((item, index) => (
+                  <SelectItem className="text-em-black font-medium text-xs " key={index} value={item.armId}>
+                    {item.armTitle}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -233,18 +271,27 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
           </div>
         </div>
       </header>
-      <form onSubmit={handleSubmit} className="mt-2">
-        <Table columns={columns} data={attendanceData || studentList} customStyles={customStyles} />
-        <div className="p-4 border-x border-x-grey-200  flex flex-col">
-          <Button
-            disabled={submitLoading}
-            className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
-          >
-            {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}
-          </Button>
-        </div>
-      </form>
-      <ControlledModal open={open} handleOpen={handleOpen} content={<Message />} />
+      {loading ? (
+        <div className="flex flex-col items-center justify-center min-h-[200px]">Loading.... Class Students</div>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-2">
+          <Table columns={columns} data={tranformedTable} customStyles={customStyles} />
+          <div className="p-4 border-x border-x-grey-200  flex flex-col">
+            <Button
+              disabled={submitLoading}
+              className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
+            >
+              {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}
+            </Button>
+          </div>
+        </form>
+      )}
+      <ControlledModal
+        className="sm:max-h-[90vh] md:max-h-[90vh] overflow-scroll default-scroll"
+        open={open}
+        handleOpen={handleOpen}
+        content={<Message />}
+      />
     </div>
   );
 };

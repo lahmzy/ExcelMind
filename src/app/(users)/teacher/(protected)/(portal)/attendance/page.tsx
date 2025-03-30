@@ -5,7 +5,7 @@ import { CloseCircle } from "iconsax-react";
 import React, { useState } from "react";
 
 const AttendancePage = () => {
-  const [attendanceTaken, setAttendanceTaken] = useState(true);
+  const [attendanceTaken, setAttendanceTaken] = useState(false);
 
   return (
     <section>
