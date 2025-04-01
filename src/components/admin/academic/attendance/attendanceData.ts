@@ -128,22 +128,20 @@ export const JssArm = [
 ];
 
 export const dateOptions = [
-  
-    {
-      value:"jan 21,2025",
-      label:"Jan 21,2025"
-   },
-   
-   {
-    value:"jan 20,2025",
-    label:"Jan 20,2025"
- },
- 
- {
-  value:"jan 22,2025",
-  label:"Jan 22,2025"
-},
-  
+  {
+    value: "2025-04-15",
+    label: "Apr 15,2025",
+  },
+
+  {
+    value: "jan 20,2025",
+    label: "Jan 20,2025",
+  },
+
+  {
+    value: "jan 22,2025",
+    label: "Jan 22,2025",
+  },
 ];
 
 export const teachersDateOption = [
