@@ -33,12 +33,11 @@ const FormSchema = z.object({
     ]),
   }),
   assessmentType: z.string().nonempty(),
+  assignSubjectTeachersAsInvigilator: z.boolean(),
   autoAssignInvigilators: z.boolean(),
   classIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
-  // endDate: z.string(),
   endTime: z.string(),
   numberOfSubjectsPerDay: z.number().or(z.string().transform((val) => parseFloat(val))),
-  // startDate: z.string().nonempty(),
   startTime: z.string().nonempty(),
   subjectIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
   useSameScheduleForAllClasses: z.boolean(),
@@ -63,7 +62,7 @@ const CreateAssessmentTimetableForm = () => {
       console.log({ data });
       if (data?.admin_createAssessmentTimetableStructure.status === "success") {
         toast.success(data?.admin_createAssessmentTimetableStructure.message);
-        router.push("/admin/academic/timetable/create-timetable");
+        router.push("/admin/academic/timetable/create-assessment-timetable");
       } else {
         toast.error(data?.admin_createAssessmentTimetableStructure.message);
       }
@@ -80,6 +79,7 @@ const CreateAssessmentTimetableForm = () => {
   const form = useForm<FormType>({
     defaultValues: {
       assessmentType: "",
+      assignSubjectTeachersAsInvigilator: false,
       autoAssignInvigilators: false,
       classIds: [],
       endTime: "",
@@ -105,7 +105,6 @@ const CreateAssessmentTimetableForm = () => {
   }));
 
   function onSubmit(val: FormType) {
-    console.log(val);
     const payload = {
       assessmentType: val.assessmentType,
       assessmentDate: val.assessmentDate.from,
@@ -119,8 +118,10 @@ const CreateAssessmentTimetableForm = () => {
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,
       useSameScheduleForAllClasses: val.useSameScheduleForAllClasses,
       invigilatorIds: val.invigilatorOption === "1" ? [] : teachers?.flatMap((teacher) => teacher.id),
+      assignSubjectTeachersAsInvigilator: val.invigilatorOption === "1" ? true : false,
     };
 
+    console.log({ payload });
     createAssessmentTimetableStructure({
       variables: {
         createAssessmentTimetableInput: payload,
@@ -129,7 +130,6 @@ const CreateAssessmentTimetableForm = () => {
     // router.push("/admin/academic/timetable/create-assessment-timetable");
   }
   console.log(form.formState.errors);
-  console.log(form.getValues());
 
   return (
     <Form {...form}>

@@ -58,6 +58,7 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
       data {
         assessmentDate
         assessmentType
+        assignSubjectTeachersAsInvigilator
         autoAssignInvigilators
         classIds
         classes {

@@ -4,7 +4,11 @@ import { DialogDescription } from "@radix-ui/react-dialog";
 import React, { PropsWithChildren } from "react";
 import TimetableForm from "./TimetableForm";
 
-const CreateTimetable = ({children}: PropsWithChildren) => {
+interface Props extends PropsWithChildren {
+  structureExists?: boolean;
+}
+
+const CreateTimetable = ({ children, structureExists }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>

@@ -15,6 +15,8 @@ const ClassTimetable = () => {
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
   const { data, isLoading } = useTimetables({ timetableStructureId: timetableStructure?.[0].id, classLevelId: selectedClass });
 
+  console.log({ timetableStructure });
+
   const classes = classLevels?.map((cls) => ({
     label: cls.className,
     value: cls.id,
