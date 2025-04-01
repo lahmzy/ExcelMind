@@ -10,13 +10,13 @@ interface TransformedArm {
 
 const useTeacherClassWithArms = () => {
   
-  const {isLoading, refetch,classTeacherFor } = useTeacherAssignedClass();
+  const {isLoading, refetch,classArms } = useTeacherAssignedClass();
 
  
   const classesWithArms = useMemo<TransformedArm[]>(() => {
-    if (!classTeacherFor) return [];
+    if (!classArms) return [];
 
-    return classTeacherFor.reduce((acc, currentClass) => {
+    return classArms.reduce((acc, currentClass) => {
       const title = currentClass.className;
 
      
@@ -29,7 +29,7 @@ const useTeacherClassWithArms = () => {
 
       return [...acc, ...arms];
     }, [] as TransformedArm[]);
-  }, [classTeacherFor]);
+  }, [classArms]);
 
   return { classesWithArms, isLoading, refetch };
 };

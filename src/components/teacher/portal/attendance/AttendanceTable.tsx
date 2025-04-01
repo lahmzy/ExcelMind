@@ -199,11 +199,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       },
     });
   };
+
+  const formattedDateForHeader = date && format(new Date(date), "do MMM yyyy");
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
         <div className="flex justify-between items-center border-b border-b-grey-300 p-4">
-          <h3 className="text-lg font-bold text-em-black">2nd Jan 2025</h3>
+          <h3 className="text-lg font-bold text-em-black">{formattedDateForHeader}</h3>
           <div className="flex items-center gap-2">
             <Popover>
               <PopoverTrigger className="max-w-[160px]" asChild>
