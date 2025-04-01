@@ -124,3 +124,7 @@ export function getTodayDate(): string {
   
   return `${year}-${month}-${day}`;
 }
+
+export const capitalizeFirstLetter = (text: string) => {
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+};

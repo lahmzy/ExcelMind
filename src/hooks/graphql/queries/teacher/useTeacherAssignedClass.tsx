@@ -57,6 +57,7 @@ export function useTeacherAssignedClass() {
   });
 
   return {
+    classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor,
     classArms: data?.teacher_getTeachersAssignedClass?.assignedClasses ?? [],
     message: data?.teacher_getTeachersAssignedClass.message,
     status: data?.teacher_getTeachersAssignedClass.status,

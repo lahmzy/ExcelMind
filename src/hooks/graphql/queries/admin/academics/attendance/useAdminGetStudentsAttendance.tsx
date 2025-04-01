@@ -19,6 +19,7 @@ interface StudentAttendanceRecord {
   id: string;
   status: "ABSENT" | "LATE" | "PRESENT";
   student: StudentInfo;
+  classesAttended:string
 }
 
 interface AdminGetStudentAttendance {
@@ -35,7 +36,9 @@ export const ADMIN_GET_STUDENTS_ATTENDANCE = gql`
   query Admin_getStudentAttendance($filters: StudentAttendanceFilterInput) {
     Admin_getStudentAttendance(filters: $filters) {
       data {
+        classesAttended
         classLevel {
+          className
           classArms {
             classArmName
             id
@@ -55,6 +58,7 @@ export const ADMIN_GET_STUDENTS_ATTENDANCE = gql`
     }
   }
 `;
+
 
 export function useAdminGetStudentsAttendance(options?: {
   classLevelId?: string;
