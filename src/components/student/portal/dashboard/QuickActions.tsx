@@ -7,7 +7,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
-
+import { useRouter } from "next/navigation";
 const actionsList = [
   {
     title: "CBT Exam",
@@ -36,6 +36,7 @@ const actionsList = [
   {
     title: "School Fees",
     icon: "/icons/stu-school-fees.svg",
+    href: "/student/payments",
   },
   {
     title: "Results",
@@ -76,6 +77,7 @@ function Header() {
   );
 }
 const QuickActions = () => {
+  const router = useRouter();
   return (
     <div className="space-y-[25px] w-full">
       <Carousel
@@ -87,7 +89,15 @@ const QuickActions = () => {
         <Header />
         <CarouselContent className=" mt-[25px] ">
           {actionsList.map((item, index) => (
-            <CarouselItem key={index} className=" sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+            <CarouselItem
+              key={index}
+              className=" sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 cursor-pointer"
+              onClick={() => {
+                if (item.href) {
+                  router.push(item.href);
+                }
+              }}
+            >
               <div className="h-full ">
                 <ActionCard {...item} />
               </div>
