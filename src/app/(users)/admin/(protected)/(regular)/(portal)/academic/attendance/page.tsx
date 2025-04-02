@@ -44,7 +44,7 @@ const Attendance = () => {
           defaultValue={term.termId}
         >
           <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
-            <SelectValue  className="text-em-black font-medium text-xs" placeholder="Term 1" />
+            <SelectValue  className="text-em-black font-medium text-xs" placeholder="select a term" />
           </SelectTrigger>
           <SelectContent className="bg-grey-100">
             {schoolTerm?.map((item, index) => (

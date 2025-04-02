@@ -21,8 +21,6 @@ interface StudentsAttendanceTableProp {
 }
 
 const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
-  const { term: termId, setTerm } = useTermSession();
-  const { academicYear } = useCurrentAcademicSession();
 
   const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentsAttendance({
     attendanceDate: filterOptions?.date,
@@ -35,7 +33,7 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
     <main className="max-w-[60%] mt-6 grow">
       <div className="rounded-xl border border-gray-200">
         {/* Empty State */}
-        {!studentAttendance.length ? (
+        {!studentAttendance?.length ? (
           <div>
             <header className="flex items-center justify-around bg-grey-200 rounded-t-xl">
               {headers.map((item, index) => (

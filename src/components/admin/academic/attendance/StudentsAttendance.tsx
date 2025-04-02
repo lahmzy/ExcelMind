@@ -6,7 +6,7 @@ import AttendancePieGauge from './AttendancePieGuage'
 import useClassWithArms from '@/hooks/graphql/queries/admin/useClassWithArms'
 import { useTerms } from '@/hooks/graphql/queries/admin/useTerms'
 import useTermSession from '@/store/attendance-store'
-import { getDateRangeLabels } from '@/lib/utils'
+import { getDateRangeLabels, getTodayDate } from '@/lib/utils'
 
 const StudentsAttendance = () => {
 
@@ -23,9 +23,9 @@ const StudentsAttendance = () => {
  const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId)
 
  const attendanceAvailableFilterDates = getDateRangeLabels(currentSchoolTerm?.startDate,currentSchoolTerm?.endDate)
- 
+
  const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
-   date:"2025-04-15",
+   date:getTodayDate() || "",
    classLevelId: "ecb8c57f-83bb-44f0-aee8-dacee8cf6e2a",
    log: "",
  });
@@ -38,11 +38,13 @@ const handleFilterOptions = (name: keyof typeof filterOptions, value: string) =>
 };
 
 
+console.log(filterOptions?.date)
+
  
   return (
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
-        <CustomSelect defaultValue={filterOptions.date} name='date' options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
+        <CustomSelect  defaultValue={filterOptions.date} name='date' options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
         <CustomSelect
         defaultValue={filterOptions.classLevelId}
           options={transformedArms}

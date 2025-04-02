@@ -23,9 +23,9 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
   });
 
   const data = [
-    { name: "Present", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent : 100, color: "#34C759" }, // Green
-    { name: "Late", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate : 15, color: "#F8A60A" }, // Yellow
-    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalAbsent : 13, color: "#DB4A35" }, // Red
+    { name: "Present", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent : 0, color: "#34C759" }, // Green
+    { name: "Late", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate : 0, color: "#F8A60A" }, // Yellow
+    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalAbsent : 0, color: "#DB4A35" }, // Red
   ];
 
   const COLORS = data.map((item) => item.color);
@@ -33,15 +33,15 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
   const gaugeData: GuageCardProps[] = [
     {
       status: "Present",
-      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent || 0 : 100,
+      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent || 0 : 0,
       bgColor: "green",
     },
     {
       status: "Late",
-      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate || 0 : 15,
+      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate || 0 : 0,
       bgColor: "yellow",
     },
-    { status: "Absent", amount: attendee === "Students" ? (attendanceSummary?.data?.[0]?.totalAbsent || 0 ): 13, bgColor: "red" },
+    { status: "Absent", amount: attendee === "Students" ? (attendanceSummary?.data?.[0]?.totalAbsent || 0 ): 0, bgColor: "red" },
   ];
 
   return (
