@@ -70,7 +70,7 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
                     <Image src={devon} alt={"student name"} width={32} height={32} className="rounded-full" />
                     <div className="flex flex-col gap-1">
                       <p className="font-bold text-em-black text-sm">{student.student.fullName}</p>
-                      <p className="text-xs font-medium text-em-black">{`${student.classLevel.className} ${student.classLevel.classArms?.[0].classArmName}`}</p>
+                      <p className="text-xs font-medium text-em-black">{`${student?.classLevel?.className || ""} ${student.classLevel.classArms?.[0].classArmName || ""}`}</p>
                     </div>
                   </TableCell>
                   <TableCell className="py-4">

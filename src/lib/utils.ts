@@ -128,3 +128,22 @@ export function getTodayDate(): string {
 export const capitalizeFirstLetter = (text: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 };
+
+export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
+
+  if(!startDateStr||!endDateStr)
+    
+  return [];
+  
+  const startDate = new Date(startDateStr);
+  const endDate = new Date(endDateStr);
+  const dateArray = [];
+
+  while (startDate <= endDate) {
+    const formattedDate = startDate.toISOString().split("T")[0];
+    dateArray.push({ label: formattedDate, value: formattedDate });
+    startDate.setDate(startDate.getDate() + 1);
+  }
+
+  return dateArray;
+}
