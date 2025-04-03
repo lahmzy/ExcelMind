@@ -156,7 +156,7 @@ export const useTimetables = (queryParams: { classArmId?: string; classLevelId: 
     variables: {
       input: { ...queryParams },
     },
-    skip: !queryParams.timetableStructureId,
+    // skip: !queryParams.timetableStructureId,
   });
 
   return {

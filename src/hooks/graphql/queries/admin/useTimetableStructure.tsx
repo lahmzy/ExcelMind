@@ -9,6 +9,7 @@ interface QueryData {
     name: string;
     startTime: string;
   }[];
+  classLevelId: string;
   id: string;
   isDefault: boolean;
   schoolActivitiesEndTime: string;
@@ -39,6 +40,7 @@ export const GET_TIMETABLE_STRUCTURE = gql`
           name
           startTime
         }
+        classLevelId
         id
         isDefault
         schoolActivitiesEndTime

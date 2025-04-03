@@ -2,6 +2,9 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
+import useAssessmentTimetable from "@/hooks/graphql/queries/admin/useAssessmentTimetable";
+import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/useAssessmentTimetableStructure";
 import { ArrowLeft2, ArrowRight2, Calendar, Edit2, Information } from "iconsax-react";
 import moment from "moment";
 import React from "react";
@@ -25,10 +28,29 @@ const periods = [
 ];
 
 const AssessmentTimetableForm = () => {
+  const { data, isLoading } = useAssessmentTimetableStructure();
+
+  const { data: assessmentTable } = useAssessmentTimetable({
+    // classLevelIds: data?.[0]?.classIds || [],
+    assessmentTimetableStructureId: data?.[1]?.id,
+  });
+
+  console.log({ assessmentTable });
+
   return (
     <div className="space-y-4">
       <div className="flex gap-4">
-        <CustomSelect label="Class: JSS 1" options={[{ label: "Gold", value: "gold" }]} wrapperClassName="bg-white" />
+        <div className="rounded-[100px] flex gap-3 items-center border border-grey-200 pl-2 bg-white">
+          <p className="font-medium flex-1 text-xs text-black">Class:</p>
+          <div className="flex gap-2">
+            {data &&
+              data?.[0]?.classes?.map((item, i) => (
+                <span key={i} className="block rounded-[100px] bg-grey-100 p-2 font-medium text-xs text-black">
+                  {item.className}
+                </span>
+              ))}
+          </div>
+        </div>
       </div>
       <div className="space-y-8">
         <div className="p-6 rounded-[20px] border border-grey-100 shadow-sm bg-white space-y-6 ">
@@ -43,19 +65,29 @@ const AssessmentTimetableForm = () => {
           <div className="grid grid-cols-4 gap-6">
             <div className="space-y-2">
               <p className="text-sm text-black">Assessment Dates</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
+                {data &&
+                  `${moment(data?.[0]?.startDate).format("D MMMM YYYY")} - ${moment(data?.[0]?.endDate).format("D MMMM YYYY")}`}
+              </p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Assessment Timeframe Per Day</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
+                {data &&
+                  `${data?.[0]?.startTime ? moment(data?.[0]?.startTime, "HH:mm").format("hh:mm A") : ""} - ${data?.[0]?.endTime ? moment(data?.[0]?.endTime, "HH:mm").format("hh:mm A") : ""}`}
+              </p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Number of Subject Per Day</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">4</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
+                {data?.[0]?.numberOfSubjectsPerDay || 0}
+              </p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Time Allocation</p>
-              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">5</p>
+              <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
+                {data?.[0]?.timeAllocationPerSubject || "00:00"}
+              </p>
             </div>
           </div>
         </div>

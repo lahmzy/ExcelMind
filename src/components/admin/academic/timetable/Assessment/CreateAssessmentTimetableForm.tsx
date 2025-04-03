@@ -113,7 +113,7 @@ const CreateAssessmentTimetableForm = () => {
       endDate: val.assessmentDate.to,
       endTime: val.endTime,
       startDate: val.assessmentDate.from,
-      startTime: val.endTime,
+      startTime: val.startTime,
       subjectIds: val.subjectIds.flatMap((item) => item.value),
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,
       useSameScheduleForAllClasses: val.useSameScheduleForAllClasses,
@@ -297,7 +297,7 @@ const CreateAssessmentTimetableForm = () => {
                   <FormItem>
                     <FormLabel className="font-medium text-xs lg:text-sm text-black">Time Allocation for each Subjects</FormLabel>
                     <FormControl>
-                      <div className="flex gap-2 border border-grey-200 items-center rounded-[5px] px-5 py-1">
+                      <div className="flex gap-2 border border-grey-200 items-center rounded-[5px] px-5">
                         <FormField
                           name="timeAllocationPerSubject.allotedHour"
                           control={form.control}
@@ -310,7 +310,7 @@ const CreateAssessmentTimetableForm = () => {
                                 value={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0">
+                                  <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0 py-2 lg:py-3.5 h-auto">
                                     <SelectValue placeholder="00 hrs" className="placeholder:text-grey-400 text-black" />
                                   </SelectTrigger>
                                 </FormControl>
@@ -339,7 +339,7 @@ const CreateAssessmentTimetableForm = () => {
                                 value={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0">
+                                  <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0 py-2 lg:py-3.5 h-auto">
                                     <SelectValue placeholder="00 mins" />
                                   </SelectTrigger>
                                 </FormControl>

@@ -5,10 +5,10 @@ import React, { PropsWithChildren } from "react";
 import TimetableForm from "./TimetableForm";
 
 interface Props extends PropsWithChildren {
-  structureExists?: boolean;
+  selectedClassId: string;
 }
 
-const CreateTimetable = ({ children, structureExists }: Props) => {
+const CreateTimetable = ({ children, selectedClassId }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -23,7 +23,7 @@ const CreateTimetable = ({ children, structureExists }: Props) => {
         </div>
         <hr className="mt-4 mb-8" />
         <div>
-          <TimetableForm />
+          <TimetableForm selectedClassId={selectedClassId} />
         </div>
       </Modal>
     </Dialog>
