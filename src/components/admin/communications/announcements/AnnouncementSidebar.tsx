@@ -74,7 +74,7 @@ const AnnouncementSidebar = () => {
     },
   ];
   return (
-    <div className="space-y-3">
+    <div className="lg:space-y-3 flex w-full lg:w-fit flex-row lg:flex-col gap-4 md:justify-between lg:justify-normal flex-wrap">
       <StatCard Icon={options[0].Icon} title={options[0].title} value={SentAnnouncementsList?.length || 0} />
       <StatCard Icon={options[1].Icon} title={options[1].title} value={ScheduledAnnouncementsList?.length || 0} />
       <StatCard Icon={options[2].Icon} title={options[2].title} value="0" />
