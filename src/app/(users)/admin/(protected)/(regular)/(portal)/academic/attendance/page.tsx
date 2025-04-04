@@ -7,10 +7,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import useTermSession from "@/store/attendance-store";
-import React from "react";
+import React,{useEffect} from "react";
 
 const Attendance = () => {
-  const { setTerm} = useTermSession();
+  const { setTerm,term} = useTermSession();
+
   const { terms:schoolTerm } = useTerms();
 
   const tabs = [
@@ -18,6 +19,12 @@ const Attendance = () => {
     { id: "students-attendance", label: "Students Attendance", component: <StudentsAttendance /> },
     { id: "teachers-attendance", label: "Teachers Attendance", component: <TeachersAttendance /> },
   ];
+
+   useEffect(() => {
+     if (schoolTerm && schoolTerm.length > 0) {
+       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+     }
+   }, [schoolTerm, setTerm]);
 
   return (
     <section>
@@ -34,9 +41,10 @@ const Attendance = () => {
               setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
             }
           }}
+          defaultValue={term.termId}
         >
           <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
-            <SelectValue className="text-em-black font-medium text-xs" placeholder="select a term" />
+            <SelectValue  className="text-em-black font-medium text-xs" placeholder="select a term" />
           </SelectTrigger>
           <SelectContent className="bg-grey-100">
             {schoolTerm?.map((item, index) => (

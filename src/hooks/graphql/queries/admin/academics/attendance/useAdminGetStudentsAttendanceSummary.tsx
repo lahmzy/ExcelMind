@@ -72,6 +72,7 @@ interface Options{
     endDate: Date
   }
   termId?:string
+  academicSessionId?:string
 }
 
 export function useAdminGetStudentsAttendanceSummary(options?: Options) {
@@ -82,11 +83,13 @@ export function useAdminGetStudentsAttendanceSummary(options?: Options) {
       filters: {
         classLevelId: options?.classLevelId,
         dateRange: options?.dateRange,
-        termId: options?.termId
+        termId: options?.termId,
+        academicSessionId:options?.academicSessionId
       },
     },
-    skip: user?.role !== "owner" && user?.role !== "admin",
   });
+
+  console.log(data?.Admin_getStudentAttendanceSummary);
 
   return {
     loading,
