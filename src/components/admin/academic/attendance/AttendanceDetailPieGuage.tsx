@@ -1,20 +1,34 @@
+import { FC } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
-const data = [
+
+interface AttendanceDetailPieGuageProps {
+  attendee?: "Students" | "Teachers"
+}
+
+const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee}) => {
+
+  const data = [
     { name: "Present", value: 100, color: "#22C55E" }, // Green
     { name: "Late", value: 15, color: "#FACC15" }, // Yellow
     { name: "Absent", value: 13, color: "#EF4444" }, // 
 ];
 
-const COLORS = data.map((item) => item.color);
+const teacherData = [
+  { name: "Total Classes Taught", value: 40, color: "#22C55E" }, // Green
+  { name: "Total Classes Missed", value: 12, color: "#FACC15" }, // Yellow 
+];
 
-const AttendanceDetailPieGauge = () => {
+const displayData = attendee === "Students" ? data : teacherData
+
+const COLORS = displayData.map((item) => item.color);
+
   return (
     <div className="relative w-[200px] h-[200px] flex flex-col items-center justify-center">
       <ResponsiveContainer width={160} height={160}>
         <PieChart>
         <Pie
-            data={data}
+            data={displayData}
             cx="50%"
             cy="50%"
             innerRadius="84%" 
