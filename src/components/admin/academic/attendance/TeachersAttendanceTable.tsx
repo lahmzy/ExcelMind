@@ -3,10 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
-import { title } from "process";
-import React from "react";
 import { studentsAttendanceData } from "./attendanceData";
-import DetailSheet from "./DetailSheet";
 import TeacherDetailSheet from "./TeacherDetailSheet";
 
 const headers = ["Teacher", "Class Info", "Classes to be Taught", "Attendance Info", "Classed Taught this term"];
@@ -39,28 +36,35 @@ const TeachersAttendanceTable = () => {
                 <TableCell className="py-4">
                   <div>
                     <p className="flex items-center gap-1">
-                      {student?.classInfo?.subjectTitle?.map((title,index) => (
-                        <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">{title}</span>
+                      {student?.classInfo?.subjectTitle?.map((title, index) => (
+                        <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
+                          {title}
+                        </span>
                       ))}
                     </p>
                     <p className="flex items-center gap-1">
-                      {student?.classInfo?.classArms?.map((arms,index) => (
-                        <span key={index} className="font-medium inline-block text-xs text-grey-500">{arms}</span>
+                      {student?.classInfo?.classArms?.map((arms, index) => (
+                        <span key={index} className="font-medium inline-block text-xs text-grey-500">
+                          {arms}
+                        </span>
                       ))}
                     </p>
                   </div>
                 </TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4">
-                  {student.classesToBeTaken} Classes
-                </TableCell>
+                <TableCell className="text-sm font-medium text-grey-500 py-4">{student.classesToBeTaken} Classes</TableCell>
                 <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
                   <div className="flex items-center gap-1">
-                    <span className={`h-[10px] w-[10px] rounded-full ${student.classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}></span>
+                    <span
+                      className={`h-[10px] w-[10px] rounded-full ${student.classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
+                    ></span>
                     <div className="flex flex-col">
                       <p className="text-grey-400 font-medium text-sm">
-                        <span className="text-em-black font-semibold">{`${student?.classesAttened} / ${student?.classesToBeTaken}`}</span> Classes Attended
+                        <span className="text-em-black font-semibold">{`${student?.classesAttened} / ${student?.classesToBeTaken}`}</span>{" "}
+                        Classes Attended
                       </p>
-                      <span className={`${student.classesMissed > 0 ? "inline-block" : "hidden"} `}>{student.classesMissed} Missed</span>
+                      <span className={`${student.classesMissed > 0 ? "inline-block" : "hidden"} `}>
+                        {student.classesMissed} Missed
+                      </span>
                     </div>
                   </div>
                 </TableCell>

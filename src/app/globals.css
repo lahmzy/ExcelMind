@@ -163,7 +163,7 @@ body {
   }
 
   .staff-shadow {
-    @apply shadow-[0px_3.08px_15.38px_0px_rgba(219, 229, 240, 0.40)];
+    @apply shadow-[0px_3.08px_15.38px_0px_rgba(219,229,240,0.40)];
   }
 }
 

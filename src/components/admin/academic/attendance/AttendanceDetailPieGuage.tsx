@@ -50,7 +50,7 @@ const COLORS = displayData.map((item) => item.color);
 
       {/* Centered Text */}
       <div className="absolute text-center px-1">
-        <p className="font-bold text-em-black text-xs">School Attendance</p>
+        <p className="font-bold text-em-black text-xs">{attendee === "Teachers" ? "Class Coverage Rate" : "School Attendance"}</p>
         <p className="text-em-black text-lg font-bold">90%</p>
       </div>
     </div>
