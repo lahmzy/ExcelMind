@@ -1,6 +1,7 @@
 "use client";
 
 import SetupAttendance from "@/components/admin/hr-administration/staff-attendance/SetupAttendance";
+import StaffAttendanceTop from "@/components/admin/hr-administration/staff-attendance/StaffAttendanceTop";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -58,7 +59,13 @@ const HrAdministrationStaffAttendance = () => {
         </Link>
       </header>
       <main className="px-12">
-        <SetupAttendance />
+        {staffAttendanceData?.length ? (
+          <div>
+            <StaffAttendanceTop />
+          </div>
+        ) : (
+          <SetupAttendance />
+        )}
       </main>
     </section>
   );
