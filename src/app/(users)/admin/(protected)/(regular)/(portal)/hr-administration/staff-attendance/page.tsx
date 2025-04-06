@@ -1,21 +1,67 @@
-import React from 'react'
+"use client";
+
 import SetupAttendance from "@/components/admin/hr-administration/staff-attendance/SetupAttendance";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Edit2 } from "iconsax-react";
+import { CalendarIcon } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 const HrAdministrationStaffAttendance = () => {
+  const [staffAttendanceData, setStaffAttendanceDate] = useState([]);
+  const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
 
   return (
     <section>
-      <header className="flex justify-between items-center px-12 pt-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
-          <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
+      <header className="px-12 pt-6 flex flex-col gap-4">
+        <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
+            <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
+          </div>
+          <div className="border border-grey-200 px-4 py-[10px] rounded-[10px]">
+            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500">Today</p>
+            <Popover>
+              <PopoverTrigger className={`max-w-[227px] ${staffAttendanceData?.length ? "" : "hidden"}`} asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn("min-w-[160px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
+                >
+                  <CalendarIcon />
+                  {date ? format(date, "yyyy-MM-dd") : <span className="max-w-[130px]">Pick a date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={date ? new Date(date) : undefined}
+                  onSelect={(selectedDate) => {
+                    if (selectedDate) {
+                      setDate(format(selectedDate, "yyyy-MM-dd"));
+                    }
+                  }}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
+        <Link className={`${staffAttendanceData?.length ? "" : "hidden"}`} href={"/admin/attendance/attendance-configuration"}>
+          <Button className="flex items-center gap-2 border boerder-grey-200 rounded-[5px] px-4 h-[39px]">
+            <Edit2 size={16} color="#094989" />
+            <span className="inline-block">Attendance configuration</span>
+          </Button>
+        </Link>
       </header>
-      <main className='px-12'>
+      <main className="px-12">
         <SetupAttendance />
       </main>
     </section>
   );
-}
+};
 
-export default HrAdministrationStaffAttendance
+export default HrAdministrationStaffAttendance;
