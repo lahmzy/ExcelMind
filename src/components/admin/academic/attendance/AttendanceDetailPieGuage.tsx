@@ -3,7 +3,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
 
 interface AttendanceDetailPieGuageProps {
-  attendee?: "Students" | "Teachers"
+  attendee?: "Students" | "Teachers" | "HrTeachers" | "HrOtherStaff"
 }
 
 const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee}) => {
@@ -14,12 +14,24 @@ const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee}) 
     { name: "Absent", value: 13, color: "#EF4444" }, // 
 ];
 
+const hrTeacher = [
+  { name: "Present", value: 100, color: "#22C55E" }, // Green
+  { name: "Late", value: 15, color: "#FACC15" }, // Yellow
+  { name: "Absent", value: 13, color: "#EF4444" }, // 
+];
+
+const hrOtherStaff = [
+  { name: "Present", value: 100, color: "#22C55E" }, // Green
+  { name: "Late", value: 15, color: "#FACC15" }, // Yellow
+  { name: "Absent", value: 13, color: "#EF4444" }, // 
+];
+
 const teacherData = [
   { name: "Total Classes Taught", value: 40, color: "#22C55E" }, // Green
   { name: "Total Classes Missed", value: 12, color: "#FACC15" }, // Yellow 
 ];
 
-const displayData = attendee === "Students" ? data : teacherData
+const displayData = attendee === "Students" ? data : attendee === "HrTeachers" ? hrTeacher : attendee === "HrOtherStaff" ? hrOtherStaff : teacherData
 
 const COLORS = displayData.map((item) => item.color);
 

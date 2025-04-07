@@ -28,9 +28,7 @@ const teachersClasses = [
     class: "SS 1 - GOLD",
   },
 ];
-interface DetailSheetProps {
-  attendee?: "Students" | "Teachers";
-}
+
 
 const TeacherDetailSheet = () => {
   return (

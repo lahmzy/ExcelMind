@@ -1,6 +1,7 @@
 "use client";
 
 import SetupAttendance from "@/components/admin/hr-administration/staff-attendance/SetupAttendance";
+import StaffAttendanceBottom from "@/components/admin/hr-administration/staff-attendance/StaffAttendanceBottom";
 import StaffAttendanceTop from "@/components/admin/hr-administration/staff-attendance/StaffAttendanceTop";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -10,11 +11,13 @@ import { format } from "date-fns";
 import { Edit2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import React, { useState } from "react";
 
 const HrAdministrationStaffAttendance = () => {
-  const [staffAttendanceData, setStaffAttendanceDate] = useState([]);
+  const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple","berry","cherry"]);
   const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
+
+  console.log(staffAttendanceData.length)
 
   return (
     <section>
@@ -24,10 +27,10 @@ const HrAdministrationStaffAttendance = () => {
             <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
             <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
           </div>
-          <div className="border border-grey-200 px-4 py-[10px] rounded-[10px]">
-            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500">Today</p>
+          <div className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceData?.length ? "block" : "hidden"}`}>
+            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">Today</p>
             <Popover>
-              <PopoverTrigger className={`max-w-[227px] ${staffAttendanceData?.length ? "" : "hidden"}`} asChild>
+              <PopoverTrigger className={`max-w-[227px] border-0 px-2`} asChild>
                 <Button
                   variant={"outline"}
                   className={cn("min-w-[160px] justify-start text-left font-normal truncate", !date && "text-muted-foreground")}
@@ -52,9 +55,9 @@ const HrAdministrationStaffAttendance = () => {
           </div>
         </div>
         <Link className={`${staffAttendanceData?.length ? "" : "hidden"}`} href={"/admin/attendance/attendance-configuration"}>
-          <Button className="flex items-center gap-2 border boerder-grey-200 rounded-[5px] px-4 h-[39px]">
+          <Button className="flex items-center gap-2 border border-grey-200 rounded-[5px] px-4 h-[39px] bg-background">
             <Edit2 size={16} color="#094989" />
-            <span className="inline-block">Attendance configuration</span>
+            <span className="inline-block text-primary-blue-300">Attendance configuration</span>
           </Button>
         </Link>
       </header>
@@ -62,6 +65,7 @@ const HrAdministrationStaffAttendance = () => {
         {staffAttendanceData?.length ? (
           <div>
             <StaffAttendanceTop />
+            <StaffAttendanceBottom />
           </div>
         ) : (
           <SetupAttendance />

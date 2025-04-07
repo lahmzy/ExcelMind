@@ -36,7 +36,7 @@ const SchoolDetailTable:FC<DetailTableProps> = ({tableData}) => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`w-[88px] rounded-[5px] ${item.status === "Present" ? "text-success-green bg-[#E4F4E3]" : item.status === "Absent" ? "bg-[#FAE4E1] text-border" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                  className={`w-[88px] rounded-[5px] ${item.status === "Present" ? "text-success-green bg-[#E4F4E3]" : item.status === "Absent" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
                 >
                   {item.status}
                 </Button>

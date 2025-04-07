@@ -73,7 +73,7 @@ const Attendance = () => {
 
           {tabs.map((tab) => (
             <TabsContent key={tab.id} value={tab.id} className=" p-6">
-              <div className="mt-7">{tab.component}</div>
+              <div className="">{tab.component}</div>
             </TabsContent>
           ))}
         </Tabs>

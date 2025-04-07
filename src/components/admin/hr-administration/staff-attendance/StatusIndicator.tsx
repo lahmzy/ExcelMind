@@ -12,8 +12,8 @@ const StatusIndicator: FC<StatusIndicatorProps> = ({ status }) => {
           status === "Present"
             ? "bg-success-green"
             : status === "Absent"
-            ? "bg-warning-yellow"
-            : "bg-error-red"
+            ? "bg-error-red"
+            : "bg-warning-yellow"
         }`}
       ></span>
       <p className="text-[8px] font-medium text-grey-500">{status}</p>

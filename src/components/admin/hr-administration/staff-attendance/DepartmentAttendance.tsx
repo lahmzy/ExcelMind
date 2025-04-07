@@ -5,7 +5,7 @@ import { departmentAttendanceData, statusIndicator } from "./staffAttendanceData
 const DepartmentAttendance = () => {
   return (
     <div className="p-6 rounded-[10px] staff-shadow">
-      <header>
+      <header className="flex justify-between items-center">
         <h2 className="text-base font-bold text-em-black">Attendance by Department</h2>
         <div className="flex gap-3 items-center justify-between">
           {statusIndicator.map((item, index) => (
@@ -13,7 +13,7 @@ const DepartmentAttendance = () => {
           ))}
         </div>
       </header>
-      <main className="flex flex-col gap-4">
+      <main className="flex flex-col gap-5 mt-6">
         {departmentAttendanceData.map((dept) => (
           <DeparmentAttendanceOverview
             key={dept.departmentName}

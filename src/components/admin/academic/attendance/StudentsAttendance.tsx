@@ -9,14 +9,14 @@ const tabs = [
 
 const StudentsAttendance = () => {
   return (
-    <main className="mt-[31px] pb-12">
-      <Tabs className="w-full" defaultValue="students-attendance">
-        <TabsList className="w-full flex justify-start gap-5 bg-[#F2F5F8] rounded-none h-auto px-10">
+    <main className="pb-12">
+      <Tabs className="w-full" defaultValue="school-attendance">
+        <TabsList className="w-full flex justify-start bg-tranparent border border-grey-200 px-0 max-w-[296px] ml-4 rounded-full">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.id}
               value={tab.id}
-              className="data-[state=active]:border-b-2 data-[state=active]:border-primary-blue-200 data-[state=active]:shadow-none py-2 my-0
+              className=" data-[state=active]:border-primary-blue-200 data-[state=active]:shadow-none py-2 my-0
               rounded-full px-4 data-[state=active]:text-background data-[state=active]:bg-primary-blue-300 hover:brightness-110 font-medium text-grey-400 text-sm transition-colors"
             >
               {tab.label}
@@ -25,7 +25,7 @@ const StudentsAttendance = () => {
         </TabsList>
 
         {tabs.map((tab) => (
-          <TabsContent key={tab.id} value={tab.id} className=" p-6">
+          <TabsContent key={tab.id} value={tab.id} className="">
             <div className="mt-7">{tab.component}</div>
           </TabsContent>
         ))}

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FC } from "react";
 import { slimmedAttendanceData, studentsAttendanceData } from "./attendanceData";
 import TeacherDetailSheet from "./TeacherDetailSheet";
+import ClassAttendanceDetailSheet from "./ClassAttendanceDetailSheet";
 
 const headers = ["Student", "Class to be taken", "Attendance Info", "Classed Taken this term"];
 
@@ -57,7 +58,7 @@ const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ fil
                 </TableCell>
                 <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.classesTakenThisTerm}</TableCell>
                 <TableCell className="text-primary-blue-200 font-bold">
-                  <SheetModal side="right" content={<TeacherDetailSheet />}>
+                  <SheetModal side="right" content={<ClassAttendanceDetailSheet />}>
                     <Button className="font-bold" variant="ghost">
                       <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                     </Button>
