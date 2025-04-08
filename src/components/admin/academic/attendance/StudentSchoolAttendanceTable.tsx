@@ -1,7 +1,7 @@
 import SheetModal from "@/components/modal/SheetModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useAdminGetStudentsAttendance } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentsAttendance";
+import { useAdminGetStudentSchoolAttendance } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendance";
 import { capitalizeFirstLetter } from "@/lib/utils";
 import { ArrowRight2, Calendar2 } from "iconsax-react";
 import Image from "next/image";
@@ -16,7 +16,7 @@ interface StudentsAttendanceTableProp {
 }
 
 const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
-  const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentsAttendance({
+  const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentSchoolAttendance({
     attendanceDate: filterOptions?.date,
     classLevelId: filterOptions?.classLevelId,
   });
@@ -57,7 +57,7 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
               {studentAttendance.map((student, index) => (
                 <TableRow key={index} className="items-center">
                   <TableCell className="flex items-center gap-3 py-4">
-                    <Image src={devon} alt={"student name"} width={32} height={32} className="rounded-full" />
+                    <Image src={ student?.student?.avatarUrl||devon} alt={"student name"} width={32} height={32} className="rounded-full" />
                     <div className="flex flex-col gap-1">
                       <p className="font-bold text-em-black text-sm">{student.student.fullName}</p>
                       <p className="text-xs font-medium text-em-black">{`${student?.classLevel?.className || ""} ${student.classLevel.classArms?.[0].classArmName || ""}`}</p>
@@ -76,12 +76,12 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
                       {capitalizeFirstLetter(student.status)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-em-black py-4 text-center ">
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">
                     {/* {30}/<span className="text-sm font-medium text-grey-400">{30}</span> */}
                     {student.classesAttended}
                   </TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal className="lg:min-w-[649px]" side="right" content={<DetailSheet attendee="Students" />}>
+                    <SheetModal className="lg:min-w-[649px]" side="right" content={<DetailSheet fullName={student.student.fullName} studentId={student.student.id} attendee="Students" />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>

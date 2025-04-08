@@ -15,12 +15,18 @@ import DetailTable from "./DetailTable";
 import GuageCard from "./GuageCard";
 import TeachersClasses from "./TeachersClasses";
 import SchoolDetailTable from "./SchoolDetailTable";
+import { useAdminGetStudentsSchoolAttendanceDetail } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceDetail";
 
 interface DetailSheetProps {
   attendee?: "Students" | "Teachers";
+  studentId: string
+  fullName: string
 }
 
-const DetailSheet: FC<DetailSheetProps> = ({ attendee }) => {
+const DetailSheet: FC<DetailSheetProps> = ({ attendee,fullName,studentId}) => {
+
+  const {data:studentDetail,loading} = useAdminGetStudentsSchoolAttendanceDetail({studentId})
+
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">
       <header>
@@ -29,7 +35,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee }) => {
         <div className="flex gap-6">
           <Image src={adamson} alt="adamson" width={80} height={80} />
           <div className="flex flex-col gap-1">
-            <h2 className="font-bold text-lg text-em-black">Joshua Adamson</h2>
+            <h2 className="font-bold text-lg text-em-black">{fullName}</h2>
             <p className="text-xs font-medium text-grey-500">
               1234567891 BD
             </p>
@@ -39,21 +45,13 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee }) => {
         <hr className="w-[100%] border-grey-200 h-[0.2px] mt-6" />
       </header>
       <main className="flex gap-6 items-center">
-        <AttendanceDetailPieGauge attendee={attendee} />
+        <AttendanceDetailPieGauge attendanceRate={studentDetail?.attendanceRate} present={studentDetail?.totalPresent} absent={studentDetail?.totalAbsent} late={studentDetail?.totalLate} attendee={attendee} />
         <div className="shadow-sm background-white w-full rounded-[10px] flex items-center justify-between p-3">
           {gaugeData.map((item, index) => (
             <GuageCard key={index} {...item} />
           ))}
         </div>
       </main>
-      <div className="flex flex-col gap-3">
-        <h2 className="font-bold text-em-black text-base">Classes</h2>
-        <div className="py-3 bg-grey-100 px-2 rounded-lg flex justify-between">
-          {classInfoData.map((item, index) => (
-            <ClassesInfo key={index} stats={item.stats} info={item.info} />
-          ))}
-        </div>
-      </div>
       <section className="flex flex-col gap-6 mt-2">
         <header className="flex items-center gap-3">
           <CustomSelect options={dateOptions} label="Date:" />
