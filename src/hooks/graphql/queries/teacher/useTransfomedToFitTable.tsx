@@ -1,4 +1,4 @@
-import React from 'react'
+import React from "react";
 
 interface TableContent {
   id: string;
@@ -11,40 +11,29 @@ interface TableContent {
   avatarUrl: string | null;
 }
 
-interface StudentClassLevel {
-  classArmName: string;
-  className: string | null;
-  id: string;
-}
-
-interface StudentType {
-  avatarUrl: string | null;
-  classLevel: StudentClassLevel;
-  firstName: string;
+interface TeacherAttendanceStudentSummary {
+  email: string;
   fullName: string;
   id: string;
-  lastName: string;
+  status: string;
+  totalAbsent: number;
+  totalLate: number;
+  totalPresent: number;
 }
 
-const useTransfomedToFitTable = (data: StudentType[]): TableContent[]  => {
+const useTransfomedToFitTable = (data: TeacherAttendanceStudentSummary[]): TableContent[] => {
   return data.map((student) => {
-    const { id, fullName, avatarUrl } = student;
-    const { className, classArmName } = student.classLevel;
-
-    // Combine className and classArmName. If className is missing, only use classArmName.
-    const classLabel = [className, classArmName].filter(Boolean).join(" ").trim();
-
     return {
-      id,
-      students: fullName, 
-      status: "",
-      totalPresent: "2",
-      totalLate:"2",
-      totalAbsent: "2", 
-      class: classLabel,
-      avatarUrl,
+      id: student.id,
+      students: student.fullName,
+      status: student.status,
+      totalPresent: student.totalPresent.toString(),
+      totalLate: student.totalLate.toString(),
+      totalAbsent: student.totalAbsent.toString(),
+      class: "", // No class information provided in TeacherAttendanceStudentSummary
+      avatarUrl: "", // Returning empty string since avatarUrl is not provided by the backend
     };
   });
-}
+};
 
-export default useTransfomedToFitTable
+export default useTransfomedToFitTable;

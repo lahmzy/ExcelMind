@@ -23,6 +23,8 @@ import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import useTransfomedToFitTable from "@/hooks/graphql/queries/teacher/useTransfomedToFitTable";
+import useClassAttendanceSummary from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
+
 
 type TableContent = {
   id: string;
@@ -44,16 +46,15 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
 
   const [classGrade, setClassGrade] = useState("");
   const {classesWithArms} = useTeacherClassWithArms()
 
-  const { data: studentList, loading } = useTeacherStudents(classGrade ? [classGrade]: []);
-  
-  const tranformedTable = useTransfomedToFitTable(studentList)
-  
-  console.log(tranformedTable)
+
+  const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
+  console.log(classGrade)
+  const transformedTable = useTransfomedToFitTable(studentList)
 
   
 
@@ -72,7 +73,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       setPresentIds([]);
       setMarkAll("");
     } else {
-      setPresentIds(tranformedTable.map((s) => s.id));
+      setPresentIds(transformedTable.map((s) => s.id));
       setMarkAll("Present");
       setAbsentIds([]);
     }
@@ -83,7 +84,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       setAbsentIds([]);
       setMarkAll("");
     } else {
-      setAbsentIds(tranformedTable.map((s) => s.id));
+      setAbsentIds(transformedTable.map((s) => s.id));
       setMarkAll("Absent");
       setPresentIds([]);
     }
@@ -198,11 +199,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       },
     });
   };
+
+  const formattedDateForHeader = date && format(new Date(date), "do MMM yyyy");
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
         <div className="flex justify-between items-center border-b border-b-grey-300 p-4">
-          <h3 className="text-lg font-bold text-em-black">2nd Jan 2025</h3>
+          <h3 className="text-lg font-bold text-em-black">{formattedDateForHeader}</h3>
           <div className="flex items-center gap-2">
             <Popover>
               <PopoverTrigger className="max-w-[160px]" asChild>
@@ -220,7 +223,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
                   selected={date ? new Date(date) : undefined}
                   onSelect={(selectedDate) => {
                     if (selectedDate) {
-                      setDate(format(selectedDate, "yyyy-MM-dd")); // Format before setting state
+                      setDate(format(selectedDate, "yyyy-MM-dd"));
                     }
                   }}
                   initialFocus
@@ -275,7 +278,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
         <div className="flex flex-col items-center justify-center min-h-[200px]">Loading.... Class Students</div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-2">
-          <Table columns={columns} data={tranformedTable} customStyles={customStyles} />
+          <Table columns={columns} data={transformedTable} customStyles={customStyles} />
           <div className="p-4 border-x border-x-grey-200  flex flex-col">
             <Button
               disabled={submitLoading}

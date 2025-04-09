@@ -77,8 +77,8 @@ export const SIDEBAR_LIST: NavItems[] = [
     url: "/hr-administration",
     isCollapsible: true,
     items: [
-      { title: "Staff Records", url: "/hr-administration/staff-records" },
-      { title: "Payroll Setup", url: "/hr-administration/payroll-setup" },
+      { title: "Staff Records", url: "/admin/hr-administration/staff-records" },
+      { title: "Staff Attendance", url: "/admin/hr-administration/staff-attendance" },
       {
         title: "Performance Review",
         url: "/hr-administration/performance-review",
