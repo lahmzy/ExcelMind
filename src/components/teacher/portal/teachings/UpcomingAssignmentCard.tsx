@@ -1,8 +1,10 @@
+import CreateEvent from "@/components/admin/communications/events/CreateEvent";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { More } from "iconsax-react";
+import Link from "next/link";
 import React from "react";
-
+import SendReminder from "./SendReminder";
 interface UpcomingAssignmentCardProps {
   title: string;
   points: number;
@@ -105,18 +107,14 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
             >
               Edit
             </Button>
+
             <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               View Submissions
             </Button>
-            <Button
-              // onClick={() => setOpen(true)}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
-            >
-              Send Reminder
-            </Button>
+
             <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
