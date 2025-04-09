@@ -122,7 +122,7 @@ const FormSchema = z.object({
   id: z.string().optional(),
   isDraft: z.boolean().default(false).optional(),
   isReoccuring: z.boolean(),
-  notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])),
+  notificationChannels: z.array(z.enum(["EMAIL", "IN_APP", "PUSH", "SMS", "WHATSAPP"])).nonempty({ message: "Select a channel" }),
   scheduledPublishDate: z
     .date()
     .transform((val) => moment(val).format("YYYY-MM-DD"))
@@ -133,8 +133,8 @@ const FormSchema = z.object({
     .transform((val) => moment(val).format("YYYY-MM-DD"))
     .optional(),
   startTime: z.string().optional(),
-  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
-  title: z.string(),
+  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })).nonempty({ message: "Recipient cannot be empty" }),
+  title: z.string().nonempty({ message: "Title cannot be empty" }),
   file: z.union([z.instanceof(File), z.null()]).optional(),
 });
 
@@ -263,6 +263,10 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
     );
 
     try {
+      if (!val.title) {
+        toast.error("Title is required");
+        return;
+      }
       await createAnnouncement({
         variables: {
           createUpdateAnnouncementInput: cleanedPayload,
@@ -286,15 +290,15 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={style} className="p-0 xl:w-full w-full max-h-[95vh] max-w-[762px]">
-          <header className="py-4 px-8">
-            <h1 className="text-[#1A1A1A] font-medium text-2xl tracking-[0%]">Create An Announcement</h1>
-          </header>
-          <Separator />
-          <div className="pt-6 px-8">
-            <FormProvider {...form}>
-              <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
-                <div className="space-y-6 max-h-[582px] overflow-y-auto">
+        <Box sx={style} className="p-0 xl:w-full w-full max-h-[95vh] max-w-[762px] overflow-y-auto">
+          <FormProvider {...form}>
+            <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
+              <header className="py-4 px-8">
+                <h1 className="text-[#1A1A1A] font-medium text-2xl tracking-[0%]">Create An Announcement</h1>
+              </header>
+              <Separator />
+              <div className="pt-6 px-8 max-h-[582px]">
+                <div className="space-y-6 h-full">
                   <FormField
                     control={form.control}
                     name="targetUserIds"
@@ -302,6 +306,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                       <FormItem>
                         <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
                         <RecipientSelector />
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -405,7 +410,11 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                           </FormDescription>
                         </div>
                         <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="data-[state=checked]:bg-success-green" />
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            className="data-[state=checked]:bg-success-green"
+                          />
                         </FormControl>
                       </FormItem>
                     )}
@@ -434,33 +443,33 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                       </div>
                     </>
                   )}
-                </div>
-                <div className="justify-between flex-row flex items-center sm:justify-between w-full sm:space-x-0 py-4">
-                  <div className="flex items-center gap-6">
-                    <UploadLink type="drive" />
-                    <UploadLink type="youtube" />
-                    <DocUpload />
-                    <UploadLink type="link" />
-                  </div>
-                  <div className="flex items-center justify-end gap-[10px]">
-                    <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
-                    <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
-                      <div className="py-[15.5px] pl-4">
-                        <ScheduleAnnouncement loading={loading} />
+                  <div className="bg-white justify-between flex-row flex items-center sm:justify-between w-full sm:space-x-0 py-4">
+                    <div className="flex items-center gap-6">
+                      <UploadLink type="drive" />
+                      <UploadLink type="youtube" />
+                      <DocUpload />
+                      <UploadLink type="link" />
+                    </div>
+                    <div className="flex items-center justify-end gap-[10px]">
+                      <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
+                      <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
+                        <div className="py-[15.5px] pl-4">
+                          <ScheduleAnnouncement loading={loading} />
+                        </div>
+                        <FormButton
+                          isLoading={loading}
+                          type="submit"
+                          className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
+                        >
+                          Post
+                        </FormButton>
                       </div>
-                      <FormButton
-                        isLoading={loading}
-                        type="submit"
-                        className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
-                      >
-                        Post
-                      </FormButton>
                     </div>
                   </div>
                 </div>
-              </form>
-            </FormProvider>
-          </div>
+              </div>
+            </form>
+          </FormProvider>
         </Box>
       </Modal>
     </div>
