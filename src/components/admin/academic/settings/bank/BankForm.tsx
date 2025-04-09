@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { CREATE_BANK_ACCOUNT, RETRIEVE_BANK_ACCOUNT_NAME } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import useBankList from "@/hooks/graphql/queries/admin/useBankList";
-import useOrganisationBank from "@/hooks/graphql/queries/admin/useOrganisationBank";
+import useOrganisationBank, { GET_ORGANISATION_BANK } from "@/hooks/graphql/queries/admin/useOrganisationBank";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -79,13 +79,14 @@ const BankForm = () => {
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_ORGANISATION_BANK }],
   });
 
   const debouncedSearch = useCallback(
-    debounce((value) => {
-      getBankUserInfo(value, values.bankCode);
+    debounce((value, code) => {
+      getBankUserInfo(value, code);
     }, 300),
-    [values.bankCode],
+    [values.bankCode, values.bankName, values.accountNumber],
   );
 
   async function getBankUserInfo(val: string, bankCode: string) {
@@ -169,6 +170,8 @@ const BankForm = () => {
                                     onSelect={(e) => {
                                       field.onChange(e);
                                       form.setValue("bankCode", data.code);
+                                      const number = form.getValues("accountNumber");
+                                      debouncedSearch(number, data.code);
                                       setOpen(false);
                                     }}
                                   >
@@ -199,7 +202,8 @@ const BankForm = () => {
                         {...field}
                         onChange={(e) => {
                           field.onChange(e.target.value);
-                          debouncedSearch(e.target.value);
+                          const bank = form.getValues("bankCode");
+                          debouncedSearch(e.target.value, bank);
                         }}
                       />
                     </FormControl>

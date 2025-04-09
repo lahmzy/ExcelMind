@@ -27,7 +27,6 @@ interface ResultData {
       day: {
         day: string;
         id: string;
-        periods: Periods[];
       };
       endTime: string;
       id: string;
@@ -46,25 +45,29 @@ interface ResultData {
         subjectName: string;
       };
       subjectId: string;
+      teacher: {
+        admissionNumber: string;
+        assignedClasses: {
+          classArmName: string;
+          className: string;
+        }[];
+        avatarUrl: string;
+        classLevel: {
+          classArmName: string;
+          className: string;
+        }[];
+        classTeacherFor: {
+          classArmName: string;
+          className: string;
+        }[];
+        country: string;
+        fullName: string;
+        id: string;
+      };
     }[];
   }[];
   isForAllArms: boolean;
-  name: string;
-  structure: {
-    assemblyDays: string[];
-    assemblyEndTime: string;
-    assemblyStartTime: string;
-    breakPeriods: {
-      endTime: string;
-      name: string;
-      startTime: string;
-    }[];
-    isDefault: boolean;
-    schoolActivitiesEndTime: string;
-    schoolActivitiesStartTime: string;
-    schoolDays: string[];
-    totalPeriodsPerDay: number;
-  };
+  status: string;
 }
 
 interface Result {
@@ -89,25 +92,6 @@ export const GET_TIMETABLE_QUERY = gql`
             day {
               day
               id
-              periods {
-                endTime
-                id
-                isFreePeriod
-                startTime
-                subject {
-                  applicableClasses {
-                    classArmName
-                    className
-                  }
-                  code
-                  description
-                  id
-                  isCompulsory
-                  passMark
-                  subjectName
-                }
-                subjectId
-              }
             }
             endTime
             id
@@ -126,25 +110,34 @@ export const GET_TIMETABLE_QUERY = gql`
               subjectName
             }
             subjectId
+            teacher {
+              admissionNumber
+              assignedClasses {
+                classArmName
+                className
+              }
+              avatarUrl
+              classLevel {
+                classArmName
+                className
+              }
+              classTeacherFor {
+                classArmName
+                className
+              }
+              country
+              firstName
+              fullName
+              id
+              lastName
+              phoneNumber
+              state
+            }
           }
         }
+        id
         isForAllArms
-        name
-        structure {
-          assemblyDays
-          assemblyEndTime
-          assemblyStartTime
-          breakPeriods {
-            endTime
-            name
-            startTime
-          }
-          isDefault
-          schoolActivitiesEndTime
-          schoolActivitiesStartTime
-          schoolDays
-          totalPeriodsPerDay
-        }
+        status
       }
       message
       status
@@ -157,7 +150,7 @@ export const useTimetables = (queryParams: { classArmId?: string; classLevelId: 
     variables: {
       input: { ...queryParams },
     },
-    skip: !queryParams.timetableStructureId,
+    // skip: !queryParams.timetableStructureId,
   });
 
   return {
