@@ -1,20 +1,46 @@
+import { FC } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
-const data = [
+
+interface AttendanceDetailPieGuageProps {
+  attendee?: "Students" | "Teachers" | "HrTeachers" | "HrOtherStaff"
+}
+
+const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee}) => {
+
+  const data = [
     { name: "Present", value: 100, color: "#22C55E" }, // Green
     { name: "Late", value: 15, color: "#FACC15" }, // Yellow
     { name: "Absent", value: 13, color: "#EF4444" }, // 
 ];
 
-const COLORS = data.map((item) => item.color);
+const hrTeacher = [
+  { name: "Present", value: 100, color: "#22C55E" }, // Green
+  { name: "Late", value: 15, color: "#FACC15" }, // Yellow
+  { name: "Absent", value: 13, color: "#EF4444" }, // 
+];
 
-const AttendanceDetailPieGauge = () => {
+const hrOtherStaff = [
+  { name: "Present", value: 100, color: "#22C55E" }, // Green
+  { name: "Late", value: 15, color: "#FACC15" }, // Yellow
+  { name: "Absent", value: 13, color: "#EF4444" }, // 
+];
+
+const teacherData = [
+  { name: "Total Classes Taught", value: 40, color: "#22C55E" }, // Green
+  { name: "Total Classes Missed", value: 12, color: "#FACC15" }, // Yellow 
+];
+
+const displayData = attendee === "Students" ? data : attendee === "HrTeachers" ? hrTeacher : attendee === "HrOtherStaff" ? hrOtherStaff : teacherData
+
+const COLORS = displayData.map((item) => item.color);
+
   return (
     <div className="relative w-[200px] h-[200px] flex flex-col items-center justify-center">
       <ResponsiveContainer width={160} height={160}>
         <PieChart>
         <Pie
-            data={data}
+            data={displayData}
             cx="50%"
             cy="50%"
             innerRadius="84%" 
@@ -36,7 +62,7 @@ const AttendanceDetailPieGauge = () => {
 
       {/* Centered Text */}
       <div className="absolute text-center px-1">
-        <p className="font-bold text-em-black text-xs">School Attendance</p>
+        <p className="font-bold text-em-black text-xs">{attendee === "Teachers" ? "Class Coverage Rate" : "School Attendance"}</p>
         <p className="text-em-black text-lg font-bold">90%</p>
       </div>
     </div>
