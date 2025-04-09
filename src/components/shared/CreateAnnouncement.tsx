@@ -263,6 +263,10 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
     );
 
     try {
+      if (!val.title) {
+        toast.error("Title is required");
+        return;
+      }
       await createAnnouncement({
         variables: {
           createUpdateAnnouncementInput: cleanedPayload,
