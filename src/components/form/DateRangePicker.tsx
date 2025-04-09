@@ -56,7 +56,7 @@ const DateRangePicker = <T extends FieldValues>({
                         <>{formatDate(field?.value.from, "LLL dd, y")}</>
                       )
                     ) : (
-                      <span>Pick a date</span>
+                      <span>Date from - Date to</span>
                     )}
                     <Calendar1 size={14} color="#8999A9" className="ml-auto text-gray-500 shrink-0" />
                   </button>

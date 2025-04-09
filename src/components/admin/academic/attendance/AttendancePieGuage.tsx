@@ -95,7 +95,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
           </main>
           <footer className="w-full flex p-3 rounded-[10px] items-center absolute bottom-[2%] justify-center gap-8 border border-grey-100">
             <div className="flex flex-col items-center gap-2">
-              <h3 className="text-em-black text-sm font-medium">Total Classes this period</h3>
+              <h3 className="text-em-black text-sm font-medium">Total School Days</h3>
               <span className="inline-block text-grey-500 text-xs font-normal">{attendee === "Students" ? attendanceSummary?.totalClassesInPeriod : 30}</span>
             </div>
             <hr className=" w-12 tranform translate rotate-90 text-grey-100" />

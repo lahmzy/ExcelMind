@@ -20,6 +20,7 @@ interface SelectFieldProps<T extends FieldValues> {
   placeholder?: string;
   onChange?: (value: string) => void;
   labelClassName?: string;
+  disabled?: boolean;
 }
 
 const SelectField = <T extends FieldValues>({
@@ -31,6 +32,7 @@ const SelectField = <T extends FieldValues>({
   placeholder = "Select an option",
   onChange,
   labelClassName,
+  disabled,
 }: SelectFieldProps<T>) => {
   return (
     <FormField
@@ -48,6 +50,7 @@ const SelectField = <T extends FieldValues>({
               if (onChange) onChange(value);
             }}
             value={field.value}
+            disabled={disabled}
           >
             <FormControl>
               <SelectTrigger

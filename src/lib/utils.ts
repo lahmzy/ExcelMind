@@ -147,3 +147,14 @@ export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
 
   return dateArray;
 }
+
+export function to24HourFormat(time: string) {
+  const [raw, period] = time.split(" ");
+  let [hours] = raw.split(":").map(Number);
+  const [minutes] = raw.split(":").map(Number);
+
+  if (period === "PM" && hours < 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}

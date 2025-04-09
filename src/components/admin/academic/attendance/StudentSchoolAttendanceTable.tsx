@@ -2,32 +2,24 @@ import SheetModal from "@/components/modal/SheetModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdminGetStudentsAttendance } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentsAttendance";
-import { useAdminGetStudentsAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentsAttendanceSummary";
-import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import useTermSession from "@/store/attendance-store";
-import { ArrowRight2 } from "iconsax-react";
-import Image from "next/image";
-import React, { FC } from "react";
-import { studentsAttendanceData } from "./attendanceData";
-import DetailSheet from "./DetailSheet";
-import { Calendar2 } from "iconsax-react";
-import devon from "../../../../../public/images/johson.png"
 import { capitalizeFirstLetter } from "@/lib/utils";
+import { ArrowRight2, Calendar2 } from "iconsax-react";
+import Image from "next/image";
+import { FC } from "react";
+import devon from "../../../../../public/images/johson.png";
+import DetailSheet from "./SchoolAttendanceDetailSheet";
 
-const headers = ["Student", "Log", "Classes Attended"];
+const headers = ["Student", "Log", "Days/Term"];
 
 interface StudentsAttendanceTableProp {
   filterOptions: { date: string; classLevelId: string; log: string };
 }
 
 const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
-
   const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentsAttendance({
     attendanceDate: filterOptions?.date,
     classLevelId: filterOptions?.classLevelId,
   });
-
- 
 
   return (
     <main className="max-w-[60%] mt-6 grow">
@@ -85,10 +77,11 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
                     </span>
                   </TableCell>
                   <TableCell className="text-sm font-medium text-em-black py-4 text-center ">
-                    {/* {30}/<span className="text-sm font-medium text-grey-400">{30}</span> */}{student.classesAttended}
+                    {/* {30}/<span className="text-sm font-medium text-grey-400">{30}</span> */}
+                    {student.classesAttended}
                   </TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal className="lg:min-w-[649px]" side="right" content={<DetailSheet />}>
+                    <SheetModal className="lg:min-w-[649px]" side="right" content={<DetailSheet attendee="Students" />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>

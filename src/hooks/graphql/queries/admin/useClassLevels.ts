@@ -27,8 +27,8 @@ export const GET_CLASS_LEVELS = gql`
     getClassLevels {
       data {
         classArms {
-          id
           classArmName
+          id
         }
         className
         id
@@ -40,10 +40,10 @@ export const GET_CLASS_LEVELS = gql`
 `;
 
 export function useClassLevels() {
-  const user = useUserInfo();
+  // const user = useUserInfo();
 
   const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS, {
-    skip: user?.role !== "owner" && user?.role !== "admin",
+    // skip: user?.role !== "owner" && user?.role !== "admin",
   });
 
   return {

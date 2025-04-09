@@ -153,8 +153,9 @@ const Settings = () => {
                           name="maxLessonsPerCoreSubject"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">
-                                Apply to All Core Subjects (Math, English, Science)
+                              <FormLabel className="mb-2 font-medium text-xs gap-1 lg:text-sm text-gray-500 flex items-center">
+                                <div className="size-2.5 min-w-2.5 rounded-full bg-success-green"></div> Apply to All Core
+                                Subjects (Math, English, Science)
                               </FormLabel>
 
                               <Select
@@ -191,8 +192,8 @@ const Settings = () => {
                           name="maxLessonsPerOtherSubjects"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="mb-2 font-medium text-xs lg:text-sm text-gray-500">
-                                Apply to other subjects
+                              <FormLabel className="mb-2 gap-1 font-medium text-xs lg:text-sm text-gray-500 flex items-center">
+                                <div className="size-2.5 min-w-2.5 rounded-full bg-primary-teal-300"></div>Apply to other subjects
                               </FormLabel>
 
                               <Select

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { More } from "iconsax-react";
 import React from "react";
+import SendReminder from "./SendReminder";
 
 interface PastAssignmentCardProps {
   title: string;
@@ -11,6 +12,8 @@ interface PastAssignmentCardProps {
   assignedCount: number;
   submissionCount: number;
   gradedCount: number;
+  viewSubmissions: boolean;
+  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
@@ -21,6 +24,8 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
   assignedCount,
   submissionCount,
   gradedCount,
+  viewSubmissions,
+  setViewSubmissions,
 }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">
@@ -113,7 +118,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
               Reopen Assignment
             </Button>
             <Button
-              // onClick={() => setOpen(true)}
+              onClick={() => setViewSubmissions(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               View Submissions
@@ -124,12 +129,15 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
             >
               Download Submissions
             </Button>
-            <Button
-              // onClick={() => setOpen(true)}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
-            >
-              Send Reminder
-            </Button>
+
+            <SendReminder>
+              <Button
+                // onClick={() => setOpen(true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
+              >
+                Send Reminder
+              </Button>
+            </SendReminder>
             <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
