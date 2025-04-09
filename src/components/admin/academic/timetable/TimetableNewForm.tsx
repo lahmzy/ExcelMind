@@ -112,7 +112,9 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
     onCompleted: (data) => {
       if (data?.admin_createTimetableStructure.status === "success") {
         toast.success(data?.admin_createTimetableStructure.message);
-        router.push(`/admin/academic/timetable/create-timetable?id=${data?.admin_createTimetableStructure.data.id}`);
+        router.push(
+          `/admin/academic/timetable/create-timetable?id=${data?.admin_createTimetableStructure.data.id}&class=${selectedClassId}`,
+        );
       } else {
         toast.error(data?.admin_createTimetableStructure.message);
       }
@@ -130,7 +132,6 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
       classLevelId: selectedClassId,
     };
 
-    console.log({ payload });
     createTimetableStructure({
       variables: { createTimetableStructureInput: payload },
     });

@@ -62,7 +62,9 @@ const CreateAssessmentTimetableForm = () => {
       console.log({ data });
       if (data?.admin_createAssessmentTimetableStructure.status === "success") {
         toast.success(data?.admin_createAssessmentTimetableStructure.message);
-        router.push("/admin/academic/timetable/create-assessment-timetable");
+        router.push(
+          `/admin/academic/timetable/create-assessment-timetable?id=${data?.admin_createAssessmentTimetableStructure.data.id}`,
+        );
       } else {
         toast.error(data?.admin_createAssessmentTimetableStructure.message);
       }
@@ -86,6 +88,10 @@ const CreateAssessmentTimetableForm = () => {
       startTime: "",
       subjectIds: [],
       useSameScheduleForAllClasses: false,
+      timeAllocationPerSubject: {
+        allotedHour: "00",
+        allotedMinute: "00",
+      },
     },
     resolver: zodResolver(FormSchema),
   });
@@ -112,6 +118,7 @@ const CreateAssessmentTimetableForm = () => {
       classIds: val.classIds.flatMap((item) => item.value),
       endDate: val.assessmentDate.to,
       endTime: val.endTime,
+      numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
       startDate: val.assessmentDate.from,
       startTime: val.startTime,
       subjectIds: val.subjectIds.flatMap((item) => item.value),
@@ -121,13 +128,11 @@ const CreateAssessmentTimetableForm = () => {
       assignSubjectTeachersAsInvigilator: val.invigilatorOption === "1" ? true : false,
     };
 
-    console.log({ payload });
     createAssessmentTimetableStructure({
       variables: {
         createAssessmentTimetableInput: payload,
       },
     });
-    // router.push("/admin/academic/timetable/create-assessment-timetable");
   }
   console.log(form.formState.errors);
 

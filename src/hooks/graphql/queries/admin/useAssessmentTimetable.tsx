@@ -2,7 +2,7 @@ import { gql, useQuery } from "@apollo/client";
 import React from "react";
 import { AssessmentTimetableStructureData } from "./useAssessmentTimetableStructure";
 
-interface ResponseData {
+export interface ResponseData {
   classLevel: {
     classArmName: string;
     className: string;
@@ -11,12 +11,10 @@ interface ResponseData {
   endTime: string;
   id: string;
   invigilators: {
-    admissionNumber: string;
     assignedClasses: {
       classArmName: string;
       className: string;
     }[];
-    avatarUrl: string;
     classArm: {
       classArmName: string;
       className: string;

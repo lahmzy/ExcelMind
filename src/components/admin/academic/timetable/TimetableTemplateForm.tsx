@@ -11,12 +11,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
 import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -32,15 +34,19 @@ const TimetableFormSchema = z.object({
       endTime: z.string(),
     }),
   ),
+  id: z.string().optional(),
   classLevelId: z.string(),
   schoolActivitiesEndTime: z.string(),
   schoolActivitiesStartTime: z.string(),
   schoolDays: z.array(z.object({ title: z.string(), value: z.string() })),
   isDefault: z.boolean(),
-  totalPeriodsPerDay: z
-    .number()
-    .or(z.string().transform((val) => parseFloat(val)))
-    .refine((val) => !isNaN(val), "'Total Period Per Day' must be a valid number"),
+  totalPeriodsPerDay: z.union([
+    z.string(),
+    z
+      .number()
+      .or(z.string().transform((val) => parseFloat(val)))
+      .refine((val) => !isNaN(val), "'Total Period Per Day' must be a valid number"),
+  ]),
 });
 
 type TimetableFormType = z.infer<typeof TimetableFormSchema>;
@@ -76,10 +82,17 @@ const daysOfWeek = [
   },
 ];
 
-const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string }) => {
+const TimetableTemplateForm = (props: { selectedClassId: string }) => {
   const router = useRouter();
+  const [selectedClassTemplate, setSelectedClassTemplate] = useState("");
+
+  const { classLevels } = useClassLevels();
 
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
+
+  const timetableClassIds = timetableStructure?.filter((item) => item.classLevelId).map((item) => item.classLevelId) || [];
+
+  const filteredClassLevels = classLevels?.filter((item) => timetableClassIds.includes(item.id));
 
   const form = useForm<TimetableFormType>({
     defaultValues: {
@@ -107,20 +120,35 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
     value: (i + 1).toString(),
   }));
 
-  const [createTimetableStructure, { loading }] = useMutation(CREATE_TIMETABLE_STRUCTURE, {
-    onCompleted: (data) => {
-      if (data?.admin_createTimetableStructure.status === "success") {
-        toast.success(data?.admin_createTimetableStructure.message);
-        router.push(`/admin/academic/timetable/create-timetable?id=${data?.admin_createTimetableStructure.data.id}`);
-      } else {
-        toast.error(data?.admin_createTimetableStructure.message);
-      }
-    },
-    onError: (error) => {
-      toast.success(error.message);
-      console.error("Error creating timetable structure", error);
-    },
-  });
+  useEffect(() => {
+    if (filteredClassLevels?.length > 0 && selectedClassTemplate === "") {
+      // set default class template to first value
+      setSelectedClassTemplate(filteredClassLevels[0].id);
+    }
+  }, [filteredClassLevels]);
+
+  useEffect(() => {
+    if (selectedClassTemplate) {
+      // reset form values when class template changes
+      const selectedStructure = timetableStructure?.find((item) => item.classLevelId === selectedClassTemplate);
+      form.reset({
+        assemblyDays: selectedStructure?.assemblyDays || [],
+        assemblyEndTime: selectedStructure?.assemblyEndTime || "",
+        assemblyStartTime: selectedStructure?.assemblyStartTime || "",
+        breakPeriods: selectedStructure?.breakPeriods || [{ name: "", startTime: "", endTime: "" }],
+        isDefault: selectedStructure?.isDefault || false,
+        id: selectedStructure?.id || "",
+        classLevelId: selectedStructure?.classLevelId || "",
+        schoolActivitiesStartTime: selectedStructure?.schoolActivitiesStartTime || "",
+        schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
+        schoolDays:
+          selectedStructure?.schoolDays?.map(
+            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
+          ) || [],
+        totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay?.toString() || "1",
+      });
+    }
+  }, [selectedClassTemplate]);
 
   function submit(val: TimetableFormType) {
     const payload = {
@@ -128,13 +156,8 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
       schoolDays: val.schoolDays.flatMap((day) => day.value),
     };
 
-    console.log({ payload });
-    // createTimetableStructure({
-    //   variables: { createTimetableStructureInput: payload },
-    // });
+    router.push(`/admin/academic/timetable/create-timetable?id=${val.id}&class=${props.selectedClassId}`);
   }
-
-  console.log(form.formState.errors);
 
   if (structureLoading) {
     return (
@@ -147,7 +170,19 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)}>
         <div className="w-fit mb-6">
-          <CustomSelect label="Templates Available" options={[{ label: "JSS1", value: "Jss 2" }]} />
+          <CustomSelect
+            label="Templates Available"
+            options={
+              filteredClassLevels?.map((item) => ({
+                label: item.className,
+                value: item.id,
+              })) || []
+            }
+            value={selectedClassTemplate}
+            onChange={(e) => {
+              setSelectedClassTemplate(e.target.value);
+            }}
+          />
         </div>
         <div className="space-y-8 border border-[#DBE5F0] rounded-xl py-5">
           {!timetableStructure && (
@@ -176,6 +211,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
           <section className="space-y-6 px-8">
             <AutoComplete
               control={form.control}
+              disabled
               name="schoolDays"
               label="School Days Per Week"
               placeholder=""
@@ -196,6 +232,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                         type="time"
                         id="schoolActivitiesStartTime"
                         className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        disabled
                         {...field}
                       />
                     </FormControl>
@@ -213,6 +250,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                         type="time"
                         id="schoolActivitiesEndTime"
                         className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3  border  bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        disabled
                         {...field}
                       />
                     </FormControl>
@@ -246,6 +284,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                             type="time"
                             id="assemblyStartTime"
                             className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            disabled
                             {...field}
                           />
                         </FormControl>
@@ -263,6 +302,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                             type="time"
                             id="assemblyEndTime"
                             className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            disabled
                             {...field}
                           />
                         </FormControl>
@@ -278,6 +318,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                     label="Total Periods Per Day"
                     options={classPeriods}
                     className="placeholder:text-sm px-5 py-2 lg:p-3 h-auto"
+                    disabled
                   />
                 </div>
               </div>
@@ -289,6 +330,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                   type="button"
                   className="p-2 rounded-full size-[30px] flex justify-center items-center bg-primary-blue-100"
                   onClick={() => append({ endTime: "", name: "", startTime: "" })}
+                  disabled
                 >
                   <Add size={14} color="#107FEF" />
                 </Button>
@@ -306,6 +348,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                       name={`breakPeriods.${index}.name`}
                       label="Break Name"
                       placeholder="e.g. Lunch"
+                      disabled
                     />
 
                     <div className="grid grid-cols-2 gap-3">
@@ -320,6 +363,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                                 type="time"
                                 id="startTime"
                                 className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3 border bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                disabled
                                 {...field}
                               />
                             </FormControl>
@@ -337,6 +381,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
                                 type="time"
                                 id="endTime"
                                 className="w-full text-black placeholder:text-sm px-5 py-2 lg:p-3  border  bg-background font-medium lg:text-base rounded-[5px] border-grey-200 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                disabled
                                 {...field}
                               />
                             </FormControl>
@@ -353,9 +398,7 @@ const TimetableTemplateForm = ({ selectedClassId }: { selectedClassId: string })
             <DialogClose className="font-medium text-[#094989] py-[14px] px-4 border border-grey-200 rounded-[5px]">
               Cancel
             </DialogClose>
-            <FormButton isLoading={loading} className="w-fit">
-              Create Timetable Structure
-            </FormButton>
+            <FormButton className="w-fit">Apply timetable structure</FormButton>
           </div>
         </div>
       </form>

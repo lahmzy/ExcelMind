@@ -25,6 +25,15 @@ export const CREATE_TIMETABLE_STRUCTURE = gql`
   }
 `;
 
+export const UPDATE_TIMETABLE_STRUCTURE = gql`
+  mutation Admin_updateTimetableStructure($updateTimetableStructure: UpdateTimetableStructureInput!) {
+    admin_updateTimetableStructure(updateTimetableStructure: $updateTimetableStructure) {
+      message
+      status
+    }
+  }
+`;
+
 export const CREATE_TIMETABLE_CONFIG = gql`
   mutation Admin_createTimetableConfig($createTimetableInput: CreateTimetableConfigInput!) {
     admin_createTimetableConfig(createTimetableInput: $createTimetableInput) {
@@ -36,6 +45,197 @@ export const CREATE_TIMETABLE_CONFIG = gql`
         maxLessonsPerCoreSubject
         maxLessonsPerOtherSubjects
         subjectsPerClass
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const GENERATE_TIMETABLE = gql`
+  mutation CreateTimetable($createTimetableInput: GenerateTimetableInput!) {
+    createTimetable(createTimetableInput: $createTimetableInput) {
+      data {
+        academicSessionId
+        days {
+          day
+          id
+          periods {
+            day {
+              day
+              id
+            }
+            endTime
+            id
+            isFreePeriod
+            startTime
+            subject {
+              applicableClasses {
+                classArmName
+                className
+              }
+              code
+              description
+              id
+              isCompulsory
+              passMark
+              subjectName
+              teachers {
+                admissionNumber
+                avatarUrl
+                country
+                firstName
+                fullName
+                id
+                lastName
+                phoneNumber
+                state
+                timeZone
+                classLevel {
+                  classArmName
+                  className
+                }
+              }
+            }
+            subjectId
+            teacher {
+              admissionNumber
+              assignedClasses {
+                classArmName
+                className
+              }
+              avatarUrl
+              classLevel {
+                classArmName
+                className
+              }
+              classTeacherFor {
+                classArmName
+                className
+              }
+              country
+              firstName
+              fullName
+              id
+              lastName
+              phoneNumber
+              state
+              subjects {
+                code
+                description
+                id
+                isCompulsory
+                passMark
+                subjectName
+                teachers {
+                  admissionNumber
+                  avatarUrl
+
+                  country
+                  firstName
+                  fullName
+                  isHRComplete
+                  lastName
+                  phoneNumber
+                  state
+                  timeZone
+                }
+              }
+              timeZone
+            }
+          }
+        }
+        id
+        isForAllArms
+        status
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const EDIT_TIMETABLE = gql`
+  mutation EditTimetable($editTimetableInput: EditTimetableInput!) {
+    editTimetable(EditTimetableInput: $editTimetableInput) {
+      data {
+        academicSessionId
+        days {
+          day
+          id
+          periods {
+            endTime
+            id
+            isFreePeriod
+            startTime
+            subject {
+              code
+              description
+              id
+              isCompulsory
+              passMark
+              subjectName
+              teachers {
+                avatarUrl
+                country
+                firstName
+                fullName
+                id
+                lastName
+                phoneNumber
+                state
+                timeZone
+              }
+            }
+            subjectId
+            teacher {
+              admissionNumber
+              assignedClasses {
+                classArmName
+                className
+              }
+              avatarUrl
+              classLevel {
+                classArmName
+                className
+              }
+              classTeacherFor {
+                classArmName
+                className
+              }
+              country
+              firstName
+              fullName
+              id
+              lastName
+              phoneNumber
+              state
+              subjects {
+                code
+                description
+                id
+                isCompulsory
+                passMark
+                subjectName
+                teachers {
+                  admissionNumber
+                  avatarUrl
+                  country
+                  firstName
+                  fullName
+                  lastName
+                  phoneNumber
+                  state
+                  timeZone
+                }
+              }
+              timeZone
+            }
+          }
+        }
+        id
+        isForAllArms
+        status
       }
       message
       status
@@ -127,6 +327,104 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
         }
         timeAllocationPerSubject
         useSameScheduleForAllClasses
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const GENERATE_ASSESSMENT_TIMETABLE = gql`
+  mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
+    admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
+      data {
+        classLevel {
+          classArmName
+          className
+        }
+        date
+        endTime
+        id
+        invigilators {
+          admissionNumber
+          assignedClasses {
+            classArmName
+            className
+          }
+          avatarUrl
+          classArm {
+            classArmName
+            className
+          }
+          classTeacherFor {
+            classArmName
+            className
+          }
+          country
+          firstName
+          fullName
+          isHRComplete
+          lastName
+          phoneNumber
+          state
+          subjects {
+            code
+            description
+            id
+            isCompulsory
+            passMark
+            subjectName
+          }
+          timeZone
+        }
+        startTime
+        status
+        subject {
+          applicableClasses {
+            classArmName
+            className
+          }
+          code
+          description
+          id
+          isCompulsory
+          passMark
+          subjectName
+          teachers {
+            admissionNumber
+            avatarUrl
+            country
+            firstName
+            fullName
+            isHRComplete
+            lastName
+            phoneNumber
+            state
+            timeZone
+          }
+        }
+        timetable {
+          assessmentDate
+          assessmentType
+          assignSubjectTeachersAsInvigilator
+          autoAssignInvigilators
+          classIds
+          classes {
+            classArmName
+            className
+          }
+          endDate
+          endTime
+          id
+          invigilatorIds
+          numberOfSubjectsPerDay
+          startDate
+          startTime
+          subjectIds
+          timeAllocationPerSubject
+          useSameScheduleForAllClasses
+        }
+        timetableId
       }
       message
       status

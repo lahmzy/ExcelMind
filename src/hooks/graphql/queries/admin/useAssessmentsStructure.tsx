@@ -45,7 +45,7 @@ interface ResponseData {
   status: string;
 }
 
-interface AssessmentSetupResponse {
+export interface AssessmentSetupResponse {
   admin_getAssessmentSetup: ResponseData;
 }
 export const GET_ASSESSMENTS_SETUP = gql`
