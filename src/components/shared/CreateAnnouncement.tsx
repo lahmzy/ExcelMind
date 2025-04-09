@@ -133,7 +133,7 @@ const FormSchema = z.object({
     .transform((val) => moment(val).format("YYYY-MM-DD"))
     .optional(),
   startTime: z.string().optional(),
-  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })).nonempty({ message: "Recipient cannot be empty" }),
+  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
   title: z.string().nonempty({ message: "Title cannot be empty" }),
   file: z.union([z.instanceof(File), z.null()]).optional(),
 });
