@@ -62,10 +62,10 @@ export const GET_TEACHERS = gql`
   }
 `;
 
-export const useTeachers = (filter?: { classLevelIds?: string[]; subjectIds?: string[] }) => {
+export const useTeachers = (filters?: { classLevelIds?: string[]; subjectIds?: string[] }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHERS, {
     variables: {
-      filter,
+      filters,
     },
   });
 

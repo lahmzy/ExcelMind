@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Calendar2, CalendarAdd } from "iconsax-react";
 import React from "react";
-import ClassTimeTable from "./ClassTimeTable";
+import ClassTimeTable from "../dashboard/ClassTimeTable";
+
 
 function EmptyState() {
   return (

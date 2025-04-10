@@ -5,7 +5,7 @@ import ActiveAssessmentTimetable from "./ActiveAssessmentTimetable";
 import CreateAssessmentTimetable from "./CreateAssessmentTimetable";
 
 const AssessmentTimetable = () => {
-  const isEmpty = false;
+  const isEmpty = true;
   if (isEmpty) {
     return (
       <div>

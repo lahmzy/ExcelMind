@@ -1,4 +1,5 @@
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import useSchoolSetupStore from "@/store/school-setup-store";
@@ -11,6 +12,7 @@ const StepFour = () => {
   const { students, setStudentStep, clearStudents, setShowStudentModal } = useAdminCreateUserStore();
   const { setIsStudentComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
+  const { refetch } = useStudents();
   const pathname = usePathname();
 
   const isDashboard = pathname === "/admin/dashboard";
@@ -21,6 +23,7 @@ const StepFour = () => {
     setIsStudentComplete(true);
     setStudentStep(1);
     setShowStudentModal(false);
+    refetch();
   }
 
   return (

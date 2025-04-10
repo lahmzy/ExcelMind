@@ -151,7 +151,7 @@ body {
   }
 
   .admin_container {
-    @apply px-2 lg:px-10 pb-8;
+    @apply px-4 md:px-6 lg:px-10 pb-8;
   }
 
   .custom-shadow {

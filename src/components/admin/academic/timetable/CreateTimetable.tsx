@@ -4,7 +4,11 @@ import { DialogDescription } from "@radix-ui/react-dialog";
 import React, { PropsWithChildren } from "react";
 import TimetableForm from "./TimetableForm";
 
-const CreateTimetable = ({children}: PropsWithChildren) => {
+interface Props extends PropsWithChildren {
+  selectedClassId: string;
+}
+
+const CreateTimetable = ({ children, selectedClassId }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -19,7 +23,7 @@ const CreateTimetable = ({children}: PropsWithChildren) => {
         </div>
         <hr className="mt-4 mb-8" />
         <div>
-          <TimetableForm />
+          <TimetableForm selectedClassId={selectedClassId} />
         </div>
       </Modal>
     </Dialog>

@@ -17,7 +17,7 @@ interface Props {
 const CustomTabs = ({ children, tabHeader, tabContent, total }: Props) => {
   return (
     <Tabs defaultValue={tabHeader[0].value} className="w-full">
-      <div className="flex justify-between items-center max-w-[826px]">
+      <div className="flex gap-3 flex-wrap justify-between items-center max-w-[826px]">
         <div className="flex gap-4">
           <TabsList className="flex w-full rounded-[100px] p-[2px] border border-grey-200 bg-[#FBFDFE]">
             {tabHeader.map((tab) => (
