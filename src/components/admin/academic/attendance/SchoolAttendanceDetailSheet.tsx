@@ -1,31 +1,75 @@
 import CustomSelect from "@/components/select/CustomSelect";
-import Image from "next/image";
-import React, { FC } from "react";
-import adamson from "../../../../../public/images/johson.png";
-import {
-  classInfoData,
-  dateOptions,
-  gaugeData,
-  logOptions,
-  schoolTableDetail,
-} from "./attendanceData";
-import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
-import ClassesInfo from "./ClassesInfo";
-import DetailTable from "./DetailTable";
-import GuageCard from "./GuageCard";
-import TeachersClasses from "./TeachersClasses";
-import SchoolDetailTable from "./SchoolDetailTable";
 import { useAdminGetStudentsSchoolAttendanceDetail } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceDetail";
+import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import Image from "next/image";
+import { FC, useState } from "react";
+import adamson from "../../../../../public/images/johson.png";
+import { logOptions, schoolTableDetail } from "./attendanceData";
+import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
+import GuageCard from "./GuageCard";
+import SchoolDetailTable from "./SchoolDetailTable";
 
 interface DetailSheetProps {
   attendee?: "Students" | "Teachers";
-  studentId: string
-  fullName: string
+  studentId: string;
+  fullName: string;
 }
 
-const DetailSheet: FC<DetailSheetProps> = ({ attendee,fullName,studentId}) => {
+const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) => {
+  const { terms } = useTerms();
+  const { academicYear } = useCurrentAcademicSession();
 
-  const {data:studentDetail,loading} = useAdminGetStudentsSchoolAttendanceDetail({studentId})
+  const [filterOptions, setFilterOptions] = useState<{ date: { month: number; year: number }; log: string }>({
+    date: { month: 4, year: 2025 },
+    log: "ALL",
+  });
+
+  const { data: studentDetail, loading } = useAdminGetStudentsSchoolAttendanceDetail({
+    studentId,
+    academicSessionId: academicYear?.id,
+    month: filterOptions?.date?.month || 4,
+    year: filterOptions?.date?.year || 2025,
+    log:filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "LATE" ? "LATE" : undefined
+  });
+
+
+  const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+    setFilterOptions((prev) => {
+      if (name === "date") {
+        const parts = value.split("-");
+        if (parts.length === 2) {
+          // Parse month and year strings into numbers (base 10)
+          const month = parseInt(parts[0], 10);
+          const year = parseInt(parts[1], 10);
+          if (!isNaN(month) && !isNaN(year)) {
+            return {
+              ...prev,
+              date: {
+                month: month,
+                year: year,
+              },
+            };
+          } else {
+            console.error("Could not parse date value:", value);
+            return prev;
+          }
+        } else {
+          console.error("Invalid date format received:", value);
+          return prev;
+        }
+      } else {
+        return {
+          ...prev,
+          [name]: value,
+        };
+      }
+    });
+  };
+
+  const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2 });
+  console.log(attendanceAvailableFilterDates)
 
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">
@@ -36,29 +80,37 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee,fullName,studentId}) => {
           <Image src={adamson} alt="adamson" width={80} height={80} />
           <div className="flex flex-col gap-1">
             <h2 className="font-bold text-lg text-em-black">{fullName}</h2>
-            <p className="text-xs font-medium text-grey-500">
-              1234567891 BD
-            </p>
+            <p className="text-xs font-medium text-grey-500">1234567891 BD</p>
             <p className="text-sm font-medium text-em-black">JSS 2 - GOLD</p>
           </div>
         </div>
         <hr className="w-[100%] border-grey-200 h-[0.2px] mt-6" />
       </header>
       <main className="flex gap-6 items-center">
-        <AttendanceDetailPieGauge attendanceRate={studentDetail?.attendanceRate} present={studentDetail?.totalPresent} absent={studentDetail?.totalAbsent} late={studentDetail?.totalLate} attendee={attendee} />
+        <AttendanceDetailPieGauge
+          attendanceRate={studentDetail?.attendanceRate}
+          present={studentDetail?.totalPresent}
+          absent={studentDetail?.totalAbsent}
+          late={studentDetail?.totalLate}
+          attendee={attendee}
+        />
         <div className="shadow-sm background-white w-full rounded-[10px] flex items-center justify-between p-3">
-          {gaugeData.map((item, index) => (
-            <GuageCard key={index} {...item} />
-          ))}
+          <GuageCard bgColor="green" status="Present" amount={studentDetail?.totalPresent || 0} />
+          <GuageCard bgColor="yellow" status="Late" amount={studentDetail?.totalLate || 0} />
+          <GuageCard bgColor="red" status="Absent" amount={studentDetail?.totalAbsent || 0} />
         </div>
       </main>
       <section className="flex flex-col gap-6 mt-2">
         <header className="flex items-center gap-3">
-          <CustomSelect options={dateOptions} label="Date:" />
-          <CustomSelect options={logOptions} label="Log:" />
+          <CustomSelect
+            options={attendanceAvailableFilterDates || []}
+            label="Date:"
+            onChange={(e) => handleFilterOptions("date", e.target.value)}
+          />
+          <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>
         <main>
-          <SchoolDetailTable tableData={schoolTableDetail} />
+          <SchoolDetailTable filterOptions={filterOptions} tableData={studentDetail?.data || []} />
         </main>
       </section>
     </div>

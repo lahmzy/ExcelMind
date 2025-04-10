@@ -43,7 +43,7 @@ const displayData = attendee === "Teachers" ? teacherData : data
 const COLORS = displayData.map((item) => item.color);
 
   return (
-    <div className="relative w-[200px] h-[200px] flex flex-col items-center justify-center">
+    <div className="relative flex flex-col items-center justify-center">
       <ResponsiveContainer width={160} height={160}>
         <PieChart>
         <Pie
@@ -70,7 +70,7 @@ const COLORS = displayData.map((item) => item.color);
       {/* Centered Text */}
       <div className="absolute text-center px-1">
         <p className="font-bold text-em-black text-xs">{attendee === "Teachers" ? "Class Coverage Rate" : "School Attendance"}</p>
-        <p className="text-em-black text-lg font-bold">{attendanceRate || "90%"} %</p>
+      <p className="text-em-black text-lg font-bold">{`${attendanceRate || "NA"}%`}</p>
       </div>
     </div>
   );

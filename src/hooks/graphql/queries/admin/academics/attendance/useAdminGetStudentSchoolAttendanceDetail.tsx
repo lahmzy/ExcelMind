@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface DailySchoolAttendanceRecord {
+export interface DailySchoolAttendanceRecord {
   date: string
   status:"PRESENT"|"LATE"|"ABSENT"
 }
@@ -39,7 +39,7 @@ const ADMIN_GET_STUEDENT_SCHOOL_ATTENDANCE_DETAILS = gql `
 `
 interface Options{
     classLevelId?: string;
-    log?: "PRESENT" | "ABSENT" | "LATE";
+    log?: "PRESENT" | "ABSENT" | "LATE" | "";
     termId?:string
     academicSessionId?:string
     studentId?:string

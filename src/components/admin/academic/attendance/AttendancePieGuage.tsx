@@ -23,9 +23,9 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
   });
 
   const data = [
-    { name: "Present", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent : 0, color: "#34C759" }, // Green
-    { name: "Late", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate : 0, color: "#F8A60A" }, // Yellow
-    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalAbsent : 0, color: "#DB4A35" }, // Red
+    { name: "Present", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalPresent: 0, color: "#34C759" }, // Green
+    { name: "Late", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalLate : 0, color: "#F8A60A" }, // Yellow
+    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalAbsent : 0, color: "#DB4A35" }, // Red
   ];
 
   const COLORS = data.map((item) => item.color);
@@ -110,7 +110,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
                 {attendee === "Teachers" ? "Class Coverage" : "Attendance Rate"}
               </h3>
               <span className="inline-block text-grey-500 text-xs font-normal">
-                {attendee === "Students" ? attendanceSummary?.data[0]?.attendanceRate : ""}
+                {attendee === "Students" ? attendanceSummary?.overallSummary?.overallAttendanceRate : ""}
               </span>
             </div>
           </footer>

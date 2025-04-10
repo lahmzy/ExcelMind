@@ -5,6 +5,7 @@ interface OverallSummary {
   totalAbsent: number;
   totalPresent: number;
   totalLate: number;
+  overallAttendanceRate:number
 }
 
 interface ClassLevel {
@@ -44,6 +45,7 @@ const ADMIN_GET_STUDENT_SCHOOL_ATTENDANCE_SUMMARY = gql`
         totalAbsent
         totalLate
         totalPresent
+        overallAttendanceRate
       }
       data {
         classLevel {
@@ -88,7 +90,6 @@ interface Options{
       },
     });
   
-    console.log(data?.Admin_getStudentSchoolAttendanceSummary);
   
     return {
       loading,
