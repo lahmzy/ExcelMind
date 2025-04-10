@@ -5,21 +5,23 @@ import useTermSession from "@/store/attendance-store";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useAdminGetStudentsSchoolAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceSummary";
 import { Calendar2 } from "iconsax-react";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 interface pieGuageProps {
   attendee?: "Teachers" | "Students";
-  filterOptions?: { date: string; classLevelId: string; log: string };
 }
 
-const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
+const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
 
    const { term: termId, setTerm } = useTermSession();
    const { academicYear } = useCurrentAcademicSession();
+   
+   const {classesWithArms} = useClassWithArms()
+   console.log(termId.termId, academicYear?.id)
 
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
-    termId: termId?.termId,
-    classLevelId: filterOptions?.classLevelId,
+    termId: termId.termId,
   });
 
   const data = [
@@ -49,7 +51,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
   const totalPresent=  (attendanceSummary?.overallSummary?.totalPresent?? 0)
 
   const totalStudents = totalPresent + totalLate + totalAbsent
-  console.log()
+
   return (
     <section className="border border-grey-100 bg-background rounded-[10px] p-6 max-h-[460px] mt-[25px]">
       {!attendanceSummary?.data.length ? (

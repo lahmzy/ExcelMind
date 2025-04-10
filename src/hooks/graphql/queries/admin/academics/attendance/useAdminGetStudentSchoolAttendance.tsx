@@ -34,29 +34,29 @@ interface AdminGetStudentAttendanceResponse {
 }
 
 export const ADMIN_GET_STUDENTS_SCHOOL_ATTENDANCE = gql`
-query Admin_getStudentSchoolAttendance {
-  Admin_getStudentSchoolAttendance {
+ query Admin_getStudentSchoolAttendance($filters: StudentAttendanceFilterInput) {
+  Admin_getStudentSchoolAttendance(filters: $filters) {
     message
     status
     data {
+      attendanceDate
+      classesAttended
       id
+      classLevel {
+        classArms {
+          id
+          classArmName
+        }
+        id
+        className
+      }
+      status
       student {
         avatarUrl
         email
         fullName
         id
       }
-      classesAttended
-      status
-      classLevel {
-        className
-        id
-        classArms {
-          id
-          classArmName
-        }
-      }
-      attendanceDate
     }
   }
 }
@@ -70,6 +70,7 @@ export function useAdminGetStudentSchoolAttendance(options?: {
     studentId?:string
     attendanceDate?:string
   }) {
+
     const user = useUserInfo();
     const { data, loading, error, refetch } = useQuery<AdminGetStudentAttendanceResponse>(ADMIN_GET_STUDENTS_SCHOOL_ATTENDANCE, {
       variables: {

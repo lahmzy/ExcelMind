@@ -1,13 +1,26 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StudentClassAttendance from "./StudentClassAttendance";
 import StudentSchoolAttendance from "./StudentSchoolAttendance";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
-const tabs = [
-  { id: "school-attendance", label: "School Attendance", component: <StudentSchoolAttendance /> },
-  { id: "class-attendance", label: "Class Attendance", component: <StudentClassAttendance /> },
-];
 
 const StudentsAttendance = () => {
+
+  const { classesWithArms } = useClassWithArms();
+
+  const transformedArms = classesWithArms?.map((item) => ({
+    value: item.armId,
+    label: `${item.armTitle}`,
+  }));
+
+
+
+  const tabs = [
+    { id: "school-attendance", label: "School Attendance", component: <StudentSchoolAttendance transformedArms={transformedArms} /> },
+    { id: "class-attendance", label: "Class Attendance", component: <StudentClassAttendance transformedArms={transformedArms} /> },
+  ];
+  
+
   return (
     <main className="pb-12">
       <Tabs className="w-full" defaultValue="school-attendance">
