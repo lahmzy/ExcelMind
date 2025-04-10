@@ -1,19 +1,17 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import Image from "next/image";
-import React, { FC } from "react";
+import { FC } from "react";
 import adamson from "../../../../../public/images/johson.png";
 import {
   classInfoData,
   dateOptions,
   gaugeData,
   logOptions,
-  schoolTableDetail,
+  schoolTableDetail
 } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
 import ClassesInfo from "./ClassesInfo";
-import DetailTable from "./DetailTable";
 import GuageCard from "./GuageCard";
-import TeachersClasses from "./TeachersClasses";
 import SchoolDetailTable from "./SchoolDetailTable";
 
 interface DetailSheetProps {
