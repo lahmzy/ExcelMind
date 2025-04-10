@@ -2,16 +2,14 @@
 import CustomTabs from "@/components/tabs/Tabs";
 import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
 import Assignment from "@/components/teacher/portal/teachings/Assignment";
-import AssignmentInner from "@/components/teacher/portal/teachings/AssignmentInner";
 import Events from "@/components/teacher/portal/teachings/Events";
 import Messages from "@/components/teacher/portal/teachings/Messages";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Add } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { useState } from "react";
 
 type BreadcrumbItem = {
   label: string;
@@ -38,6 +36,8 @@ const Page = () => {
 
   const pathname = usePathname();
   const breadcrumbs = generateBreadcrumbs(pathname);
+
+  const [viewSubmissions, setViewSubmissions] = useState(false);
 
   const tabHeader = [
     {
@@ -77,35 +77,35 @@ const Page = () => {
   const tabContent = [
     {
       key: "subjects",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "lessons",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "quizzes",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "assignments",
-      content: <Assignment />,
+      content: <Assignment viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "tests",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "exams",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "ca",
-      content: <Assignment />,
+      content: <></>,
     },
     {
       key: "grades",
-      content: <Assignment />,
+      content: <></>,
     },
   ];
 
@@ -146,13 +146,15 @@ const Page = () => {
         <div className="w-full">
           <CustomTabs tabHeader={tabHeader} tabContent={tabContent} />
         </div>
-        <div className="space-y-4 w-full lg:w-fit">
-          <div className="border">
-            <Events />
+        {!viewSubmissions && (
+          <div className="space-y-4 w-full lg:w-fit">
+            <div className="border">
+              <Events />
+            </div>
+            <DailyEvent />
+            <Messages />
           </div>
-          <DailyEvent />
-          <Messages />
-        </div>
+        )}
       </div>
     </div>
   );

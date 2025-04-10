@@ -21,7 +21,6 @@ interface Props {
 const ManualForm = ({ index, remove, control }: Props) => {
   const { classesWithArms, isLoading } = useClassWithArms();
 
-  console.log({ classesWithArms });
   return (
     <div className="flex gap-3 ">
       <div className="flex-1 bg-grey-100 py-6 px-8 rounded-[10px] space-y-4">

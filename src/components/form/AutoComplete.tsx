@@ -17,6 +17,7 @@ interface Props<T extends FieldValues> {
   inputStyles?: SxProps<Theme>;
   tagClassName?: string;
   data: { title: string; value: string; [key: string]: string | number }[];
+  disabled?: boolean;
 }
 
 const AutoComplete = <T extends FieldValues>({
@@ -28,6 +29,7 @@ const AutoComplete = <T extends FieldValues>({
   placeholder,
   control,
   className,
+  disabled,
 }: Props<T>) => {
   return (
     <FormField
@@ -40,6 +42,7 @@ const AutoComplete = <T extends FieldValues>({
             <div className="flex-1">
               <Autocomplete
                 multiple
+                disabled={disabled}
                 id={name}
                 options={data}
                 getOptionLabel={(option) => option.title}
