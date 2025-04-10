@@ -6,11 +6,11 @@ import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDIT_TIMETABLE, GENERATE_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useAdminTimetables } from "@/hooks/graphql/queries/admin/useAdminTimetable";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { useTimetables } from "@/hooks/graphql/queries/admin/useTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { Period, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { useMutation } from "@apollo/client";
@@ -61,6 +61,12 @@ const CreateTimetableForm = () => {
   const { setData, setDays, data: tempData, schoolDays } = useTempTimetableStore();
 
   const currentStructure = data?.find((item) => item.id === structureID);
+  
+  const { data: timetable, isLoading: isFetchingTimetable } = useAdminTimetables({
+    timetableStructureId: structureID as string,
+    classLevelId: currentClass?.id || "",
+    classArmId: selectedArm,
+  });
 
   useEffect(() => {
     if (classLevels) {
@@ -78,12 +84,6 @@ const CreateTimetableForm = () => {
   }, [currentClass?.id]);
 
   const currentTimetable = tempData && tempData?.find((item) => item.armId === selectedArm);
-
-  const { data: timetable, isLoading: isFetchingTimetable } = useTimetables({
-    timetableStructureId: structureID as string,
-    classLevelId: currentClass?.id || "",
-    classArmId: selectedArm,
-  });
 
   const timePeriods =
     (tempData &&

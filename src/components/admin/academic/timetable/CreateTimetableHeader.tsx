@@ -54,7 +54,7 @@ const CreateTimetableHeader = ({ title }: { title: string }) => {
 export default CreateTimetableHeader;
 
 function ConfirmAlert({ classId }: { classId: string }) {
-  const [dialogOpen, setDialogOpen] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const { classLevels, isLoading } = useClassLevels();
   const currentClassLevel = classLevels?.find((cls) => cls.id === classId);
   const { data } = useTempTimetableStore();

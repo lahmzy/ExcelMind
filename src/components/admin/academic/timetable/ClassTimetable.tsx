@@ -1,10 +1,10 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
+import { useAdminTimetables } from "@/hooks/graphql/queries/admin/useAdminTimetable";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { useTimetables } from "@/hooks/graphql/queries/admin/useTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { Calendar2 } from "iconsax-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ActiveClassTimetable from "./ActiveClassTimetable";
 import CreateTimetable from "./CreateTimetable";
 
@@ -15,7 +15,7 @@ const ClassTimetable = () => {
 
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
 
-  const { data, isLoading } = useTimetables({ classLevelId: selectedClass });
+  const { data, isLoading } = useAdminTimetables({ classLevelId: selectedClass });
 
   console.log({ timetableStructure });
 

@@ -66,6 +66,7 @@ interface ResultData {
       };
     }[];
   }[];
+  id: string;
   isForAllArms: boolean;
   status: string;
 }
@@ -81,8 +82,8 @@ interface Response {
 }
 
 export const GET_TIMETABLE_QUERY = gql`
-  query GetTimetables($input: GetTimetableInput!) {
-    getTimetables(input: $input) {
+  query Admin_getTimetables($input: GetTimetableInput!) {
+    admin_getTimetables(input: $input) {
       data {
         academicSessionId
         days {
@@ -108,6 +109,18 @@ export const GET_TIMETABLE_QUERY = gql`
               isCompulsory
               passMark
               subjectName
+              teachers {
+                admissionNumber
+                avatarUrl
+                country
+                firstName
+                fullName
+                id
+                lastName
+                phoneNumber
+                state
+                timeZone
+              }
             }
             subjectId
             teacher {
@@ -132,6 +145,27 @@ export const GET_TIMETABLE_QUERY = gql`
               lastName
               phoneNumber
               state
+              subjects {
+                code
+                description
+                id
+                isCompulsory
+                passMark
+                subjectName
+                teachers {
+                  admissionNumber
+                  avatarUrl
+                  country
+                  firstName
+                  fullName
+                  isHRComplete
+                  lastName
+                  phoneNumber
+                  state
+                  timeZone
+                }
+              }
+              timeZone
             }
           }
         }
@@ -145,12 +179,11 @@ export const GET_TIMETABLE_QUERY = gql`
   }
 `;
 
-export const useTimetables = (queryParams: { classArmId?: string; classLevelId: string; timetableStructureId?: string }) => {
+export const useAdminTimetables = (queryParams: { classArmId?: string; classLevelId: string; timetableStructureId?: string }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_QUERY, {
     variables: {
       input: { ...queryParams },
     },
-    // skip: !queryParams.timetableStructureId,
   });
 
   return {
