@@ -84,25 +84,19 @@ interface Response {
 export const GET_TIMETABLE_QUERY = gql`
   query Admin_getTimetables($input: GetTimetableInput!) {
     admin_getTimetables(input: $input) {
+      message
+      status
       data {
         academicSessionId
         days {
           day
           id
           periods {
-            day {
-              day
-              id
-            }
             endTime
             id
             isFreePeriod
             startTime
             subject {
-              applicableClasses {
-                classArmName
-                className
-              }
               code
               description
               id
@@ -155,6 +149,10 @@ export const GET_TIMETABLE_QUERY = gql`
                 teachers {
                   admissionNumber
                   avatarUrl
+                  classArm {
+                    classArmName
+                    className
+                  }
                   country
                   firstName
                   fullName
@@ -173,13 +171,11 @@ export const GET_TIMETABLE_QUERY = gql`
         isForAllArms
         status
       }
-      message
-      status
     }
   }
 `;
 
-export const useAdminTimetables = (queryParams: { classArmId?: string; classLevelId: string; timetableStructureId?: string }) => {
+export const useAdminTimetables = (queryParams: { classArmId?: string; classLevelId?: string; timetableStructureId?: string }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_QUERY, {
     variables: {
       input: { ...queryParams },

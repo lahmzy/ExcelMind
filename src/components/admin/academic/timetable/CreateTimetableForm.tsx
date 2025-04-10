@@ -61,11 +61,11 @@ const CreateTimetableForm = () => {
   const { setData, setDays, data: tempData, schoolDays } = useTempTimetableStore();
 
   const currentStructure = data?.find((item) => item.id === structureID);
-  
+
   const { data: timetable, isLoading: isFetchingTimetable } = useAdminTimetables({
     timetableStructureId: structureID as string,
-    classLevelId: currentClass?.id || "",
-    classArmId: selectedArm,
+    classLevelId: selectedArm, //classlevelid only works with arm id. actual class id does not work
+    // classArmId: selectedArm,
   });
 
   useEffect(() => {
@@ -83,8 +83,14 @@ const CreateTimetableForm = () => {
     }
   }, [currentClass?.id]);
 
-  const currentTimetable = tempData && tempData?.find((item) => item.armId === selectedArm);
+  const currentTimetable = (timetable && timetable?.[0]) || null;
 
+  // const timePeriods =
+  //   (timetable &&
+  //     timetable?.[0]?.days?.[0]?.periods.flatMap(
+  //       (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
+  //     )) ||
+  //   [];
   const timePeriods =
     (tempData &&
       tempData
@@ -175,6 +181,7 @@ const CreateTimetableForm = () => {
         }
       }
     } else {
+      console.log({ timetable });
       //set temp values from fetched timetables
     }
   }, [timetable, selectedArm, classLevels]);
