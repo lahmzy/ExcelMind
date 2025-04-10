@@ -1,53 +1,37 @@
-import React, { useState } from 'react'
-import CustomSelect from '@/components/select/CustomSelect'
-import { logOptions,dateOptions,JssArm } from './attendanceData'
-import StudentsAttendanceTable from './StudentsAttendanceTable'
-import AttendancePieGauge from './AttendancePieGuage'
-import useClassWithArms from '@/hooks/graphql/queries/admin/useClassWithArms'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import StudentClassAttendance from "./StudentClassAttendance";
+import StudentSchoolAttendance from "./StudentSchoolAttendance";
+
+const tabs = [
+  { id: "school-attendance", label: "School Attendance", component: <StudentSchoolAttendance /> },
+  { id: "class-attendance", label: "Class Attendance", component: <StudentClassAttendance /> },
+];
 
 const StudentsAttendance = () => {
+  return (
+    <main className="pb-12">
+      <Tabs className="w-full" defaultValue="school-attendance">
+        <TabsList className="w-full flex justify-start bg-tranparent border border-grey-200 px-0 max-w-[296px] ml-4 rounded-full">
+          {tabs.map((tab) => (
+            <TabsTrigger
+              key={tab.id}
+              value={tab.id}
+              className=" data-[state=active]:border-primary-blue-200 data-[state=active]:shadow-none py-2 my-0
+              rounded-full px-4 data-[state=active]:text-background data-[state=active]:bg-primary-blue-300 hover:brightness-110 font-medium text-grey-400 text-sm transition-colors"
+            >
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-  const {classesWithArms} = useClassWithArms()
-
-  const transformedArms = classesWithArms?.map((item) => ({
-    value: item.armId,
-    label: `${item.armTitle}`
-  }));
-
-  
- 
- const [filterOptions, setFilterOptions] = useState<{date:string,classLevelId:string,log:string}>({
-  date:"",
-  classLevelId: "",
-  log:""
-})
-
-const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
-  setFilterOptions((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
+        {tabs.map((tab) => (
+          <TabsContent key={tab.id} value={tab.id} className="">
+            <div className="mt-7">{tab.component}</div>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </main>
+  );
 };
 
-
- 
-  return (
-    <div className="flex flex-col">
-      <header className="flex items-center gap-3 px-3">
-        <CustomSelect name='date' options={dateOptions} label="Today:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
-        <CustomSelect
-          options={transformedArms}
-          label="Class"
-          onChange={(e) => handleFilterOptions("classLevelId", e.target.value)}
-        />
-        <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
-      </header>
-      <main className="pl-3 flex gap-7">
-        <StudentsAttendanceTable filterOptions={filterOptions} />
-        <AttendancePieGauge />
-      </main>
-    </div>
-  );
-}
-
-export default StudentsAttendance
+export default StudentsAttendance;

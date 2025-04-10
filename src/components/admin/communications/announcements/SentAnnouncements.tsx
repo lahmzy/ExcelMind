@@ -9,7 +9,6 @@ import SentCard from "./SentCard";
 const SentAnnouncements = () => {
   const { data, isLoading } = useAnnouncements();
 
-  console.log({ data });
   const sentAnnouncementsList = useMemo(() => {
     if (data) {
       return data.filter((announcement) => announcement.isPublished);
@@ -18,7 +17,7 @@ const SentAnnouncements = () => {
   }, [data]);
 
   return (
-    <div className="pt-4 flex gap-12 flex-wrap">
+    <div className="pt-4 flex gap-12 flex-wrap lg:flex-nowrap">
       <div className="space-y-[18px] max-w-[826px] w-full">
         {isLoading ? (
           <div className="space-y-4 px-5 ">

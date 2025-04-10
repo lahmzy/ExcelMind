@@ -2,14 +2,16 @@ import CreateTimetableForm from "@/components/admin/academic/timetable/CreateTim
 import CreateTimetableHeader from "@/components/admin/academic/timetable/CreateTimetableHeader";
 import PreviewCreatedTimetable from "@/components/admin/academic/timetable/PreviewCreatedTimetable";
 import PreviewTimetableHeader from "@/components/admin/academic/timetable/PreviewTimetable";
-import React from "react";
+import React, { Suspense } from "react";
 
 const page = () => {
   return (
     <div className="max-w-[90%] mx-auto space-y-8">
       <PreviewTimetableHeader />
       <div className="">
-        <PreviewCreatedTimetable />
+        <Suspense fallback={<p>Loading...</p>}>
+          <PreviewCreatedTimetable />
+        </Suspense>
       </div>
     </div>
   );

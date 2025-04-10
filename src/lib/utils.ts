@@ -124,3 +124,37 @@ export function getTodayDate(): string {
   
   return `${year}-${month}-${day}`;
 }
+
+export const capitalizeFirstLetter = (text: string) => {
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+};
+
+export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
+
+  if(!startDateStr||!endDateStr)
+    
+  return [];
+  
+  const startDate = new Date(startDateStr);
+  const endDate = new Date(endDateStr);
+  const dateArray = [];
+
+  while (startDate <= endDate) {
+    const formattedDate = startDate.toISOString().split("T")[0];
+    dateArray.push({ label: formattedDate, value: formattedDate });
+    startDate.setDate(startDate.getDate() + 1);
+  }
+
+  return dateArray;
+}
+
+export function to24HourFormat(time: string) {
+  const [raw, period] = time.split(" ");
+  let [hours] = raw.split(":").map(Number);
+  const [minutes] = raw.split(":").map(Number);
+
+  if (period === "PM" && hours < 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}

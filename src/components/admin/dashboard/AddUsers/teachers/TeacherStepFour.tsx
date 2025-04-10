@@ -1,5 +1,6 @@
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useOrganizationSetup } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import useSchoolSetupStore from "@/store/school-setup-store";
@@ -13,6 +14,7 @@ const TeacherStepFour = () => {
   const { setIsTeacherComplete } = useSchoolSetupStore();
   const { user } = useCurrentUser();
   const { refetch } = useOrganizationSetup();
+  const { refetch: refetchTeacher } = useTeachers();
   const pathname = usePathname();
 
   const isDashboard = pathname === "/admin/dashboard";
@@ -21,6 +23,7 @@ const TeacherStepFour = () => {
     e.preventDefault();
     clearTeachers();
     refetch();
+    refetchTeacher();
     setIsTeacherComplete(true);
     setTeacherStep(1);
   }

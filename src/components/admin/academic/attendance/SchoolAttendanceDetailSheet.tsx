@@ -1,19 +1,18 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import Image from "next/image";
-import React, { FC } from "react";
+import { FC } from "react";
 import adamson from "../../../../../public/images/johson.png";
 import {
-  attendanceDetailTableData,
   classInfoData,
   dateOptions,
   gaugeData,
   logOptions,
+  schoolTableDetail
 } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
 import ClassesInfo from "./ClassesInfo";
-import DetailTable from "./DetailTable";
 import GuageCard from "./GuageCard";
-import TeachersClasses from "./TeachersClasses";
+import SchoolDetailTable from "./SchoolDetailTable";
 
 interface DetailSheetProps {
   attendee?: "Students" | "Teachers";
@@ -59,7 +58,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee }) => {
           <CustomSelect options={logOptions} label="Log:" />
         </header>
         <main>
-          <DetailTable tableData={attendanceDetailTableData} />
+          <SchoolDetailTable tableData={schoolTableDetail} />
         </main>
       </section>
     </div>

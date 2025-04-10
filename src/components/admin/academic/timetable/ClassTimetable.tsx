@@ -10,9 +10,14 @@ import CreateTimetable from "./CreateTimetable";
 
 const ClassTimetable = () => {
   const { classLevels } = useClassLevels();
+
   const [selectedClass, setSelectedClass] = useState("");
+
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
-  const { data, isLoading } = useTimetables({ timetableStructureId: "", classLevelId: selectedClass });
+
+  const { data, isLoading } = useTimetables({ classLevelId: selectedClass });
+
+  console.log({ timetableStructure });
 
   const classes = classLevels?.map((cls) => ({
     label: cls.className,
@@ -45,7 +50,7 @@ const ClassTimetable = () => {
             <div className="flex flex-col justify-center items-center w-[304px] m-auto">
               <Calendar2 size={24} color="#8999A9" />
               <p className="mt-2 mb-6 text-grey-400">No timetable for assessment yet</p>
-              <CreateTimetable>
+              <CreateTimetable selectedClassId={selectedClass}>
                 <Button className="w-full bg-button text-white h-auto p-2.5 rounded-[5px]"> + Create new timetable</Button>
               </CreateTimetable>
             </div>

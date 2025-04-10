@@ -1,0 +1,56 @@
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { to24HourFormat } from "@/lib/utils";
+import { FC } from "react";
+
+const headers = ["Date", "Clock-in-Time", "Status"];
+
+interface DetailTableProps {
+  tableData: { date: string; clockIn: string; status: string }[];
+}
+
+const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
+  return (
+    <div className="rounded-xl border border-grey-200">
+      <Table className="rounded-lg">
+        <TableHeader className="bg-grey-200">
+          <TableRow>
+            {headers.map((item, index) => (
+              <TableHead
+                className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl last:rounded-tr-xl py-6"
+                key={index}
+              >
+                {item}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tableData.map((item, index) => (
+            <TableRow key={index} className="items-center">
+              <TableCell className="text-xs font-medium text-em-black py-2">{item.date}</TableCell>
+              <TableCell className="text-sm font-medium text-grey-500 py-4">
+                <input
+                  defaultValue={to24HourFormat(item.clockIn)}
+                  className="inline-block grow bg-transparent rounded-[5px] h-9 p-4"
+                  type="time"
+                />
+              </TableCell>
+              <TableCell className="py-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={`w-[88px] rounded-[5px] ${item.status === "Present" ? "text-success-green bg-[#E4F4E3]" : item.status === "Absent" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                >
+                  {item.status}
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+};
+
+export default TeacherStaffDetailTable;
