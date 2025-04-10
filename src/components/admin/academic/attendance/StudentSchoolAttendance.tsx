@@ -45,7 +45,7 @@ console.log(filterOptions?.date)
   return (
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
-        <CustomSelect  defaultValue={filterOptions.date} name='date' options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
+        <CustomSelect defaultValue={filterOptions.date} name='date' options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
         <CustomSelect
         defaultValue={filterOptions.classLevelId}
           options={transformedArms}

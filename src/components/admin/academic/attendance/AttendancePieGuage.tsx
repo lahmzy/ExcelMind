@@ -1,10 +1,10 @@
-import { useAdminGetStudentsAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentsAttendanceSummary";
-import { Calendar2 } from "iconsax-react";
 import { FC } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts";
 import GuageCard, { GuageCardProps } from "./GuageCard";
 import useTermSession from "@/store/attendance-store";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useAdminGetStudentsSchoolAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceSummary";
+import { Calendar2 } from "iconsax-react";
 
 interface pieGuageProps {
   attendee?: "Teachers" | "Students";
@@ -16,16 +16,16 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
    const { term: termId, setTerm } = useTermSession();
    const { academicYear } = useCurrentAcademicSession();
 
-  const { data: attendanceSummary, loading } = useAdminGetStudentsAttendanceSummary({
+  const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
     termId: termId?.termId,
     classLevelId: filterOptions?.classLevelId,
   });
 
   const data = [
-    { name: "Present", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent : 0, color: "#34C759" }, // Green
-    { name: "Late", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate : 0, color: "#F8A60A" }, // Yellow
-    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalAbsent : 0, color: "#DB4A35" }, // Red
+    { name: "Present", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalPresent: 0, color: "#34C759" }, // Green
+    { name: "Late", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalLate : 0, color: "#F8A60A" }, // Yellow
+    { name: "Absent", value: attendee === "Students" ? attendanceSummary?.overallSummary?.totalAbsent : 0, color: "#DB4A35" }, // Red
   ];
 
   const COLORS = data.map((item) => item.color);
@@ -33,17 +33,23 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
   const gaugeData: GuageCardProps[] = [
     {
       status: "Present",
-      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalPresent || 0 : 0,
+      amount: attendee === "Students" ? attendanceSummary?.overallSummary?.totalPresent || 0 : 0,
       bgColor: "green",
     },
     {
       status: "Late",
-      amount: attendee === "Students" ? attendanceSummary?.data?.[0]?.totalLate || 0 : 0,
+      amount: attendee === "Students" ? attendanceSummary?.overallSummary?.totalLate || 0 : 0,
       bgColor: "yellow",
     },
-    { status: "Absent", amount: attendee === "Students" ? (attendanceSummary?.data?.[0]?.totalAbsent || 0 ): 0, bgColor: "red" },
+    { status: "Absent", amount: attendee === "Students" ? (attendanceSummary?.overallSummary?.totalAbsent || 0 ): 0, bgColor: "red" },
   ];
 
+  const totalAbsent = (attendanceSummary?.overallSummary?.totalAbsent?? 0)
+  const totalLate = (attendanceSummary?.overallSummary?.totalLate ?? 0)
+  const totalPresent=  (attendanceSummary?.overallSummary?.totalPresent?? 0)
+
+  const totalStudents = totalPresent + totalLate + totalAbsent
+  console.log()
   return (
     <section className="border border-grey-100 bg-background rounded-[10px] p-6 max-h-[460px] mt-[25px]">
       {!attendanceSummary?.data.length ? (
@@ -86,7 +92,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
             <span className="inline-block text-em-black font-medium text-sm">
               {attendee === "Teachers" ? "Total Teachers" : "Total Students"}
             </span>
-            <h2 className="text-em-black font-bold text-2xl">{attendanceSummary?.data?.[0]?.totalStudents}</h2>
+            <h2 className="text-em-black font-bold text-2xl">{totalStudents}</h2>
           </div>
           <main className="shadow-sm background-white absolute w-full top-[48%] rounded-[10px] flex items-center justify-between p-3">
             {gaugeData.map((item, index) => (
@@ -104,7 +110,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,filterOptions }) => {
                 {attendee === "Teachers" ? "Class Coverage" : "Attendance Rate"}
               </h3>
               <span className="inline-block text-grey-500 text-xs font-normal">
-                {attendee === "Students" ? attendanceSummary?.data[0]?.attendanceRate : ""}
+                {attendee === "Students" ? attendanceSummary?.overallSummary?.overallAttendanceRate : ""}
               </span>
             </div>
           </footer>
