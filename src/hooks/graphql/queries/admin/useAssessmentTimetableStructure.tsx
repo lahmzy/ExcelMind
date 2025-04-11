@@ -33,10 +33,10 @@ export interface AssessmentTimetableStructureData {
     }[];
     fullName: string;
   }[];
-  numberOfSubjectsPerDay: string;
+  numberOfSubjectsPerDay: number;
   startDate: string;
   startTime: string;
-  subjectIds: string;
+  subjectIds: string[];
   subjects: {
     applicableClasses: {
       classArmName: string;

@@ -19,7 +19,7 @@ const useClassWithArms = () => {
           [],
         );
 
-        return [...acc, ...arms];
+        return [...acc, ...(arms || [])];
       },
       [],
     );

@@ -1,21 +1,17 @@
 "use client";
-import CustomSelect from "@/components/select/CustomSelect";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GENERATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/useAssessmentTimetable";
 import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/useAssessmentTimetableStructure";
 import { useTempAssessmentTimetableStore } from "@/store/admin-tempAssessmentTT-store";
 import { useMutation } from "@apollo/client";
-import { Item } from "@radix-ui/react-dropdown-menu";
-import { ArrowLeft2, ArrowRight2, Calendar, Edit2, Information } from "iconsax-react";
+import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import CreateAssessmentTimetable from "./CreateAssessmentTimetable";
+import EditAssessmentTimetableStructure from "./EditAssessmentTimetableStructure";
 
 const AssessmentTimetableForm = () => {
   const { data, isLoading } = useAssessmentTimetableStructure();
@@ -116,11 +112,18 @@ const AssessmentTimetableForm = () => {
 
   const workDays = getWorkDaysForCurrentWeek(weeks[currentWeekIndex]);
 
-  const time = assessmentTable
-    ?.filter((item) => item.date === assessmentStructure?.startDate)
-    .map(
-      (period) => `${moment(period.startTime, "HH:mm").format("hh:mma")} - ${moment(period.endTime, "HH:mm").format("hh:mma")}`,
-    );
+  const time = Array.from(
+    new Set(
+      assessmentTable
+        ?.filter((item) => item.date === assessmentStructure?.startDate)
+        .map(
+          (period) =>
+            `${moment(period.startTime, "HH:mm").format("hh:mma")} - ${moment(period.endTime, "HH:mm").format("hh:mma")}`,
+        ),
+    ),
+  );
+
+  console.log({ time, assessmentTable });
 
   return (
     <div className="space-y-4">
@@ -141,11 +144,7 @@ const AssessmentTimetableForm = () => {
         <div className="p-6 rounded-[20px] border border-grey-100 shadow-sm bg-white space-y-6 ">
           <div className="flex justify-between gap-4 items-center">
             <p className="font-bold text-black ">Timetable structure</p>
-            <CreateAssessmentTimetable>
-              <Button className="flex gap-2 px-4 py-2.5 rounded-[5px] bg-white border border-grey-200 font-medium text-[#094989]">
-                <Edit2 size={16} color="#094989" /> Edit Structure
-              </Button>
-            </CreateAssessmentTimetable>
+            <EditAssessmentTimetableStructure timetableStructureId={structureID || ""} />
           </div>
           <div className="grid grid-cols-4 gap-6">
             <div className="space-y-2">
