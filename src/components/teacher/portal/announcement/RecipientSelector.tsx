@@ -36,8 +36,7 @@ const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
         <Selections setTitle={setTitle} />
 
         {!disableParent && <ParentSelections setTitle={setTitle} />}
-        {!disableParent &&  <TeacherSelector setTitle={setTitle}  /> />}
-
+        {!disableParent && <TeacherSelector setTitle={setTitle} />}
       </DropdownMenuContent>
     </DropdownMenu>
   );
