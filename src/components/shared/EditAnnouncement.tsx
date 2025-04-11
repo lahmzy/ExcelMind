@@ -352,7 +352,7 @@ function EditAnnouncement({
                             theme="snow"
                             {...field}
                             className="min-h-[172px] flex flex-col-reverse bg-grey-100 rounded-[8px]"
-                            placeholder="Create An Announcement"
+                            placeholder="Edit Announcement"
                           />
                         </FormControl>
                         <FormMessage />

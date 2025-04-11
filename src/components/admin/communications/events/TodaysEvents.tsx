@@ -23,9 +23,7 @@ const TodaysEvents = () => {
     };
   }, [refetch]);
 
-  const result = useMemo(() => {
-    return events.filter((event) => moment().isSame(moment(event.date)));
-  }, [events.length]);
+
   return (
     <div className="pt-4">
       {loading ? (
@@ -36,9 +34,9 @@ const TodaysEvents = () => {
         </div>
       ) : (
         <>
-          {result && result.length > 0 ? (
+          {events && events.length > 0 ? (
             <div className="space-y-[18px]">
-              {result.map((event, index) => {
+              {events.map((event, index) => {
                 const isToday = moment().isSame(event.date, "day");
                 return <EventCard key={index} isOngoing={isToday} {...event} />;
               })}
