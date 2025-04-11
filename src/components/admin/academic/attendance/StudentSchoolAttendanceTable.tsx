@@ -15,7 +15,8 @@ interface StudentsAttendanceTableProp {
   filterOptions: { date: string; classLevelId: string; log: string };
 }
 
-const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
+const StudentSchoolAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
+
   const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentSchoolAttendance({
     attendanceDate: filterOptions?.date,
     classLevelId: filterOptions?.classLevelId,
@@ -97,4 +98,4 @@ const StudentsAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOption
   );
 };
 
-export default StudentsAttendanceTable;
+export default StudentSchoolAttendanceTable;

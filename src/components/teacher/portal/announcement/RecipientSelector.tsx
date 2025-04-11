@@ -12,6 +12,7 @@ import { ArrowRight2 } from "iconsax-react";
 import React, { useState } from "react";
 import ParentSelections from "./ParentSelector";
 import Selections from "./Selections";
+import TeacherSelector from "./TeacherSelector";
 
 const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
   const [open, setOpen] = useState(false);
@@ -33,7 +34,10 @@ const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
       >
         {/* <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem> */}
         <Selections setTitle={setTitle} />
+
         {!disableParent && <ParentSelections setTitle={setTitle} />}
+        {!disableParent &&  <TeacherSelector setTitle={setTitle}  /> />}
+
       </DropdownMenuContent>
     </DropdownMenu>
   );
