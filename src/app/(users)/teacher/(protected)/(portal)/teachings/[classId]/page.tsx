@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Add } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import React, { useState } from "react";
 
 type BreadcrumbItem = {
@@ -18,6 +18,8 @@ type BreadcrumbItem = {
 };
 
 const Page = () => {
+  const params = useParams();
+  const classId = params.classId as string;
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
@@ -109,6 +111,8 @@ const Page = () => {
     },
   ];
 
+  const [activeKey, setActiveKey] = useState(tabHeader[0].value);
+
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-[38px]">
@@ -134,17 +138,21 @@ const Page = () => {
             </div>
           </div>
           <div className="flex gap-4">
-            <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-              <Add size={20} color="#FFF" />
-              <span>Create New Assignment</span>
-            </Button>
+            {activeKey === "assignments" && (
+              <Link href={`/teacher/teachings/${classId}/create`}>
+                <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                  <Add size={20} color="#FFF" />
+                  <span>Create New Assignment</span>
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>
 
       <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="w-full">
-          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} />
+          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} activeKey={activeKey} setActiveKey={setActiveKey} />
         </div>
         {!viewSubmissions && (
           <div className="space-y-4 w-full lg:w-fit">
