@@ -12,11 +12,10 @@ interface Props {
   children?: React.ReactNode;
   tabContent: { key: string; content: React.ReactNode }[];
   total?: string;
-  activeKey: string;
-  setActiveKey: (key: string) => void;
+  setActiveKey?: (key: string) => void;
 }
 
-const CustomTabs = ({ children, tabHeader, tabContent, total, activeKey, setActiveKey }: Props) => {
+const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey }: Props) => {
   return (
     <Tabs defaultValue={tabHeader[0].value} className="w-full">
       <div className="flex gap-3 flex-wrap justify-between items-center max-w-[826px]">
@@ -27,7 +26,11 @@ const CustomTabs = ({ children, tabHeader, tabContent, total, activeKey, setActi
                 key={tab.value}
                 className="data-[state=active]:bg-primary-blue-300 data-[state=active]:text-white data-[state=active]:rounded-[100px] py-[6px] h-full px-3 text-xs font-medium"
                 value={tab.value}
-                onClick={() => setActiveKey(tab.value)}
+                onClick={() => {
+                  if (setActiveKey) {
+                    setActiveKey(tab.value);
+                  }
+                }}
               >
                 {tab.label}
               </TabsTrigger>

@@ -152,7 +152,7 @@ const Page = () => {
 
       <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="w-full">
-          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} activeKey={activeKey} setActiveKey={setActiveKey} />
+          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
         {!viewSubmissions && (
           <div className="space-y-4 w-full lg:w-fit">
