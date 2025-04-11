@@ -13,7 +13,7 @@ import React, { useState } from "react";
 import ParentSelections from "./ParentSelector";
 import Selections from "./Selections";
 
-const RecipientSelector = () => {
+const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   return (
@@ -33,7 +33,7 @@ const RecipientSelector = () => {
       >
         {/* <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem> */}
         <Selections setTitle={setTitle} />
-        <ParentSelections setTitle={setTitle} />
+        {!disableParent && <ParentSelections setTitle={setTitle} />}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -13,6 +13,7 @@ interface InputFieldProps<T extends FieldValues> {
   className?: string;
   labelClassName?: string;
   disabled?: boolean;
+  otherProps?: { [key: string]: any };
 }
 
 const InputField = <T extends FieldValues>({
@@ -24,6 +25,7 @@ const InputField = <T extends FieldValues>({
   className,
   labelClassName,
   disabled,
+  otherProps,
 }: InputFieldProps<T>) => {
   return (
     <FormField
@@ -34,7 +36,14 @@ const InputField = <T extends FieldValues>({
           {label && <FormLabel className={cn("font-medium text-xs lg:text-sm text-grey-500", labelClassName)}>{label}</FormLabel>}
 
           <FormControl>
-            <CustomInput {...field} type={type} className={className} placeholder={placeholder} disabled={disabled} />
+            <CustomInput
+              {...field}
+              type={type}
+              className={className}
+              placeholder={placeholder}
+              disabled={disabled}
+              {...otherProps}
+            />
           </FormControl>
           <FormMessage />
         </FormItem>
