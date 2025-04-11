@@ -138,7 +138,7 @@ const CreateAssessmentTimetableForm = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} id="assessment-form">
         <div className="space-y-8">
           <FormField
             control={form.control}

@@ -4,7 +4,7 @@ import PreviewTimetableHeader from "@/components/admin/academic/timetable/Previe
 const page = () => {
   return (
     <div className="max-w-[90%] mx-auto space-y-8">
-      <PreviewTimetableHeader />
+      <PreviewTimetableHeader formId="assessment-form" />
       <div className="">
         <PreviewAssessmentTimetable />
       </div>

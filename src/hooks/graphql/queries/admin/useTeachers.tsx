@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface Teacher {
+export interface Teacher {
   assignedClasses: {
     classArmName: string;
     className: string;

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-interface Teacher {
+export interface ITeacher {
   admissionNumber: string | null;
   assignedClasses: string | null;
   avatarUrl: string | null;
@@ -20,21 +20,35 @@ interface Teacher {
   timeZone: string | null;
 }
 
-interface SubjectTeacher {
+export interface SubjectTeacher {
+  fullName: string;
+  id: string;
   admissionNumber: string;
   avatarUrl: string;
   country: string;
   firstName: string;
-  fullName: string;
   isHRComplete: boolean;
-  id: string;
   lastName: string;
   phoneNumber: string | null;
   state: string | null;
   timeZone: string | null;
 }
 
-export interface Period {
+export interface ISubject {
+  applicableClasses: {
+    classArmName: string | null;
+    className: string;
+  }[];
+  code: string | null;
+  description: string | null;
+  id: string;
+  isCompulsory: boolean;
+  passMark: number | null;
+  subjectName: string;
+  teachers: SubjectTeacher[];
+}
+
+export interface IPeriod {
   day: {
     day: string;
     id: string;
@@ -43,51 +57,47 @@ export interface Period {
   id: string;
   isFreePeriod: boolean;
   startTime: string;
-  subject: {
-    applicableClasses: {
-      classArmName: string | null;
-      className: string;
-    }[];
-    code: string | null;
-    description: string | null;
-    id: string;
-    isCompulsory: boolean;
-    passMark: number | null;
-    subjectName: string;
-    teachers: SubjectTeacher[];
-  };
+  subject: ISubject;
   subjectId: string;
-  teacher: Teacher | null;
+  teacher: ITeacher | null;
 }
 
-interface Day {
+export interface ITimetableDay {
   day: string;
   id: string;
-  periods: Period[];
+  periods: IPeriod[];
 }
 
 interface Timetable {
   id: string;
   status: string;
-  days: Day[];
+  days: ITimetableDay[];
 }
 interface StoreData {
   schoolDays: string[];
   data: { armId: string; data: Timetable | null }[] | null;
+  timetableIds: string[];
+  loading: boolean;
 }
 
 interface StoreAction {
   setDays: (days: string[]) => void;
   setData: (data: { armId: string; data: Timetable }) => void;
+  updateTimetableIds: (val: string) => void;
+  clearAll: VoidFunction;
+  setLoading: (val: boolean) => void;
 }
 
 type StoreType = StoreData & StoreAction;
 
 export const useTempTimetableStore = create<StoreType>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       data: null,
+      timetableIds: [],
       schoolDays: [],
+      loading: false,
+      setLoading: (val) => set({ loading: false }),
       setDays: (data) => set({ schoolDays: data }),
       setData: (data) =>
         set((state) => {
@@ -99,6 +109,21 @@ export const useTempTimetableStore = create<StoreType>()(
             currentList[itemExist] = data;
           }
           return { data: currentList };
+        }),
+      updateTimetableIds: (val) =>
+        set((state) => {
+          const timetableIds = state.timetableIds || [];
+          const alreadyExist = timetableIds.includes(val);
+          if (!alreadyExist) {
+            return { timetableIds: [...timetableIds, val] };
+          }
+          return state;
+        }),
+      clearAll: () =>
+        set({
+          timetableIds: [],
+          data: null,
+          schoolDays: [],
         }),
     }),
     {

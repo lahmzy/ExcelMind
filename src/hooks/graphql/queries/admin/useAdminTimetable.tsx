@@ -1,3 +1,4 @@
+import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { gql, useQuery } from "@apollo/client";
 interface Periods {
   endTime: string;
@@ -13,72 +14,27 @@ interface Periods {
     description: string;
     id: string;
     isCompulsory: boolean;
-    passMark: string;
+    passMark: number;
     subjectName: string;
   };
   subjectId: string;
 }
-interface ResultData {
+export interface TimetableResultData {
   academicSessionId: string;
-  days: {
-    day: string;
-    id: string;
-    periods: {
-      day: {
-        day: string;
-        id: string;
-      };
-      endTime: string;
-      id: string;
-      isFreePeriod: string;
-      startTime: string;
-      subject: {
-        applicableClasses: {
-          classArmName: string;
-          className: string;
-        };
-        code: string;
-        description: string;
-        id: string;
-        isCompulsory: boolean;
-        passMark: string;
-        subjectName: string;
-      };
-      subjectId: string;
-      teacher: {
-        admissionNumber: string;
-        assignedClasses: {
-          classArmName: string;
-          className: string;
-        }[];
-        avatarUrl: string;
-        classLevel: {
-          classArmName: string;
-          className: string;
-        }[];
-        classTeacherFor: {
-          classArmName: string;
-          className: string;
-        }[];
-        country: string;
-        fullName: string;
-        id: string;
-      };
-    }[];
-  }[];
+  days: ITimetableDay[];
   id: string;
   isForAllArms: boolean;
   status: string;
 }
 
 interface Result {
-  data: ResultData[];
+  data: TimetableResultData[];
   message: string;
   status: string;
 }
 
 interface Response {
-  getTimetables: Result;
+  admin_getTimetables: Result;
 }
 
 export const GET_TIMETABLE_QUERY = gql`
@@ -175,7 +131,11 @@ export const GET_TIMETABLE_QUERY = gql`
   }
 `;
 
-export const useAdminTimetables = (queryParams: { classArmId?: string; classLevelId?: string; timetableStructureId?: string }) => {
+export const useAdminTimetables = (queryParams: {
+  classArmId?: string;
+  classLevelId?: string;
+  timetableStructureId?: string;
+}) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_QUERY, {
     variables: {
       input: { ...queryParams },
@@ -183,9 +143,9 @@ export const useAdminTimetables = (queryParams: { classArmId?: string; classLeve
   });
 
   return {
-    data: data?.getTimetables?.data,
-    message: data?.getTimetables?.message,
-    status: data?.getTimetables?.status,
+    data: data?.admin_getTimetables?.data,
+    message: data?.admin_getTimetables?.message,
+    status: data?.admin_getTimetables?.status,
     isLoading: loading,
     error,
     refetch,

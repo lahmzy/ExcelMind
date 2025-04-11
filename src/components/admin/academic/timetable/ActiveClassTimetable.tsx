@@ -1,98 +1,111 @@
-import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { Edit2, Export, ExportSquare, Information } from "iconsax-react";
+import { sortTableByDaysOfTheWeek } from "@/lib/utils";
+import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
+import { Information } from "iconsax-react";
+import moment from "moment";
 import Image from "next/image";
-import React, { useState } from "react";
+import { useState } from "react";
 
-const days = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+interface Props {
+  id: string;
+  days: ITimetableDay[];
+}
+const ActiveClassTimetable = ({ days, id }: Props) => {
+  const daysOnly = sortTableByDaysOfTheWeek(days || []).flatMap((item) => item.day);
 
-const periods = [
-  { period: "8:00 AM - 8:40 AM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "8:40 AM - 9:20 AM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "9:20 AM - 10:00 AM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "10:00 AM - 10:40 AM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "10:40 AM - 11:20 AM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "11:20 AM - 12:00 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "12:00 PM - 12:40 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "12:40 PM - 1:20 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "1:20 PM - 2:00 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "2:00 PM - 2:40 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "2:40 PM - 3:20 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-  { period: "3:20 PM - 4:00 PM", monday: "", tuesday: "", wednesday: "", thursday: "", friday: "" },
-];
-const ActiveClassTimetable = () => {
-  const { classLevels } = useClassLevels();
+  const timePeriods =
+    days?.[0]?.periods.flatMap(
+      (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
+    ) || [];
 
-  const classes = classLevels?.map((cls) => ({
-    label: cls.className,
-    value: cls.id,
-  }));
   return (
     <div>
-      <div className="w-full flex justify-between mb-4 items-center">
-        <CustomSelect label="Class" options={classes} />
-        <div className="flex items-center gap-[6px]">
-          <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
-            <ExportSquare size={16} color="#094989" /> Export Timetable
-          </Button>
-          <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
-            <Edit2 size={16} color="#094989" /> Edit Timetable
-          </Button>
-        </div>
-      </div>
       <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
         <div className="py-7 rounded-[20px]">
-          <div className="rounded-[10px] ">
-            <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
-              {days.map((day, i) => (
-                <div className="py-3" key={i}>
-                  <p className="text-center  font-bold text-sm uppercase text-black">{day}</p>
+          <ScrollArea className=" whitespace-nowrap rounded-md">
+            <div className="">
+              <div
+                className="grid bg-grey-100 rounded-[10px]"
+                style={{
+                  gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
+                }}
+              >
+                <div className="py-3">
+                  <p className="text-center  font-bold text-sm uppercase text-black"></p>
                 </div>
-              ))}
-            </div>
-            {periods.map((period) => (
-              <div className="bg-grey-100 grid grid-cols-6" key={period.period}>
-                <div className="py-3 flex items-center justify-center">
-                  <p className="text-center font-bold text-sm text-black">{period.period}</p>
+                {daysOnly.map((day, i) => (
+                  <div className="py-3" key={i}>
+                    <p className="text-center  font-bold text-sm uppercase text-black">{day}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div
+                className="bg-grey-100 grid"
+                style={{
+                  gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
+                }}
+              >
+                <div
+                  className="grid"
+                  style={{
+                    gridTemplateRows: `repeat(${timePeriods?.length}, 1fr}`,
+                  }}
+                >
+                  {timePeriods.map((item) => (
+                    <div className="py-3 flex items-center justify-center min-h-[89px]" key={item}>
+                      <p className="text-center font-bold text-sm text-black">{item}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="py-3  px-4">
-                  <SubjectTeacherInfo />
-                </div>
-                <div className="py-3  px-4">
-                  <SubjectTeacherInfo />
-                </div>
-                <div className="py-3  px-4">
-                  <SubjectTeacherInfo />
-                </div>
-                <div className="py-3  px-4">
-                  <SubjectTeacherInfo />
-                </div>
-                <div className="py-3  px-4">
-                  <SubjectTeacherInfo />
+
+                <div
+                  className="grid items-start col-span-5 "
+                  style={{
+                    gridTemplateColumns: `repeat(${daysOnly.length}, 1fr)`,
+                  }}
+                >
+                  {sortTableByDaysOfTheWeek(days).map((day) => (
+                    <div className="" key={day.id}>
+                      {day.periods?.map((period, index) => (
+                        <div className="py-3 px-4" key={index}>
+                          <SubjectTeacherInfo {...period} />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
-            <div className=""></div>
-          </div>
+            </div>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
         </div>
       </main>
     </div>
   );
 };
 
-function SubjectTeacherInfo() {
+function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "days">) {
   const isApproved = false;
   return (
-    <div className="border-[0.5px] border-grey-200 rounded-[8px] bg-white p-3 space-y-2">
-      <p className="font-bold text-sm text-black border-none">Mathematics</p>
-      <div className="flex gap-[14px] justify-between">
-        <p className="text-xs text-grey-500 border-[#F2F5F899]">Ayra Star</p>
-        {isApproved ? <Approved /> : <Conflict />}
-      </div>
+    <div className="border-[0.5px] border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
+      {isFreePeriod ? (
+        <p className="text-wrap">FREE PERIOD</p>
+      ) : (
+        <>
+          <p className="font-bold text-sm text-black border-none text-wrap">{subject?.subjectName || ""}</p>
+          {teacher?.fullName && (
+            <div className="flex gap-[14px]  justify-between">
+              <p className="text-xs text-grey-500 border-[#F2F5F899] text-wrap">{teacher?.fullName || ""}</p>
+              {isApproved ? <Approved /> : <Conflict />}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -104,6 +117,7 @@ function Approved() {
         <Image alt="checked" src="/icons/checkbox.svg" width={16} height={16} />
       </DialogTrigger>
       <DialogContent className="py-[42px] px-[62px]">
+        <DialogTitle className="sr-only">Time slot Status</DialogTitle>
         <div className="p-4 bg-[#4BB54333] border border-success-green text-success-green flex gap-2">
           <Image alt="checked" src="/icons/checkbox.svg" width={16} height={16} />
           <p className="font-medium text-base">Time slot approved</p>
@@ -119,6 +133,7 @@ function Conflict() {
         <Information size={16} color="#DB4A35" />
       </DialogTrigger>
       <DialogContent className="py-[42px] px-[62px]">
+        <DialogTitle className="sr-only">Time slot Status</DialogTitle>
         <div className="p-4 bg-[#DB4A3533] justify-between items-center border border-error-red text-error-red flex gap-2">
           <div className="flex gap-2 items-center">
             <Information size={16} color="#DB4A35" />

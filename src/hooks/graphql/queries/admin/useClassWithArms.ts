@@ -8,7 +8,7 @@ const useClassWithArms = () => {
     return classLevels?.reduce(
       (acc: { title: string; classId: string; armTitle: string; armId: string }[], current: ClassLevel) => {
         const title = current.className;
-        const arms = current.classArms.reduce(
+        const arms = current.classArms?.reduce(
           (
             armAcc: { title: string; classId: string; armTitle: string; armId: string }[],
             currentArm: ClassLevel["classArms"][0],
