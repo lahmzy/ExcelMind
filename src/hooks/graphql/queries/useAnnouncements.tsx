@@ -176,7 +176,9 @@ export const useAnnouncements = (filters?: {
     variables: {
       filters,
     },
+    pollInterval: 8000,
   });
+
   return {
     data: data?.getAnnouncements.data,
     message: data?.getAnnouncements.message,

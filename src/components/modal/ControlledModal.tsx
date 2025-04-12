@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertDialog, AlertDialogContent, AlertDialogTrigger,AlertDialogCancel,AlertDialogTitle,AlertDialogPortal} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTrigger,AlertDialogCancel,AlertDialogTitle,AlertDialogPortal} from "@/components/ui/alert-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRef } from "react";
@@ -27,6 +27,7 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
     <AlertDialog  open={open} onOpenChange={handleOpen}>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogTitle></AlertDialogTitle>
+      <AlertDialogDescription>description</AlertDialogDescription>
       <AlertDialogContent
         className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}
       >
@@ -37,7 +38,7 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
           onClick={handleClick}
           className={`absolute z-10 cursor-pointer ${hideCancel && "hidden"} bg-white text-black p-[3px]  ${
             className
-              ? "w-6 -right-6 -top-8 rounded-full"
+              ? "w-6 right-2 top-2 rounded-full z-50 "
               : "right-0 -top-8 sm:-top-12 sm:-right-1 rounded-full sm:w-8 w-6 md:bottom-[260px] bottom-[200px]"
           }`}
         />

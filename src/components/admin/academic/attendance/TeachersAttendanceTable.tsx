@@ -1,66 +1,116 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Image from "next/image";
-import React from "react";
-import { studentsAttendanceData } from "./attendanceData";
-import { ArrowRight2 } from "iconsax-react";
-import { Button } from "@/components/ui/button";
 import SheetModal from "@/components/modal/SheetModal";
-import DetailSheet from "./DetailSheet";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import useAdminGetTeacherClassAttendanceSummary from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetTeacherClassAttendanceSummary";
+import { ArrowRight2, Calendar2 } from "iconsax-react";
+import Image from "next/image";
+import { studentsAttendanceData } from "./attendanceData";
+import TeacherDetailSheet from "./TeacherDetailSheet";
+import { FC } from "react";
 
-const headers = ["Teaher", "Log", "Classes Attended"];
+const headers = ["Teacher", "Class Info", "Classes to be Taught", "Attendance Info", "Classed Taught this term"];
 
-const TeachersAttendanceTable = () => {
-  return (
-    <main className="max-w-[60%] mt-6 grow">
-      <div className="rounded-xl border border-gray-200">
-        <Table className="rounded-lg">
-          <TableHeader className="bg-grey-200">
-            <TableRow>
-              {headers.map((item, index) => (
-                <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>{item}</TableHead>
-              ))}
-              <TableHead></TableHead>
-              <TableHead className="rounded-tr-xl"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {studentsAttendanceData.map((student, index) => (
-              <TableRow key={index} className="items-center">
-                <TableCell className="flex items-center gap-3 py-4">
-                  <Image src={student.avatar} alt={student.name} width={32} height={32} className="rounded-full" />
-                  <div className="flex flex-col gap-1">
-                    <p className="font-bold text-em-black text-sm">{student.name}</p>
-                  </div>
-                </TableCell>
-                <TableCell className="py-4">
-                  <span
-                    className={`min-h-[27px] text-center w-[72px] py-1 rounded-md inline-block font-medium text-sm ${
-                      student.status === "Present"
-                        ? "bg-[#4BB54326] text-success-green px-2"
-                        : student.status === "Late"
-                          ? "bg-[#F8A60A26] text-warning-yellow"
-                          : "bg-[#DB4A3526] text-error-red px-2"
-                    }`}
-                  >
-                    {student.status}
-                  </span>
-                </TableCell>
-                <TableCell className="text-sm font-medium text-em-black py-4 text-center ">{student.classes}/<span className="text-sm font-medium text-grey-400">{student.attended}</span></TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">0</TableCell>
-                <TableCell className="text-primary-blue-200 font-bold">
-                  <SheetModal side="right" content={<DetailSheet attendee="Teachers" />}>
-                    <Button className="font-bold" variant="ghost">
-                      <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
-                    </Button>
-                  </SheetModal>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </main>
-  )
+interface TeacherAttendanceTableProps {
+  filterOptions: {status:string,date:string}
 }
 
-export default TeachersAttendanceTable
+const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}) => {
+  const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : "TAUGHT" });
+
+  console.log(teacherAttendanceData);
+
+  return (
+    <main className="w-full mt-6 grow">
+      <div className="rounded-xl border border-gray-200">
+        {!teacherAttendanceData?.length ? (
+          <div>
+            <header className="flex items-center justify-around bg-grey-200 rounded-t-xl">
+              {headers.map((item, index) => (
+                <p className="text-grey-500 font-medium text-sm leading-[18.9px] rounded-t-xl px-4 py-4" key={index}>
+                  {item}
+                </p>
+              ))}
+            </header>
+            <main className="flex flex-col items-center justify-center min-h-[102px]">
+              <div className="flex flex-col gap-2 items-center">
+                <Calendar2 size={24} color="#8999A9" />
+                <span className="text-base font-normal text-grey-400">No attendance Taken</span>
+              </div>
+            </main>
+          </div>
+        ) : (
+          <Table className="rounded-lg">
+            <TableHeader className="bg-grey-200">
+              <TableRow>
+                {headers.map((item, index) => (
+                  <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
+                    {item}
+                  </TableHead>
+                ))}
+                <TableHead></TableHead>
+                <TableHead className="rounded-tr-xl"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {studentsAttendanceData.map((student, index) => (
+                <TableRow key={index} className="items-center">
+                  <TableCell className="flex items-center gap-3 py-4">
+                    <Image src={student.avatar} alt={student.name} width={32} height={32} className="rounded-full" />
+                    <div className="flex flex-col gap-1">
+                      <p className="font-bold text-em-black text-sm">{student.name}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <div>
+                      <p className="flex items-center gap-1">
+                        {student?.classInfo?.subjectTitle?.map((title, index) => (
+                          <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
+                            {title}
+                          </span>
+                        ))}
+                      </p>
+                      <p className="flex items-center gap-1">
+                        {student?.classInfo?.classArms?.map((arms, index) => (
+                          <span key={index} className="font-medium inline-block text-xs text-grey-500">
+                            {arms}
+                          </span>
+                        ))}
+                      </p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{student.classesToBeTaken} Classes</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`h-[10px] w-[10px] rounded-full ${student.classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
+                      ></span>
+                      <div className="flex flex-col">
+                        <p className="text-grey-400 font-medium text-sm">
+                          <span className="text-em-black font-semibold">{`${student?.classesAttened} / ${student?.classesToBeTaken}`}</span>{" "}
+                          Classes Attended
+                        </p>
+                        <span className={`${student.classesMissed > 0 ? "inline-block" : "hidden"} `}>
+                          {student.classesMissed} Missed
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.classesTuaght}</TableCell>
+                  <TableCell className="text-primary-blue-200 font-bold">
+                    <SheetModal side="right" content={<TeacherDetailSheet />}>
+                      <Button className="font-bold" variant="ghost">
+                        <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+                      </Button>
+                    </SheetModal>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </main>
+  );
+};
+
+export default TeachersAttendanceTable;

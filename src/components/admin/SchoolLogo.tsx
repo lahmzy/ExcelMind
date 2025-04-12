@@ -25,7 +25,7 @@ const SchoolLogo = ({ MAX_WIDTH, MAX_HEIGHT }: Props) => {
     >
       <Image
         src={orgInfo?.logo || user?.avatarUrl || "/images/avatar.png"}
-        alt="School Logo"
+        alt="logo"
         fill
         className="object-contain"
         onLoadingComplete={(img) => {

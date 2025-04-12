@@ -117,6 +117,72 @@ export const calculateDimensions = (originalWidth: number, originalHeight: numbe
   };
 };
 
+export function getTodayDate(): string {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  
+  return `${year}-${month}-${day}`;
+}
+
+export const capitalizeFirstLetter = (text: string) => {
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+};
+
+export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
+
+  if(!startDateStr||!endDateStr)
+    
+  return [];
+  
+  const startDate = new Date(startDateStr);
+  const endDate = new Date(endDateStr);
+  const dateArray = [];
+
+  while (startDate <= endDate) {
+    const formattedDate = startDate.toISOString().split("T")[0];
+    dateArray.push({ label: formattedDate, value: formattedDate });
+    startDate.setDate(startDate.getDate() + 1);
+  }
+
+  return dateArray;
+}
+
+export function to24HourFormat(time: string) {
+  if (!time) return '';
+
+  const [timePart, period] = time.split(" ");
+  if (!timePart || !period) return time;
+
+  
+  const [initialHours, minutes] = timePart.split(":").map(Number);
+
+  
+  let hours = initialHours;
+
+  
+  if (period === "PM" && hours < 12) hours += 12;
+  if (period === "AM" && hours == 12) hours = 0; 
+
+  
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+
+export const convertTo12HourFormat = (time24: string) => {
+  if (!time24) return "";
+  
+  const [hours, minutes] = time24.split(':');
+  const hour = parseInt(hours, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12; // Convert 0 to 12
+  
+  return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+};
+
+
+
 export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
     const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];

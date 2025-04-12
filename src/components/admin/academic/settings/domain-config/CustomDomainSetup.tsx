@@ -15,6 +15,7 @@ import React, { FC, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Badge } from "@/components/ui/badge";
 
 const domainRegex = /^(?!:\/\/)([a-zA-Z0-9-_]+\.)+[a-zA-Z]{2,}$/;
 
@@ -30,7 +31,7 @@ interface DomainStatusProps {
 }
 
 function DomainStatus({ status, domainInput }: DomainStatusProps) {
-  const { orgDomainInfo } = useOrganisationDomain();
+  const { orgDomainInfo} = useOrganisationDomain();
   const { setDomainStatus } = useDomainStore();
 
   const [checkDomainStatus, { loading: statusCheckLoading }] = useMutation(CHECK_DOMAIN_STATUS, {
@@ -54,6 +55,8 @@ function DomainStatus({ status, domainInput }: DomainStatusProps) {
     }
 
     const findSpecificDomainAttributes = orgDomainInfo?.find((item) => item.host === domainInput);
+
+
 
     await checkDomainStatus({
       variables: {
@@ -119,6 +122,8 @@ interface CustomDomainSetupProp {
 }
 
 const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending, handlePending }) => {
+
+  const { refetch } = useOrganisationDomain();
   const { getItem, setItem } = useLocalStorage();
   const { domainStatus, setDomainStatus } = useDomainStore();
   const form = useForm<FormType>({
@@ -130,8 +135,11 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending, handlePending
 
   const domainInput = form.watch("name");
 
+
+
   const [addCustomDomain, { loading: mutationLoading }] = useMutation(ADD_CUSTOM_DOMAIN, {
     onCompleted: (data) => {
+      refetch()
       toast.success(data.admin_addCustomDomain.message);
       setItem("cname", data.admin_addCustomDomain.data.cname);
       setItem("txtRecordValue", data.admin_addCustomDomain.data.txtRecordValue);
@@ -193,12 +201,12 @@ const CustomDomainSetup: FC<CustomDomainSetupProp> = ({ isPending, handlePending
         <div className="flex flex-col">
           <DomainStatus status={domainStatus} domainInput={domainInput} />
           {domainStatus === "rejected" ? (
-            <Button
+            <Badge
               onClick={() => setDomainStatus("pending")}
               className={`h-[39px] mt-4 self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}
             >
               Retry Domain
-            </Button>
+            </Badge>
           ) : (
             <Button
               className={`h-[39px] ${domainStatus === "approved" ? "mt-4" : domainStatus === "pending" ? "mt-4" : ""} self-end bg-primary-blue-300 text-background px-4 rounded-[5px]`}

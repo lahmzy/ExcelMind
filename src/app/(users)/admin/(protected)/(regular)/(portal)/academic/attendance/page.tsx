@@ -1,52 +1,62 @@
-"use client"
+"use client";
 
-import React from 'react'
+import StudentsAttendance from "@/components/admin/academic/attendance/StudentsAttendance";
+import TeachersAttendance from "@/components/admin/academic/attendance/TeachersAttendance";
+import TimeTable from "@/components/admin/academic/attendance/TimeTable";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import TimeTable from '@/components/admin/academic/attendance/TimeTable';
-import StudentsAttendance from '@/components/admin/academic/attendance/StudentsAttendance';
-import TeachersAttendance from '@/components/admin/academic/attendance/TeachersAttendance';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { terms } from '@/components/admin/academic/attendance/attendanceData';
-import useTimetableStore from '@/store/attendance-store';
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import useTermSession from "@/store/attendance-store";
+import React,{useEffect} from "react";
 
 const Attendance = () => {
+  const { setTerm,term} = useTermSession();
 
-    const {setTerm,term} = useTimetableStore()
+  const { terms:schoolTerm } = useTerms();
 
-    const tabs = [
-        // { id: "time-table", label: "Time Table", component: <TimeTable />},
-        { id: "students-attendnce", label: "Students Attendance", component:<StudentsAttendance />},
-        { id: "teachers-attendance", label: "Teachers Attendance", component:<TeachersAttendance />},
-      ];
-    
+  const tabs = [
+    // { id: "time-table", label: "Time Table", component: <TimeTable />},
+    { id: "students-attendance", label: "Students Attendance", component: <StudentsAttendance /> },
+    { id: "teachers-attendance", label: "Teachers Attendance", component: <TeachersAttendance /> },
+  ];
+
+   useEffect(() => {
+     if (schoolTerm && schoolTerm.length > 0) {
+       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+     }
+   }, [schoolTerm, setTerm]);
+
   return (
-   <section>
-    <header className='flex justify-between items-center px-12 pt-6'>
-        <div className='flex flex-col gap-2'>
-           <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
-           <p className="text-[#566676] text-base font-normal leading-5">An Appropriate subheading goes in here</p>
+    <section>
+      <header className="flex justify-between items-center px-12 pt-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
+          <p className="text-[#566676] text-base font-normal leading-5">An Appropriate subheading goes in here</p>
         </div>
-       
-        <Select onValueChange={(value) => setTerm(value)} defaultValue="2025/2026 - Term 1">
+
+        <Select
+          onValueChange={(value) => {
+            const selectedTerm = schoolTerm.find((term) => term.id === value);
+            if (selectedTerm) {
+              setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
+            }
+          }}
+          defaultValue={term.termId}
+        >
           <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
-            <SelectValue className='text-em-black font-medium text-xs'  placeholder="select a term" />
+            <SelectValue  className="text-em-black font-medium text-xs" placeholder="select a term" />
           </SelectTrigger>
-          <SelectContent className='bg-grey-100'>
-            {terms.map((item,index) => (
-              <SelectItem className='text-em-black font-medium text-xs' key={index} value={item.value}>{item.label}</SelectItem>
+          <SelectContent className="bg-grey-100">
+            {schoolTerm?.map((item, index) => (
+              <SelectItem className="text-em-black font-medium text-xs" key={index} value={item.id}>
+                {item.name}
+              </SelectItem>
             ))}
           </SelectContent>
-       </Select>
-    
-    </header>
-    <main className='mt-[31px] pb-12'>
-    <Tabs className="w-full" defaultValue='time-table'>
+        </Select>
+      </header>
+      <main className="mt-[31px] pb-12">
+        <Tabs className="w-full" defaultValue="students-attendance">
           <TabsList className="border-b w-full flex justify-start gap-5 bg-[#F2F5F8] rounded-none h-auto px-10">
             {tabs.map((tab) => (
               <TabsTrigger
@@ -63,13 +73,13 @@ const Attendance = () => {
 
           {tabs.map((tab) => (
             <TabsContent key={tab.id} value={tab.id} className=" p-6">
-              <div className="mt-7">{tab.component}</div>
+              <div className="">{tab.component}</div>
             </TabsContent>
           ))}
         </Tabs>
-    </main>
-   </section>
-  )
-}
+      </main>
+    </section>
+  );
+};
 
-export default Attendance
+export default Attendance;

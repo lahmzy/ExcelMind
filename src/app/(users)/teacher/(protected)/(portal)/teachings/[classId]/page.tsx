@@ -1,0 +1,171 @@
+"use client";
+import CustomTabs from "@/components/tabs/Tabs";
+import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
+import Assignment from "@/components/teacher/portal/teachings/Assignment";
+import Events from "@/components/teacher/portal/teachings/Events";
+import Messages from "@/components/teacher/portal/teachings/Messages";
+import { Button } from "@/components/ui/button";
+import { Add } from "iconsax-react";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
+import React, { useState } from "react";
+
+type BreadcrumbItem = {
+  label: string;
+  path: string;
+  isActive?: boolean;
+};
+
+const Page = () => {
+  const params = useParams();
+  const classId = params.classId as string;
+  const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
+    const pathParts = pathname
+      .split("/")
+      .filter((part) => part)
+      .filter((item) => item !== "teacher");
+
+    return pathParts.map((part, index) => {
+      const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
+      return {
+        label: part.charAt(0).toUpperCase() + part.slice(1),
+        path,
+        isActive: index === pathParts.length - 1,
+      };
+    });
+  };
+
+  const pathname = usePathname();
+  const breadcrumbs = generateBreadcrumbs(pathname);
+
+  const [viewSubmissions, setViewSubmissions] = useState(false);
+
+  const tabHeader = [
+    {
+      label: "Subjects",
+      value: "subjects",
+    },
+    {
+      label: "Lessons",
+      value: "lessons",
+    },
+    {
+      label: "Quizzes",
+      value: "quizzes",
+    },
+    {
+      label: "Assignments",
+      value: "assignments",
+    },
+    {
+      label: "Tests",
+      value: "tests",
+    },
+    {
+      label: "Exams",
+      value: "exams",
+    },
+    {
+      label: "CA",
+      value: "ca",
+    },
+    {
+      label: "Grades",
+      value: "grades",
+    },
+  ];
+
+  const tabContent = [
+    {
+      key: "subjects",
+      content: <></>,
+    },
+    {
+      key: "lessons",
+      content: <></>,
+    },
+    {
+      key: "quizzes",
+      content: <></>,
+    },
+    {
+      key: "assignments",
+      content: <Assignment viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
+    },
+    {
+      key: "tests",
+      content: <></>,
+    },
+    {
+      key: "exams",
+      content: <></>,
+    },
+    {
+      key: "ca",
+      content: <></>,
+    },
+    {
+      key: "grades",
+      content: <></>,
+    },
+  ];
+
+  const [activeKey, setActiveKey] = useState(tabHeader[0].value);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="space-y-[38px]">
+        <div className="flex flex-wrap gap-6 justify-between items-center">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">Grade 2B</h1>
+
+            <div className="flex items-center gap-2">
+              {breadcrumbs.map((item) => (
+                <React.Fragment key={item.path}>
+                  {item.isActive ? (
+                    <h1 className="text-black">{item.label}</h1>
+                  ) : (
+                    <>
+                      <Link href={item.path} className="text-gray-400 hover:text-gray-600">
+                        <h1>{item.label}</h1>
+                      </Link>
+                      <ChevronRight className="h-5 w-4 font-bold" />
+                    </>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-4">
+            {activeKey === "assignments" && (
+              <Link href={`/teacher/teachings/${classId}/create`}>
+                <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                  <Add size={20} color="#FFF" />
+                  <span>Create New Assignment</span>
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col xl:flex-row items-start gap-4">
+        <div className="w-full">
+          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
+        </div>
+        {!viewSubmissions && (
+          <div className="space-y-4 w-full lg:w-fit">
+            <div className="border">
+              <Events />
+            </div>
+            <DailyEvent />
+            <Messages />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Page;

@@ -7,13 +7,13 @@ interface Props extends React.SelectHTMLAttributes<HTMLSelectElement> {
   wrapperClassName?: string;
 }
 
-const CustomSelect = ({ label, options, labelClassName, wrapperClassName, ...rest }: Props) => {
+const CustomSelect = ({ label, options, name, onChange,labelClassName, wrapperClassName, ...rest }: Props) => {
   return (
     <div className={cn("rounded-[100px] flex gap-3 items-center border border-grey-200 pl-2", wrapperClassName)}>
       <p className={cn("font-medium flex-1 text-xs text-grey-400", labelClassName)}>{label}</p>
-      <select name="status" id="status" className="rounded-[100px] bg-grey-100 p-2 font-medium text-xs text-black" {...rest}>
+      <select  onChange={onChange} name={name} id="status" className="rounded-[100px] bg-grey-100 p-2 font-medium text-xs text-black" {...rest}>
         {options?.map((item) => (
-          <option key={item.value} value={item.value}>
+          <option  key={item.value} value={item.value}>
             {item.label}
           </option>
         ))}

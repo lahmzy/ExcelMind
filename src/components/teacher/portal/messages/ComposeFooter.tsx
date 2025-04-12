@@ -1,8 +1,5 @@
 import React from 'react'
-import { GoogleDrive } from 'iconsax-react'
-import { Youtube } from 'iconsax-react'
-import { DocumentUpload } from 'iconsax-react'
-import { Link } from 'iconsax-react'
+import UploadLink from '../announcement/UploadLink'
 import { composeFooterIcons } from './communicationsData'
 import { Button } from '@/components/ui/button'
 

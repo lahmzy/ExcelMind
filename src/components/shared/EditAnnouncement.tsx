@@ -233,7 +233,6 @@ function EditAnnouncement({
       handleClose();
     },
     onError: (error) => {
-      console.error("Failed to update Announcement:", error.message);
       toast.error(error.message);
     },
     refetchQueries: [
@@ -250,10 +249,21 @@ function EditAnnouncement({
   });
 
   async function submit(val: FormType) {
+    const attachments = val.attachmentUrls?.some((val) => typeof val === "object");
+    let links: string[] = [];
+    if (val.attachmentUrls && val.attachmentUrls?.length > 0) {
+      if (attachments) {
+        const stringValues = val.attachmentUrls?.filter((item) => typeof item === "string") || [];
+        const objectValues = val.attachmentUrls?.filter((item) => typeof item !== "string").flatMap((item) => item.link) || [];
+        links = [...stringValues, ...objectValues];
+      }
+    } else {
+      links = [];
+    }
     const payload = {
       ...val,
       isDraft: false,
-      attachmentUrls: val.attachmentUrls?.flatMap((item) => item.link),
+      attachmentUrls: links,
       classLevelIds: val.classLevelIds,
       daysOfTheWeek: val.daysOfTheWeek ? val.daysOfTheWeek.flatMap((item) => item.value) : [],
       endDate: val.endDate || "",
@@ -342,7 +352,7 @@ function EditAnnouncement({
                             theme="snow"
                             {...field}
                             className="min-h-[172px] flex flex-col-reverse bg-grey-100 rounded-[8px]"
-                            placeholder="Create An Announcement"
+                            placeholder="Edit Announcement"
                           />
                         </FormControl>
                         <FormMessage />
@@ -409,7 +419,11 @@ function EditAnnouncement({
                           </FormDescription>
                         </div>
                         <FormControl>
-                          <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            className="data-[state=checked]:bg-success-green"
+                          />
                         </FormControl>
                       </FormItem>
                     )}

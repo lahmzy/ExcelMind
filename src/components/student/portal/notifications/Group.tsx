@@ -59,13 +59,13 @@ function Notification({ content, created_at, id, attachmentUrls, isRead }: IAnno
       </div>
 
       {attachmentUrls?.length > 0 && (
-        <div className="flex gap-4">
+        <div className="flex gap-4 flex-wrap">
           {attachmentUrls.map((item, i) => (
             <a
               href={item}
               target="_blank"
               key={i}
-              className="px-2.5 py-3 rounded-[100px] bg-[#FBFDFE] border-[0.5px] border-grey-300 flex justify-center items-center gap-2.5 group-hover:bg-[#107FEF26]"
+              className="px-2.5 py-3 rounded-[100px] max-w-[200px] bg-[#FBFDFE] border-[0.5px] border-grey-300 flex justify-center items-center gap-2.5 group-hover:bg-[#107FEF26]"
             >
               {generateIcon(item)}
               <span className="line-clamp-1 text-black">{item}</span>
