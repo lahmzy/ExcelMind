@@ -1,3 +1,4 @@
+import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
@@ -181,3 +182,11 @@ export const convertTo12HourFormat = (time24: string) => {
 };
 
 
+
+export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
+  const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
+    const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+    return daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase());
+  });
+  return sortedDays;
+}

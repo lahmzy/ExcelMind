@@ -1,14 +1,16 @@
 "use client";
 import CustomSelect from "@/components/select/CustomSelect";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { useTempTimetableStore } from "@/store/admin-tempTimetable-store";
+import { sortTableByDaysOfTheWeek } from "@/lib/utils";
+import { Calendar2 } from "iconsax-react";
 import moment from "moment";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const PreviewCreatedTimetable = () => {
   const [selectedArm, setSelectedArm] = useState("");
-  const { data: tempData, schoolDays } = useTempTimetableStore();
   const [currentClass, setCurrentClass] = useState<ClassLevel | null>(null);
   const { classLevels, isLoading: classesLoading } = useClassLevels();
 
@@ -16,14 +18,14 @@ const PreviewCreatedTimetable = () => {
 
   const classId = searchParams.get("class");
 
+  const { data, isLoading } = useAdminTimetables({ classLevelId: selectedArm });
+
+  const daysOnly = sortTableByDaysOfTheWeek(data?.[0]?.days || []).flatMap((item) => item.day);
+
   const timePeriods =
-    (tempData &&
-      tempData
-        ?.find((item) => item.armId === selectedArm)
-        ?.data?.days?.[0]?.periods.flatMap(
-          (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
-        )) ||
-    [];
+    data?.[0].days?.[0]?.periods.flatMap(
+      (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
+    ) || [];
 
   useEffect(() => {
     if (currentClass) {
@@ -37,8 +39,46 @@ const PreviewCreatedTimetable = () => {
     }
   }, [classLevels?.length]);
 
-  const currentTimetable = tempData && tempData?.find((item) => item.armId === selectedArm);
+  const currentTimetable = data?.[0];
 
+  if (isLoading || classesLoading) {
+    return (
+      <div className="grid-cols-6 gap-4 grid pt-10 bg-[#FBFDFE] px-4 rounded-[10px]">
+        {[...Array(42)].fill("i").map((_, i) => (
+          <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />
+        ))}
+      </div>
+    );
+  }
+
+  if (!currentTimetable) {
+    return (
+      <div className="space-y-4">
+        <div className="flex gap-4">
+          <CustomSelect
+            wrapperClassName="bg-white"
+            label={`Class: ${currentClass?.className || ""}`}
+            options={
+              currentClass?.classArms?.map((item) => ({
+                label: item.classArmName,
+                value: item.id,
+              })) || []
+            }
+            onChange={(e) => setSelectedArm(e.target.value)}
+            value={selectedArm}
+          />
+        </div>
+        <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
+          <div className="grid place-items-center min-h-[70vh] ">
+            <div className="flex flex-col justify-center items-center w-[304px] m-auto">
+              <Calendar2 size={24} color="#8999A9" />
+              <p className="mt-2 mb-6 text-grey-400">No timetable for created yet</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       <div className="flex gap-4">
@@ -56,17 +96,30 @@ const PreviewCreatedTimetable = () => {
         />
       </div>
       <div className="rounded-[10px] bg-[#FBFDFE] p-6">
-        <div className="grid grid-cols-6 bg-[#FBFDFE] rounded-[10px]">
+        {/* Days of the week */}
+        <div
+          className="grid bg-[#FBFDFE] rounded-[10px]"
+          style={{
+            gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
+          }}
+        >
           <div className="py-3" role="time column">
             <p className="text-center font-bold text-sm uppercase text-black"></p>
           </div>
-          {schoolDays?.map((day, i) => (
+          {daysOnly?.map((day, i) => (
             <div className="py-3 " key={i}>
               <p className="text-center font-bold text-sm uppercase text-grey-500">{day}</p>
             </div>
           ))}
         </div>
-        <div className="bg-[#FBFDFE] grid grid-cols-6">
+        {/* Body */}
+        <div
+          className="bg-[#FBFDFE] grid"
+          style={{
+            gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
+          }}
+        >
+          {/* Time Column */}
           <div
             className="grid"
             style={{
@@ -79,8 +132,8 @@ const PreviewCreatedTimetable = () => {
               </div>
             ))}
           </div>
-
-          {currentTimetable?.data?.days?.map((period, i) => (
+          {/* Day Period Column */}
+          {sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((period, i) => (
             <div className="" key={period.id}>
               {period?.periods?.map((item, index) => (
                 <div className="py-3  px-4" key={index + 1}>

@@ -35,7 +35,7 @@ const FormSchema = z.object({
   assessmentType: z.string().nonempty(),
   assignSubjectTeachersAsInvigilator: z.boolean(),
   autoAssignInvigilators: z.boolean(),
-  classIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
+  classIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })).optional(),
   endTime: z.string(),
   numberOfSubjectsPerDay: z.number().or(z.string().transform((val) => parseFloat(val))),
   startTime: z.string().nonempty(),
@@ -115,7 +115,9 @@ const CreateAssessmentTimetableForm = () => {
       assessmentType: val.assessmentType,
       assessmentDate: val.assessmentDate.from,
       autoAssignInvigilators: val.autoAssignInvigilators,
-      classIds: val.classIds.flatMap((item) => item.value),
+      classIds: val.useSameScheduleForAllClasses
+        ? classes.flatMap((item) => item.value)
+        : val.classIds?.flatMap((item) => item.value),
       endDate: val.assessmentDate.to,
       endTime: val.endTime,
       numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
@@ -138,7 +140,7 @@ const CreateAssessmentTimetableForm = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} id="assessment-form">
         <div className="space-y-8">
           <FormField
             control={form.control}
@@ -235,16 +237,18 @@ const CreateAssessmentTimetableForm = () => {
                     paddingBlock: ".75rem !important",
                   }}
                 />
-                <AutoComplete
-                  control={form.control}
-                  name="classIds"
-                  label="Class Allocation"
-                  placeholder=""
-                  data={classes || []}
-                  inputStyles={{
-                    paddingBlock: ".75rem !important",
-                  }}
-                />
+                {!sameForAllClasses && (
+                  <AutoComplete
+                    control={form.control}
+                    name="classIds"
+                    label="Class Allocation"
+                    placeholder=""
+                    data={classes || []}
+                    inputStyles={{
+                      paddingBlock: ".75rem !important",
+                    }}
+                  />
+                )}
               </div>
             </div>
             <div className="">
@@ -262,27 +266,24 @@ const CreateAssessmentTimetableForm = () => {
                     labelClassName="text-black"
                   />
                 </div>
-                {!sameForAllClasses && (
-                  <FormField
-                    control={form.control}
-                    name="autoAssignInvigilators"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center border-b-0 justify-between p-3 gap-3 space-y-0 ">
-                        <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">
-                          Auto-assign Invigilators
-                        </FormLabel>
-                        <FormControl>
-                          <Switch
-                            className="data-[state=checked]:bg-success-green h-5 w-8"
-                            thumbClassName="size-4 data-[state=checked]:translate-x-3"
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                )}
+
+                <FormField
+                  control={form.control}
+                  name="autoAssignInvigilators"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center border-b-0 justify-between p-3 gap-3 space-y-0 ">
+                      <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">Auto-assign Invigilators</FormLabel>
+                      <FormControl>
+                        <Switch
+                          className="data-[state=checked]:bg-success-green h-5 w-8"
+                          thumbClassName="size-4 data-[state=checked]:translate-x-3"
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-6 rounded-[10px]">

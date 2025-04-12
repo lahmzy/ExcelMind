@@ -9,12 +9,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTempTimetableStore } from "@/store/admin-tempTimetable-store";
-import { ArrowLeft, ArrowLeft2 } from "iconsax-react";
+import { ArrowLeft } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -54,17 +54,21 @@ const CreateTimetableHeader = ({ title }: { title: string }) => {
 export default CreateTimetableHeader;
 
 function ConfirmAlert({ classId }: { classId: string }) {
-  const [dialogOpen, setDialogOpen] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   const { classLevels, isLoading } = useClassLevels();
   const currentClassLevel = classLevels?.find((cls) => cls.id === classId);
-  const { data } = useTempTimetableStore();
 
-  // if class arms length matches number of items in the timetable store
-  const isCompleted = currentClassLevel?.classArms.length === data?.length;
+  const { timetableIds, setLoading, loading } = useTempTimetableStore();
+
+  // if class arms length matches number of items in the timetable store, it means timetable was created for all classArms
+  const isCompleted = currentClassLevel?.classArms.length === timetableIds?.length;
+  console.log(currentClassLevel?.classArms.length, timetableIds?.length);
 
   if (isLoading) {
     return <Loader2 className="animate-spin" size={14} />;
   }
+
   if (isCompleted) {
     return (
       <Button form="timetable-form" className="bg-custom-blue text-white py-2.5 px-4 font-medium text-sm">
@@ -72,16 +76,20 @@ function ConfirmAlert({ classId }: { classId: string }) {
       </Button>
     );
   }
+
   return (
     <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <AlertDialogTrigger className="bg-custom-blue text-white py-2.5 px-4 font-medium text-sm">Save changes</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Submit Timetable</AlertDialogTitle>
           <AlertDialogDescription> You haven&apos;t completed setup for each class arm</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Go back</AlertDialogCancel>
-          <AlertDialogAction form="timetable-form">Continue Anyway</AlertDialogAction>
+          <AlertDialogCancel disabled={loading}>Go back</AlertDialogCancel>
+          <AlertDialogAction disabled={loading} form="timetable-form">
+            Continue Anyway
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

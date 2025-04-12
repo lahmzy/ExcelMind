@@ -6,17 +6,19 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { CREATE_TIMETABLE_CONFIG } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { CREATE_TIMETABLE_CONFIG, EDIT_TIMETABLE_CONFIG } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useTimetableConfig } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableConfig";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
+  academicSessionId: z.string().optional(), //for editing purposes
   allowBackToBackRestrictions: z.boolean(),
   classSpecificScheduling: z.string(),
   doublePeriodsAllowed: z.boolean(),
@@ -44,15 +46,33 @@ const subjectsPerClass = Array.from({ length: 14 }, (_, i) => ({
 
 const Settings = () => {
   const { academicYear } = useCurrentAcademicSession();
+
   const form = useForm<FormType>({
     defaultValues: {
       allowBackToBackRestrictions: false,
       classSpecificScheduling: "false",
       doublePeriodsAllowed: false,
+      maxLessonsPerCoreSubject: 1,
+      maxLessonsPerOtherSubjects: 1,
       subjectsPerClass: 0,
     },
     resolver: zodResolver(FormSchema),
   });
+
+  const { data } = useTimetableConfig(academicYear?.id || "");
+
+  useEffect(() => {
+    if (data) {
+      form.reset({
+        allowBackToBackRestrictions: data.allowBackToBackRestrictions,
+        classSpecificScheduling: data?.classSpecificScheduling ? "true" : "false",
+        doublePeriodsAllowed: data.doublePeriodsAllowed,
+        maxLessonsPerCoreSubject: data.maxLessonsPerCoreSubject,
+        maxLessonsPerOtherSubjects: data.maxLessonsPerOtherSubjects,
+        academicSessionId: data.academicSessionId,
+      });
+    }
+  }, [data?.academicSessionId]);
 
   const [createTimetableConfig, { loading }] = useMutation(CREATE_TIMETABLE_CONFIG, {
     onCompleted: (data) => {
@@ -61,34 +81,61 @@ const Settings = () => {
       }
     },
     onError: (error) => {
-      console.error("Error creating timetable config", error);
       toast.error(error.message || "Failed to create config setup");
     },
   });
+
+  const [editTimetableConfig, { loading: isEditPending }] = useMutation(EDIT_TIMETABLE_CONFIG, {
+    onCompleted: (data) => {
+      if (data?.admin_updateTimetableConfig.status === "success") {
+        toast.success(data.admin_updateTimetableConfig.message || "Config setup updated successfully");
+      }
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to create config setup");
+    },
+  });
+
   async function submit(val: FormType) {
     const payload = {
       ...val,
       classSpecificScheduling: val.classSpecificScheduling === "true" ? true : false,
       academicSessionId: academicYear?.id || "",
     };
-    await createTimetableConfig({
-      variables: {
-        createTimetableInput: payload,
-      },
-    });
+    try {
+      if (val.academicSessionId) {
+        await editTimetableConfig({
+          variables: {
+            updateTimetableConfig: val,
+          },
+        });
+      } else {
+        await createTimetableConfig({
+          variables: {
+            createTimetableInput: payload,
+          },
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   console.log(form.getValues());
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)} id="timetableCustomization">
-        <div className="flex justify-end items-center gap-3 mb-8">
-          <Button type="button" className="bg-white border border-grey-200 py-2.5 px-4 rounded-5px text-custom-blue">
+        <div className="flex flex-wrap justify-end items-center gap-3 mb-8">
+          <Button
+            type="button"
+            className="bg-white border border-grey-200 py-2.5 px-4 rounded-5px text-custom-blue"
+            onClick={() => form.reset()}
+          >
             Reset to default
           </Button>
           <div>
             <FormButton
-              isLoading={loading}
+              isLoading={loading || isEditPending}
               className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px "
             >
               Save Changes
@@ -102,14 +149,15 @@ const Settings = () => {
               <Separator className="bg-grey-200" />
             </CardHeader>
             <CardContent>
-              <div className="flex gap-[66px]">
-                <div className="basis-3/5 space-y-4">
+              <div className="flex flex-col md:flex-row gap-[66px]">
+                <div className="md:basis-3/5 space-y-4">
                   <SelectField
                     label="Subjects Per Class"
                     control={form.control}
                     name="subjectsPerClass"
                     options={subjectsPerClass}
                     placeholder="Select maximum subject per class"
+                    disabled={loading || isEditPending}
                   />
                   <SelectField
                     label="Class-Specific Scheduling"
@@ -120,6 +168,7 @@ const Settings = () => {
                       { label: "Unique for each class arm  ", value: "true" },
                     ]}
                     placeholder="Uniform"
+                    disabled={loading || isEditPending}
                   />
                   <FormField
                     control={form.control}
@@ -133,13 +182,14 @@ const Settings = () => {
                             thumbClassName="size-4 data-[state=checked]:translate-x-3"
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={loading || isEditPending}
                           />
                         </FormControl>
                       </FormItem>
                     )}
                   />
                 </div>
-                <div className="basis-2/5 space-y-4">
+                <div className="md:basis-2/5 space-y-4">
                   <Card className="mb-4 border border-grey-100 shadow-sm shadow-[#DBE5F066] rounded-[10px]">
                     <CardHeader className="pb-5">
                       <CardTitle className="font-medium text-base text-black tracking-[0%]">
@@ -163,6 +213,7 @@ const Settings = () => {
                                   field.onChange(value);
                                 }}
                                 value={String(field.value)}
+                                disabled={loading || isEditPending}
                               >
                                 <FormControl>
                                   <SelectTrigger
@@ -201,6 +252,7 @@ const Settings = () => {
                                   field.onChange(value);
                                 }}
                                 value={String(field.value)}
+                                disabled={loading || isEditPending}
                               >
                                 <FormControl>
                                   <SelectTrigger
@@ -242,6 +294,7 @@ const Settings = () => {
                             thumbClassName="size-4 data-[state=checked]:translate-x-3"
                             checked={field.value}
                             onCheckedChange={field.onChange}
+                            disabled={loading || isEditPending}
                           />
                         </FormControl>
                       </FormItem>

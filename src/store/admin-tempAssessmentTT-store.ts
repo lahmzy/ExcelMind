@@ -1,7 +1,6 @@
-import { ResponseData } from "@/hooks/graphql/queries/admin/useAssessmentTimetable";
+import { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-
 
 interface StoreData {
   schoolDays: string[];
