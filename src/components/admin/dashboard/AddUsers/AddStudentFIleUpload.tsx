@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert, X } from "lucide-react";
@@ -9,6 +11,7 @@ import * as XLSX from "xlsx";
 import { z } from "zod";
 import DialogCloseButton from "./DialogCloseButton";
 import StepControl from "./StudentStepControl";
+import StudentsUploadTemplates from "./StudentsUploadTemplates";
 import UserFileUpload from "./UserFileUpload";
 import DialogCloseX from "./teachers/TeacherDialogCloseX";
 
@@ -28,6 +31,7 @@ const AddStudentFIleUpload = () => {
   const { setStudentStep, setStudents, clearStudents, students } = useAdminCreateUserStore();
   const [error, setError] = useState<string[] | null>();
   const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
+  const { classesWithArms, isLoading } = useClassWithArms();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -69,6 +73,7 @@ const AddStudentFIleUpload = () => {
               return;
             }
 
+            // Convert numeric cells to strings
             for (const cell in ws) {
               if (cell[0] === "!") continue;
 
@@ -99,13 +104,19 @@ const AddStudentFIleUpload = () => {
             const headers = parsedData[0];
 
             const studentsData = parsedData.slice(1).map((row) => {
-              return headers.reduce((obj, header, index) => {
-                obj[header as keyof CreateStudent] = row[index] || "";
-                return obj;
+              return headers.reduce((studentObject, header, index) => {
+                if (header === "classLevelId") {
+                  studentObject[header as keyof CreateStudent] =
+                    classesWithArms?.find((item) => item.armTitle.toLowerCase() === row[index].toLowerCase())?.armId || "";
+                } else {
+                  studentObject[header as keyof CreateStudent] = row[index] || "";
+                }
+                return studentObject;
               }, {} as CreateStudent);
             });
 
             setStudents(studentsData);
+
           }
         } catch (err) {
           setError([...(error || []), "An Error occurred while parsing the file. Please check the file format and try again."]);
@@ -205,6 +216,9 @@ const AddStudentFIleUpload = () => {
             </div>
           </div>
           <hr className="mt-4 mb-6" />
+        </div>
+        <div className="flex justify-end">
+          <StudentsUploadTemplates />
         </div>
         <div>
           <UserFileUpload setFileInfo={setFileInfo} form={form} fileInfo={fileInfo} handleFiles={handleFiles} />
