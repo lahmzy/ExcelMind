@@ -178,6 +178,26 @@ export const logOptions = [
   }
 ]
 
+export const teacherLogOptions = [
+  {
+    value:"all",
+    label:"All"
+  },
+  {
+    value:"LATE",
+    label:"Late"
+  },
+  {
+    value:"MISSED",
+    label:"Missed"
+  },
+  {
+    value:"TAUGHT",
+    label:"Taught"
+  }
+]
+
+
 export const studentsAttendanceData = [
   {
     name: "Jacob Jones",

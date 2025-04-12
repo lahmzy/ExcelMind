@@ -149,12 +149,35 @@ export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
 }
 
 export function to24HourFormat(time: string) {
-  const [raw, period] = time.split(" ");
-  let [hours] = raw.split(":").map(Number);
-  const [minutes] = raw.split(":").map(Number);
+  if (!time) return '';
 
+  const [timePart, period] = time.split(" ");
+  if (!timePart || !period) return time;
+
+  
+  const [initialHours, minutes] = timePart.split(":").map(Number);
+
+  
+  let hours = initialHours;
+
+  
   if (period === "PM" && hours < 12) hours += 12;
-  if (period === "AM" && hours === 12) hours = 0;
+  if (period === "AM" && hours == 12) hours = 0; 
 
+  
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
+
+
+export const convertTo12HourFormat = (time24: string) => {
+  if (!time24) return "";
+  
+  const [hours, minutes] = time24.split(':');
+  const hour = parseInt(hours, 10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const hour12 = hour % 12 || 12; // Convert 0 to 12
+  
+  return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+};
+
+

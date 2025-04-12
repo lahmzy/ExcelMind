@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC,useEffect } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts";
 import GuageCard, { GuageCardProps } from "./GuageCard";
 import useTermSession from "@/store/attendance-store";
@@ -16,9 +16,11 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
    const { term: termId, setTerm } = useTermSession();
    const { academicYear } = useCurrentAcademicSession();
    
-   const {classesWithArms} = useClassWithArms()
-   console.log(termId.termId, academicYear?.id)
+   const {classesWithArms, refetch} = useClassWithArms()
 
+  
+
+  
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
     termId: termId.termId,

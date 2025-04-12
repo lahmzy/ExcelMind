@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ClassLevel, useClassLevels } from "./useClassLevels";
 
 const useClassWithArms = () => {
-  const { classLevels, isLoading } = useClassLevels();
+  const { classLevels, isLoading,refetch } = useClassLevels();
 
   const classesWithArms = useMemo(() => {
     return classLevels?.reduce(
@@ -25,7 +25,7 @@ const useClassWithArms = () => {
     );
   }, [classLevels]);
 
-  return { classesWithArms, isLoading };
+  return { classesWithArms, isLoading,refetch };
 };
 
 export default useClassWithArms;

@@ -15,7 +15,6 @@ interface StudentSchoolAttendanceProps {
 const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedArms}) => {
   const { classesWithArms} = useClassWithArms();
   
-  console.log(classesWithArms,transformedArms)
   const { terms } = useTerms();
   const { term: schoolTerm } = useTermSession();
 
