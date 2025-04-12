@@ -52,6 +52,15 @@ export const CREATE_TIMETABLE_CONFIG = gql`
   }
 `;
 
+export const EDIT_TIMETABLE_CONFIG = gql`
+  mutation Admin_updateTimetableConfig($updateTimetableConfig: UpdateTimetableConfigInput!) {
+    admin_updateTimetableConfig(updateTimetableConfig: $updateTimetableConfig) {
+      message
+      status
+    }
+  }
+`;
+
 export const GENERATE_TIMETABLE = gql`
   mutation CreateTimetable($createTimetableInput: GenerateTimetableInput!) {
     createTimetable(createTimetableInput: $createTimetableInput) {

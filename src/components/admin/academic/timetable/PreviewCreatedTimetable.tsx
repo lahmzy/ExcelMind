@@ -1,7 +1,7 @@
 "use client";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAdminTimetables } from "@/hooks/graphql/queries/admin/useAdminTimetable";
+import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { Calendar2 } from "iconsax-react";

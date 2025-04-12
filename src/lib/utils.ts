@@ -1,4 +1,4 @@
-import { TimetableResultData } from "@/hooks/graphql/queries/admin/useAdminTimetable";
+import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";

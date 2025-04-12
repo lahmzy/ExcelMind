@@ -6,12 +6,12 @@ import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDIT_TIMETABLE, GENERATE_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import { TimetableResultData, useAdminTimetables } from "@/hooks/graphql/queries/admin/useAdminTimetable";
+import { TimetableResultData, useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
+import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";

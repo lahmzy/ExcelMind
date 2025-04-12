@@ -1,8 +1,8 @@
 "use client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GENERATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/useAssessmentTimetable";
-import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/useAssessmentTimetableStructure";
+import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
+import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
 import { useTempAssessmentTimetableStore } from "@/store/admin-tempAssessmentTT-store";
 import { useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";

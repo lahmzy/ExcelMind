@@ -11,8 +11,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { useTimetableStructures } from "@/hooks/graphql/queries/admin/useTimetableStructure";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
