@@ -4,7 +4,7 @@ import React, { useState } from "react";
 
 const EnrollmentOptions = ({ row }: { row: CreateTeacher }) => {
   const { setTeachers, teachers } = useAdminCreateUserStore();
-  const [value, setValue] = useState(row.canEnroll || "no");
+  const [value, setValue] = useState(() => (row.canEnroll === "Yes" ? "Yes" : "No"));
 
   function handleSelect(val: string) {
     const teachersCopy = [...teachers];
@@ -23,8 +23,8 @@ const EnrollmentOptions = ({ row }: { row: CreateTeacher }) => {
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectItem value="yes">Can Enroll</SelectItem>
-          <SelectItem value="no">Cannot Enroll</SelectItem>
+          <SelectItem value="Yes">Can Enroll</SelectItem>
+          <SelectItem value="No">Cannot Enroll</SelectItem>
         </SelectGroup>
       </SelectContent>
     </Select>

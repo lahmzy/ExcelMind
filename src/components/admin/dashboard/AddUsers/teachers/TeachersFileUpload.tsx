@@ -1,5 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
@@ -11,6 +15,7 @@ import DialogCloseButton from "../DialogCloseButton";
 import UserFileUpload from "../UserFileUpload";
 import DialogCloseX from "./TeacherDialogCloseX";
 import StepControl from "./TeacherStepControl";
+import TeacherUploadTemplate from "./TeacherUploadTemplate";
 
 type FileInfo = {
   name: string;
@@ -28,6 +33,11 @@ const TeachersFileUpload = () => {
   const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
   const [error, setError] = useState<string[] | null>();
   const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
+  const { data, isLoading } = useAssessmentsStructure();
+
+  const { classLevels } = useClassLevels();
+  const { data: schoolSubjects } = useSchoolSubjects();
+  const { classesWithArms } = useClassWithArms();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -49,11 +59,30 @@ const TeachersFileUpload = () => {
             const workbook = XLSX.read(data, { type: "array" });
             const wsname = workbook.SheetNames[0];
             const ws = workbook.Sheets[wsname];
-            const expectedHeaders = ["fullName", "email", "classTeacherFor", "subjects", "assignedClasses", "canEnroll"];
-            const actualHeaders = XLSX.utils.sheet_to_json(ws, { header: 1 })[0] as string[];
 
-            const missingHeaders = expectedHeaders.filter((header) => !actualHeaders.includes(header));
+            // Check for the headers from our generated template
+            const expectedHeaders = [
+              "Full Name",
+              "Email",
+              "Assigned Classes",
+              "Subjects",
+              "Can Enroll (Yes/No)",
+              "Class Teacher For",
+            ];
+            const firstRow = XLSX.utils.sheet_to_json(ws, { header: 1 })[0] as string[];
 
+            // Map the Excel headers to our internal field names
+            const headerMapping: Record<string, string> = {
+              "Full Name": "fullName",
+              Email: "email",
+              "Assigned Classes": "assignedClasses",
+              Subjects: "subjects",
+              "Can Enroll (Yes/No)": "canEnroll",
+              "Class Teacher For": "classTeacherFor",
+            };
+
+            // Check if we have all the headers we need
+            const missingHeaders = expectedHeaders.filter((header) => !firstRow.includes(header));
             if (missingHeaders.length > 0) {
               setError([...(error || []), `Missing headers: ${missingHeaders.join(", ")}`]);
               return;
@@ -76,7 +105,7 @@ const TeachersFileUpload = () => {
               }
             }
 
-            // Parse the modified sheet
+            // Parse the sheet with original headers
             const rawData = XLSX.utils.sheet_to_json(ws, {
               raw: false,
               defval: "",
@@ -87,44 +116,85 @@ const TeachersFileUpload = () => {
               return;
             }
 
-            // Process the data with positional mapping
+            // Process the data with the new format
             const processedData = [];
 
             for (const row of rawData) {
-              // Get the comma-separated values from both columns
-              const commaSeparatedValues = row.assignedClasses || "";
-              const mappedValues = row.subjects || "";
+              // Get the classes and subjects
+              const assignedClassesString = row["Assigned Classes"] || "";
+              const subjectsString = row["Subjects"] || "";
+              const canEnrollValue = row["Can Enroll (Yes/No)"] || "";
+              const classTeacherForValue = row["Class Teacher For"] || "";
 
-              // Split the comma-separated values from both columns
-              const valueArray = commaSeparatedValues.split(",").map((item) => item.trim());
-              // split by separators here
-              const mappedArray = mappedValues.split("/").map((item) => item.trim());
+              // Parse assigned classes (comma-separated list)
+              const assignedClasses = assignedClassesString
+                .split(",")
+                .map((c) => c.trim())
+                .filter((c) => c !== "");
 
-              // Create a mapping for each value based on position
-              const mapped = valueArray.map((value, index) => {
-                // Use the corresponding mapped value if available, otherwise use empty string
-                const mappedValue = index < mappedArray.length ? mappedArray[index].split(",") : [];
-                return {
-                  classId: value,
-                  subjectIds: mappedValue.filter((item) => item !== ""),
-                };
+              // Parse subject-class relationships
+              const subjectEntries = subjectsString
+                .split(",")
+                .map((s) => s.trim())
+                .filter((s) => s !== "");
+
+              // Create a map of class to subjects
+              const classToSubjects: Record<string, string[]> = {};
+
+              // Initialize all assigned classes with empty subject arrays
+              assignedClasses.forEach((cls) => {
+                classToSubjects[cls] = [];
               });
+
+              // Process each subject entry (could be "Subject" or "Subject(Class)")
+              subjectEntries.forEach((entry) => {
+                const match = entry.match(/^(.*?)(?:\((.*?)\))?$/);
+                if (match) {
+                  const [, subject, specificClass] = match;
+
+                  if (specificClass) {
+                    // If subject is for a specific class, add it to that class's subjects
+                    if (classToSubjects[specificClass]) {
+                      classToSubjects[specificClass].push(subject);
+                    }
+                  } else {
+                    // If no specific class, add to all assigned classes
+                    assignedClasses.forEach((cls) => {
+                      classToSubjects[cls].push(subject);
+                    });
+                  }
+                }
+              });
+
+              // Convert to the required format
+              const mappedClasses = Object.entries(classToSubjects).map(([className, subjectName]) => ({
+                classId: classLevels.find((item) => item.className === className)?.id || "",
+                subjectIds:
+                  subjectName.map((subject) => schoolSubjects?.find((schSub) => schSub.subjectName === subject)?.id || "") || [],
+              }));
+
+              // Determine canEnroll boolean value
+
+              // Parse classTeacherFor (comma-separated list if multiple)
+              const classTeacherFor = classTeacherForValue
+                .split(",")
+                .map((c) => c.trim())
+                .filter((c) => c !== "")
+                .map((cls) => classesWithArms.find((item) => item.armTitle === cls)?.armId || "");
+
               processedData.push({
-                assignedClasses: mapped,
-                canEnroll: row.canEnroll,
-                classTeacherFor: row.classTeacherFor
-                  .trim()
-                  .split(",")
-                  .filter((item) => item !== ""),
-                fullName: row.fullName,
-                email: row.email,
+                assignedClasses: mappedClasses,
+                canEnroll: canEnrollValue,
+                classTeacherFor,
+                fullName: row["Full Name"],
+                email: row["Email"],
               });
             }
-
-            // You can set state here with the processed data
+            // Set state with the processed data
             setTeachers(processedData);
           }
         } catch (err) {
+          console.error(err);
           setError([...(error || []), "An error occurred while parsing the file. Please check the file format and try again."]);
         }
       };
@@ -219,6 +289,9 @@ const TeachersFileUpload = () => {
           <hr className="mt-4 mb-6" />
         </div>
         <div>
+          <div className="flex justify-end">
+            <TeacherUploadTemplate />
+          </div>
           <UserFileUpload form={form} fileInfo={fileInfo} handleFiles={handleFiles} setFileInfo={setFileInfo} />
         </div>
         <div className="flex justify-end gap-[10px] mt-6">
