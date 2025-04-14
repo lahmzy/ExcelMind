@@ -17,7 +17,6 @@ const HrAdministrationStaffAttendance = () => {
   const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple","berry","cherry"]);
   const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
 
-  console.log(staffAttendanceData.length)
 
   return (
     <section>
@@ -65,7 +64,7 @@ const HrAdministrationStaffAttendance = () => {
         {staffAttendanceData?.length ? (
           <div>
             <StaffAttendanceTop />
-            <StaffAttendanceBottom />
+            <StaffAttendanceBottom currentDate={date||""} />
           </div>
         ) : (
           <SetupAttendance />

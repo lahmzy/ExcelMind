@@ -1,7 +1,7 @@
 import AdminSidebar from "@/components/admin/Sidebar";
 import { gql,useQuery } from "@apollo/client";
 
-type ClassNameEnum =
+export type ClassNameEnum =
   | "KG1"
   | "KG2"
   | "NUR1"
