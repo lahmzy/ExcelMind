@@ -3,11 +3,12 @@ import React, { FC } from "react";
 interface TeachersClassProps {
   subject: string;
   classTaught: string;
+  bgTransparent?: boolean
 }
 
-const TeachersClasses: FC<TeachersClassProps> = ({subject,classTaught}) => {
+const TeachersClasses: FC<TeachersClassProps> = ({subject,classTaught,bgTransparent}) => {
   return (
-    <div className="flex justify-between items-center px-2 py-1 bg-grey-100 rounded-lg">
+    <div className={`flex justify-between items-center px-2 py-1 ${bgTransparent ? "bg-background" : "bg-grey-100"} rounded-lg`}>
       <span className="inline-block text-sm font-medium text-em-black">{subject}</span>
       <hr className="border-em-black tranform rotate-90 w-3" />
       <span className="inline-block text-sm font-medium text-em-black whitespace-nowrap">{classTaught}</span>

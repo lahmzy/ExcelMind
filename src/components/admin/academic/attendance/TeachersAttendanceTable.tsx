@@ -7,6 +7,7 @@ import Image from "next/image";
 import { studentsAttendanceData } from "./attendanceData";
 import TeacherDetailSheet from "./TeacherDetailSheet";
 import { FC } from "react";
+import ronald from "../../../../../public/images/ronald.png"
 
 const headers = ["Teacher", "Class Info", "Classes to be Taught", "Attendance Info", "Classed Taught this term"];
 
@@ -18,7 +19,7 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
   const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : "TAUGHT" });
 
   console.log(teacherAttendanceData);
-
+  const classesMissed = 0
   return (
     <main className="w-full mt-6 grow">
       <div className="rounded-xl border border-gray-200">
@@ -52,52 +53,52 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {studentsAttendanceData.map((student, index) => (
+              {teacherAttendanceData.map((teacher, index) => (
                 <TableRow key={index} className="items-center">
                   <TableCell className="flex items-center gap-3 py-4">
-                    <Image src={student.avatar} alt={student.name} width={32} height={32} className="rounded-full" />
+                    <Image src={teacher?.avatarUrl || ronald} alt="teacher image" width={32} height={32} className="rounded-full" />
                     <div className="flex flex-col gap-1">
-                      <p className="font-bold text-em-black text-sm">{student.name}</p>
+                      <p className="font-bold text-em-black text-sm">{teacher.fullName || ""}</p>
                     </div>
                   </TableCell>
                   <TableCell className="py-4">
                     <div>
                       <p className="flex items-center gap-1">
-                        {student?.classInfo?.subjectTitle?.map((title, index) => (
+                        {teacher?.subjects?.map((title, index) => (
                           <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
-                            {title}
+                            {title || ""}
                           </span>
                         ))}
                       </p>
                       <p className="flex items-center gap-1">
-                        {student?.classInfo?.classArms?.map((arms, index) => (
+                        {teacher?.assignedClasses?.map((arms, index) => (
                           <span key={index} className="font-medium inline-block text-xs text-grey-500">
-                            {arms}
+                            {arms?.displayName || ""}
                           </span>
                         ))}
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{student.classesToBeTaken} Classes</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher?.classesToBeTaught || ""} Classes</TableCell>
                   <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
                     <div className="flex items-center gap-1">
                       <span
-                        className={`h-[10px] w-[10px] rounded-full ${student.classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
+                        className={`h-[10px] w-[10px] rounded-full ${classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
                       ></span>
                       <div className="flex flex-col">
                         <p className="text-grey-400 font-medium text-sm">
-                          <span className="text-em-black font-semibold">{`${student?.classesAttened} / ${student?.classesToBeTaken}`}</span>{" "}
+                          <span className="text-em-black font-semibold">{teacher?.attendanceInfo || ""}</span>{" "}
                           Classes Attended
                         </p>
-                        <span className={`${student.classesMissed > 0 ? "inline-block" : "hidden"} `}>
-                          {student.classesMissed} Missed
+                        <span className={`${classesMissed > 0 ? "inline-block" : "hidden"} `}>
+                          {classesMissed} Missed
                         </span>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.classesTuaght}</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{teacher?.classProgress}</TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal side="right" content={<TeacherDetailSheet />}>
+                    <SheetModal side="right" content={<TeacherDetailSheet teacherId={teacher?.teacherId} />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>
