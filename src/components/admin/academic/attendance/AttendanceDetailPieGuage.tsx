@@ -13,7 +13,7 @@ interface AttendanceDetailPieGuageProps {
 }
 
 
-const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee,present,late,absent,attendanceRate}) => {
+const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee,present,late,absent,attendanceRate,totalClassTaught,totalClassMissed}) => {
 
   const data = [
     { name: "Present", value: present ||0 , color: "#22C55E" }, // Green
@@ -34,8 +34,8 @@ const AttendanceDetailPieGauge:FC<AttendanceDetailPieGuageProps> = ({attendee,pr
 // ];
 
 const teacherData = [
-  { name: "Total Classes Taught", value: 40, color: "#22C55E" }, // Green
-  { name: "Total Classes Missed", value: 12, color: "#FACC15" }, // Yellow 
+  { name: "Total Classes Taught", value: totalClassTaught || 0, color: "#22C55E" }, // Green
+  { name: "Total Classes Missed", value: totalClassMissed || 0, color: "#FACC15" }, // Yellow 
 ];
 
 const displayData = attendee === "Teachers" ? teacherData : data

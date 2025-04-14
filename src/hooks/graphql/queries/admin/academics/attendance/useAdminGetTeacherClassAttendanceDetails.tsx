@@ -95,7 +95,7 @@ const useAdminGetTeacherClassAttendanceDetails = ({classLevelId,date,academicSes
               loading,
               refetch,
               error,
-            data: data?.admin_getTeacherClassAttendanceDetails ?? {},
+            data: data?.admin_getTeacherClassAttendanceDetails,
               message: data?.admin_getTeacherClassAttendanceDetails.message,
               status: data?.admin_getTeacherClassAttendanceDetails.status,
             };

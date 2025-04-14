@@ -1,13 +1,20 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OtherStaff from "./OtherStaff";
 import TeachersTab from "./TeachersTab";
+import { FC } from "react";
 
-const tabs = [
-  { id: "teachers-tab", label: "Teacher", component: <TeachersTab /> },
-  { id: "other-staff", label: "Other Staff", component: <OtherStaff /> },
-];
 
-const StaffAttendanceBottom = () => {
+interface StaffAttendanceBottomProps {
+  currentDate: string
+}
+
+const StaffAttendanceBottom:FC<StaffAttendanceBottomProps> = ({currentDate}) => {
+
+  const tabs = [
+    { id: "teachers-tab", label: "Teacher", component: <TeachersTab currentDate={currentDate} /> },
+    { id: "other-staff", label: "Other Staff", component: <OtherStaff currentDate={currentDate}  /> },
+  ];
+  
   return (
     <main className="mt-[31px] pb-12">
       <Tabs className="w-full" defaultValue="teachers-tab">

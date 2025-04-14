@@ -3,7 +3,6 @@ import Image from "next/image";
 import React, { FC } from "react";
 import adamson from "../../../../../public/images/johson.png";
 import {
-  attendanceDetailTableData,
   classInfoData,
   dateOptions,
   gaugeData,
@@ -47,7 +46,7 @@ const ClassAttendanceDetailSheet = () => {
           <CustomSelect options={logOptions} label="Log:" />
         </header>
         <main>
-          <DetailTable tableData={attendanceDetailTableData} />
+          {/* <DetailTable tableData={attendanceDetailTableData} /> */}
         </main>
       </section>
     </div>

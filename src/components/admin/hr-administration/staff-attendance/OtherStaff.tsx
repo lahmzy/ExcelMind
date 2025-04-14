@@ -1,19 +1,78 @@
-import CustomSelect from "@/components/select/CustomSelect";
-import { departmentOption, otherStaff, positionOption, staffAvailability } from "./staffAttendanceData";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowRight2, SearchNormal } from "iconsax-react";
-import Image from "next/image";
-import ronald from "../../../../../public/images/ronald.png";
-import TeacherDetailSheet from "../../academic/attendance/TeacherDetailSheet";
-import { to24HourFormat } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import SheetModal from "@/components/modal/SheetModal";
+import CustomSelect from "@/components/select/CustomSelect";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from "@/hooks/graphql/mutations/admin/hr-administaration/mutation";
+import useAdminGetGetManualStaffAttendance from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance";
+import { capitalizeFirstLetter, getTodayDate, to24HourFormat } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
+import { ArrowRight2 } from "iconsax-react";
+import { Loader } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useState,FC } from "react";
+import { toast } from "sonner";
+import ronald from "../../../../../public/images/ronald.png";
+import { departmentOption, otherStaff, positionOption, staffAvailability } from "./staffAttendanceData";
 import TeacherStaffDetail from "./TeacherStaffDetail";
+import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
+import Link from "next/link";
+
+const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "status"];
+
+interface OtherStaffProps {
+  currentDate: string
+}
+
+const OtherStaff:FC<OtherStaffProps> = ({currentDate}) => {
+
+  
+  const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
+    date: currentDate,
+    category: "OTHER",
+  });
+const { records, setRecords, updateRecordTime } = useManualStaffRecord()
+
+  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
+    const newTime = e.target.value;
+    updateRecordTime(id, newTime)
+  };
+
+  useEffect(() => {
+    if (staffAttendanceList.length) {
+      const transformed = staffAttendanceList.map((item) => ({
+        staffId: item.staffId,
+        checkInTime: item.checkInTime ?? "",
+        category: "TEACHER" as const,
+      }));
+      setRecords(transformed);
+    } else if (!loading) {
+      setRecords([]);
+    }
+  }, [staffAttendanceList, loading,setRecords]);
+
+  const [saveAttendance, { loading: saveAttendanceLoading }] = useMutation(ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE, {
+    onCompleted: (data) => {
+      toast.success(data.admin_saveManualStaffAttendance.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
 
-const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time",];
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log(5);
+    // await saveAttendance({
+    //   variables: {
+    //     input: {
+    //       date:getTodayDate(),
+    //       records:records
+    //     },
+    //   },
+    // });
+  };
 
-const OtherStaff = () => {
   return (
     <div>
       <header className="flex justify-between items-center">
@@ -22,14 +81,20 @@ const OtherStaff = () => {
           <CustomSelect defaultValue="" label="Department" options={departmentOption} />
           <CustomSelect defaultValue="" label="Position" options={positionOption} />
         </div>
-        <div className="relative">
-          <input
-            placeholder="search employees"
-            className="inline-block min-w-[298px] h-8 pb-1 border border-grey-200 px-4 focus:ouline-none rounded-[10px]"
-            type="text"
-          />
-          <SearchNormal className="absolute right-4 bottom-2" color="#8999A9" size={16} />
-        </div>
+        {currentDate === getTodayDate() ? <form onSubmit={handleSubmit} className="flex items-center gap-3">
+        <Link href="/admin/staff-record/manual-other-staff-record-entry">
+         <Button type="button" className="h-[50px] bg-background px-4 rounded-[5px] text-primary-blue-300 border border-grey-200">
+            Preview Attendance
+          </Button>
+         </Link>
+          <Button
+            type="submit"
+            disabled={saveAttendanceLoading}
+            className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background"
+          >
+            {saveAttendanceLoading ? <Loader className="animate-spin" /> : "Save attendance"}
+          </Button>
+        </form> : ""}
       </header>
       <main className="mt-4 border border-grey-200 rounded-xl">
         <Table className="rounded-lg">
@@ -45,37 +110,44 @@ const OtherStaff = () => {
             </TableRow>
           </TableHeader>
           <TableBody className="">
-            {otherStaff.map((staff, index) => (
-              <TableRow key={index} className="items-center">
-                <TableCell className="flex items-center gap-3 py-4">
-                  <Image src={ronald} alt={staff.staffName} width={32} height={32} className="rounded-full" />
-                  <div className="flex flex-col gap-1">
-                    <p className="font-bold text-em-black text-sm">{staff.staffName}</p>
-                  </div>
-                </TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4">{staff.email}</TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4">{staff.department}</TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4">
-                    <input defaultValue={to24HourFormat(staff.checkInTime)} className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200" type="time" />
-                </TableCell>
-                <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`w-[88px] rounded-[5px] ${staff.status === "Present" ? "text-success-green bg-[#E4F4E3]" : staff.status === "Absent" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
-                  >
-                    {staff.status}
-                  </Button>
-                </TableCell>
-                <TableCell className="text-primary-blue-200 font-bold">
-                  <SheetModal side="right" content={<TeacherStaffDetail staff="Other" />}>
-                    <Button className="font-bold" variant="ghost">
-                      <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+            {staffAttendanceList.map((staff, index) => {
+              return (
+                <TableRow key={index} className="items-center">
+                  <TableCell className="flex items-center gap-3 py-4">
+                    <Image src={staff.avatarUrl||ronald} alt="staff image" width={32} height={32} className="rounded-full" />
+                    <div className="flex flex-col gap-1">
+                      <p className="font-bold text-em-black text-sm">{staff.fullName || ""}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.email || ""}</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.department || ""}</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.jobRole || ""}</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">
+                    <input
+                      defaultValue={to24HourFormat(staff.checkInTime || "")}
+                      className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
+                      type="time"
+                    />
+                  </TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`w-[88px] rounded-[5px] ${staff.status === "PRESENT" ? "text-success-green bg-[#E4F4E3]" : staff.status === "ABSENT" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                    >
+                      {capitalizeFirstLetter(staff.status || "")}
                     </Button>
-                  </SheetModal>
-                </TableCell>
-              </TableRow>
-            ))}
+                  </TableCell>
+                  <TableCell className="text-primary-blue-200 font-bold">
+                    <SheetModal side="right" content={<TeacherStaffDetail staff="Other" />}>
+                      <Button className="font-bold" variant="ghost">
+                        <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+                      </Button>
+                    </SheetModal>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </main>

@@ -502,72 +502,71 @@ export const classInfoData = [
 export type AttendanceRecord = {
   date: string;
   subject: string;
-  startTime: string;
-  endTime: string;
-  status: "Attended" | "Absent" | "Taught" | "Missed";
+  status: "Attended" | "Absent" | "Taught" | "Missed" | "LATE" | "MISSED" | "TAUGHT"
+  timeRange?: string
 };
 
-export const attendanceDetailTableData: AttendanceRecord[] = [
-  {
-    date: "Jan 20, 2025",
-    subject: "Basic Science",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Attended",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Basic Science",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Absent",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Basic Science",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Attended",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Basic Science",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Attended",
-  },
-];
+// export const attendanceDetailTableData: AttendanceRecord[] = [
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Basic Science",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Attended",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Basic Science",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Absent",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Basic Science",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Attended",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Basic Science",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Attended",
+//   },
+// ];
 
-export const attendanceTeachersDetailTableData: AttendanceRecord[] = [
-  {
-    date: "Jan 20, 2025",
-    subject: "Chemistry",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Taught",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Mathematics",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Taught",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Basic Science",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Missed",
-  },
-  {
-    date: "Jan 20, 2025",
-    subject: "Mathematics",
-    startTime: "9:00 AM",
-    endTime: "9:40 AM",
-    status: "Taught",
-  },
-];
+// export const attendanceTeachersDetailTableData: AttendanceRecord[] = [
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Chemistry",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Taught",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Mathematics",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Taught",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Basic Science",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Missed",
+//   },
+//   {
+//     date: "Jan 20, 2025",
+//     subject: "Mathematics",
+//     startTime: "9:00 AM",
+//     endTime: "9:40 AM",
+//     status: "Taught",
+//   },
+// ];
 
 export const subjects = [
   { label: "Mathematics", value: "mathematics" },

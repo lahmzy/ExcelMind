@@ -32,13 +32,13 @@ const DetailTable:FC<DetailTableProps> = ({tableData}) => {
             <TableRow key={index} className="items-center">
               <TableCell className="text-xs font-medium text-em-black py-2">{item.date}</TableCell>
               <TableCell className="py-2">
-                <DetailTableCard subjectTitle={item.subject} startTime={item.startTime} endTime={item.endTime} />
+                <DetailTableCard subjectTitle={item.subject} timeRange={item.timeRange || ""} />
               </TableCell>
               <TableCell className="text-sm font-medium py-2 text-center ">
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`  w-[88px] rounded-[5px] ${["Attended", "Taught"].includes(item.status) ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-[#FAE4E1]"}`}
+                  className={` w-[88px] rounded-[5px] ${["TAUGHT"].includes(item.status) ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-[#FAE4E1]"}`}
                 >
                   {item.status}
                 </Button>

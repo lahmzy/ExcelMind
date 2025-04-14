@@ -8,3 +8,12 @@ export const ADMIN_UPSERT_STAFF_ATTENDANCE_CONFIG = gql `
   }
 }
 `
+
+export const ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE = gql `
+ mutation Admin_saveManualStaffAttendance($input: SaveManualStaffAttendanceInput!) {
+  admin_saveManualStaffAttendance(input: $input) {
+    message
+    status
+  }
+}
+`
