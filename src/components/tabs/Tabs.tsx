@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 
@@ -13,9 +14,10 @@ interface Props {
   tabContent: { key: string; content: React.ReactNode }[];
   total?: string;
   setActiveKey?: (key: string) => void;
+  buttonClassName?: string;
 }
 
-const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey }: Props) => {
+const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey, buttonClassName }: Props) => {
   return (
     <Tabs defaultValue={tabHeader[0].value} className="w-full">
       <div className="flex gap-3 flex-wrap justify-between items-center max-w-[826px]">
@@ -24,7 +26,10 @@ const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey }: Pr
             {tabHeader.map((tab) => (
               <TabsTrigger
                 key={tab.value}
-                className="data-[state=active]:bg-primary-blue-300 data-[state=active]:text-white data-[state=active]:rounded-[100px] py-[6px] h-full px-3 text-xs font-medium"
+                className={cn(
+                  "data-[state=active]:bg-primary-blue-300 data-[state=active]:text-white data-[state=active]:rounded-[100px] py-[6px] h-full px-3 text-xs font-medium",
+                  buttonClassName,
+                )}
                 value={tab.value}
                 onClick={() => {
                   if (setActiveKey) {

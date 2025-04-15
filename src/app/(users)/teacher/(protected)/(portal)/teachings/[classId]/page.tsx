@@ -3,6 +3,7 @@ import CustomTabs from "@/components/tabs/Tabs";
 import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
 import Assignment from "@/components/teacher/portal/teachings/Assignment";
 import Events from "@/components/teacher/portal/teachings/Events";
+import Lesson from "@/components/teacher/portal/teachings/Lessons/Lesson";
 import Messages from "@/components/teacher/portal/teachings/Messages";
 import { Button } from "@/components/ui/button";
 import { Add } from "iconsax-react";
@@ -83,7 +84,7 @@ const Page = () => {
     },
     {
       key: "lessons",
-      content: <></>,
+      content: <Lesson />,
     },
     {
       key: "quizzes",
@@ -152,7 +153,7 @@ const Page = () => {
 
       <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="w-full">
-          <CustomTabs tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
+          <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
         {!viewSubmissions && (
           <div className="space-y-4 w-full lg:w-fit">
