@@ -17,6 +17,7 @@ import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { format } from "path";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -33,7 +34,7 @@ const FormSchema = z.object({
     ]),
   }),
   assessmentType: z.string().nonempty(),
-  assignSubjectTeachersAsInvigilator: z.boolean(),
+  assignSubjectTeachersAsInvigilator: z.boolean().optional(),
   autoAssignInvigilators: z.boolean(),
   classIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })).optional(),
   endTime: z.string(),
@@ -50,7 +51,7 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-const CreateAssessmentTimetableForm = () => {
+const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?: string }) => {
   const router = useRouter();
   const { classLevels } = useClassLevels();
   const { data, isLoading } = useAssessmentsStructure();
@@ -97,6 +98,14 @@ const CreateAssessmentTimetableForm = () => {
   });
 
   const sameForAllClasses = form.watch("useSameScheduleForAllClasses");
+
+  console.log({ errorState: form.formState.errors });
+
+  useEffect(() => {
+    if (assessmentTypeId) {
+      form.reset({ assessmentType: assessmentTypeId });
+    }
+  }, [assessmentTypeId]);
 
   const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
 
@@ -167,6 +176,7 @@ const CreateAssessmentTimetableForm = () => {
 
           <section className="space-y-6">
             <SelectField
+              key={Date.now()}
               label="Assessment Types"
               control={form.control}
               name="assessmentType"

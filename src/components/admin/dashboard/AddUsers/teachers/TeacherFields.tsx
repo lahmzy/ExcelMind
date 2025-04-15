@@ -8,6 +8,7 @@ import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { cn } from "@/lib/utils";
+import { useSchoolClasses } from "@/store/class-arms-store";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import ClassListAutoComplete from "../../ClassListAutoComplete";
@@ -21,11 +22,13 @@ interface Props {
 }
 
 const TeacherFields = ({ index, control, remove, form }: Props) => {
-  const { classesWithArms } = useClassWithArms();
+  // const { classesWithArms } = useClassWithArms();
+  const { data: classesWithArms } = useSchoolClasses();
   const classArms = classesWithArms?.map((item) => ({
     title: item.armTitle,
     value: item.armId,
   }));
+
   const formValues = form.getValues();
   return (
     <div className="flex gap-3 ">
@@ -94,57 +97,8 @@ const TeacherFields = ({ index, control, remove, form }: Props) => {
                       data={classArms || []}
                       name={`fields.${index}.classTeacherFor`}
                       placeholder="e.g. JSS 1 Gold, JSS 2 Silver"
+                      className="bg-white"
                     />
-                    {/* <ClassListAutoComplete
-                      name={`fields.${index}.classTeacherFor`}
-                      defaultValues={field.value}
-                      onFieldChange={(val) => field.onChange(val)}
-                      className=" bg-white h-full px-5 py-2 lg:p-3"
-                      placeholder="e.g. Search Class"
-                    /> */}
-                    {/* <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className="flex justify-between w-full border border-grey-200 rounded-[5px] p-4 bg-white placeholder:text-grey-400 text-base font-medium h-auto"
-                        >
-                          <span className="text-grey-400 text-sm">
-                            {" "}
-                            {field.value
-                              ? classesWithArms?.find((classLevel) => classLevel.armId === field.value)?.armTitle
-                              : "Select class..."}
-                          </span>
-                          <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="p-0">
-                      <Command className="w-full">
-                        <CommandInput placeholder="Search class..." />
-                        <CommandList>
-                          <CommandEmpty>No class found.</CommandEmpty>
-                          <CommandGroup>
-                            {classesWithArms?.map((levels) => (
-                              <CommandItem
-                                key={levels.armId}
-                                value={levels.armId}
-                                onSelect={() => {
-                                  field.onChange(levels.armId);
-                                }}
-                              >
-                                <Check
-                                  className={cn("mr-2 h-4 w-4", field.value === levels.armId ? "opacity-100" : "opacity-0")}
-                                />
-                                {levels.armTitle}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover> */}
                   </FormControl>
                   <FormDescription className="flex gap-3 bg-grey-200 rounded-[5px] p-3">
                     <span>

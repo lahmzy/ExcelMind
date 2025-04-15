@@ -49,7 +49,7 @@ const SelectField = <T extends FieldValues>({
               field.onChange(value);
               if (onChange) onChange(value);
             }}
-            value={field.value}
+            value={String(field.value)}
             disabled={disabled}
           >
             <FormControl>

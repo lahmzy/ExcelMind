@@ -3,7 +3,11 @@ import { Dialog, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PropsWithChildren } from "react";
 import CreateAssessmentTimetableForm from "./CreateAssessmentTimetableForm";
 
-const CreateAssessmentTimetable = ({ children }: PropsWithChildren) => {
+interface Props extends PropsWithChildren {
+  assessmentTypeId?: string;
+}
+
+const CreateAssessmentTimetable = ({ children, assessmentTypeId }: Props) => {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -17,7 +21,7 @@ const CreateAssessmentTimetable = ({ children }: PropsWithChildren) => {
         </div>
         <hr className="mt-4 mb-8" />
         <div>
-          <CreateAssessmentTimetableForm />
+          <CreateAssessmentTimetableForm assessmentTypeId={assessmentTypeId || ""} />
         </div>
       </Modal>
     </Dialog>

@@ -33,7 +33,6 @@ const TeachersPreview = ({}) => {
             teachers: payload,
           },
         },
-        // refetchQueries: [{ query: GET_ORGANIZATION_SETUP }],
       });
 
       if (result.data.admin_createTeachers?.status === "error") {

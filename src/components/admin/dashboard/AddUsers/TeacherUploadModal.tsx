@@ -1,8 +1,10 @@
 "use client";
 
 import { Dialog, DialogOverlay, DialogTrigger } from "@/components/ui/dialog";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import { PropsWithChildren, useEffect } from "react";
+import { useSchoolClasses } from "@/store/class-arms-store";
+import { PropsWithChildren, useEffect, useMemo } from "react";
 import StepFour from "./StepFour";
 import StepOne from "./StepOne";
 import StepThree from "./StepThree";
@@ -37,6 +39,29 @@ const cards = [
 const TeacherUploadModal = ({ children }: Props) => {
   const { teacherStep, showConfirmTeacherModal, showTeacherModal, setShowTeacherModal, setShowConfirmTeacherModal } =
     useAdminCreateUserStore();
+
+  const { classLevels, isLoading } = useClassLevels();
+  const { setData } = useSchoolClasses();
+
+  const classWithArms = useMemo(() => {
+    return (
+      classLevels?.flatMap(
+        (item) =>
+          item.classArms?.map((arm) => ({
+            armTitle: `${item.className ?? ""} - ${arm.classArmName ?? ""}`,
+            armId: arm?.id ?? "",
+            classId: item?.id ?? "",
+            className: item?.className ?? "",
+          })) || [],
+      ) || []
+    );
+  }, [classLevels]);
+
+  useEffect(() => {
+    if (classWithArms && classWithArms.length > 0) {
+      setData(classWithArms);
+    }
+  }, [classLevels]);
 
   useEffect(() => {
     return () => {

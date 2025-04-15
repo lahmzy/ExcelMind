@@ -4,6 +4,7 @@ import { Form } from "@/components/ui/form";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import { useSchoolClasses } from "@/store/class-arms-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useEffect } from "react";
@@ -35,8 +36,8 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const AddTeacherManual = () => {
-  const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
-  const { classesWithArms } = useClassWithArms();
+  const { setTeacherStep, teachers, setTeachers } = useAdminCreateUserStore();
+  const { data: classesWithArms } = useSchoolClasses();
   const { data } = useSchoolSubjects();
 
   const form = useForm<FormType>({

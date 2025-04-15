@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { useStudentTimetable } from "@/hooks/graphql/queries/student/useStudentTimetable";
 import { cn } from "@/lib/utils";
 import { ArrowLeft2, ArrowRight2, Clock } from "iconsax-react";
 import moment from "moment";
@@ -124,6 +125,8 @@ function Header() {
   );
 }
 const TodaysClass = () => {
+  const { data: response, isLoading } = useStudentTimetable();
+  console.log({ response });
   return (
     <div className="space-y-[25px] w-full">
       <Carousel

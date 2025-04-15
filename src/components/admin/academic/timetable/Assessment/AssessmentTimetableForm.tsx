@@ -1,23 +1,246 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { GENERATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { GENERATE_ASSESSMENT_TIMETABLE, UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { cn } from "@/lib/utils";
 import { useTempAssessmentTimetableStore } from "@/store/admin-tempAssessmentTT-store";
-import { useMutation } from "@apollo/client";
+import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
 import EditAssessmentTimetableStructure from "./EditAssessmentTimetableStructure";
+
+const FormSchema = z.object({});
+
+const temp = [
+  {
+    classId: "5ebfc152-d6fa-416c-aeaa-ac4d7db68111",
+    className: "JSS1",
+    timetable: {
+      classId: "5ebfc152-d6fa-416c-aeaa-ac4d7db68111",
+      className: "JSS1",
+      subjects: [
+        {
+          date: "2025-04-25",
+          endTime: "10:30",
+          formattedDate: "Apr 25, 2025",
+          formattedTime: "09:00 - 10:30",
+          id: "d667d8b1-495a-40c0-aa05-d2bd7e5f434a",
+          invigilators: [
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+          ],
+          startTime: "09:00",
+          status: "DRAFT",
+          subjectId: "9ca99364-8257-4bbd-9af5-1393c20f8023",
+          subjectName: "Chemistry",
+        },
+        {
+          date: "2025-04-25",
+          endTime: "12:00",
+          formattedDate: "Apr 25, 2025",
+          formattedTime: "10:30 - 12:00",
+          id: "73f09940-3803-427c-aac0-64f1bd741f0b",
+          invigilators: [
+            {
+              id: "046fcdf4-45a5-40c7-830c-9204574adfc5",
+              name: "Teacher 2",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "10:30",
+          status: "DRAFT",
+          subjectId: "987bcf1b-a085-4eb0-b23a-fe91be194f62",
+          subjectName: "Maths",
+        },
+      ],
+    },
+  },
+  {
+    classId: "19c3b7e5-f487-414f-a24f-be2912fb3651",
+    className: "SS1",
+    timetable: {
+      classId: "19c3b7e5-f487-414f-a24f-be2912fb3651",
+      className: "SS1",
+      subjects: [
+        {
+          date: "2025-04-25",
+          endTime: "10:30",
+          formattedDate: "Apr 25, 2025",
+          formattedTime: "09:00 - 10:30",
+          id: "141d653b-a2aa-4063-8d26-a47fab29d28b",
+          invigilators: [
+            {
+              id: "046fcdf4-45a5-40c7-830c-9204574adfc5",
+              name: "Teacher 2",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "09:00",
+          status: "DRAFT",
+          subjectId: "893d0f27-3dbe-4083-944d-f87d15c919be",
+          subjectName: "Mathematics",
+        },
+        {
+          date: "2025-04-25",
+          endTime: "12:00",
+          formattedDate: "Apr 25, 2025",
+          formattedTime: "10:30 - 12:00",
+          id: "e55e9ac3-26f3-4249-965b-f63faf8f0b74",
+          invigilators: [
+            {
+              id: "046fcdf4-45a5-40c7-830c-9204574adfc5",
+              name: "Teacher 2",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "10:30",
+          status: "DRAFT",
+          subjectId: "1cae8636-903e-436e-976d-fc1d11c7e6b8",
+          subjectName: "English",
+        },
+        {
+          date: "2025-04-26",
+          endTime: "10:30",
+          formattedDate: "Apr 26, 2025",
+          formattedTime: "09:00 - 10:30",
+          id: "329fefd1-a348-4a68-bcf3-f4ece818ca55",
+          invigilators: [
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "09:00",
+          status: "DRAFT",
+          subjectId: "98ab2593-dff5-4f17-94b6-6cd85b9a6cc4",
+          subjectName: "Chemistry",
+        },
+        {
+          date: "2025-04-26",
+          endTime: "12:00",
+          formattedDate: "Apr 26, 2025",
+          formattedTime: "10:30 - 12:00",
+          id: "a5bfd8d0-3201-44d2-82f5-0f1b093b6805",
+          invigilators: [
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "10:30",
+          status: "DRAFT",
+          subjectId: "f53d13e1-474f-4e4d-91d5-375d3b189965",
+          subjectName: "Maths",
+        },
+        {
+          date: "2025-04-27",
+          endTime: "10:30",
+          formattedDate: "Apr 27, 2025",
+          formattedTime: "09:00 - 10:30",
+          id: "33ab1eaa-2f66-46e6-ba6b-6b40cd41a661",
+          invigilators: [
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+            {
+              id: "606ddeb5-b3c1-44c6-9291-31a963eff49f",
+              name: "Teacher 5",
+            },
+          ],
+          startTime: "09:00",
+          status: "DRAFT",
+          subjectId: "d6cb678c-8edf-49d9-b5ac-39ced7fd17e0",
+          subjectName: "English",
+        },
+        {
+          date: "2025-04-27",
+          endTime: "12:00",
+          formattedDate: "Apr 27, 2025",
+          formattedTime: "10:30 - 12:00",
+          id: "cee9dc40-4d40-49d2-8538-f33f87cbbea8",
+          invigilators: [
+            {
+              id: "046fcdf4-45a5-40c7-830c-9204574adfc5",
+              name: "Teacher 2",
+            },
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+          ],
+          startTime: "10:30",
+          status: "DRAFT",
+          subjectId: "9ca99364-8257-4bbd-9af5-1393c20f8023",
+          subjectName: "Chemistry",
+        },
+        {
+          date: "2025-04-28",
+          endTime: "10:30",
+          formattedDate: "Apr 28, 2025",
+          formattedTime: "09:00 - 10:30",
+          id: "8593a574-4cbc-4143-968c-d5d251455b3e",
+          invigilators: [
+            {
+              id: "046fcdf4-45a5-40c7-830c-9204574adfc5",
+              name: "Teacher 2",
+            },
+            {
+              id: "18ba596f-c527-4f9d-941e-3562bb9053ed",
+              name: "Teacher 1",
+            },
+          ],
+          startTime: "09:00",
+          status: "DRAFT",
+          subjectId: "987bcf1b-a085-4eb0-b23a-fe91be194f62",
+          subjectName: "Maths",
+        },
+      ],
+    },
+  },
+];
 
 const AssessmentTimetableForm = () => {
   const { data, isLoading } = useAssessmentTimetableStructure();
+  const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
   const searchParams = useSearchParams();
   const structureID = searchParams.get("id");
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
+  const [classes, setClasses] = useState<{ className: string; id: string }[]>([]);
+
+  const [timetableClassFilter, setTimetableClassFilter] = useState("");
 
   const assessmentStructure = data?.find((item) => item.id === structureID);
   const { data: tempAssessments, schoolDays, setData, setDays } = useTempAssessmentTimetableStore();
@@ -25,6 +248,26 @@ const AssessmentTimetableForm = () => {
   const { data: assessmentTable } = useAssessmentTimetable({
     assessmentTimetableStructureId: structureID || "",
   });
+
+  // FETCH AND SET CLASSES THAT ARE TIED TO THE TIMETABLE
+  useEffect(() => {
+    let tempVal: { className: string; id: string }[] = [];
+    if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
+      tempVal = assessmentStructure?.classes.map((item) => ({
+        className: item.className,
+        id: item.className,
+      }));
+    } else if (classLevels?.length > 0) {
+      tempVal = classLevels?.map((item) => ({
+        className: item.className,
+        id: item.id,
+      }));
+    }
+    if (tempVal && tempVal.length > 0) {
+      setTimetableClassFilter(tempVal[0].id);
+      setClasses(tempVal);
+    }
+  }, [classLevels, assessmentStructure?.classes]);
 
   const [generateTimetable, { loading }] = useMutation(GENERATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
@@ -75,7 +318,13 @@ const AssessmentTimetableForm = () => {
 
     return weeks;
   };
-  const weeks = assessmentStructure ? divideDateRangeIntoWeeks(assessmentStructure.startDate, assessmentStructure.endDate) : [];
+
+  // CURRENT SELECTION
+  const classAssessmentTimetable = temp.find((item) => item.classId === timetableClassFilter);
+
+  const weeks = assessmentStructure ? divideDateRangeIntoWeeks("2025-04-25", "2025-04-26") : [];
+  // CHANGE THIS
+  // const weeks = assessmentStructure ? divideDateRangeIntoWeeks(assessmentStructure.startDate, assessmentStructure.endDate) : [];
 
   const goToNextWeek = () => {
     if (currentWeekIndex < weeks.length - 1) {
@@ -114,16 +363,38 @@ const AssessmentTimetableForm = () => {
 
   const time = Array.from(
     new Set(
-      assessmentTable
-        ?.filter((item) => item.date === assessmentStructure?.startDate)
-        .map(
-          (period) =>
-            `${moment(period.startTime, "HH:mm").format("hh:mma")} - ${moment(period.endTime, "HH:mm").format("hh:mma")}`,
-        ),
+      temp[0].timetable.subjects?.map(
+        (period) => `${moment(period.startTime, "HH:mm").format("hh:mma")} - ${moment(period.endTime, "HH:mm").format("hh:mma")}`,
+      ),
     ),
   );
+  // CHANGE THIS
+  // const time = Array.from(
+  //   new Set(
+  //     assessmentTable
+  //       ?.filter((item) => item.date === assessmentStructure?.startDate)
+  //       .map(
+  //         (period) =>
+  //           `${moment(period.startTime, "HH:mm").format("hh:mma")} - ${moment(period.endTime, "HH:mm").format("hh:mma")}`,
+  //       ),
+  //   ),
+  // );
 
-  console.log({ time, assessmentTable });
+  // UPDATE GENERATED TIMETABLE
+  const [editTimetable] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
+    onCompleted: (data) => {
+      if (data?.admin_updateAssessmentTimetable.status === "success") {
+        toast.success(data?.admin_updateAssessmentTimetable?.message);
+        return;
+      }
+      toast.error(data?.admin_updateAssessmentTimetable?.message);
+    },
+    onError: (err) => {
+      console.log(err.message);
+      toast.error(err.message);
+    },
+    refetchQueries: [{ query: GENERATE_ASSESSMENT_TIMETABLE }],
+  });
 
   return (
     <div className="space-y-4">
@@ -131,11 +402,18 @@ const AssessmentTimetableForm = () => {
         <div className="rounded-[100px] flex gap-3 items-center border border-grey-200 pl-2 bg-white">
           <p className="font-medium flex-1 text-xs text-black">Class:</p>
           <div className="flex gap-2">
-            {assessmentStructure &&
-              assessmentStructure?.classes?.map((item, i) => (
-                <span key={i} className="block rounded-[100px] bg-grey-100 p-2 font-medium text-xs text-black">
+            {classes &&
+              classes?.map((item, i) => (
+                <Button
+                  key={i}
+                  onClick={() => setTimetableClassFilter(item.id)}
+                  className={cn(
+                    "block h-auto rounded-[100px] bg-grey-100 p-2 font-medium text-xs text-black",
+                    timetableClassFilter === item.id && "bg-primary-blue-300 text-white",
+                  )}
+                >
                   {item.className}
-                </span>
+                </Button>
               ))}
           </div>
         </div>
@@ -186,103 +464,164 @@ const AssessmentTimetableForm = () => {
               <ArrowRight2 color="#8999A9" size={16} onClick={goToNextWeek} />
             </div>
           </div>
-          <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
-            <div className="rounded-[10px] bg-white">
-              <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
-                <div aria-description="time period"></div>
-                {workDays
-                  ?.filter((item) => item.day !== "Sunday" && item.day !== "Saturday")
-                  .map((day, i) => (
-                    <div className="py-3" key={i}>
-                      <p className="text-center  font-bold text-sm uppercase text-grey-500">{day.day}</p>
-                      {day && (
-                        <div className="text-center text-sm font-bold text-black">{moment(day.date).format("D/M/yyyy")}</div>
-                      )}
-                    </div>
-                  ))}
-              </div>
+          <FormProvider {...form}>
+            <form action="">
+              <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
+                <div className="rounded-[10px] bg-white">
+                  <div
+                    className="grid grid-cols-6 bg-grey-100 rounded-[10px]"
+                    style={{ gridTemplateColumns: `repeat(${workDays?.length + 1}, 1fr)` }}
+                  >
+                    <div aria-description="time period"></div>
+                    {workDays?.map((day, i) => (
+                      <div className="py-3" key={i}>
+                        <p className="text-center  font-bold text-sm uppercase text-grey-500">{day.day}</p>
+                        {day && (
+                          <div className="text-center text-sm font-bold text-black">{moment(day.date).format("D/M/yyyy")}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
 
-              <div className="bg-grey-100 grid grid-cols-6">
-                <div
-                  className="border grid gap-y-3"
-                  style={{
-                    gridTemplateRows: `repeat(${time?.length}, 1fr}`,
-                  }}
-                >
-                  {time?.map((item) => (
-                    <div className="py-3 flex items-center justify-center" key={item}>
-                      <p className="text-center font-bold text-sm text-black">{item}</p>
+                  <div
+                    className="bg-grey-100 grid grid-cols-6"
+                    style={{ gridTemplateColumns: `repeat(${workDays?.length + 1}, 1fr)` }}
+                  >
+                    <div
+                      className="border grid gap-y-3"
+                      style={{
+                        gridTemplateRows: `repeat(${time?.length}, 1fr}`,
+                      }}
+                    >
+                      {time?.map((item) => (
+                        <div className="py-3 flex items-center justify-center" key={item}>
+                          <p className="text-center font-bold text-sm text-black">{item}</p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                    {workDays?.map((work) => (
+                      <div className="py-3 bg-white px-4 space-y-3" key={work.date}>
+                        {classAssessmentTimetable?.timetable?.subjects
+                          ?.filter((period) => moment(period.date).format("D MMMM YYYY") === work.date)
+                          .map((per) => (
+                            <TeacherSubjectSelector
+                              key={per?.id}
+                              {...per}
+                              currentClass={classAssessmentTimetable?.classId}
+                              editTimetable={editTimetable}
+                            />
+                          ))}
+                      </div>
+                    ))}
+                    {/* {workDays?.map((work) => (
+                  <div className="py-3 bg-white px-4 space-y-3" key={work.date}>
+                    {assessmentTable
+                      ?.filter((period) => moment(period.date).format("D MMMM YYYY") === work.date)
+                      .map((per) => <TeacherSubjectSelector key={per.id} {...per} />)}
+                  </div>
+                ))} */}
+                  </div>
                 </div>
-                {workDays
-                  ?.filter((item) => item.day !== "Sunday" && item.day !== "Saturday")
-                  .map((work) => (
-                    <div className="py-3 bg-white px-4 space-y-3" key={work.date}>
-                      {assessmentTable
-                        ?.filter((period) => moment(period.date).format("D MMMM YYYY") === work.date)
-                        .map((per) => <TeacherSubjectSelector key={per.id} {...per} />)}
-                    </div>
-                  ))}
               </div>
-            </div>
-          </div>
+            </form>
+          </FormProvider>
         </div>
       </div>
     </div>
   );
 };
 
-interface Props extends ResponseData {
-  test?: string;
+type Timetable = (typeof temp)[0]["timetable"]["subjects"][0];
+interface Props extends Timetable {
+  editTimetable: (
+    options?: MutationFunctionOptions<any, OperationVariables, DefaultContext, ApolloCache<any>> | undefined,
+  ) => Promise<any>;
+  currentClass: string;
 }
 
 function TeacherSubjectSelector({
-  subject,
+  subjectId,
   invigilators,
-  timetableId,
-  classLevel,
+  subjectName,
   date,
   endTime,
   id,
   startTime,
   status,
-  timetable,
+  currentClass,
+  editTimetable,
 }: Props) {
   const [data, setData] = useState(() => ({
-    timetableId: timetableId,
+    timetableId: "",
     updates: {
       classLevelId: "",
       date,
       endTime,
       startTime,
       status,
-      subjectId: subject.id,
-      teacherId: "",
+      subjectId,
+      teacherId: invigilators?.[0].id || "",
     },
   }));
-  function updateValue(data: { [key: string]: string }) {}
+
+  const { data: schoolSubject } = useSchoolSubjects();
+
+  function updateColumn(data: { [key: string]: string | string[] }) {
+    editTimetable({
+      variables: {
+        editTimetableInput: {
+          timetableId: null,
+          updates: {
+            classLevelId: currentClass,
+            date,
+            endTime: endTime,
+            invigilatorIds: invigilators?.[0],
+            startTime: startTime,
+            status: "DRAFT",
+            subjectId: subjectId,
+            ...data,
+          },
+        },
+      },
+    });
+  }
 
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2">
-      <Select>
+      <Select
+        value={data.updates.subjectId}
+        onValueChange={(val) => {
+          setData({ ...data, updates: { ...data.updates, subjectId: val } });
+          updateColumn({ subjectId: val });
+        }}
+      >
         <SelectTrigger className="font-bold text-sm text-black border-none">
           <SelectValue placeholder="Subject" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="Basic-Science">Basic Science</SelectItem>
-          <SelectItem value="Agric">Agric</SelectItem>
-          <SelectItem value="Maths">Maths</SelectItem>
+          {schoolSubject?.map((subject) => (
+            <SelectItem value={subject.id} key={subject.id}>
+              {subject.subjectName || ""}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
-      <Select>
+      <Select
+        value={data.updates.teacherId}
+        onValueChange={(val) => {
+          setData({ ...data, updates: { ...data.updates, teacherId: val } });
+          updateColumn({ invigilatorIds: [val] });
+        }}
+      >
         <SelectTrigger className="text-xs text-grey-500 w-fit border-[#F2F5F899]">
           <SelectValue placeholder="Invigilator" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="Teacher 1">Ayra Star</SelectItem>
-          <SelectItem value="Teacher 2">Yusuf Olatunji</SelectItem>
-          <SelectItem value="Teacher 3">Dj YK</SelectItem>
+          {invigilators?.map((teacher) => (
+            <SelectItem key={teacher.id} value={teacher.id}>
+              {teacher.name || ""}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

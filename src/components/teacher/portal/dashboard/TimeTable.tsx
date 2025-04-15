@@ -1,8 +1,10 @@
-import { Button } from "@/components/ui/button";
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Calendar2, CalendarAdd } from "iconsax-react";
-import React from "react";
+import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
+import { CalendarAdd } from "iconsax-react";
 import ClassTimeTable from "./ClassTimeTable";
 
 function EmptyState() {
@@ -20,6 +22,9 @@ function EmptyState() {
 }
 
 const TimeTable = () => {
+  const { classArms, classTeacherFor } = useTeacherAssignedClass();
+  const { data, isLoading } = useTeacherTimetable({ classArmId: "b8952184-4f71-4667-9c0e-b94adcb81be7" });
+
   const isEmpty = false;
   if (isEmpty) {
     return (

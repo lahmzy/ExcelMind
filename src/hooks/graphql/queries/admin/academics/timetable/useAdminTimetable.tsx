@@ -133,7 +133,6 @@ export const GET_TIMETABLE_QUERY = gql`
 
 export const useAdminTimetables = (queryParams: {
   classArmId?: string;
-  classLevelId?: string;
   timetableStructureId?: string;
 }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_QUERY, {

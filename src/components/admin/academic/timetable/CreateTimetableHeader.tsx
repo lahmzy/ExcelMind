@@ -59,13 +59,13 @@ function ConfirmAlert({ classId }: { classId: string }) {
   const { classLevels, isLoading } = useClassLevels();
   const currentClassLevel = classLevels?.find((cls) => cls.id === classId);
 
-  const { timetableIds, setLoading, loading } = useTempTimetableStore();
+  const { timetableIds, loading } = useTempTimetableStore();
 
   // if class arms length matches number of items in the timetable store, it means timetable was created for all classArms
-  const isCompleted = currentClassLevel?.classArms.length === timetableIds?.length;
+  const isCompleted = currentClassLevel?.classArms && currentClassLevel?.classArms.length <= timetableIds?.length;
   console.log(currentClassLevel?.classArms.length, timetableIds?.length);
 
-  if (isLoading) {
+  if (isLoading || loading) {
     return <Loader2 className="animate-spin" size={14} />;
   }
 
@@ -79,7 +79,9 @@ function ConfirmAlert({ classId }: { classId: string }) {
 
   return (
     <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <AlertDialogTrigger className="bg-custom-blue text-white py-2.5 px-4 font-medium text-sm">Save changes</AlertDialogTrigger>
+      <AlertDialogTrigger className="bg-custom-blue rounded-[5px] text-white py-2.5 px-4 font-medium text-sm">
+        Save changes
+      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Submit Timetable</AlertDialogTitle>

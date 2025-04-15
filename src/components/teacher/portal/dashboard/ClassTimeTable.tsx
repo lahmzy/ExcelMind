@@ -3,6 +3,12 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import {
+  GetTeacherAssignedClassResponse,
+  useTeacherAssignedClass,
+} from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
+import { gql, useQuery } from "@apollo/client";
 import { ArrowCircleLeft, ArrowCircleRight, ArrowLeft2, ArrowRight2, Clock, DocumentDownload, Edit2 } from "iconsax-react";
 import moment from "moment";
 import React, { useState } from "react";
@@ -177,9 +183,24 @@ const items = [
 
 const ClassTimeTable = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentClassIndex, setCurrentClassIndex] = useState(0);
+
   const maxIndex = Math.max(0, 6); //index of day with most subjects
   const [showMore, setShowMore] = useState(false);
 
+  const { classTeacherFor } = useTeacherAssignedClass();
+
+  // const { classTeacherFor } = useTeacherAssignedClass();
+  // const { data, isLoading } = useTeacherTimetable({ classArmId: "b8952184-4f71-4667-9c0e-b94adcb81be7" });
+
+  const myClasses = classTeacherFor?.flatMap((item) =>
+    item.classArms.map((val) => ({
+      title: `${item.className} - ${val.classArmName}`,
+      value: val.id,
+    })),
+  );
+
+  console.log({ myClasses });
   function handleNext() {
     if (currentIndex < maxIndex) {
       setCurrentIndex(currentIndex + 1);
@@ -190,6 +211,16 @@ const ClassTimeTable = () => {
       setCurrentIndex(currentIndex - 1);
     }
   }
+  function handleNextClass() {
+    if (currentIndex < maxIndex) {
+      setCurrentClassIndex(currentClassIndex + 1);
+    }
+  }
+  function handlePrevClass() {
+    if (currentIndex > 0) {
+      setCurrentClassIndex(currentClassIndex - 1);
+    }
+  }
 
   const currentDay = showMore ? items : items.filter((item) => item.day === moment().format("ddd")) || [];
 
@@ -197,11 +228,11 @@ const ClassTimeTable = () => {
     <div>
       <div className="flex justify-between items-center p-4">
         <div className="flex items-center gap-2">
-          <Button className="p-0" variant="ghost">
+          <Button className="p-0" variant="ghost" onClick={handlePrevClass}>
             <ArrowLeft2 size={24} color="#8999A9" />
           </Button>
-          <span className="font-bold text-black">Grade 2B Timetable</span>
-          <Button variant="ghost" className="p-0" onClick={handleNext}>
+          <span className="font-bold text-black">{myClasses[currentClassIndex]?.title || "Class"} Timetable</span>
+          <Button variant="ghost" className="p-0" onClick={handleNextClass}>
             <ArrowRight2 size={24} color="#8999A9" />
           </Button>
         </div>

@@ -18,7 +18,7 @@ const PreviewCreatedTimetable = () => {
 
   const classId = searchParams.get("class");
 
-  const { data, isLoading } = useAdminTimetables({ classLevelId: selectedArm });
+  const { data, isLoading } = useAdminTimetables({ classArmId: selectedArm });
 
   const daysOnly = sortTableByDaysOfTheWeek(data?.[0]?.days || []).flatMap((item) => item.day);
 
