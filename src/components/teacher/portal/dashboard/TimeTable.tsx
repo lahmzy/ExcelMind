@@ -22,8 +22,8 @@ function EmptyState() {
 }
 
 const TimeTable = () => {
-  const { classArms, classTeacherFor } = useTeacherAssignedClass();
-  const { data, isLoading } = useTeacherTimetable({ classArmId: "b8952184-4f71-4667-9c0e-b94adcb81be7" });
+  // const { classArms, classTeacherFor } = useTeacherAssignedClass();
+  // const { data, isLoading } = useTeacherTimetable({ classArmId: "b8952184-4f71-4667-9c0e-b94adcb81be7" });
 
   const isEmpty = false;
   if (isEmpty) {

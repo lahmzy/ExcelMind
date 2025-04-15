@@ -160,12 +160,23 @@ const CreateTimetableForm = () => {
       };
 
       updateTimetableIds(val.timetableId);
-      setDays(val.days.flatMap((item: any) => item.day));
+      setDays(responseData?.days?.flatMap((item: any) => item.day));
       form.setValue("timetables", [val], { shouldDirty: true });
     },
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [
+      {
+        query: GET_TIMETABLE_QUERY,
+        variables: {
+          input: {
+            timetableStructureId: structureID as string,
+            classArmId: selectedArm,
+          },
+        },
+      },
+    ],
   });
 
   useEffect(() => {

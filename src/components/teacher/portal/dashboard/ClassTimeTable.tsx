@@ -7,6 +7,7 @@ import {
   GetTeacherAssignedClassResponse,
   useTeacherAssignedClass,
 } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useTeacherClassTimetable } from "@/hooks/graphql/queries/teacher/useTeacherClassTimetables";
 import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
 import { gql, useQuery } from "@apollo/client";
 import { ArrowCircleLeft, ArrowCircleRight, ArrowLeft2, ArrowRight2, Clock, DocumentDownload, Edit2 } from "iconsax-react";
@@ -191,7 +192,6 @@ const ClassTimeTable = () => {
   const { classTeacherFor } = useTeacherAssignedClass();
 
   // const { classTeacherFor } = useTeacherAssignedClass();
-  // const { data, isLoading } = useTeacherTimetable({ classArmId: "b8952184-4f71-4667-9c0e-b94adcb81be7" });
 
   const myClasses = classTeacherFor?.flatMap((item) =>
     item.classArms.map((val) => ({
@@ -200,7 +200,11 @@ const ClassTimeTable = () => {
     })),
   );
 
-  console.log({ myClasses });
+  const { data, isLoading } = useTeacherTimetable({ classArmId: myClasses?.[currentClassIndex]?.value || "" });
+  const { data:classTimetable, } = useTeacherClassTimetable({ classArmId: myClasses?.[currentClassIndex]?.value || "" });
+
+  console.log({ data, classTimetable });
+
   function handleNext() {
     if (currentIndex < maxIndex) {
       setCurrentIndex(currentIndex + 1);

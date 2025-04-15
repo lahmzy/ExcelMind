@@ -19,19 +19,11 @@ export const GET_STUDENT_TIMETABLE = gql`
           day
           id
           periods {
-            day {
-              day
-              id
-            }
             endTime
             id
             isFreePeriod
             startTime
             subject {
-              applicableClasses {
-                classArmName
-                className
-              }
               code
               description
               id
