@@ -55,12 +55,12 @@ interface Response {
 }
 
 interface QueryResponse {
-  getAssessmentTimetable: Response;
+  admin_getAssessmentTimetable: Response;
 }
 
 export const GET_ASSESSMENT_TIMETABLE = gql`
-  query GetAssessmentTimetable($filter: GetAssessmentTimetableInput!) {
-    getAssessmentTimetable(filter: $filter) {
+  query Admin_getAssessmentTimetable($filter: GetAssessmentTimetableInput!) {
+    admin_getAssessmentTimetable(filter: $filter) {
       data {
         classLevel {
           classArmName
@@ -170,9 +170,9 @@ const useAssessmentTimetable = (filter: {
     },
   });
   return {
-    data: data?.getAssessmentTimetable.data,
-    message: data?.getAssessmentTimetable.message,
-    status: data?.getAssessmentTimetable.status,
+    data: data?.admin_getAssessmentTimetable.data,
+    message: data?.admin_getAssessmentTimetable.message,
+    status: data?.admin_getAssessmentTimetable.status,
     loading,
     error,
     refetch,

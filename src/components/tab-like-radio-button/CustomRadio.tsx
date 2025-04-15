@@ -14,8 +14,8 @@ interface RadioProps {
 const CustomRadio = ({ value, setValue, data }: RadioProps) => {
   return (
     <RadioGroup
-      defaultValue={data?.[0]?.value || ""}
       onValueChange={(e) => setValue(e)}
+      value={value || data?.[0]?.value}
       className="flex w-fit rounded-[100px] p-[2px] border border-grey-200 bg-[#FBFDFE]"
     >
       {data?.map((item) => (

@@ -64,6 +64,7 @@ export const GET_ASSESSMENTS_SETUP = gql`
 `;
 export const useSchoolSubjects = () => {
   const { data, loading, error, refetch } = useQuery<AssessmentSetupResponse>(GET_ASSESSMENTS_SETUP);
+
   return {
     data: data?.admin_getAssessmentSetup.data.compulsorySubjects,
     message: data?.admin_getAssessmentSetup.message,

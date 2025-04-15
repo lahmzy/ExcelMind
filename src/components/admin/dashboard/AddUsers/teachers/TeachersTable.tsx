@@ -4,6 +4,7 @@ import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import { useSchoolClasses } from "@/store/class-arms-store";
 import DataTable, { TableColumn } from "react-data-table-component";
 import EnrollmentOptions from "./EnrollmentOptions";
 
@@ -15,7 +16,8 @@ const TeachersTable = () => {
   const { classLevels, isLoading } = useClassLevels();
 
   const { data } = useSchoolSubjects();
-  const { classesWithArms } = useClassWithArms();
+
+  const { data: classesWithArms } = useSchoolClasses();
 
   const columns: TableColumn<TableType>[] = [
     {
@@ -51,9 +53,9 @@ const TeachersTable = () => {
           {row.assignedClasses.map((item, index) => {
             const classWithName = classLevels.find((clsLevel) => clsLevel.id === item.classId);
             return (
-              <p key={index} className="my-3">
+              <span key={index} className="my-3">
                 {classWithName?.className}
-              </p>
+              </span>
             );
           })}
         </p>
@@ -95,6 +97,7 @@ const TeachersTable = () => {
         fixedHeader
         fixedHeaderScrollHeight="408px"
         customStyles={customStyles}
+        progressPending={isLoading}
       />
     </div>
   );

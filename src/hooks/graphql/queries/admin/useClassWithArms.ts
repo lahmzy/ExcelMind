@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ClassLevel, useClassLevels } from "./useClassLevels";
+import { useClassLevels } from "./useClassLevels";
 
 const useClassWithArms = () => {
   const { classLevels, isLoading, refetch } = useClassLevels();
@@ -18,7 +18,7 @@ const useClassWithArms = () => {
     );
   }, [classLevels?.length]);
 
-  return { classesWithArms, isLoading, refetch };
+  return { classesWithArms, isLoading, classLevels, refetch };
 };
 
 export default useClassWithArms;

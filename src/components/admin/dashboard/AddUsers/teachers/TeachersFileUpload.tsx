@@ -5,6 +5,7 @@ import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
+import { useSchoolClasses } from "@/store/class-arms-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { useState } from "react";
@@ -30,14 +31,15 @@ const FormSchema = z.object({
 export type FormType = z.infer<typeof FormSchema>;
 
 const TeachersFileUpload = () => {
-  const { setTeacherStep, teachers, setTeachers, clearTeachers } = useAdminCreateUserStore();
+  const { setTeacherStep, setTeachers, clearTeachers } = useAdminCreateUserStore();
   const [error, setError] = useState<string[] | null>();
   const [fileInfo, setFileInfo] = useState<FileInfo | null>(null);
-  const { data, isLoading } = useAssessmentsStructure();
+
+  const { data: classesWithArms } = useSchoolClasses();
 
   const { classLevels } = useClassLevels();
+
   const { data: schoolSubjects } = useSchoolSubjects();
-  const { classesWithArms } = useClassWithArms();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -190,6 +192,7 @@ const TeachersFileUpload = () => {
                 email: row["Email"],
               });
             }
+            console.log({ processedData });
             // Set state with the processed data
             setTeachers(processedData);
           }

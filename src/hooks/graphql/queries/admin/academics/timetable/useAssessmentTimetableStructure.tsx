@@ -5,7 +5,6 @@ export interface AssessmentTimetableStructureData {
   assessmentType: string;
   assignSubjectTeachersAsInvigilator: boolean;
   autoAssignInvigilators: boolean;
-  classIds: string[];
   classes: {
     classArmName: string;
     className: string;
@@ -13,44 +12,16 @@ export interface AssessmentTimetableStructureData {
   endDate: string;
   endTime: string;
   id: string;
-  invigilatorIds: string[];
   invigilators: {
-    assignedClasses: {
-      classArmName: string;
-      className: string;
-    }[];
-    classArm: {
-      classArmName: string;
-      className: string;
-    };
-    classLevel: {
-      classArmName: string;
-      className: string;
-    };
-    classTeacherFor: {
-      classArmName: string;
-      className: string;
-    }[];
     fullName: string;
   }[];
   numberOfSubjectsPerDay: number;
+  organizationId: string;
   startDate: string;
   startTime: string;
-  subjectIds: string[];
   subjects: {
-    applicableClasses: {
-      classArmName: string;
-      className: string;
-    }[];
-    code: string;
-    description: string;
     id: string;
-    isCompulsory: boolean;
-    passMark: number;
     subjectName: string;
-    teachers: {
-      fullName: string;
-    }[];
   }[];
   timeAllocationPerSubject: string;
   useSameScheduleForAllClasses: boolean;
@@ -74,7 +45,6 @@ export const GET_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
         assessmentType
         assignSubjectTeachersAsInvigilator
         autoAssignInvigilators
-        classIds
         classes {
           classArmName
           className
@@ -82,62 +52,19 @@ export const GET_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
         endDate
         endTime
         id
-        invigilatorIds
         invigilators {
-          admissionNumber
-          assignedClasses {
-            classArmName
-            className
-          }
-          avatarUrl
-          classArm {
-            classArmName
-            className
-          }
-          classLevel {
-            classArmName
-            className
-          }
-          classTeacherFor {
-            classArmName
-            className
-          }
-          country
           firstName
           fullName
-          isHRComplete
+          id
           lastName
-          phoneNumber
-          state
-          timeZone
         }
         numberOfSubjectsPerDay
+        organizationId
         startDate
         startTime
-        subjectIds
         subjects {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
           id
-          isCompulsory
-          passMark
           subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
-          }
         }
         timeAllocationPerSubject
         useSameScheduleForAllClasses

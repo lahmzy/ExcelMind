@@ -1,7 +1,7 @@
 import Modal from "@/components/modal/Modal";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DialogDescription } from "@radix-ui/react-dialog";
-import React, { PropsWithChildren } from "react";
+import { PropsWithChildren } from "react";
 import TimetableForm from "./TimetableForm";
 
 interface Props extends PropsWithChildren {

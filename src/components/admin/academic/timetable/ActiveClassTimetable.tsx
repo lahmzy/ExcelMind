@@ -9,6 +9,7 @@ import { Information } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
 import { useState } from "react";
+import * as XLSX from "xlsx";
 
 interface Props {
   id: string;
@@ -22,6 +23,38 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
       (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
     ) || [];
 
+  function exportTimetable() {
+    const workbook = XLSX.utils.book_new();
+
+    // Add days as headers
+    const headers = ["Time Periods", ...daysOnly];
+    const data = [headers];
+
+    // Add timetable data
+    timePeriods.forEach((time, rowIndex) => {
+      const row = [time];
+      sortTableByDaysOfTheWeek(days).forEach((day) => {
+        const period = day.periods?.[rowIndex];
+        row.push(period?.subject?.subjectName || "FREE PERIOD");
+      });
+      data.push(row);
+    });
+
+    // Create worksheet and add to workbook
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Timetable");
+
+    // Export workbook
+    XLSX.writeFile(workbook, "ActiveClassTimetable.xlsx");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([XLSX.write(workbook, { bookType: "xlsx", type: "array" })], { type: "application/octet-stream" })
+    );
+    link.download = "ActiveClassTimetable.xlsx";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
   return (
     <div>
       <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
@@ -34,12 +67,12 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
                   gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
                 }}
               >
-                <div className="py-3">
-                  <p className="text-center  font-bold text-sm uppercase text-black"></p>
+                <div className="py-3 px-4">
+                  <p className="text-center  w-[165px] font-bold text-sm uppercase text-black"></p>
                 </div>
                 {daysOnly.map((day, i) => (
-                  <div className="py-3" key={i}>
-                    <p className="text-center  font-bold text-sm uppercase text-black">{day}</p>
+                  <div className="py-3  px-4 " key={i}>
+                    <p className="text-center w-[165px]  font-bold text-sm uppercase text-black">{day}</p>
                   </div>
                 ))}
               </div>
@@ -72,7 +105,7 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
                   {sortTableByDaysOfTheWeek(days).map((day) => (
                     <div className="" key={day.id}>
                       {day.periods?.map((period, index) => (
-                        <div className="py-3 px-4" key={index}>
+                        <div className="py-3 px-4 " key={index}>
                           <SubjectTeacherInfo {...period} />
                         </div>
                       ))}
@@ -92,7 +125,7 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
 function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "days">) {
   const isApproved = false;
   return (
-    <div className="border-[0.5px] border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
+    <div className="border-[0.5px] w-[165px]  border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
       {isFreePeriod ? (
         <p className="text-wrap">FREE PERIOD</p>
       ) : (
