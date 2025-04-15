@@ -47,23 +47,41 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
   const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
+  const [studentStatuses,setStudentStatuses] = useState<{studentId:string,status:string}[]>([])
 
   const [classGrade, setClassGrade] = useState("");
   const {classesWithArms} = useTeacherClassWithArms()
+
+  console.log(studentStatuses)
 
 
   const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
   console.log(classGrade)
   const transformedTable = useTransfomedToFitTable(studentList)
 
+  const updateStudentStatus = (id: string, status: "PRESENT" | "ABSENT") => {
+    setStudentStatuses((prev) => {
+      const exists = prev.find((entry) => entry.studentId === id);
+      if (exists) {
+        return prev.map((entry) =>
+          entry.studentId === id ? { ...entry, status } : entry
+        );
+      } else {
+        return [...prev, { studentId: id, status }];
+      }
+    });
+  }
   
 
-  const markPresent = (id: string) => {
+  const markPresent = (id: string) => {  
+    updateStudentStatus(id, "PRESENT");
     setPresentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
     setAbsentIds((prev) => prev.filter((sid) => sid !== id)); // Ensure it's removed from absent
+    
   };
 
-  const markAbsent = (id: string) => {
+  const markAbsent = (id:string) => {
+    updateStudentStatus(id, "ABSENT");
     setAbsentIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
     setPresentIds((prev) => prev.filter((sid) => sid !== id)); // Ensure it's removed from present
   };
@@ -72,8 +90,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
     if (markAll === "Present") {
       setPresentIds([]);
       setMarkAll("");
+      setStudentStatuses([])
     } else {
       setPresentIds(transformedTable.map((s) => s.id));
+      setStudentStatuses(transformedTable.map((student) => ({
+        studentId: student.id,
+        status: "PRESENT"
+    })));
       setMarkAll("Present");
       setAbsentIds([]);
     }
@@ -83,8 +106,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
     if (markAll === "Absent") {
       setAbsentIds([]);
       setMarkAll("");
+      setStudentStatuses([])
     } else {
       setAbsentIds(transformedTable.map((s) => s.id));
+      setStudentStatuses(transformedTable.map((student) => ({
+        studentId: student.id,
+        status: "ABSENT"
+    })));
       setMarkAll("Absent");
       setPresentIds([]);
     }
@@ -193,8 +221,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
         createStudentAttendanceInput: {
           attendanceDate: date,
           classLevelId: classGrade,
-          status: markAll === "Present" ? "PRESENT" : markAll === "Absent" ? "ABSENT" : presentIds.length ? "PRESENT" : absentIds.length ? "ABSENT" : "",
-          studentIds: presentIds.length ? presentIds : absentIds.length ? absentIds : [],
+          studentStatuses: studentStatuses
         },
       },
     });

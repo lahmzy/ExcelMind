@@ -16,6 +16,7 @@ import { departmentOption, otherStaff, positionOption, staffAvailability } from 
 import TeacherStaffDetail from "./TeacherStaffDetail";
 import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
 import Link from "next/link";
+import { convertTo12HourFormat } from "@/lib/utils";
 
 const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "status"];
 
@@ -62,15 +63,20 @@ const { records, setRecords, updateRecordTime } = useManualStaffRecord()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(5);
-    // await saveAttendance({
-    //   variables: {
-    //     input: {
-    //       date:getTodayDate(),
-    //       records:records
-    //     },
-    //   },
-    // });
+
+  const formattedRecords = records.map((record) => ({
+    ...record,
+    checkInTime: convertTo12HourFormat(record.checkInTime),
+  }));
+
+  await saveAttendance({
+    variables: {
+      input: {
+        date: getTodayDate(),
+        records: formattedRecords,
+      },
+    },
+  });
   };
 
   return (
@@ -139,7 +145,7 @@ const { records, setRecords, updateRecordTime } = useManualStaffRecord()
                     </Button>
                   </TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal side="right" content={<TeacherStaffDetail staff="Other" />}>
+                    <SheetModal side="right" content={<TeacherStaffDetail staffId={staff?.staffId} staff="Other" />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>

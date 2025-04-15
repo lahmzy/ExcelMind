@@ -38,7 +38,7 @@ const DetailTable:FC<DetailTableProps> = ({tableData}) => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={` w-[88px] rounded-[5px] ${["TAUGHT"].includes(item.status) ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-[#FAE4E1]"}`}
+                  className={` w-[88px] rounded-[5px] ${["TAUGHT","PRESENT"].includes(item.status) ? "text-success-green bg-[#E4F4E3]" : ["LATE"].includes(item.status) ? "text-warning-yellow bg-[#FEF2DA]" : "text-error-red bg-[#FAE4E1]"}`}
                 >
                   {item.status}
                 </Button>

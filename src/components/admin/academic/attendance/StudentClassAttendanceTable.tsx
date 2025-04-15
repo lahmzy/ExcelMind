@@ -16,7 +16,7 @@ interface StudentsClassAttendanceTableProp {
   filterOptions: { date: string; classLevelId: string; log: string };
 }
 
-const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => {
+const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions}) => {
   const { academicYear } = useCurrentAcademicSession();
   const { terms } = useTerms(); // from backend
   const { term: schoolTerm } = useTermSession(); //local zustaand
@@ -70,7 +70,7 @@ const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ fil
                   <TableCell className="flex items-center gap-3 py-4">
                     <Image
                       src={student?.avatarUrl || adamson}
-                      alt={student?.fullName}
+                      alt={student?.fullName || ""}
                       width={32}
                       height={32}
                       className="rounded-full"
@@ -102,7 +102,7 @@ const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ fil
                     {student?.classProgress || ""}
                   </TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal side="right" content={<ClassAttendanceDetailSheet />}>
+                    <SheetModal side="right" content={<ClassAttendanceDetailSheet studentId={student?.studentId || ""} fullName={student?.fullName || ""} />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Detail</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>
