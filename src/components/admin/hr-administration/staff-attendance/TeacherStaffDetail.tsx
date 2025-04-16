@@ -16,6 +16,9 @@ import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurr
 import { getTodayDate } from "@/lib/utils";
 import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
 import { teacherLogOptions } from "../../academic/attendance/attendanceData";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import useTermSession from "@/store/attendance-store";
+import { formatToISOStartOfDay } from "@/lib/utils";
 
 const teachersClasses = [
   {
@@ -31,23 +34,38 @@ const teachersClasses = [
 interface TeacherStaffDetailProp {
   staff:"Teacher" | "Other"
   staffId: string
+  currentDate: string
 }
 
-const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId}) => {
+const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDate}) => {
+
+     const { terms } = useTerms();
+      const { term: schoolTerm } = useTermSession();
+    
+    
+     
+    
+    const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
 
     const [filterOptions, setFilterOptions] = useState<{ month: string; log: string }>({
-         month: getTodayDate(),
-         log: "ALL",
+         month: formatToISOStartOfDay(currentDate),
+         log: "PRESENT",
       });
 
       const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
         setFilterOptions((prev) => ({
           ...prev,
-          [name]: name === "month" ? value.split("-")[0] : value,
+          [name]: name ===  (() => {
+            const [monthStr, yearStr] = value.split("-");
+            const month = parseInt(monthStr, 10);
+            const year = parseInt(yearStr, 10);
+            const date = new Date(year, month - 1, 1);
+            return date.toISOString();
+          })() ? value.split("-")[0] : value,
         }));
       };
   const { academicYear } = useCurrentAcademicSession();
-  const { data: staffDetail, loading } = useAdminGetStaffSchoolAttendanceDetail({staffId:staffId,academicSessionId:academicYear?.id,category: staff === "Teacher" ? "TEACHER" : "OTHER" ,log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined });
+  const { data: staffDetail, loading } = useAdminGetStaffSchoolAttendanceDetail({month:currentDate, termId:currentSchoolTerm?.id, staffId:staffId,academicSessionId:academicYear?.id,category: staff === "Teacher" ? "TEACHER" : "OTHER" ,log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined });
 
   const detailTableData = staffDetail?.records?.map((item) => {
     return {
@@ -73,7 +91,7 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId}) => {
           <p className="text-xs font-medium text-grey-500">{staffDetail?.staff?.email || ""}</p>
           <div className="flex gap-2 items-center mt-1">
             {staff === "Teacher" ?  staffDetail?.staff?.assignedClasses.map((item, index) => (
-              <TeachersClasses key={index} subject={"Mathematics"} classTaught={item.displayName || ""} />
+              <TeachersClasses key={index} subject={staffDetail?.staff?.subjects} classTaught={item.displayName || ""} />
             )) : <p className="px-2 py-1 bg-grey-100 rounded-lg text-sm font-medium text-em-black">{staffDetail?.staff?.jobRole || ""}</p>}
           </div>
         </div>

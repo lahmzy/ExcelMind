@@ -116,8 +116,12 @@ export const calculateDimensions = (originalWidth: number, originalHeight: numbe
   };
 };
 
-export function getTodayDate(): string {
+export function getTodayDate(iso?: boolean): string {
   const today = new Date();
+  if (iso) {
+    return today.toISOString();
+  }
+  
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
@@ -149,22 +153,21 @@ export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
 }
 
 export function to24HourFormat(time: string) {
-  if (!time) return '';
+  if (!time) return "";
 
-  const [timePart, period] = time.split(" ");
-  if (!timePart || !period) return time;
+  const trimmed = time.trim().toUpperCase(); // e.g. "2:34 PM"
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})\s?(AM|PM)$/);
 
-  
-  const [initialHours, minutes] = timePart.split(":").map(Number);
+  if (!match) return time; // fallback if not a valid time string
 
-  
-  let hours = initialHours;
+  const [, hourStr, minuteStr, period] = match;
 
-  
+  let hours = parseInt(hourStr, 10);
+  const minutes = parseInt(minuteStr, 10);
+
   if (period === "PM" && hours < 12) hours += 12;
-  if (period === "AM" && hours == 12) hours = 0; 
+  if (period === "AM" && hours === 12) hours = 0;
 
-  
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
@@ -179,5 +182,22 @@ export const convertTo12HourFormat = (time24: string) => {
   
   return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
 };
+
+export const isSameDay = (iso1: string, iso2: string) => {
+  const date1 = new Date(iso1);
+  const date2 = new Date(iso2);
+
+  return (
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate()
+  );
+};
+
+export const formatToISOStartOfDay = (date: Date | string): string => {
+  const d = new Date(date);
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
+};
+
 
 

@@ -6,17 +6,28 @@ import StaffAttendanceTop from "@/components/admin/hr-administration/staff-atten
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { cn } from "@/lib/utils";
+import useTermSession from "@/store/attendance-store";
 import { format } from "date-fns";
 import { Edit2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 
 const HrAdministrationStaffAttendance = () => {
-  const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple","berry","cherry"]);
-  const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
+  const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple", "berry", "cherry"]);
+  const [date, setDate] = useState<string | null>(new Date().toISOString());
 
+  const { setTerm, term } = useTermSession();
+
+  const { terms: schoolTerm } = useTerms();
+
+  useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+    }
+  }, [schoolTerm, setTerm]);
 
   return (
     <section>
@@ -26,7 +37,9 @@ const HrAdministrationStaffAttendance = () => {
             <h1 className="text-2xl font-bold leading-8 text-em-black">Attendance</h1>
             <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
           </div>
-          <div className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceData?.length ? "block" : "hidden"}`}>
+          <div
+            className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceData?.length ? "block" : "hidden"}`}
+          >
             <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">Today</p>
             <Popover>
               <PopoverTrigger className={`max-w-[227px] border-0 px-2`} asChild>
@@ -44,7 +57,7 @@ const HrAdministrationStaffAttendance = () => {
                   selected={date ? new Date(date) : undefined}
                   onSelect={(selectedDate) => {
                     if (selectedDate) {
-                      setDate(format(selectedDate, "yyyy-MM-dd"));
+                      setDate(selectedDate.toISOString());
                     }
                   }}
                   initialFocus
@@ -64,7 +77,7 @@ const HrAdministrationStaffAttendance = () => {
         {staffAttendanceData?.length ? (
           <div>
             <StaffAttendanceTop />
-            <StaffAttendanceBottom currentDate={date||""} />
+            <StaffAttendanceBottom currentDate={date || ""} />
           </div>
         ) : (
           <SetupAttendance />
