@@ -502,7 +502,7 @@ export const classInfoData = [
 export type AttendanceRecord = {
   date: string;
   subject: string;
-  status: "Attended" | "Absent" | "Taught" | "Missed" | "LATE" | "MISSED" | "TAUGHT"
+  status: "Attended" | "Absent" | "Taught" | "Missed" | "LATE" | "MISSED" | "TAUGHT" | "ABSENT" | "PRESENT"
   timeRange?: string
 };
 

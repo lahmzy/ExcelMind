@@ -27,7 +27,7 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
     <AlertDialog  open={open} onOpenChange={handleOpen}>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogTitle></AlertDialogTitle>
-      <AlertDialogDescription>description</AlertDialogDescription>
+      <AlertDialogDescription></AlertDialogDescription>
       <AlertDialogContent
         className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}
       >

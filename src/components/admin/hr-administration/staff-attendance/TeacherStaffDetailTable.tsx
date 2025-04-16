@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { to24HourFormat } from "@/lib/utils";
+import { capitalizeFirstLetter, to24HourFormat } from "@/lib/utils";
 import { FC } from "react";
 
 const headers = ["Date", "Clock-in-Time", "Status"];
 
 interface DetailTableProps {
-  tableData: { date: string; clockIn: string; status: string }[];
+  tableData: { date: string; checkInTime: string; status?: string }[];
 }
 
 const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
@@ -31,7 +31,7 @@ const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
               <TableCell className="text-xs font-medium text-em-black py-2">{item.date}</TableCell>
               <TableCell className="text-sm font-medium text-grey-500 py-4">
                 <input
-                  defaultValue={to24HourFormat(item.clockIn)}
+                  defaultValue={to24HourFormat(item.checkInTime)}
                   className="inline-block grow bg-transparent rounded-[5px] h-9 p-4"
                   type="time"
                 />
@@ -40,9 +40,9 @@ const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className={`w-[88px] rounded-[5px] ${item.status === "Present" ? "text-success-green bg-[#E4F4E3]" : item.status === "Absent" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                  className={`w-[88px] rounded-[5px] ${item.status === "PRESENT" ? "text-success-green bg-[#E4F4E3]" : item.status === "ABSENT" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
                 >
-                  {item.status}
+                  {capitalizeFirstLetter(item.status || "")}
                 </Button>
               </TableCell>
             </TableRow>

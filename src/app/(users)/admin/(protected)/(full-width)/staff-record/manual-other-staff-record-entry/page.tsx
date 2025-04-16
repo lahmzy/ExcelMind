@@ -16,6 +16,7 @@ import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
 import { Button } from '@/components/ui/button'
 import useAdminGetGetManualStaffAttendance from '@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance'
 import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from '@/hooks/graphql/mutations/admin/hr-administaration/mutation'
+import { convertTo12HourFormat } from '@/lib/utils'
 
 const Page = () => {
 
@@ -37,16 +38,21 @@ const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendan
       });
     
       const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        console.log(5);
-        // await saveAttendance({
-        //   variables: {
-        //     input: {
-        //       date:getTodayDate(),
-        //       records:records
-        //     },
-        //   },
-        // });
+        e.preventDefault();
+
+  const formattedRecords = records.map((record) => ({
+    ...record,
+    checkInTime: convertTo12HourFormat(record.checkInTime),
+  }));
+
+  await saveAttendance({
+    variables: {
+      input: {
+        date: getTodayDate(),
+        records: formattedRecords,
+      },
+    },
+  });
       };
 
 

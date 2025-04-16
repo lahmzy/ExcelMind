@@ -9,8 +9,8 @@ import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/att
 const TeachersAttendance = () => {
 
    const [filterOptions, setFilterOptions] = useState<{ date: string;status: string }>({
-      date: "2025-05-15",
-      status: "TAUGHT",
+      date: "2025-04-15",
+      status: "All",
     });
 
     const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {

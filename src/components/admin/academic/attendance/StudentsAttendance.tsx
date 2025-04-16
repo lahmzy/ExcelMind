@@ -13,7 +13,7 @@ const StudentsAttendance = () => {
     label: `${item.armTitle}`,
   }));
 
-
+console.log(transformedArms)
 
   const tabs = [
     { id: "school-attendance", label: "School Attendance", component: <StudentSchoolAttendance transformedArms={transformedArms} /> },

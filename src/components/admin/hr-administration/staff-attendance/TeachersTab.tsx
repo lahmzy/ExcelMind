@@ -17,6 +17,7 @@ import { Loader, Loader2 } from "lucide-react";
 import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
 import Link from "next/link";
 import { getTodayDate } from "@/lib/utils";
+import { convertTo12HourFormat } from "@/lib/utils";
 
 const headers = ["Staff Name", "Email", "Class Info", "Check in Time", "Status"];
 
@@ -60,16 +61,21 @@ const TeachersTab:FC<TeachersTabProps> = ({currentDate}) => {
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log(5);
-    // await saveAttendance({
-    //   variables: {
-    //     input: {
-    //       date:getTodayDate(),
-    //       records:records
-    //     },
-    //   },
-    // });
+    e.preventDefault();
+
+  const formattedRecords = records.map((record) => ({
+    ...record,
+    checkInTime: convertTo12HourFormat(record.checkInTime),
+  }));
+
+  await saveAttendance({
+    variables: {
+      input: {
+        date: getTodayDate(),
+        records: formattedRecords,
+      },
+    },
+  });
   };
 
   return (
@@ -85,7 +91,7 @@ const TeachersTab:FC<TeachersTabProps> = ({currentDate}) => {
           <Button
             type="submit"
             disabled={saveAttendanceLoading}
-            className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background"
+            className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background min-w-[154px]"
           >
             {saveAttendanceLoading ? <Loader className="animate-spin" /> : "Save attendance"}
           </Button>
@@ -157,7 +163,7 @@ const TeachersTab:FC<TeachersTabProps> = ({currentDate}) => {
                     </Button>
                   </TableCell>
                   <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal side="right" content={<TeacherStaffDetail staff="Teacher" />}>
+                    <SheetModal side="right" content={<TeacherStaffDetail staffId={teacher?.staffId || ""} staff="Teacher" />}>
                       <Button className="font-bold" variant="ghost">
                         <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
                       </Button>
