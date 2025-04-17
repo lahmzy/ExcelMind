@@ -19,7 +19,7 @@ import { ArrowRight2 } from "iconsax-react";
 import { Loader } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { FC, useEffect } from "react";
+import { FC, useEffect,useState } from "react";
 import { toast } from "sonner";
 import ronald from "../../../../../public/images/ronald.png";
 import { departmentOption, positionOption, staffAvailability } from "./staffAttendanceData";
@@ -32,9 +32,23 @@ interface OtherStaffProps {
 }
 
 const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
+
+   const [filterOptions, setFilterOptions] = useState<{ log: string }>({
+      log: "PRESENT",
+    });
+  
+    const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+      setFilterOptions((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    };
+  
+
   const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
     date: formatToISOStartOfDay(currentDate),
     category: "OTHER",
+    log: filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined 
   });
   const { records, setRecords, updateRecordTime } = useManualStaffRecord();
   const { data: attendanceConfigData, loading: configLoading } = useAdminGetStaffAttendanceConfig();
@@ -93,7 +107,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
     <div>
       <header className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} />
+          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} onChange={(e) => handleFilterOptions("log",e.target.value)} />
           <CustomSelect defaultValue="" label="Department" options={departmentOption} />
           <CustomSelect defaultValue="" label="Position" options={positionOption} />
         </div>
@@ -142,23 +156,30 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
                   return hours * 60 + minutes;
                 };
 
+                const isToday = isSameDay(currentDate, getTodayDate(true));
+
                 const findSpecificStaff = records.find((item) => item.staffId === staff.staffId);
 
-                const teacherTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff?.checkInTime) : "";
-                const teacherTimeMinutes = teacherTime ? toMinutes(teacherTime) : 0;
+                const staffTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff?.checkInTime) : "";
+                const staffTimeMinutes = staffTime ? toMinutes(staffTime) : 0;
                 const attendanceEndMinutes = attendanceEndTime ? toMinutes(attendanceEndTime) : 0;
                 const lateMarkingEndMinutes = lateMarkingEndTime ? toMinutes(lateMarkingEndTime) : 0;
 
-                console.log({ attendanceEndMinutes, lateMarkingEndMinutes }, teacherTimeMinutes);
+                  
                 let statusColorClass = "bg-[#FAE4E1] text-error-red";
-                let statusText = "";
-                if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || staff.status === "PRESENT")) {
+                let statusText = "ABSENT";
+
+                if (staffTime && (staffTimeMinutes <= attendanceEndMinutes || (!isToday && staff.status === "PRESENT"))) {
                   statusColorClass = "text-success-green bg-[#E4F4E3]";
                   statusText = "PRESENT";
-                } else if (teacherTime && (teacherTimeMinutes <= lateMarkingEndMinutes || staff.status === "LATE")) {
+                } else if (
+                  staffTime &&
+                  (staffTimeMinutes <= lateMarkingEndMinutes || (!isToday && staff.status === "LATE"))
+                ) {
                   statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
                   statusText = "LATE";
                 }
+
                 return (
                   <TableRow key={index} className="items-center">
                     <TableCell className="flex items-center gap-3 py-4">
@@ -180,7 +201,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
                     </TableCell>
                     <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
                       <Button variant="ghost" size="sm" className={`w-[88px] rounded-[5px] ${statusColorClass}`}>
-                        {capitalizeFirstLetter(statusText ? statusText : staff.status || "")}
+                        {capitalizeFirstLetter(statusText|| staff.status || "")}
                       </Button>
                     </TableCell>
                     <TableCell className="text-primary-blue-200 font-bold">

@@ -36,60 +36,61 @@ interface AdminGetStudentAttendanceSummaryResponse {
 }
 
 const ADMIN_GET_STUDENT_SCHOOL_ATTENDANCE_SUMMARY = gql`
-  query Admin_getStudentSchoolAttendanceSummary {
-    Admin_getStudentSchoolAttendanceSummary {
-      status
-      totalClassesInPeriod
-      message
-      overallSummary {
-        totalAbsent
-        totalLate
-        totalPresent
-        overallAttendanceRate
-      }
-      data {
-        classLevel {
-          classArms {
-            classArmName
-            id
-          }
+ query Admin_getStudentSchoolAttendanceSummary($filters: AttendanceSummaryFilterInput) {
+  Admin_getStudentSchoolAttendanceSummary(filters: $filters) {
+    message
+    overallSummary {
+      overallAttendanceRate
+      totalAbsent
+      totalLate
+      totalPresent
+    }
+    status
+    totalClassesInPeriod
+    data {
+      attendanceRate
+      classLevel {
+        className
+        id
+        classArms {
+          classArmName
           id
-          className
         }
-        totalAbsent
-        attendanceRate
-        totalLate
-        totalPresent
-        totalStudents
       }
+      totalAbsent
+      totalLate
+      totalPresent
+      totalStudents
     }
   }
+}
 `;
 
 interface Options{
     classLevelId?: string
     dateRange?: {
-      startDate: Date
-      endDate: Date
+      startDate: string
+      endDate: string
     }
     termId?:string
     academicSessionId?:string
     skip?:boolean
   }
   
-  export function useAdminGetStudentsSchoolAttendanceSummary(options?: Options) {
+  export function useAdminGetStudentsSchoolAttendanceSummary({classLevelId,dateRange,termId,academicSessionId,skip}:Options) {
   
+   
    
     const { data, loading, error, refetch } = useQuery<AdminGetStudentAttendanceSummaryResponse>(ADMIN_GET_STUDENT_SCHOOL_ATTENDANCE_SUMMARY, {
       variables: {
         filters: {
-          classLevelId: options?.classLevelId,
-          dateRange: options?.dateRange,
-          termId: options?.termId,
-          academicSessionId:options?.academicSessionId
+          classLevelId:classLevelId,
+          dateRange:dateRange,
+          termId:termId,
+          academicSessionId:academicSessionId
         },
       },
-      skip:options?.skip,
+      skip:skip,
       fetchPolicy: 'no-cache',
     });
   

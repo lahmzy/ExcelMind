@@ -14,6 +14,7 @@ import Image from "next/image";
 import React from "react";
 import { toast } from "sonner";
 import ronald from "../../../../../../../../public/images/ronald.png";
+import { isToday } from "date-fns";
 
 const Page = () => {
   const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "Status"];
@@ -90,21 +91,25 @@ const Page = () => {
                 {staffAttendanceList.map((staff, index) => {
                   const findSpecificStaff = records.find((item) => item.staffId === staff.staffId);
 
-                  const teacherTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff.checkInTime) : "";
-                  const teacherTimeMinutes = teacherTime ? toMinutes(teacherTime) : 0;
+                  const staffTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff.checkInTime) : "";
+                  const staffTimeMinutes = staffTime ? toMinutes(staffTime) : 0;
                   const attendanceEndMinutes = attendanceEndTime ? toMinutes(attendanceEndTime) : 0;
                   const lateMarkingEndMinutes = lateMarkingEndTime ? toMinutes(lateMarkingEndTime) : 0;
 
-                  let statusColorClass = "bg-[#FAE4E1] text-error-red";
-                  let statusText = staff.status || "";
+                                   
+                let statusColorClass = "bg-[#FAE4E1] text-error-red";
+                let statusText = "ABSENT";
 
-                  if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || staff.status === "PRESENT")) {
-                    statusColorClass = "text-success-green bg-[#E4F4E3]";
-                    statusText = "PRESENT";
-                  } else if (teacherTime && (teacherTimeMinutes <= lateMarkingEndMinutes || staff.status === "LATE")) {
-                    statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
-                    statusText = "LATE";
-                  }
+                if (staffTime && (staffTimeMinutes <= attendanceEndMinutes || (!isToday && staff.status === "PRESENT"))) {
+                  statusColorClass = "text-success-green bg-[#E4F4E3]";
+                  statusText = "PRESENT";
+                } else if (
+                  staffTime &&
+                  (staffTimeMinutes <= lateMarkingEndMinutes || (!isToday && staff.status === "LATE"))
+                ) {
+                  statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
+                  statusText = "LATE";
+                }
                   return (
                     <TableRow key={index} className="items-center">
                       <TableCell className="flex items-center gap-3 py-4">

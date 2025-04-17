@@ -52,20 +52,32 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDat
          log: "PRESENT",
       });
 
+   
+
       const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
-        setFilterOptions((prev) => ({
-          ...prev,
-          [name]: name ===  (() => {
-            const [monthStr, yearStr] = value.split("-");
-            const month = parseInt(monthStr, 10);
-            const year = parseInt(yearStr, 10);
-            const date = new Date(year, month - 1, 1);
-            return date.toISOString();
-          })() ? value.split("-")[0] : value,
-        }));
+        let formattedValue = value;
+
+  if (name === "month") {
+    if (/^\d{2}-\d{4}$/.test(value)) {
+      const [mm, yyyy] = value.split("-").map((n) => parseInt(n, 10));
+      const d = new Date(yyyy, mm - 1, 1);
+      d.setHours(0, 0, 0, 0);
+      formattedValue = d.toISOString();
+    }
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const d = new Date(value);
+      d.setHours(0, 0, 0, 0);
+      formattedValue = d.toISOString();
+    }
+  }
+
+  setFilterOptions((prev) => ({
+    ...prev,
+    [name]: formattedValue,
+  }));
       };
   const { academicYear } = useCurrentAcademicSession();
-  const { data: staffDetail, loading } = useAdminGetStaffSchoolAttendanceDetail({month:currentDate, termId:currentSchoolTerm?.id, staffId:staffId,academicSessionId:academicYear?.id,category: staff === "Teacher" ? "TEACHER" : "OTHER" ,log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined });
+  const { data: staffDetail, loading } = useAdminGetStaffSchoolAttendanceDetail({month:filterOptions?.month, termId:currentSchoolTerm?.id, staffId:staffId,academicSessionId:academicYear?.id,category: staff === "Teacher" ? "TEACHER" : "OTHER" ,log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined });
 
   const detailTableData = staffDetail?.records?.map((item) => {
     return {

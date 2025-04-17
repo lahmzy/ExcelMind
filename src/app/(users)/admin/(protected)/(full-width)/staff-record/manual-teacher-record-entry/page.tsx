@@ -18,6 +18,7 @@ import useAdminGetGetManualStaffAttendance from '@/hooks/graphql/queries/admin/h
 import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from '@/hooks/graphql/mutations/admin/hr-administaration/mutation'
 import { convertTo12HourFormat } from '@/lib/utils'
 import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
+import { isSameDay,isToday } from "date-fns";
 
 const Page = () => {
 
@@ -100,12 +101,15 @@ const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttend
               const lateMarkingEndMinutes = lateMarkingEndTime ? toMinutes(lateMarkingEndTime) : 0;
 
               let statusColorClass = "bg-[#FAE4E1] text-error-red";
-              let statusText = teacher.status || "";
+              let statusText = "ABSENT";
 
-              if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || teacher.status === "PRESENT")) {
+              if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || (!isToday && teacher.status === "PRESENT"))) {
                 statusColorClass = "text-success-green bg-[#E4F4E3]";
                 statusText = "PRESENT";
-              } else if (teacherTime && (teacherTimeMinutes <= lateMarkingEndMinutes || teacher.status === "LATE")) {
+              } else if (
+                teacherTime &&
+                (teacherTimeMinutes <= lateMarkingEndMinutes || (!isToday && teacher.status === "LATE"))
+              ) {
                 statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
                 statusText = "LATE";
               }

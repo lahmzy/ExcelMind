@@ -51,7 +51,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect
-          defaultValue={filterOptions.date}
+          value={filterOptions?.date}
           name="date"
           options={attendanceAvailableFilterDates}
           label="Date:"
@@ -72,7 +72,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
       </header>
       <main className="pl-3 flex gap-7">
         <StudentSchoolAttendanceTable filterOptions={filterOptions} />
-        <AttendancePieGauge attendee="Students" />
+        <AttendancePieGauge dateRange={filterOptions?.date} attendee="Students" />
       </main>
     </div>
   );
