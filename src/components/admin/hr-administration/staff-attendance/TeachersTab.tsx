@@ -26,9 +26,25 @@ interface TeachersTabProps{
 }
 
 const TeachersTab:FC<TeachersTabProps> = ({currentDate}) => {
+
+   const [filterOptions, setFilterOptions] = useState<{log: string }>({
+           log: "ALL",
+        });
+  
+    const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+          setFilterOptions((prev) => ({
+            ...prev,
+            [name]:value,
+          }));
+        };
+
+   console.log(filterOptions)
+
+
   const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
     date: currentDate,
     category: "TEACHER",
+    log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined
   });
 
   const { records, setRecords, updateRecordTime } = useManualStaffRecord()
@@ -81,7 +97,7 @@ const TeachersTab:FC<TeachersTabProps> = ({currentDate}) => {
   return (
     <div>
       <header className="flex justify-between items-center">
-        <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} />
+        <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability}  onChange={(e) => handleFilterOptions("log", e.target.value)} />
         {currentDate === getTodayDate() ? <form onSubmit={handleSubmit} className="flex items-center gap-3">
         <Link href="/admin/staff-record/manual-teacher-record-entry">
          <Button type="button" className="h-[50px] bg-background px-4 rounded-[5px] text-primary-blue-300 border border-grey-200">

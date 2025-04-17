@@ -26,10 +26,21 @@ interface OtherStaffProps {
 
 const OtherStaff:FC<OtherStaffProps> = ({currentDate}) => {
 
+  const [filterOptions, setFilterOptions] = useState<{log: string }>({
+    log: "ALL",
+ });
+
+const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+   setFilterOptions((prev) => ({
+     ...prev,
+     [name]:value,
+   }));
+ };
   
   const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
     date: currentDate,
     category: "OTHER",
+    log:filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined
   });
 const { records, setRecords, updateRecordTime } = useManualStaffRecord()
 
@@ -83,7 +94,7 @@ const { records, setRecords, updateRecordTime } = useManualStaffRecord()
     <div>
       <header className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} />
+          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} onChange={(e) => handleFilterOptions("log",e.target.value)} />
           <CustomSelect defaultValue="" label="Department" options={departmentOption} />
           <CustomSelect defaultValue="" label="Position" options={positionOption} />
         </div>

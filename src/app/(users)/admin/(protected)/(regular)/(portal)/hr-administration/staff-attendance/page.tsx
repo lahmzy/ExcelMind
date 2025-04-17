@@ -11,12 +11,23 @@ import { format } from "date-fns";
 import { Edit2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
+import useTermSession from "@/store/attendance-store";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 
 const HrAdministrationStaffAttendance = () => {
   const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple","berry","cherry"]);
   const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
 
+   const { setTerm,term} = useTermSession();
+  
+    const { terms:schoolTerm } = useTerms();
+
+   useEffect(() => {
+       if (schoolTerm && schoolTerm.length > 0) {
+         setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+       }
+     }, [schoolTerm, setTerm]);
 
   return (
     <section>

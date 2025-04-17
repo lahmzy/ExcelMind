@@ -42,9 +42,9 @@ export const departmentAttendanceData = [
 
 export const staffAvailability = [
   { label: "All", value: "all" },
-  { label: "Present", value: "present" },
-  { label: "Absent", value: "absent" },
-  { label: "Late", value: "late" },
+  { label: "Present", value: "PRESENT" },
+  { label: "Absent", value: "ABSENT" },
+  { label: "Late", value: "LATE" },
 ];
 
 export const teacherStaff = [
