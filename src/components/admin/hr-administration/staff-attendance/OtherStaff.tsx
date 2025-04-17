@@ -175,6 +175,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
                         defaultValue={to24HourFormat(staff.checkInTime || "")}
                         className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
                         type="time"
+                        disabled={!isSameDay(currentDate,getTodayDate(true))}
                       />
                     </TableCell>
                     <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">

@@ -193,6 +193,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
                       className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
                       type="time"
                       onChange={(e) => handleTimeChange(e, teacher?.staffId)}
+                      disabled={!isSameDay(currentDate,getTodayDate(true))}
                     />
                   </TableCell>
                   <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">

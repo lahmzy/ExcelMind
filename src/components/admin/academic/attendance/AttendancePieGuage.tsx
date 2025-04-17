@@ -14,9 +14,7 @@ interface pieGuageProps {
 const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
 
    const { term: termId, setTerm } = useTermSession();
-   const { academicYear } = useCurrentAcademicSession();
-   
-   const {classesWithArms, refetch} = useClassWithArms()
+   const { academicYear } = useCurrentAcademicSession(); 
 
   
 

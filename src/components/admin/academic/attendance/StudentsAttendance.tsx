@@ -2,11 +2,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StudentClassAttendance from "./StudentClassAttendance";
 import StudentSchoolAttendance from "./StudentSchoolAttendance";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useAdminGetStudentsSchoolAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceSummary";
+import useTermSession from "@/store/attendance-store";
 
 
 const StudentsAttendance = () => {
 
   const { classesWithArms } = useClassWithArms();
+
+  const { term: termId, setTerm } = useTermSession();
+  const { academicYear } = useCurrentAcademicSession(); 
+
+
 
   const transformedArms = classesWithArms?.map((item) => ({
     value: item.armId,
@@ -19,7 +27,7 @@ console.log(transformedArms)
     { id: "school-attendance", label: "School Attendance", component: <StudentSchoolAttendance transformedArms={transformedArms} /> },
     { id: "class-attendance", label: "Class Attendance", component: <StudentClassAttendance transformedArms={transformedArms} /> },
   ];
-  
+
 
   return (
     <main className="pb-12">

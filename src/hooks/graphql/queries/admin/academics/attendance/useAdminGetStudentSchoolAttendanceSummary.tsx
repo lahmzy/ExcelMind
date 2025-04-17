@@ -14,7 +14,7 @@ interface ClassLevel {
   id: string;
 }
 
-interface AttendanceSummary {
+export interface AttendanceSummary {
   attendanceRate: number;
   totalAbsent: number;
   totalPresent: number;
@@ -23,7 +23,7 @@ interface AttendanceSummary {
   classLevel: ClassLevel;
 }
 
-interface AdminGetStudentSchoolAttendanceSummary {
+export interface AdminGetStudentSchoolAttendanceSummary {
   data: AttendanceSummary[];
   message: string;
   status: string;
@@ -74,6 +74,7 @@ interface Options{
     }
     termId?:string
     academicSessionId?:string
+    skip?:boolean
   }
   
   export function useAdminGetStudentsSchoolAttendanceSummary(options?: Options) {
@@ -88,6 +89,8 @@ interface Options{
           academicSessionId:options?.academicSessionId
         },
       },
+      skip:options?.skip,
+      fetchPolicy: 'no-cache',
     });
   
   

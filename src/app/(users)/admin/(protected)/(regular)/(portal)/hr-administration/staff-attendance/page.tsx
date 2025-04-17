@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { cn } from "@/lib/utils";
+import { cn, formatDateLabel } from "@/lib/utils";
 import useTermSession from "@/store/attendance-store";
 import { format } from "date-fns";
 import { Edit2 } from "iconsax-react";
@@ -40,7 +40,7 @@ const HrAdministrationStaffAttendance = () => {
           <div
             className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceData?.length ? "block" : "hidden"}`}
           >
-            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">Today</p>
+            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">{formatDateLabel(date||"")}</p>
             <Popover>
               <PopoverTrigger className={`max-w-[227px] border-0 px-2`} asChild>
                 <Button
