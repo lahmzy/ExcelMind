@@ -2,16 +2,11 @@
 
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDIT_TIMETABLE, GENERATE_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import {
-  GET_TIMETABLE_QUERY,
-  TimetableResultData,
-  useAdminTimetables,
-} from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
+import { GET_TIMETABLE_QUERY, useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
@@ -26,7 +21,7 @@ import { Loader2 } from "lucide-react";
 import moment from "moment";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FormProvider, useForm, useFormContext } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import EditTimetableStructure from "./EditTimetableStructure";
@@ -161,7 +156,6 @@ const CreateTimetableForm = () => {
 
       updateTimetableIds(val.timetableId);
       setDays(responseData?.days?.flatMap((item: any) => item.day));
-      form.setValue("timetables", [val], { shouldDirty: true });
     },
     onError: (error) => {
       toast.error(error.message);
@@ -200,7 +194,6 @@ const CreateTimetableForm = () => {
         })),
       };
       setDays(sortTableByDaysOfTheWeek(shortened?.days)?.flatMap((item: any) => item.day));
-      form.setValue("timetables", [val]);
     } else {
       if (academicYear?.id && currentClass?.id && selectedArm && structureID) {
         generateTimetable({
@@ -218,7 +211,6 @@ const CreateTimetableForm = () => {
     }
   }, [timetable, selectedArm, classLevels, isFetchingTimetable]);
 
-  console.log({ val: form.getValues(), schoolDays });
   // UPDATE GENERATED TIMETABLE
   const [editTimetable, { loading: editLoading }] = useMutation(EDIT_TIMETABLE, {
     onCompleted: (data) => {
@@ -229,23 +221,12 @@ const CreateTimetableForm = () => {
       toast.error(data?.editTimetable?.message);
     },
     onError: (err) => {
-      console.log(err.message);
       toast.error(err.message);
     },
-    // refetchQueries: [
-    //   {
-    //     query: GET_TIMETABLE_QUERY,
-    //     variables: {
-    //       input: {
-    //         timetableStructureId: structureID as string,
-    //         classArmId: selectedArm,
-    //       },
-    //     },
-    //   },
-    // ],
   });
 
-  async function submit(val: FormType) {
+  async function submit(e: React.MouseEvent<HTMLFormElement>) {
+    e.preventDefault();
     try {
       setLoading(true);
       const results = await Promise.allSettled(
@@ -268,8 +249,8 @@ const CreateTimetableForm = () => {
       });
 
       if (results.length === timetableIds.length) {
-        clearAll();
         router.push("/admin/academic/timetable");
+        clearAll();
       }
     } catch (error) {
       console.error(error);
@@ -350,70 +331,70 @@ const CreateTimetableForm = () => {
           </div>
         </div>
         <ScrollArea className="">
-          <FormProvider {...form}>
-            <form id="timetable-form" onSubmit={form.handleSubmit(submit)} className="min-w-[1200px]">
-              <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
-                <div className="rounded-[10px] bg-white">
-                  <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
-                    <div className="py-3" role="time column">
-                      <p className="text-center font-bold text-sm uppercase text-black"></p>
+          {/* <FormProvider {...form}> */}
+          <form id="timetable-form" onSubmit={submit} className="min-w-[1200px]">
+            <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
+              <div className="rounded-[10px] bg-white">
+                <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
+                  <div className="py-3" role="time column">
+                    <p className="text-center font-bold text-sm uppercase text-black"></p>
+                  </div>
+                  {schoolDays?.map((day, i) => (
+                    <div className="py-3 " key={i}>
+                      <p className="text-center font-bold text-sm uppercase text-black">{day}</p>
                     </div>
-                    {schoolDays?.map((day, i) => (
-                      <div className="py-3 " key={i}>
-                        <p className="text-center font-bold text-sm uppercase text-black">{day}</p>
-                      </div>
+                  ))}
+                </div>
+                {isLoading || loading || isSubmitting || isFetchingTimetable || isEditing ? (
+                  <div className="grid-cols-6 gap-4 grid pt-10">
+                    {[...Array(42)].fill("i").map((_, i) => (
+                      <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />
                     ))}
                   </div>
-                  {isLoading || loading || isSubmitting || isFetchingTimetable || isEditing ? (
-                    <div className="grid-cols-6 gap-4 grid pt-10">
-                      {[...Array(42)].fill("i").map((_, i) => (
-                        <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />
+                ) : (
+                  <div className="bg-grey-100 grid grid-cols-6">
+                    <div
+                      className="border grid"
+                      style={{
+                        gridTemplateRows: `repeat(${timePeriods?.length}, 1fr}`,
+                      }}
+                    >
+                      {timePeriods.map((item) => (
+                        <div className="py-3 flex items-center justify-center" key={item}>
+                          <p className="text-center font-bold text-sm text-black">{item}</p>
+                        </div>
                       ))}
                     </div>
-                  ) : (
-                    <div className="bg-grey-100 grid grid-cols-6">
-                      <div
-                        className="border grid"
-                        style={{
-                          gridTemplateRows: `repeat(${timePeriods?.length}, 1fr}`,
-                        }}
-                      >
-                        {timePeriods.map((item) => (
-                          <div className="py-3 flex items-center justify-center" key={item}>
-                            <p className="text-center font-bold text-sm text-black">{item}</p>
-                          </div>
-                        ))}
-                      </div>
 
-                      {!isFetchingTimetable &&
-                        currentTimetable &&
-                        sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((day, i) => (
-                          <div className="" key={day.id}>
-                            {[...day?.periods]
-                              ?.sort((a, b) => moment(a.startTime, "HH:mm").diff(moment(b.startTime, "HH:mm")))
-                              .map((period, index) => (
-                                <div className="py-3 bg-white px-4" key={index + 1}>
-                                  <TeacherSubjectSelector
-                                    valueIndex={0}
-                                    dayIndex={i}
-                                    periodIndex={index}
-                                    dayId={day.id}
-                                    periodId={period.id}
-                                    editTimetable={editTimetable}
-                                    isEditing={isEditing}
-                                    {...period}
-                                    timetableId={currentTimetable.id}
-                                  />
-                                </div>
-                              ))}
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
+                    {!isFetchingTimetable &&
+                      currentTimetable &&
+                      sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((day, i) => (
+                        <div className="" key={day.id}>
+                          {[...day?.periods]
+                            ?.sort((a, b) => moment(a.startTime, "HH:mm").diff(moment(b.startTime, "HH:mm")))
+                            .map((period, index) => (
+                              <div className="py-3 bg-white px-4" key={index + 1}>
+                                <TeacherSubjectSelector
+                                  valueIndex={0}
+                                  dayIndex={i}
+                                  periodIndex={index}
+                                  dayId={day.id}
+                                  periodId={period.id}
+                                  editTimetable={editTimetable}
+                                  isEditing={isEditing}
+                                  {...period}
+                                  timetableId={currentTimetable.id}
+                                />
+                              </div>
+                            ))}
+                        </div>
+                      ))}
+                  </div>
+                )}
               </div>
-            </form>
-          </FormProvider>
+            </div>
+          </form>
+          {/* </FormProvider> */}
 
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
@@ -447,22 +428,22 @@ function TeacherSubjectSelector({
   periodIndex,
   valueIndex,
   isEditing,
+  teacher,
   ...rest
 }: SelectorProps) {
-  const form = useFormContext<FormType>();
+  // const form = useFormContext<FormType>();
 
   // init state from subject prop or form values
-  const [selectedSubject] = useState(
-    () => subjectId || form.getValues(`timetables.${valueIndex}.days.${dayIndex}.periods.${periodIndex}.subjectId`) || "",
-  );
+  const [fieldValues, setFieldValues] = useState(() => ({
+    teacherId: teacher?.id || "",
+    subjectId: subjectId || "",
+  }));
 
   const { data: schoolSubjects, isLoading } = useSchoolSubjects();
 
   const { data: allTeachers, isLoading: isTeachersLoading } = useTeachers();
 
-  const { data: teachers } = useTeachers({ subjectIds: selectedSubject ? [selectedSubject] : [] });
-
-  const errors = form.formState.errors;
+  const { data: teachers } = useTeachers({ subjectIds: fieldValues.subjectId ? [fieldValues.subjectId] : [] });
 
   function updateColumn(data: { [key: string]: string }) {
     editTimetable({
@@ -480,7 +461,7 @@ function TeacherSubjectSelector({
                   isFreePeriod: rest.isFreePeriod,
                   startTime: rest.startTime,
                   subjectId: rest.subject?.id,
-                  teacherId: rest.teacher?.id,
+                  teacherId: teacher?.id,
                   ...data,
                 },
               ],
@@ -494,42 +475,66 @@ function TeacherSubjectSelector({
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2">
       <div className="flex">
-        <FormField
+        <Select
+          key={Date.now() + dayIndex + periodIndex}
+          value={fieldValues.subjectId || ""}
+          onValueChange={(val) => {
+            setFieldValues({ ...fieldValues, subjectId: val });
+            updateColumn({ subjectId: val });
+          }}
+        >
+          <SelectTrigger className="font-bold text-sm text-black border-none">
+            <SelectValue placeholder="Select Subject" />
+          </SelectTrigger>
+
+          <SelectContent>
+            {schoolSubjects &&
+              schoolSubjects?.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.subjectName}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+        {/* <FormField
           name={`timetables.${valueIndex}.days.${dayIndex}.periods.${periodIndex}.subjectId`}
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <Select
-                key={Date.now() + dayIndex + periodIndex}
-                {...field}
-                value={field.value || ""}
-                onValueChange={(val) => {
-                  field.onChange(val);
-                  updateColumn({ subjectId: val });
-                }}
-              >
-                <FormControl>
-                  <SelectTrigger className="font-bold text-sm text-black border-none">
-                    <SelectValue placeholder="Select Subject" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {schoolSubjects &&
-                    schoolSubjects?.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.subjectName}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
+              <
               <FormMessage />
             </FormItem>
           )}
-        />
+        /> */}
         {(isEditing || isLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
       <div className="flex">
-        <FormField
+        <Select
+          key={Date.now() + dayIndex + periodIndex + 1}
+          value={fieldValues.teacherId || ""}
+          onValueChange={(val) => {
+            setFieldValues({ ...fieldValues, teacherId: val });
+            updateColumn({ teacherId: val });
+          }}
+        >
+          <SelectTrigger className="text-xs text-grey-500 border-[#F2F5F899]">
+            <SelectValue placeholder="Select Teacher" />
+          </SelectTrigger>
+          <SelectContent>
+            {teachers?.length > 0
+              ? teachers?.map((item, i) => (
+                  <SelectItem key={i} value={item.id}>
+                    {item.fullName}
+                  </SelectItem>
+                ))
+              : allTeachers?.map((teacher, i) => (
+                  <SelectItem key={i} value={teacher?.id}>
+                    {teacher?.fullName}
+                  </SelectItem>
+                ))}
+          </SelectContent>
+        </Select>
+        {/* <FormField
           name={`timetables.${valueIndex}.days.${dayIndex}.periods.${periodIndex}.teacherId`}
           control={form.control}
           render={({ field }) => (
@@ -565,7 +570,7 @@ function TeacherSubjectSelector({
               <FormMessage />
             </FormItem>
           )}
-        />
+        /> */}
         {(isEditing || isTeachersLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
     </div>

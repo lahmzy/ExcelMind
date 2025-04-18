@@ -62,10 +62,11 @@ export const GET_ASSESSMENT_TIMETABLE = gql`
   query Admin_getAssessmentTimetable($filter: GetAssessmentTimetableInput!) {
     admin_getAssessmentTimetable(filter: $filter) {
       data {
-        classLevel {
-          classArmName
-          className
-        }
+        academicSessionId
+        # classLevel {
+        #   classArmName
+        #   className
+        # }
         date
         endTime
         id
@@ -129,7 +130,7 @@ export const GET_ASSESSMENT_TIMETABLE = gql`
         }
         timetable {
           assessmentDate
-          assessmentType
+          # assessmentType
           assignSubjectTeachersAsInvigilator
           autoAssignInvigilators
           classIds
