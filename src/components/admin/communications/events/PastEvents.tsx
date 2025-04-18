@@ -7,7 +7,7 @@ import EventCard from "./EventCard";
 
 const PastEvents = () => {
   const { events, loading, refetch } = useSchoolEvents();
-  
+
   useEffect(() => {
     const handleFocus = () => {
       refetch();
@@ -20,8 +20,9 @@ const PastEvents = () => {
   }, [refetch]);
 
   const result = useMemo(() => {
-    return events.filter((event) => moment().isAfter(moment(event.date)));
+    return events.filter((event) => moment(moment(`${event.date} ${event.startTime}`, "YYYY-MM-DD hh:mmA")).isBefore(moment()));
   }, [events.length]);
+
   return (
     <div className="pt-4">
       {loading ? (
