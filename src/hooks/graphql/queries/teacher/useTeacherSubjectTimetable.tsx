@@ -10,7 +10,7 @@ interface QueryResult {
 interface Response {
   teacher_getTimetables: QueryResult;
 }
-export const GET_TEACHER_CLASS_TIMETABLE = gql`
+export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
   query Teacher_getAssignedSubjectsTimetables($input: GetTimetableInput!) {
     teacher_getAssignedSubjectsTimetables(input: $input) {
       data {
@@ -100,12 +100,12 @@ export const GET_TEACHER_CLASS_TIMETABLE = gql`
   }
 `;
 
-export const useTeacherClassTimetable = (queryParams: {
+export const useTeacherSubjectTimetable = (queryParams: {
   classArmId?: string;
   classLevelId?: string;
   timetableStructureId?: string;
 }) => {
-  const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_CLASS_TIMETABLE, {
+  const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_SUBJECT_TIMETABLE, {
     variables: {
       input: { ...queryParams },
     },

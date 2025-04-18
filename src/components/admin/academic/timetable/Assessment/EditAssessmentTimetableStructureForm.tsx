@@ -7,17 +7,18 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { CREATE_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
+import { EDIT_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import {
+  GET_ASSESSMENT_TIMETABLE_STRUCTURE,
+  useAssessmentTimetableStructure,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
 import { useRouter } from "next/navigation";
-import { format } from "path";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,12 +35,13 @@ const FormSchema = z.object({
       z.string(),
     ]),
   }),
+  id: z.string(),
   assessmentType: z.string().nonempty(),
-  assignSubjectTeachersAsInvigilator: z.boolean(),
-  autoAssignInvigilators: z.boolean(),
+  assignSubjectTeachersAsInvigilator: z.boolean().optional(),
+  autoAssignInvigilators: z.boolean().optional(),
   classIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
   endTime: z.string(),
-  numberOfSubjectsPerDay: z.number().or(z.string().transform((val) => parseFloat(val))),
+  numberOfSubjectsPerDay: z.string(),
   startTime: z.string().nonempty(),
   subjectIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
   useSameScheduleForAllClasses: z.boolean(),
@@ -55,27 +57,25 @@ type FormType = z.infer<typeof FormSchema>;
 const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timetableStructureId: string }) => {
   const router = useRouter();
   const { classLevels } = useClassLevels();
+  // School Assessment setup
   const { data, isLoading } = useAssessmentsStructure();
+
+  // assessment timetable setup
   const { data: assessmentTimetableStructure } = useAssessmentTimetableStructure();
   const assessmentStructure = assessmentTimetableStructure?.find((item) => item.id === timetableStructureId);
 
-  const { data: teachers } = useTeachers();
-
-  const [createAssessmentTimetableStructure, { loading }] = useMutation(CREATE_ASSESSMENT_TIMETABLE_STRUCTURE, {
+  const [updateAssessment, { loading }] = useMutation(EDIT_ASSESSMENT_TIMETABLE_STRUCTURE, {
     onCompleted: (data) => {
-      console.log({ data });
-      if (data?.admin_createAssessmentTimetableStructure.status === "success") {
-        toast.success(data?.admin_createAssessmentTimetableStructure.message);
-        router.push(
-          `/admin/academic/timetable/create-assessment-timetable?id=${data?.admin_createAssessmentTimetableStructure.data.id}`,
-        );
+      if (data?.admin_updateAssessmentTimetableStructure.status === "success") {
+        toast.success(data?.admin_updateAssessmentTimetableStructure.message);
       } else {
-        toast.error(data?.admin_createAssessmentTimetableStructure.message);
+        toast.error(data?.admin_updateAssessmentTimetableStructure.message);
       }
     },
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }],
   });
 
   const hourOptions = Array.from({ length: 7 }, (_, i) => i.toString().padStart(2, "0"));
@@ -100,29 +100,31 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
     resolver: zodResolver(FormSchema),
   });
 
-  console.log({ assessmentStructure, classLevels });
   useEffect(() => {
     if (assessmentStructure) {
       form.reset({
         assessmentType: assessmentStructure?.assessmentType || "",
         assessmentDate: { from: assessmentStructure?.assessmentDate, to: assessmentStructure.endDate },
-        assignSubjectTeachersAsInvigilator: assessmentStructure?.autoAssignInvigilators,
-        classIds: assessmentStructure.classIds
-          .map((item) => classLevels.find((level) => level.id === item))
+        ...(assessmentStructure?.autoAssignInvigilators && {
+          assignSubjectTeachersAsInvigilator: assessmentStructure?.autoAssignInvigilators,
+        }),
+        classIds: assessmentStructure.classes
+          .map((item) => classLevels.find((level) => level.className === item.className))
           .map((cls) => ({
             title: cls?.className,
             value: cls?.id,
           })),
         endTime: assessmentStructure?.endTime,
-        numberOfSubjectsPerDay: assessmentStructure.numberOfSubjectsPerDay,
+        id: assessmentStructure?.id,
+        numberOfSubjectsPerDay: assessmentStructure.numberOfSubjectsPerDay.toString(),
         startTime: assessmentStructure.startTime,
-        subjectIds: assessmentStructure.subjectIds
-          .map((item) => data?.compulsorySubjects.find((struct) => struct.id === item))
-          .map((val) => ({
-            title: val?.subjectName,
-            value: val?.id,
-          })),
-        autoAssignInvigilators: assessmentStructure.autoAssignInvigilators,
+        subjectIds: assessmentStructure.subjects.map((val) => ({
+          title: val?.subjectName,
+          value: val?.id,
+        })),
+        ...(assessmentStructure.autoAssignInvigilators && {
+          autoAssignInvigilators: assessmentStructure.autoAssignInvigilators,
+        }),
         timeAllocationPerSubject: {
           allotedHour: assessmentStructure.timeAllocationPerSubject.split(":")[0],
           allotedMinute: assessmentStructure.timeAllocationPerSubject.split(":")[1],
@@ -131,8 +133,6 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
       });
     }
   }, [assessmentStructure]);
-
-  const sameForAllClasses = form.watch("useSameScheduleForAllClasses");
 
   const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
 
@@ -151,33 +151,30 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
       assessmentType: val.assessmentType,
       assessmentDate: val.assessmentDate.from,
       autoAssignInvigilators: val.autoAssignInvigilators,
-      classIds: val.classIds.flatMap((item) => item.value),
+      // classIds: val.classIds.flatMap((item) => item.value),
       endDate: val.assessmentDate.to,
       endTime: val.endTime,
-      numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
+      id: val.id,
+      numberOfSubjectsPerDay: Number(val.numberOfSubjectsPerDay),
       startDate: val.assessmentDate.from,
       startTime: val.startTime,
-      subjectIds: val.subjectIds.flatMap((item) => item.value),
+      // subjectIds: val.subjectIds.flatMap((item) => item.value),
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,
       useSameScheduleForAllClasses: val.useSameScheduleForAllClasses,
-      //   invigilatorIds: val.invigilatorOption === "1" ? [] : teachers?.flatMap((teacher) => teacher.id),
-      //   assignSubjectTeachersAsInvigilator: val.invigilatorOption === "1" ? true : false,
     };
 
-    createAssessmentTimetableStructure({
+    updateAssessment({
       variables: {
-        createAssessmentTimetableInput: payload,
+        updateAssessmentTimetableStructure: payload,
       },
     });
   }
-  console.log(form.formState.errors);
-  console.log(form.getValues());
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} id="assessment-form">
         <div className="space-y-8">
-          <FormField
+          {/* <FormField
             control={form.control}
             name="useSameScheduleForAllClasses"
             render={({ field }) => (
@@ -198,7 +195,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                 </FormControl>
               </FormItem>
             )}
-          />
+          /> */}
 
           <section className="space-y-6">
             <SelectField
@@ -208,6 +205,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
               options={assessmentTypes}
               className="w-full md:max-w-[70%] rounded-[5px] border-grey-200"
               labelClassName="text-black"
+              key={Date.now()}
             />
             <div className="">
               <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Assessment Schedule</Label>
@@ -271,6 +269,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                   inputStyles={{
                     paddingBlock: ".75rem !important",
                   }}
+                  disabled
                 />
                 <AutoComplete
                   control={form.control}
@@ -281,47 +280,11 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                   inputStyles={{
                     paddingBlock: ".75rem !important",
                   }}
+                  disabled
                 />
               </div>
             </div>
-            {/* <div className="">
-              <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Assessment Invigilators</Label>
-              <div className="bg-[#FBFDFE] flex gap-2 border border-grey-100 px-4 py-3 w-full md:max-w-[70%] rounded-[10px] items-center">
-                <div className="flex-1">
-                  <SelectField
-                    control={form.control}
-                    name="invigilatorOption"
-                    options={[
-                      { label: "Assign subject teachers", value: "1" },
-                      { label: "Assign Invigilators", value: "2" },
-                    ]}
-                    className="w-full rounded-[5px] border-grey-200 "
-                    labelClassName="text-black"
-                  />
-                </div>
-                {!sameForAllClasses && (
-                  <FormField
-                    control={form.control}
-                    name="autoAssignInvigilators"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center border-b-0 justify-between p-3 gap-3 space-y-0 ">
-                        <FormLabel className="font-medium text-sm tracking-[0%] text-grey-500">
-                          Auto-assign Invigilators
-                        </FormLabel>
-                        <FormControl>
-                          <Switch
-                            className="data-[state=checked]:bg-success-green h-5 w-8"
-                            thumbClassName="size-4 data-[state=checked]:translate-x-3"
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                )}
-              </div>
-            </div> */}
+
             <div className="grid grid-cols-2 gap-6 rounded-[10px]">
               <SelectField
                 label="Number of Subjects Per Assessment Day"
@@ -331,6 +294,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                 options={subjectsPerDay || []}
                 className="rounded-[5px] border-grey-200"
                 labelClassName="text-black"
+                key={Date.now() + 3}
               />
               <FormField
                 control={form.control}
@@ -350,6 +314,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                                   field.onChange(value);
                                 }}
                                 value={field.value}
+                                key={Date.now() + 1}
                               >
                                 <FormControl>
                                   <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0 py-2 lg:py-3.5 h-auto">
@@ -379,6 +344,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
                                   field.onChange(value);
                                 }}
                                 value={field.value}
+                                key={Date.now() + 2}
                               >
                                 <FormControl>
                                   <SelectTrigger className="border-none outline-none shadow-none focus:border-transparent p-0 py-2 lg:py-3.5 h-auto">
@@ -409,7 +375,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
               Cancel
             </DialogClose>
             <FormButton className="w-fit" isLoading={loading}>
-              Create Timetable Structure
+              Update Timetable Structure
             </FormButton>
           </div>
         </div>

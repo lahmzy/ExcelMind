@@ -63,7 +63,6 @@ function ConfirmAlert({ classId }: { classId: string }) {
 
   // if class arms length matches number of items in the timetable store, it means timetable was created for all classArms
   const isCompleted = currentClassLevel?.classArms && currentClassLevel?.classArms.length <= timetableIds?.length;
-  console.log(currentClassLevel?.classArms.length, timetableIds?.length);
 
   if (isLoading || loading) {
     return <Loader2 className="animate-spin" size={14} />;
@@ -89,9 +88,9 @@ function ConfirmAlert({ classId }: { classId: string }) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>Go back</AlertDialogCancel>
-          <AlertDialogAction disabled={loading} form="timetable-form">
-            Continue Anyway
-          </AlertDialogAction>
+          <Button type="submit" disabled={loading} form="timetable-form">
+            {loading ? <Loader2 className="animate-spin" /> : "Continue Anyway"}
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

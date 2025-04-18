@@ -11,8 +11,8 @@ interface Response {
   teacher_getTimetables: QueryResult;
 }
 export const GET_TEACHER_TIMETABLE = gql`
-  query Teacher_getTimetables($input: GetTimetableInput!) {
-    teacher_getTimetables(input: $input) {
+  query Teacher_getTimetables {
+    teacher_getTimetables {
       data {
         academicSessionId
         days {
@@ -106,11 +106,16 @@ export const useTeacherTimetable = (queryParams: {
   timetableStructureId?: string;
 }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_TIMETABLE, {
-    variables: {
-      input: { ...queryParams },
-    },
+    fetchPolicy: "network-only",
   });
 
+  // , {
+  //   variables: {
+  //     input: { ...queryParams },
+  //   },
+  // }
+
+  console.log({ data });
   return {
     data: data?.teacher_getTimetables?.data,
     message: data?.teacher_getTimetables?.message,

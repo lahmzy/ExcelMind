@@ -14,11 +14,12 @@ import ClassTimetable from "./ClassTimetable";
 import Settings from "./Settings";
 
 const Timetable = () => {
-  const { terms, isLoading } = useTerms();
-  const [options, setOptions] = useState<{ title: string; value: string }[]>();
-  const { academicYear } = useCurrentAcademicSession();
+  const { terms, isLoading: isTermsLoading } = useTerms();
+  const { academicYear, isLoading: isAcademicSessionLoading } = useCurrentAcademicSession();
 
-  console.log({ terms, academicYear: academicYear?.sessionYear });
+  // term/session options
+  const [options, setOptions] = useState<{ title: string; value: string }[]>();
+
   const [termFilter, setTermFilter] = useState("");
 
   const { classLevels } = useClassLevels();
@@ -85,7 +86,11 @@ const Timetable = () => {
           <p className="tracking-[0%] text-grey-500">An appropriate subheading goes in here</p>
         </div>
         <div className="flex items-center gap-4">
-          <Select onValueChange={(val) => setTermFilter(val)} value={termFilter}>
+          <Select
+            disabled={isTermsLoading || isAcademicSessionLoading}
+            onValueChange={(val) => setTermFilter(val)}
+            value={termFilter}
+          >
             <SelectTrigger className="px-4 py-[10px] text-sm font-medium text-custom-blue border-[0.5px] border-custom-blue h-auto bg-transparent">
               <SelectValue placeholder="Term" />
             </SelectTrigger>

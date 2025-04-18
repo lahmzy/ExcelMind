@@ -252,7 +252,7 @@ export const EDIT_TIMETABLE = gql`
   }
 `;
 
-export const CREATE_ASSESSMENT_TIMETABLE_CONFIG = gql`
+export const CREATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
     admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
       message
@@ -299,6 +299,17 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
   }
 `;
 
+export const EDIT_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
+  mutation Admin_updateAssessmentTimetableStructure(
+    $updateAssessmentTimetableStructure: UpdateAssessmentTimetableStructureInput!
+  ) {
+    admin_updateAssessmentTimetableStructure(updateAssessmentTimetableStructure: $updateAssessmentTimetableStructure) {
+      message
+      status
+    }
+  }
+`;
+
 export const GENERATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
     admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
@@ -314,7 +325,6 @@ export const GENERATE_ASSESSMENT_TIMETABLE = gql`
               endTime
               formattedDate
               formattedTime
-              id
               invigilators {
                 id
                 name
@@ -323,6 +333,7 @@ export const GENERATE_ASSESSMENT_TIMETABLE = gql`
               status
               subjectId
               subjectName
+              timetableId
             }
           }
         }
