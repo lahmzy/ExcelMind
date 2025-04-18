@@ -55,8 +55,8 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   console.log(studentStatuses)
 
 
-  const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
-  console.log(classGrade)
+  const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
+
   const transformedTable = useTransfomedToFitTable(studentList)
 
   const updateStudentStatus = (id: string, status: "PRESENT" | "ABSENT") => {
@@ -190,6 +190,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
     onCompleted: (data) => {
       toast.success(data.teacher_createStudentAttendance.message);
       handleAttendanceTaken();
+      refetch()
     },
     onError: (error) => {
       toast.error(error.message);

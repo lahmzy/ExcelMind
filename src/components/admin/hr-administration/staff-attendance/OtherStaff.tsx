@@ -4,38 +4,58 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from "@/hooks/graphql/mutations/admin/hr-administaration/mutation";
 import useAdminGetGetManualStaffAttendance from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance";
-import { capitalizeFirstLetter, getTodayDate, to24HourFormat } from "@/lib/utils";
+import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
+import {
+  capitalizeFirstLetter,
+  convertTo12HourFormat,
+  formatToISOStartOfDay,
+  getTodayDate,
+  isSameDay,
+  to24HourFormat,
+} from "@/lib/utils";
+import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
 import { useMutation } from "@apollo/client";
 import { ArrowRight2 } from "iconsax-react";
 import { Loader } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState,FC } from "react";
+import Link from "next/link";
+import { FC, useEffect,useState } from "react";
 import { toast } from "sonner";
 import ronald from "../../../../../public/images/ronald.png";
-import { departmentOption, otherStaff, positionOption, staffAvailability } from "./staffAttendanceData";
+import { departmentOption, positionOption, staffAvailability } from "./staffAttendanceData";
 import TeacherStaffDetail from "./TeacherStaffDetail";
-import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
-import Link from "next/link";
-import { convertTo12HourFormat } from "@/lib/utils";
 
 const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "status"];
 
 interface OtherStaffProps {
-  currentDate: string
+  currentDate: string;
 }
 
-const OtherStaff:FC<OtherStaffProps> = ({currentDate}) => {
+const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
 
+   const [filterOptions, setFilterOptions] = useState<{ log: string }>({
+      log: "PRESENT",
+    });
   
+    const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+      setFilterOptions((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    };
+  
+
   const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
-    date: currentDate,
+    date: formatToISOStartOfDay(currentDate),
     category: "OTHER",
+    log: filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined 
   });
-const { records, setRecords, updateRecordTime } = useManualStaffRecord()
+  const { records, setRecords, updateRecordTime } = useManualStaffRecord();
+  const { data: attendanceConfigData, loading: configLoading } = useAdminGetStaffAttendanceConfig();
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
     const newTime = e.target.value;
-    updateRecordTime(id, newTime)
+    updateRecordTime(id, newTime);
   };
 
   useEffect(() => {
@@ -49,7 +69,7 @@ const { records, setRecords, updateRecordTime } = useManualStaffRecord()
     } else if (!loading) {
       setRecords([]);
     }
-  }, [staffAttendanceList, loading,setRecords]);
+  }, [staffAttendanceList, loading, setRecords]);
 
   const [saveAttendance, { loading: saveAttendanceLoading }] = useMutation(ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE, {
     onCompleted: (data) => {
@@ -60,103 +80,147 @@ const { records, setRecords, updateRecordTime } = useManualStaffRecord()
     },
   });
 
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-  const formattedRecords = records.map((record) => ({
-    ...record,
-    checkInTime: convertTo12HourFormat(record.checkInTime),
-  }));
+    const formattedRecords = records.map((record) => ({
+      ...record,
+      checkInTime: convertTo12HourFormat(record.checkInTime),
+    }));
 
-  await saveAttendance({
-    variables: {
-      input: {
-        date: getTodayDate(),
-        records: formattedRecords,
+    await saveAttendance({
+      variables: {
+        input: {
+          date: getTodayDate(),
+          records: formattedRecords,
+        },
       },
-    },
-  });
+    });
   };
+
+  const staffConfig = attendanceConfigData.find((item) => item.category === "OTHER");
+
+  const attendanceEndTime = to24HourFormat(staffConfig?.attendanceEndTime || "");
+  const lateMarkingEndTime = to24HourFormat(staffConfig?.lateMarkingEndTime || "");
 
   return (
     <div>
       <header className="flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} />
+          <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} onChange={(e) => handleFilterOptions("log",e.target.value)} />
           <CustomSelect defaultValue="" label="Department" options={departmentOption} />
           <CustomSelect defaultValue="" label="Position" options={positionOption} />
         </div>
-        {currentDate === getTodayDate() ? <form onSubmit={handleSubmit} className="flex items-center gap-3">
-        <Link href="/admin/staff-record/manual-other-staff-record-entry">
-         <Button type="button" className="h-[50px] bg-background px-4 rounded-[5px] text-primary-blue-300 border border-grey-200">
-            Preview Attendance
-          </Button>
-         </Link>
-          <Button
-            type="submit"
-            disabled={saveAttendanceLoading}
-            className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background"
-          >
-            {saveAttendanceLoading ? <Loader className="animate-spin" /> : "Save attendance"}
-          </Button>
-        </form> : ""}
+        {isSameDay(currentDate, getTodayDate(true)) ? (
+          <form onSubmit={handleSubmit} className="flex items-center gap-3">
+            <Link href="/admin/staff-record/manual-other-staff-record-entry">
+              <Button
+                type="button"
+                className="h-[50px] bg-background px-4 rounded-[5px] text-primary-blue-300 border border-grey-200"
+              >
+                Preview Attendance
+              </Button>
+            </Link>
+            <Button
+              type="submit"
+              disabled={saveAttendanceLoading}
+              className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background"
+            >
+              {saveAttendanceLoading ? <Loader className="animate-spin" /> : "Save attendance"}
+            </Button>
+          </form>
+        ) : (
+          ""
+        )}
       </header>
-      <main className="mt-4 border border-grey-200 rounded-xl">
-        <Table className="rounded-lg">
-          <TableHeader className="bg-grey-200">
-            <TableRow>
-              {headers.map((item, index) => (
-                <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
-                  {item}
-                </TableHead>
-              ))}
-              <TableHead></TableHead>
-              <TableHead className="rounded-tr-xl"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody className="">
-            {staffAttendanceList.map((staff, index) => {
-              return (
-                <TableRow key={index} className="items-center">
-                  <TableCell className="flex items-center gap-3 py-4">
-                    <Image src={staff.avatarUrl||ronald} alt="staff image" width={32} height={32} className="rounded-full" />
-                    <div className="flex flex-col gap-1">
-                      <p className="font-bold text-em-black text-sm">{staff.fullName || ""}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.email || ""}</TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.department || ""}</TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.jobRole || ""}</TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">
-                    <input
-                      defaultValue={to24HourFormat(staff.checkInTime || "")}
-                      className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
-                      type="time"
-                    />
-                  </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`w-[88px] rounded-[5px] ${staff.status === "PRESENT" ? "text-success-green bg-[#E4F4E3]" : staff.status === "ABSENT" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
-                    >
-                      {capitalizeFirstLetter(staff.status || "")}
-                    </Button>
-                  </TableCell>
-                  <TableCell className="text-primary-blue-200 font-bold">
-                    <SheetModal side="right" content={<TeacherStaffDetail staffId={staff?.staffId} staff="Other" />}>
-                      <Button className="font-bold" variant="ghost">
-                        <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+      {loading ? (
+        <div>Loading...</div>
+      ) : (
+        <main className="mt-4 border border-grey-200 rounded-xl">
+          <Table className="rounded-lg">
+            <TableHeader className="bg-grey-200">
+              <TableRow>
+                {headers.map((item, index) => (
+                  <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
+                    {item}
+                  </TableHead>
+                ))}
+                <TableHead></TableHead>
+                <TableHead className="rounded-tr-xl"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="">
+              {staffAttendanceList.map((staff, index) => {
+                const toMinutes = (time: string) => {
+                  const [hours, minutes] = time.split(":").map(Number);
+                  return hours * 60 + minutes;
+                };
+
+                const isToday = isSameDay(currentDate, getTodayDate(true));
+
+                const findSpecificStaff = records.find((item) => item.staffId === staff.staffId);
+
+                const staffTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff?.checkInTime) : "";
+                const staffTimeMinutes = staffTime ? toMinutes(staffTime) : 0;
+                const attendanceEndMinutes = attendanceEndTime ? toMinutes(attendanceEndTime) : 0;
+                const lateMarkingEndMinutes = lateMarkingEndTime ? toMinutes(lateMarkingEndTime) : 0;
+
+                  
+                let statusColorClass = "bg-[#FAE4E1] text-error-red";
+                let statusText = "ABSENT";
+
+                if (staffTime && (staffTimeMinutes <= attendanceEndMinutes || (!isToday && staff.status === "PRESENT"))) {
+                  statusColorClass = "text-success-green bg-[#E4F4E3]";
+                  statusText = "PRESENT";
+                } else if (
+                  staffTime &&
+                  (staffTimeMinutes <= lateMarkingEndMinutes || (!isToday && staff.status === "LATE"))
+                ) {
+                  statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
+                  statusText = "LATE";
+                }
+
+                return (
+                  <TableRow key={index} className="items-center">
+                    <TableCell className="flex items-center gap-3 py-4">
+                      <Image src={staff.avatarUrl || ronald} alt="staff image" width={32} height={32} className="rounded-full" />
+                      <div className="flex flex-col gap-1">
+                        <p className="font-bold text-em-black text-sm">{staff.fullName || ""}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.email || ""}</TableCell>
+                    <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.department || ""}</TableCell>
+                    <TableCell className="text-sm font-medium text-grey-500 py-4">{staff?.jobRole || ""}</TableCell>
+                    <TableCell className="text-sm font-medium text-grey-500 py-4">
+                      <input
+                        defaultValue={to24HourFormat(staff.checkInTime || "")}
+                        className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
+                        type="time"
+                        disabled={!isSameDay(currentDate,getTodayDate(true))}
+                      />
+                    </TableCell>
+                    <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
+                      <Button variant="ghost" size="sm" className={`w-[88px] rounded-[5px] ${statusColorClass}`}>
+                        {capitalizeFirstLetter(statusText|| staff.status || "")}
                       </Button>
-                    </SheetModal>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </main>
+                    </TableCell>
+                    <TableCell className="text-primary-blue-200 font-bold">
+                      <SheetModal
+                        side="right"
+                        content={<TeacherStaffDetail currentDate={currentDate} staffId={staff?.staffId} staff="Other" />}
+                      >
+                        <Button className="font-bold" variant="ghost">
+                          <span>Details</span> <ArrowRight2 size={16} fontWeight="700" fontSize={16} color="#107FEF" />
+                        </Button>
+                      </SheetModal>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </main>
+      )}
     </div>
   );
 };

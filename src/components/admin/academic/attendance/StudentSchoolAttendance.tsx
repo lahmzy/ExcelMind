@@ -7,6 +7,9 @@ import { FC, useState } from "react";
 import { logOptions } from "./attendanceData";
 import AttendancePieGauge from "./AttendancePieGuage";
 import StudentSchoolAttendanceTable from "./StudentSchoolAttendanceTable";
+import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { useAdminGetStudentsSchoolAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendanceSummary";
 
 interface StudentSchoolAttendanceProps {
   transformedArms: {label:string,value:string}[]
@@ -19,15 +22,21 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
   const { term: schoolTerm } = useTermSession();
 
 
- 
+ console.log(classesWithArms)
 
   const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
 
-  const attendanceAvailableFilterDates = getDateRangeLabels(currentSchoolTerm?.startDate, currentSchoolTerm?.endDate);
+  const {attendanceAvailableFilterDates} = useAvailableFilterDates({dateFormat:3})
 
+
+  const { term: termId, setTerm } = useTermSession();
+  const { academicYear } = useCurrentAcademicSession(); 
+
+ 
+ 
   const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
     date: getTodayDate() || "",
-    classLevelId: "ecb8c57f-83bb-44f0-aee8-dacee8cf6e2a",
+    classLevelId: classesWithArms[0]?.armId,
     log: "",
   });
 
@@ -42,7 +51,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect
-          defaultValue={filterOptions.date}
+          value={filterOptions?.date}
           name="date"
           options={attendanceAvailableFilterDates}
           label="Date:"
@@ -63,7 +72,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
       </header>
       <main className="pl-3 flex gap-7">
         <StudentSchoolAttendanceTable filterOptions={filterOptions} />
-        <AttendancePieGauge attendee="Students" />
+        <AttendancePieGauge dateRange={filterOptions?.date} attendee="Students" />
       </main>
     </div>
   );
