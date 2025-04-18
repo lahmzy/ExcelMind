@@ -27,7 +27,7 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
               <p className="font-bold text-base tracking-[0%] text-white mb-1">
                 {date ? formatRelativeDate(new Date(date)) : ""}
               </p>
-              <p className="tracking-[0%] text-white font-bold text-xs">{`${moment(`${date} ${startTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")} - ${moment(`${date} ${endTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")}`}</p>
+              <p className="tracking-[0%] text-white font-bold text-xs">{`${startTime} - ${endTime}`}</p>
             </div>
             <div className="flex gap-2 items-center">
               <Location size={16} color="#fff" />
@@ -46,7 +46,7 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
           <p className="font-bold text-base tracking-[0%] text-accent-orange-200 mb-1">
             {date ? formatRelativeDate(new Date(date)) : ""}
           </p>
-          <p className="tracking-[0%] text-accent-orange-200 font-bold text-xs">{`${moment(`${date} ${startTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")} - ${moment(`${date} ${endTime}`, "YYYY-MM-DD HH:mm").format("h:mm A")}`}</p>
+          <p className="tracking-[0%] text-accent-orange-200 font-bold text-xs">{`${startTime} - ${endTime}`}</p>
         </div>
         <div className="flex gap-2 items-center">
           <Location size={16} color="#24B7C9" />

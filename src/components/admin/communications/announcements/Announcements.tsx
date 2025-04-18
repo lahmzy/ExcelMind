@@ -16,6 +16,7 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 
 const Announcements = () => {
   const { data } = useAnnouncements();
+  console.log({ data });
   return (
     <section>
       <div>

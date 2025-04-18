@@ -248,6 +248,12 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
           },
         },
       },
+      {
+        query: GET_SCHOOL_EVENTS,
+        variables: {
+          filters: { startDate: moment().format("YYYY-MM-DD"), endDate: moment().format("YYYY-MM-DD") },
+        },
+      },
     ],
   });
 
@@ -433,7 +439,7 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
             <DialogClose className=" h-auto text-primary-blue-300 bg-white border border-grey-200 rounded-[5px] py-[14px] px-4">
               Cancel
             </DialogClose>
-            <FormButton isLoading={loading} className="w-fit">
+            <FormButton isLoading={isPending || loading} className="w-fit">
               Send Event
             </FormButton>
           </div>
