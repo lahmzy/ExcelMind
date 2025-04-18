@@ -1,7 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { useSchoolClasses } from "@/store/class-arms-store";
@@ -11,7 +10,7 @@ import EnrollmentOptions from "./EnrollmentOptions";
 type TableType = CreateTeacher;
 
 const TeachersTable = () => {
-  const { teachers } = useAdminCreateUserStore();
+  const { teachers, setTeachers } = useAdminCreateUserStore();
 
   const { classLevels, isLoading } = useClassLevels();
 
@@ -77,11 +76,29 @@ const TeachersTable = () => {
     },
   ];
 
+  function handleAllowAll(val: boolean) {
+    if (val) {
+      setTeachers(
+        teachers.map((item) => ({
+          ...item,
+          canEnroll: "yes",
+        })),
+      );
+    } else {
+      setTeachers(
+        teachers.map((item) => ({
+          ...item,
+          canEnroll: "no",
+        })),
+      );
+    }
+  }
+
   return (
     <div>
       <div className="flex justify-between gap-4 flex-wrap mb-[15px]">
         <div className="flex gap-[10px]">
-          <Checkbox id={"allow-all"} className="border border-grey-400 size-[14px]" />
+          <Checkbox id={"allow-all"} className="border border-grey-400 size-[14px]" onCheckedChange={handleAllowAll} />
           <Label htmlFor="allow-all" className="font-semibold text-xs text-black leading-[16.34px]">
             Grant all teachers permission to enroll students into the platform.{" "}
           </Label>
