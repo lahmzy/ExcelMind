@@ -15,7 +15,7 @@ import { format } from "date-fns";
 import { Message2, Record, RecordCircle, TicketExpired } from "iconsax-react";
 import { Ban, CalendarIcon, Check, Loader } from "lucide-react";
 import Image from "next/image";
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import { TableColumn } from "react-data-table-component";
 import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
@@ -23,7 +23,7 @@ import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import useTransfomedToFitTable from "@/hooks/graphql/queries/teacher/useTransfomedToFitTable";
-import useClassAttendanceSummary from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
+import useClassAttendanceSummary from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary"
 
 
 type TableContent = {
@@ -55,7 +55,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   console.log(studentStatuses)
 
 
-  const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
+  const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
 
   const transformedTable = useTransfomedToFitTable(studentList)
 
@@ -117,6 +117,28 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
       setPresentIds([]);
     }
   };
+
+  useEffect(() => {
+    if (!studentList || studentList.length === 0) return;
+    
+    const addToPresentIds = studentList.filter((item) => (item.status === "PRESENT")).map((item) => item.id);
+    const addToAbsentIds = studentList.filter((item) => (item.status === "ABSENT")).map((item) => item.id);
+
+    setPresentIds(addToPresentIds);
+    setAbsentIds(addToAbsentIds);
+    
+    const newStatuses = studentList
+      .filter(item => item.status === "PRESENT" || item.status === "ABSENT")
+      .map(item => ({
+        studentId: item.id,
+        status: item.status
+      }));
+    
+    setStudentStatuses(newStatuses);
+    
+  }, [date, classGrade, studentList]);
+
+  
 
   const columns: TableColumn<TableContent>[] = [
     {
@@ -190,7 +212,6 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
     onCompleted: (data) => {
       toast.success(data.teacher_createStudentAttendance.message);
       handleAttendanceTaken();
-      refetch()
     },
     onError: (error) => {
       toast.error(error.message);
