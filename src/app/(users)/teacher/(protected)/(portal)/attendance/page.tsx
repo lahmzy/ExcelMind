@@ -21,7 +21,7 @@ const AttendancePage = () => {
         )}
         <h1 className="text-2xl font-bold text-em-black">Attendance</h1>
       </header>
-      <AttendanceTable handleAttendanceTaken={() => setAttendanceTaken(false)} />
+      <AttendanceTable handleAttendanceTaken={() => setAttendanceTaken(true)} />
     </section>
   );
 };
