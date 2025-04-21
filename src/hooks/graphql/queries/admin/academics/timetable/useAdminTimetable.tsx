@@ -21,6 +21,7 @@ interface Periods {
 }
 export interface TimetableResultData {
   academicSessionId: string;
+  classLevelId: string;
   days: ITimetableDay[];
   id: string;
   isForAllArms: boolean;

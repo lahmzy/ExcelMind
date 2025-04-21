@@ -15,6 +15,7 @@ export const GET_TEACHER_TIMETABLE = gql`
     teacher_getTimetables {
       data {
         academicSessionId
+        classLevelId
         days {
           day
           id

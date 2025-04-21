@@ -1,0 +1,97 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import useAssessmentTimetable, {
+    GET_ASSESSMENT_TIMETABLE,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
+import { useMutation } from "@apollo/client";
+import { ArrowLeft } from "iconsax-react";
+import { Loader2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+
+const PreviewAssessmentTimetableHeader = () => {
+  const searchParams = useSearchParams();
+  const structureId = searchParams.get("id");
+  const router = useRouter();
+
+  const {
+    data: assessmentTimetable,
+    loading: isTimetableFetching,
+    refetch,
+  } = useAssessmentTimetable({
+    assessmentTimetableStructureId: structureId || "",
+  });
+
+  const [editTimetable, { loading }] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
+    onCompleted: (data) => {
+      if (data?.admin_updateAssessmentTimetable.status === "success") {
+        toast.success(data?.admin_updateAssessmentTimetable?.message);
+        return;
+      }
+      toast.error(data?.admin_updateAssessmentTimetable?.message);
+    },
+    onError: (err) => {
+      toast.error(err.message);
+    },
+    refetchQueries: [
+      {
+        query: GET_ASSESSMENT_TIMETABLE,
+        variables: {
+          filter: {
+            assessmentTimetableStructureId: structureId || "",
+          },
+        },
+      },
+    ],
+  });
+
+  function submit(e: React.MouseEvent<HTMLButtonElement>) {
+    editTimetable({
+      variables: {
+        timetableId: assessmentTimetable?.[0].timetable.subjects?.[0].timetableId,
+        updates: {
+          status: "SUBMITTED",
+        },
+      },
+    });
+  }
+
+  return (
+    <div className="flex justify-between items-center">
+      <div className="flex-center gap-5">
+        <Button
+          onClick={() => {
+            router.back();
+          }}
+          type="button"
+          className="bg-white rounded-[50%] size-10 lg:size-12 flex-center border border-gray-200"
+        >
+          <ArrowLeft className="w-4 lg:w-6" size={20} color="#292D32" />
+        </Button>
+
+        <span className="hidden text-black text-2xl tracking-[0%] lg:block font-semibold">Preview Timetable</span>
+      </div>
+      <div className="flex gap-3">
+        <Button
+          className="bg-white border border-grey-200 py-2.5 px-4 text-sm font-medium text-[#094989]"
+          onClick={() => router.back()}
+          disabled={loading || isTimetableFetching}
+        >
+          Continue Editing
+        </Button>
+        <Button
+          type="button"
+          onClick={submit}
+          disabled={loading || isTimetableFetching}
+          className="bg-custom-blue text-white py-2.5 px-4 font-medium text-sm"
+        >
+          {loading || isTimetableFetching ? <Loader2 className="animate-spin" /> : "Save"}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default PreviewAssessmentTimetableHeader;
