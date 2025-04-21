@@ -1,10 +1,20 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 const EnrollmentOptions = ({ row }: { row: CreateTeacher }) => {
   const { setTeachers, teachers } = useAdminCreateUserStore();
-  const [value, setValue] = useState(() => (row.canEnroll === "Yes" ? "Yes" : "No"));
+  const [value, setValue] = useState("");
+
+  useEffect(() => {
+    if (row.canEnroll) {
+      if (row.canEnroll === "yes") {
+        setValue("Yes");
+      } else {
+        setValue("No");
+      }
+    }
+  }, [row.canEnroll]);
 
   function handleSelect(val: string) {
     const teachersCopy = [...teachers];

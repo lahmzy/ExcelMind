@@ -49,7 +49,7 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
             placeholder="Attendance Staff Type"
             disabled
           /> */}
-          <p className=" flex whitespace-nowrap flex-col justify-center items-center border border-grey-200 px-4 h-[51px] rounded-[5px]">{index === 0 ? "Teachers" : "Other Staffs"}</p>
+          <p className=" flex whitespace-nowrap flex-col justify-center items-center border border-grey-200 px-4 h-[51px] rounded-[5px]">{index === 0 ? "Teachers" : "Other Staff"}</p>
         </div>
       </header>
       <main className="bg-background rounded-b-[10px] py-2 px-5 pb-8 flex flex-col gap-4">

@@ -2,9 +2,13 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GENERATE_ASSESSMENT_TIMETABLE, UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
-import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
-import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
+import useAssessmentTimetable, { GET_ASSESSMENT_TIMETABLE, ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
+import {
+  GET_ASSESSMENT_TIMETABLE_STRUCTURE,
+  useAssessmentTimetableStructure,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { cn } from "@/lib/utils";
 import { useTempAssessmentTimetableStore } from "@/store/admin-tempAssessmentTT-store";
@@ -233,16 +237,19 @@ const temp = [
 ];
 
 const AssessmentTimetableForm = () => {
+  const { academicYear } = useCurrentAcademicSession();
   const { data, isLoading } = useAssessmentTimetableStructure();
   const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
   const searchParams = useSearchParams();
   const structureID = searchParams.get("id");
+  
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
   const [classes, setClasses] = useState<{ className: string; id: string }[]>([]);
 
   const [timetableClassFilter, setTimetableClassFilter] = useState("");
 
   const assessmentStructure = data?.find((item) => item.id === structureID);
+
   const { data: tempAssessments, schoolDays, setData, setDays } = useTempAssessmentTimetableStore();
 
   const { data: assessmentTable } = useAssessmentTimetable({
@@ -277,6 +284,7 @@ const AssessmentTimetableForm = () => {
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }, { query: GET_ASSESSMENT_TIMETABLE }],
   });
 
   const form = useForm();
@@ -287,6 +295,7 @@ const AssessmentTimetableForm = () => {
         variables: {
           createAssessmentTimetableInput: {
             assessmentTimetableStructureId: structureID,
+            academicSessionId: academicYear?.id,
           },
         },
       });

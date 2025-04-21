@@ -40,7 +40,7 @@ const TotalStaffAttendancePieGuage = () => {
     {/* Centered Text */}
     <div className="absolute text-center px-1">
       <p className="font-bold text-em-black text-xs">240</p>
-      <p className="text-em-black text-lg font-bold">Staffs</p>
+      <p className="text-em-black text-lg font-bold">Staff</p>
     </div>
   </div>
   )

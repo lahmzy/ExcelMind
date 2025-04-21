@@ -5,7 +5,6 @@ import React from "react";
 import { toast } from "sonner";
 
 import { CREATE_TEACHERS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
-import { GET_ORGANIZATION_SETUP } from "@/hooks/graphql/queries/admin/useOrganizationSetup";
 import { useMutation } from "@apollo/client";
 import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
 import { default as TeacherDialogCloseX } from "./TeacherDialogCloseX";

@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useStudentTimetable } from "@/hooks/graphql/queries/student/useStudentTimetable";
 import { cn } from "@/lib/utils";
+import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { ArrowLeft2, ArrowRight2, Clock } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
@@ -96,6 +99,9 @@ const daysClasses = [
 const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
+  const { data: response, isLoading } = useStudentTimetable();
+
+  const currentDayClasses = response?.[0].days.find((day) => day.day.toLowerCase() === currentDate.format("dddd").toLowerCase());
 
   function handlePreviousDay() {
     setCurrentDate((prevDate) => moment(prevDate).subtract(1, "days"));
@@ -133,17 +139,26 @@ const Classes = () => {
       </div>
       <section className="space-y-8">
         <CustomRadio data={labels} setValue={setValue} value={value} />
-        <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
-          {daysClasses.map((item, index) => (
-            <ClassCard {...item} key={index} />
-          ))}
-        </div>
+
+        {isLoading ? (
+          <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
+            {[...Array(8)].fill("i").map((_, i) => (
+              <Skeleton key={i} className="w-full bg-white h-72 rounded-[25px]" />
+            ))}
+          </div>
+        ) : !currentDayClasses ? (
+          <p className="text-center mt-10 text-black">No Class Today</p>
+        ) : (
+          <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
+            {currentDayClasses?.periods?.map((item, index) => <ClassCard {...item} key={index} />)}
+          </div>
+        )}
       </section>
     </div>
   );
 };
 
-function ClassCard({ class: studentClass, endTime, startTime, subject, title }: (typeof daysClasses)[0]) {
+function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0]) {
   function generateColor(status: string) {
     switch (status) {
       case "active":
@@ -174,9 +189,9 @@ function ClassCard({ class: studentClass, endTime, startTime, subject, title }: 
       </CardHeader>
       <CardContent className="p-4 pb-[54px] flex flex-col">
         <div className="p-2 text-center flex flex-col items-center justify-center bg-grey-100 rounded-[10.4px] space-y-[6.5px]">
-          <p className="text-xs font-light text-black">{subject}</p>
-          <h2 className="font-bold text-base text-black">{title}</h2>
-          <p className="font-medium text-xs text-black">{studentClass}</p>
+          <p className="text-xs font-light text-black">{subject?.subjectName || "FREE PERIOD"}</p>
+          {/* <h2 className="font-bold text-base text-black">{title}</h2> */}
+          {/* <p className="font-medium text-xs text-black">{studentClass}</p> */}
           <Badge
             className={cn(
               "font-normal space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] ",
@@ -185,12 +200,14 @@ function ClassCard({ class: studentClass, endTime, startTime, subject, title }: 
             )}
           >
             <Clock size={20} color={generateColor(status).iconColor} />
-            <span className="text-xs">{status === "completed" ? "Class Ended" : `${startTime}- ${endTime}`}</span>
+            <span className="text-xs">
+              {status === "completed"
+                ? "Class Ended"
+                : `${moment(startTime, "HH:mm").format("hh:mmA")}- ${moment(endTime, "HH:mm").format("hh:mmA")}`}
+            </span>
           </Badge>
         </div>
-        {status === "active" && (
-          <JoinClass />
-        )}
+        {status === "active" && !subject.subjectName && <JoinClass />}
       </CardContent>
     </Card>
   );

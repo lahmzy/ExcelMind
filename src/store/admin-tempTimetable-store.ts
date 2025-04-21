@@ -98,7 +98,7 @@ export const useTempTimetableStore = create<StoreType>()(
       timetableIds: [],
       schoolDays: [],
       loading: false,
-      setLoading: (val) => set({ loading: false }),
+      setLoading: (val) => set({ loading: val }),
       setDays: (data) => set({ schoolDays: data }),
       setData: (data) =>
         set((state) => {
@@ -126,7 +126,6 @@ export const useTempTimetableStore = create<StoreType>()(
           data: null,
           schoolDays: [],
         }),
-
     }),
     {
       name: "tempTimetable",

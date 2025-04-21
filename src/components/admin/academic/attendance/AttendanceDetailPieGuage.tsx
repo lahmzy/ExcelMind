@@ -69,7 +69,7 @@ const COLORS = displayData.map((item) => item.color);
 
       <div className="absolute text-center px-1">
         <p className="font-bold text-em-black text-xs">{attendee === "Teachers" ? "Class Coverage Rate" : "School Attendance"}</p>
-      <p className="text-em-black text-lg font-bold">{`${attendanceRate}%` || "NA"}</p>
+      <p className="text-em-black text-lg font-bold">{`${attendanceRate || "0"}%` || "NA"}</p>
       </div>
     </div>
   );

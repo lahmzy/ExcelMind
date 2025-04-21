@@ -11,6 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
 import { GET_ANNOUNCEMENT } from "@/hooks/graphql/queries/useAnnouncements";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -112,7 +114,7 @@ const FormSchema = z.object({
     }),
   ),
   classLevelIds: z.array(z.string()),
-  content: z.string(),
+  content: z.string().min(2, "Content is required"),
   daysOfTheWeek: z.array(z.object({ title: z.string(), value: z.string() })).optional(),
   endDate: z
     .date()
@@ -152,6 +154,7 @@ const style = {
 function CreateAnnouncement({ children }: PropsWithChildren) {
   const [open, setOpen] = React.useState(false);
   const handleClose = () => setOpen(false);
+  const user = useUserInfo();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -265,6 +268,10 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
     try {
       if (!val.title) {
         toast.error("Title is required");
+        return;
+      }
+      if (!val.content) {
+        toast.error("Content is required");
         return;
       }
       await createAnnouncement({
@@ -451,7 +458,9 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                       <UploadLink type="link" />
                     </div>
                     <div className="flex items-center justify-end gap-[10px]">
-                      <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
+                      {user?.role === "teacher" && (
+                        <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
+                      )}
                       <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                         <div className="py-[15.5px] pl-4">
                           <ScheduleAnnouncement loading={loading} />
