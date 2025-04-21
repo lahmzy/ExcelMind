@@ -348,10 +348,6 @@ export const UPDATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_updateAssessmentTimetable($timetableId: String!, $updates: UpdateAssessmentTimetableInput!) {
     admin_updateAssessmentTimetable(timetableId: $timetableId, updates: $updates) {
       data {
-        classLevel {
-          classArmName
-          className
-        }
         date
         endTime
         id
@@ -389,30 +385,6 @@ export const UPDATE_ASSESSMENT_TIMETABLE = gql`
         }
         startTime
         status
-        subject {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
-          id
-          isCompulsory
-          passMark
-          subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
-          }
-        }
         timetable {
           assessmentDate
           assessmentType

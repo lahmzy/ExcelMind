@@ -1,5 +1,5 @@
 import PreviewCreatedTimetable from "@/components/admin/academic/timetable/PreviewCreatedTimetable";
-import PreviewTimetableHeader from "@/components/admin/academic/timetable/PreviewTimetable";
+import PreviewTimetableHeader from "@/components/admin/academic/timetable/PreviewTimetableHeader";
 import React, { Suspense } from "react";
 
 const page = () => {
