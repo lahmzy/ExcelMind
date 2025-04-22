@@ -201,7 +201,7 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
 };
 
 
-function formatDateLabel(isoString: string): string {
+export function formatDateLabel(isoString: string): string {
  const input = new Date(isoString);
  if (isNaN(input.getTime())) {
    throw new Error(`Invalid date: ${isoString}`);

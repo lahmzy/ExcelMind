@@ -10,7 +10,7 @@ const TeachersAttendance = () => {
 
    const [filterOptions, setFilterOptions] = useState<{ date: string;status: string }>({
       date: "2025-04-15",
-      status: "TAUGHT",
+      status: "All",
     });
 
     const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {

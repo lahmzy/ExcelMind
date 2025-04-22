@@ -27,7 +27,7 @@ interface TeachersTabProps {
 
 const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
   const [filterOptions, setFilterOptions] = useState<{ log: string }>({
-    log: "PRESENT",
+    log: "All",
   });
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {

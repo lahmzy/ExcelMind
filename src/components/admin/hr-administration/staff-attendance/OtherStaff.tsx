@@ -34,7 +34,7 @@ interface OtherStaffProps {
 const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
 
    const [filterOptions, setFilterOptions] = useState<{ log: string }>({
-      log: "PRESENT",
+      log: "All",
     });
   
     const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {

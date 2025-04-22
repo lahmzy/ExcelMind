@@ -33,7 +33,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
   {
     title: "Assignment",
-    url: "/student/announcements",
+    url: "/student/assignment",
     icon: VolumeHigh,
     isActive: false,
   },
