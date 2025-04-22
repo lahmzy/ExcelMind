@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { EDIT_TIMETABLE, UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import { GET_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
+import { useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { useMutation } from "@apollo/client";
 import { ArrowLeft } from "iconsax-react";
 import { Loader2 } from "lucide-react";
@@ -10,43 +11,55 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 const PreviewTimetableHeader = () => {
-  const searchParams = useSearchParams();
-  const structureId = searchParams.get("id");
-  const timetableId = searchParams.get("timeId");
   const router = useRouter();
 
-  const [editTimetable, { loading }] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
+  const { timetableIds, setLoading, loading, clearAll } = useTempTimetableStore();
+
+  const [editTimetable, { loading: editLoading }] = useMutation(EDIT_TIMETABLE, {
     onCompleted: (data) => {
-      if (data?.admin_updateAssessmentTimetable.status === "success") {
-        toast.success(data?.admin_updateAssessmentTimetable?.message);
+      if (data?.editTimetable.status === "success") {
+        toast.success(data?.editTimetable?.message);
         return;
       }
-      toast.error(data?.admin_updateAssessmentTimetable?.message);
+      toast.error(data?.editTimetable?.message);
     },
     onError: (err) => {
       toast.error(err.message);
     },
-    refetchQueries: [
-      {
-        query: GET_ASSESSMENT_TIMETABLE,
-        variables: {
-          filter: {
-            assessmentTimetableStructureId: structureId || "",
-          },
-        },
-      },
-    ],
   });
 
-  function submit(e: React.MouseEvent<HTMLButtonElement>) {
-    editTimetable({
-      variables: {
-        timetableId: timetableId,
-        updates: {
-          status: "SUBMITTED",
-        },
-      },
-    });
+  async function submit(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      const results = await Promise.allSettled(
+        timetableIds
+          .filter((item) => item)
+          .map((item) =>
+            editTimetable({
+              variables: {
+                editTimetableInput: { id: item, status: "SUBMITTED" },
+              },
+            }),
+          ),
+      );
+
+      results.forEach((result, index) => {
+        if (result.status !== "fulfilled") {
+          console.error(`Failed to edit timetable with ID ${timetableIds[index]}:`, result.reason);
+          return;
+        }
+      });
+
+      if (results.length === timetableIds.length) {
+        router.push("/admin/academic/timetable");
+        clearAll();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
