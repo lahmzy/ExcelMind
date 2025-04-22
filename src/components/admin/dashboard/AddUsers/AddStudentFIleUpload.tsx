@@ -101,9 +101,11 @@ const AddStudentFIleUpload = () => {
               return;
             }
 
+            // Remove empty rows
+            const nonEmptyRows = parsedData.filter((row) => row.every((cell) => cell !== ""));
             const headers = parsedData[0];
 
-            const studentsData = parsedData.slice(1).map((row) => {
+            const studentsData = nonEmptyRows.slice(1).map((row) => {
               return headers.reduce((studentObject, header, index) => {
                 if (header === "classLevelId") {
                   studentObject[header as keyof CreateStudent] =
@@ -114,7 +116,6 @@ const AddStudentFIleUpload = () => {
                 return studentObject;
               }, {} as CreateStudent);
             });
-
             setStudents(studentsData);
 
           }
