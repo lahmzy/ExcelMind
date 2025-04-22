@@ -1,13 +1,17 @@
+"use client";
+
 import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
 import { Button } from "@/components/ui/button";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { Calendar2, VolumeHigh } from "iconsax-react";
 import React from "react";
 
 const DashboardHeader = () => {
+  const { user, isLoading } = useCurrentUser();
   return (
     <div className="flex flex-wrap gap-6 justify-between items-center">
       <div className="">
-        <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">Welcome Back, Ms Caleb</h1>
+        <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">Welcome Back, {user?.firstName || ""}</h1>
         <p className="font-medium text-base tracking-[0%] text-grey-500">Grade 2B Class Teacher</p>
       </div>
       <div className="flex gap-4">

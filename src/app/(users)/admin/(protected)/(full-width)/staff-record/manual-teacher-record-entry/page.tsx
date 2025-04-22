@@ -16,6 +16,9 @@ import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
 import { Button } from '@/components/ui/button'
 import useAdminGetGetManualStaffAttendance from '@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance'
 import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from '@/hooks/graphql/mutations/admin/hr-administaration/mutation'
+import { convertTo12HourFormat } from '@/lib/utils'
+import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
+import { isSameDay,isToday } from "date-fns";
 
 const Page = () => {
 
@@ -37,17 +40,33 @@ const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttend
     });
   
     const handleSubmit = async (e: React.FormEvent) => {
-      e.preventDefault()
-      console.log(5);
-      // await saveAttendance({
-      //   variables: {
-      //     input: {
-      //       date:getTodayDate(),
-      //       records:records
-      //     },
-      //   },
-      // });
+      e.preventDefault();
+
+      const formattedRecords = records.map((record) => ({
+        ...record,
+        checkInTime: convertTo12HourFormat(record.checkInTime),
+      }));
+    
+      await saveAttendance({
+        variables: {
+          input: {
+            date: getTodayDate(),
+            records: formattedRecords,
+          },
+        },
+      });
     };
+
+    const { data: attendanceConfigData, loading: configLoading } = useAdminGetStaffAttendanceConfig();
+    const teachersConfig = attendanceConfigData?.find((item) => item.category === "TEACHER");
+    const attendanceEndTime = to24HourFormat(teachersConfig?.attendanceEndTime || "");
+    const lateMarkingEndTime = to24HourFormat(teachersConfig?.lateMarkingEndTime || "");
+
+    const toMinutes = (time: string) => {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
+    };
+  
 
   return (
    <form id='save-teacher' onSubmit={handleSubmit} className='px-[54px]'>
@@ -75,6 +94,25 @@ const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttend
             {teacherAttendanceList.map((teacher, index) => {
 
               const findSpecificTeacher = records.find(item => item.staffId === teacher.staffId)
+
+              const teacherTime = findSpecificTeacher?.checkInTime ? to24HourFormat(findSpecificTeacher.checkInTime) : "";
+              const teacherTimeMinutes = teacherTime ? toMinutes(teacherTime) : 0;
+              const attendanceEndMinutes = attendanceEndTime ? toMinutes(attendanceEndTime) : 0;
+              const lateMarkingEndMinutes = lateMarkingEndTime ? toMinutes(lateMarkingEndTime) : 0;
+
+              let statusColorClass = "bg-[#FAE4E1] text-error-red";
+              let statusText = "ABSENT";
+
+              if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || (!isToday && teacher.status === "PRESENT"))) {
+                statusColorClass = "text-success-green bg-[#E4F4E3]";
+                statusText = "PRESENT";
+              } else if (
+                teacherTime &&
+                (teacherTimeMinutes <= lateMarkingEndMinutes || (!isToday && teacher.status === "LATE"))
+              ) {
+                statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
+                statusText = "LATE";
+              }
               return (
                 <TableRow key={index} className="items-center">
                   <TableCell className="flex items-center gap-3 py-4">
@@ -120,9 +158,9 @@ const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttend
                     <Button
                       variant="ghost"
                       size="sm"
-                      className={`w-[88px] rounded-[5px] ${teacher.status === "PRESENT" ? "text-success-green bg-[#E4F4E3]" : teacher.status === "ABSENT" ? "bg-[#FAE4E1] text-error-red" : "text-warning-yellow bg-[#FEF2DA]"}`}
+                      className={`w-[88px] rounded-[5px] ${statusColorClass}`}
                     >
-                      {capitalizeFirstLetter(teacher.status || "")}
+                       {capitalizeFirstLetter(statusText)}
                     </Button>
                   </TableCell>
                 </TableRow>

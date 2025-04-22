@@ -16,7 +16,7 @@ interface TeacherAttendanceTableProps {
 }
 
 const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}) => {
-  const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : "TAUGHT" });
+  const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : undefined });
 
   console.log(teacherAttendanceData);
   const classesMissed = 0

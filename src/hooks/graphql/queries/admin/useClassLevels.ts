@@ -40,11 +40,8 @@ export const GET_CLASS_LEVELS = gql`
 `;
 
 export function useClassLevels() {
-  // const user = useUserInfo();
 
-  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS, {
-    // skip: user?.role !== "owner" && user?.role !== "admin",
-  });
+  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS);
 
   return {
     classLevels: data?.getClassLevels.data ?? [],

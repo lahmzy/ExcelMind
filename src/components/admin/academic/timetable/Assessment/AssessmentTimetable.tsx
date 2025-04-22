@@ -1,12 +1,24 @@
 import { Button } from "@/components/ui/button";
+import useAssessmentTimetable from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
+import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { Calendar2 } from "iconsax-react";
+import { Loader } from "lucide-react";
 import React from "react";
 import ActiveAssessmentTimetable from "./ActiveAssessmentTimetable";
 import CreateAssessmentTimetable from "./CreateAssessmentTimetable";
 
 const AssessmentTimetable = () => {
-  const isEmpty = true;
-  if (isEmpty) {
+  const { data: assessmentStructure, isLoading } = useAssessmentTimetableStructure();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center">
+        <Loader className="animate-spin" />
+      </div>
+    );
+  }
+  if (!assessmentStructure || assessmentStructure.length === 0) {
     return (
       <div>
         <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">

@@ -9,14 +9,13 @@ import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 interface pieGuageProps {
   attendee?: "Teachers" | "Students";
+  dateRange: string
 }
 
-const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
+const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
 
    const { term: termId, setTerm } = useTermSession();
-   const { academicYear } = useCurrentAcademicSession();
-   
-   const {classesWithArms, refetch} = useClassWithArms()
+   const { academicYear } = useCurrentAcademicSession(); 
 
   
 
@@ -24,6 +23,10 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
     termId: termId.termId,
+    dateRange:{
+      startDate:dateRange,
+      endDate:dateRange
+    }
   });
 
   const data = [
@@ -96,7 +99,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
             <span className="inline-block text-em-black font-medium text-sm">
               {attendee === "Teachers" ? "Total Teachers" : "Total Students"}
             </span>
-            <h2 className="text-em-black font-bold text-2xl">{totalStudents}</h2>
+            <h2 className="text-em-black font-bold text-2xl">{totalStudents||0}</h2>
           </div>
           <main className="shadow-sm background-white absolute w-full top-[48%] rounded-[10px] flex items-center justify-between p-3">
             {gaugeData.map((item, index) => (
@@ -106,7 +109,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
           <footer className="w-full flex p-3 rounded-[10px] items-center absolute bottom-[2%] justify-center gap-8 border border-grey-100">
             <div className="flex flex-col items-center gap-2">
               <h3 className="text-em-black text-sm font-medium">Total School Days</h3>
-              <span className="inline-block text-grey-500 text-xs font-normal">{attendee === "Students" ? attendanceSummary?.totalClassesInPeriod : 30}</span>
+              <span className="inline-block text-grey-500 text-xs font-normal">{attendee === "Students" ? attendanceSummary?.totalClassesInPeriod : 0}</span>
             </div>
             <hr className=" w-12 tranform translate rotate-90 text-grey-100" />
             <div className="flex flex-col items-center gap-2">
@@ -114,7 +117,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee}) => {
                 {attendee === "Teachers" ? "Class Coverage" : "Attendance Rate"}
               </h3>
               <span className="inline-block text-grey-500 text-xs font-normal">
-                {attendee === "Students" ? attendanceSummary?.overallSummary?.overallAttendanceRate : ""}
+                {attendee === "Students" ? `${attendanceSummary?.overallSummary?.overallAttendanceRate}%`: ""}
               </span>
             </div>
           </footer>

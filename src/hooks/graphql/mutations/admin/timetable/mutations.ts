@@ -252,7 +252,7 @@ export const EDIT_TIMETABLE = gql`
   }
 `;
 
-export const CREATE_ASSESSMENT_TIMETABLE_CONFIG = gql`
+export const CREATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
     admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
       message
@@ -269,7 +269,6 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
         assessmentType
         assignSubjectTeachersAsInvigilator
         autoAssignInvigilators
-        classIds
         classes {
           classArmName
           className
@@ -277,62 +276,19 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
         endDate
         endTime
         id
-        invigilatorIds
         invigilators {
-          admissionNumber
-          assignedClasses {
-            classArmName
-            className
-          }
-          avatarUrl
-          classArm {
-            classArmName
-            className
-          }
-          classLevel {
-            classArmName
-            className
-          }
-          classTeacherFor {
-            classArmName
-            className
-          }
-          country
           firstName
           fullName
-          isHRComplete
+          id
           lastName
-          phoneNumber
-          state
-          timeZone
         }
         numberOfSubjectsPerDay
+        organizationId
         startDate
         startTime
-        subjectIds
         subjects {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
           id
-          isCompulsory
-          passMark
           subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
-          }
         }
         timeAllocationPerSubject
         useSameScheduleForAllClasses
@@ -343,14 +299,55 @@ export const CREATE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
   }
 `;
 
+export const EDIT_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
+  mutation Admin_updateAssessmentTimetableStructure(
+    $updateAssessmentTimetableStructure: UpdateAssessmentTimetableStructureInput!
+  ) {
+    admin_updateAssessmentTimetableStructure(updateAssessmentTimetableStructure: $updateAssessmentTimetableStructure) {
+      message
+      status
+    }
+  }
+`;
+
 export const GENERATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_createAssessmentTimetable($createAssessmentTimetableInput: GenerateAssessmentTimetableInput!) {
     admin_createAssessmentTimetable(createAssessmentTimetableInput: $createAssessmentTimetableInput) {
       data {
-        classLevel {
-          classArmName
+        items {
+          classId
           className
+          timetable {
+            classId
+            className
+            subjects {
+              date
+              endTime
+              formattedDate
+              formattedTime
+              invigilators {
+                id
+                name
+              }
+              startTime
+              status
+              subjectId
+              subjectName
+              timetableId
+            }
+          }
         }
+      }
+      message
+      status
+    }
+  }
+`;
+
+export const UPDATE_ASSESSMENT_TIMETABLE = gql`
+  mutation Admin_updateAssessmentTimetable($timetableId: String!, $updates: UpdateAssessmentTimetableInput!) {
+    admin_updateAssessmentTimetable(timetableId: $timetableId, updates: $updates) {
+      data {
         date
         endTime
         id
@@ -388,30 +385,6 @@ export const GENERATE_ASSESSMENT_TIMETABLE = gql`
         }
         startTime
         status
-        subject {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
-          id
-          isCompulsory
-          passMark
-          subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
-          }
-        }
         timetable {
           assessmentDate
           assessmentType
@@ -435,6 +408,23 @@ export const GENERATE_ASSESSMENT_TIMETABLE = gql`
         }
         timetableId
       }
+      message
+      status
+    }
+  }
+`;
+
+export const DELETE__TIMETABLE = gql`
+  mutation Admin_deleteTimetable($adminDeleteTimetableId: String!) {
+    admin_deleteTimetable(id: $adminDeleteTimetableId) {
+      message
+      status
+    }
+  }
+`;
+export const DELETE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
+  mutation Admin_deleteAssessmentTimetableStructure($adminDeleteAssessmentTimetableStructureId: String!) {
+    admin_deleteAssessmentTimetableStructure(id: $adminDeleteAssessmentTimetableStructureId) {
       message
       status
     }

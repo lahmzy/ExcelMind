@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 
 interface ClassesInfoProps {
     stats: string,
-    info:string
+    info:string | number
 }
 
 

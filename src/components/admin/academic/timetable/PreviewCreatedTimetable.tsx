@@ -1,5 +1,6 @@
 "use client";
 import CustomSelect from "@/components/select/CustomSelect";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
@@ -18,7 +19,7 @@ const PreviewCreatedTimetable = () => {
 
   const classId = searchParams.get("class");
 
-  const { data, isLoading } = useAdminTimetables({ classLevelId: selectedArm });
+  const { data, isLoading } = useAdminTimetables({ classArmId: selectedArm });
 
   const daysOnly = sortTableByDaysOfTheWeek(data?.[0]?.days || []).flatMap((item) => item.day);
 
@@ -95,55 +96,58 @@ const PreviewCreatedTimetable = () => {
           value={selectedArm}
         />
       </div>
-      <div className="rounded-[10px] bg-[#FBFDFE] p-6">
-        {/* Days of the week */}
-        <div
-          className="grid bg-[#FBFDFE] rounded-[10px]"
-          style={{
-            gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
-          }}
-        >
-          <div className="py-3" role="time column">
-            <p className="text-center font-bold text-sm uppercase text-black"></p>
-          </div>
-          {daysOnly?.map((day, i) => (
-            <div className="py-3 " key={i}>
-              <p className="text-center font-bold text-sm uppercase text-grey-500">{day}</p>
-            </div>
-          ))}
-        </div>
-        {/* Body */}
-        <div
-          className="bg-[#FBFDFE] grid"
-          style={{
-            gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
-          }}
-        >
-          {/* Time Column */}
+      <ScrollArea className=" whitespace-nowrap rounded-md">
+        <div className="rounded-[10px] bg-[#FBFDFE] p-6 min-w-[1240px]">
+          {/* Days of the week */}
           <div
-            className="grid"
+            className="grid bg-[#FBFDFE] rounded-[10px]"
             style={{
-              gridTemplateRows: `repeat(${timePeriods?.length}, 1fr}`,
+              gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
             }}
           >
-            {timePeriods.map((item) => (
-              <div className="py-3 flex items-center justify-center" key={item}>
-                <p className="text-center font-bold text-sm text-grey-500">{item}</p>
+            <div className="py-3" role="time column">
+              <p className="text-center w-[165px] font-bold text-sm uppercase text-black"></p>
+            </div>
+            {daysOnly?.map((day, i) => (
+              <div className="py-3 " key={i}>
+                <p className="text-center w-[165px] font-bold text-sm uppercase text-grey-500">{day}</p>
               </div>
             ))}
           </div>
-          {/* Day Period Column */}
-          {sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((period, i) => (
-            <div className="" key={period.id}>
-              {period?.periods?.map((item, index) => (
-                <div className="py-3  px-4" key={index + 1}>
-                  <TeacherSubjectSelector teacher={item?.teacher?.fullName || ""} subject={item?.subject?.subjectName || ""} />
+          {/* Body */}
+          <div
+            className="bg-[#FBFDFE] grid"
+            style={{
+              gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
+            }}
+          >
+            {/* Time Column */}
+            <div
+              className="grid"
+              style={{
+                gridTemplateRows: `repeat(${timePeriods?.length}, 1fr}`,
+              }}
+            >
+              {timePeriods.map((item) => (
+                <div className="py-3 flex items-center justify-center min-h-[89px]" key={item}>
+                  <p className="text-center font-bold text-sm text-grey-500">{item}</p>
                 </div>
               ))}
             </div>
-          ))}
+            {/* Day Period Column */}
+            {sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((period, i) => (
+              <div className="" key={period.id}>
+                {period?.periods?.map((item, index) => (
+                  <div className="py-3  px-4" key={index + 1}>
+                    <TeacherSubjectSelector teacher={item?.teacher?.fullName || ""} subject={item?.subject?.subjectName || ""} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
     </div>
   );
 };
@@ -152,7 +156,7 @@ export default PreviewCreatedTimetable;
 
 function TeacherSubjectSelector({ teacher, subject }: { teacher: string; subject: string }) {
   return (
-    <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 min-h-[72px]">
+    <div className="border-[0.5px] w-[165px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 min-h-[69px]">
       <p className="font-bold text-sm text-black border-none">{subject}</p>
       <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{teacher}</p>
     </div>

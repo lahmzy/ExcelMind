@@ -12,6 +12,7 @@ import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurr
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ const FormSchema = z.object({
     .number()
     .or(z.string().transform((val) => parseFloat(val)))
     .refine((val) => !isNaN(val), "Value must be a valid number"),
+
   subjectsPerClass: z
     .number()
     .or(z.string().transform((val) => parseFloat(val)))
@@ -45,7 +47,7 @@ const subjectsPerClass = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 const Settings = () => {
-  const { academicYear } = useCurrentAcademicSession();
+  const { academicYear, isLoading } = useCurrentAcademicSession();
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -59,10 +61,11 @@ const Settings = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  const { data } = useTimetableConfig(academicYear?.id || "");
+  const { data, loading: configLoading } = useTimetableConfig(academicYear?.id || "");
 
   useEffect(() => {
     if (data) {
+      console.log({ data });
       form.reset({
         allowBackToBackRestrictions: data.allowBackToBackRestrictions,
         classSpecificScheduling: data?.classSpecificScheduling ? "true" : "false",
@@ -70,10 +73,12 @@ const Settings = () => {
         maxLessonsPerCoreSubject: data.maxLessonsPerCoreSubject,
         maxLessonsPerOtherSubjects: data.maxLessonsPerOtherSubjects,
         academicSessionId: data.academicSessionId,
+        subjectsPerClass: data.subjectsPerClass,
       });
     }
-  }, [data?.academicSessionId]);
+  }, [data]);
 
+  console.log(form.getValues());
   const [createTimetableConfig, { loading }] = useMutation(CREATE_TIMETABLE_CONFIG, {
     onCompleted: (data) => {
       if (data?.admin_createTimetableConfig.status === "success") {
@@ -102,11 +107,12 @@ const Settings = () => {
       classSpecificScheduling: val.classSpecificScheduling === "true" ? true : false,
       academicSessionId: academicYear?.id || "",
     };
+    console.log(payload);
     try {
       if (val.academicSessionId) {
         await editTimetableConfig({
           variables: {
-            updateTimetableConfig: val,
+            updateTimetableConfig: payload,
           },
         });
       } else {
@@ -121,7 +127,13 @@ const Settings = () => {
     }
   }
 
-  console.log(form.getValues());
+  if (isLoading || configLoading) {
+    return (
+      <div className="flex justify-center items-center">
+        <Loader className="animate-spins" />
+      </div>
+    );
+  }
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)} id="timetableCustomization">
@@ -136,7 +148,7 @@ const Settings = () => {
           <div>
             <FormButton
               isLoading={loading || isEditPending}
-              className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px "
+              className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px h-auto "
             >
               Save Changes
             </FormButton>
@@ -158,6 +170,7 @@ const Settings = () => {
                     options={subjectsPerClass}
                     placeholder="Select maximum subject per class"
                     disabled={loading || isEditPending}
+                    key={Date.now() + 1}
                   />
                   <SelectField
                     label="Class-Specific Scheduling"
@@ -169,6 +182,7 @@ const Settings = () => {
                     ]}
                     placeholder="Uniform"
                     disabled={loading || isEditPending}
+                    key={Date.now() + 2}
                   />
                   <FormField
                     control={form.control}
@@ -214,6 +228,7 @@ const Settings = () => {
                                 }}
                                 value={String(field.value)}
                                 disabled={loading || isEditPending}
+                                key={Date.now() + 3}
                               >
                                 <FormControl>
                                   <SelectTrigger
@@ -253,6 +268,7 @@ const Settings = () => {
                                 }}
                                 value={String(field.value)}
                                 disabled={loading || isEditPending}
+                                key={Date.now() + 4}
                               >
                                 <FormControl>
                                   <SelectTrigger

@@ -20,7 +20,7 @@ export type ClassNameEnum =
   | "SS2"
   | "SS3";
 
-interface StudentClassLevel {
+export interface StudentClassLevel {
   classArmName: string;
   className: ClassNameEnum;
   displayName: string;

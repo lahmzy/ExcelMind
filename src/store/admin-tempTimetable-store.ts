@@ -86,6 +86,7 @@ interface StoreAction {
   updateTimetableIds: (val: string) => void;
   clearAll: VoidFunction;
   setLoading: (val: boolean) => void;
+  // submitForm: (fn: VoidFunction) => void;
 }
 
 type StoreType = StoreData & StoreAction;
@@ -97,7 +98,7 @@ export const useTempTimetableStore = create<StoreType>()(
       timetableIds: [],
       schoolDays: [],
       loading: false,
-      setLoading: (val) => set({ loading: false }),
+      setLoading: (val) => set({ loading: val }),
       setDays: (data) => set({ schoolDays: data }),
       setData: (data) =>
         set((state) => {

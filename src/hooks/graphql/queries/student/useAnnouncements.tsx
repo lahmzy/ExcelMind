@@ -98,7 +98,7 @@ export const GET_STUDENT_ANNOUNCEMENT = gql`
 
 export const useAnnouncements = () => {
   const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_STUDENT_ANNOUNCEMENT, {
-    pollInterval: 8000,
+    pollInterval: 8500,
   });
   return {
     data: data?.student_getAnnouncements.data,

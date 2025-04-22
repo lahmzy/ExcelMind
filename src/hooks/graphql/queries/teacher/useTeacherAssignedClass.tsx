@@ -20,23 +20,13 @@ interface GetTeacherAssignedClass {
   status: string;
 }
 
-interface GetTeacherAssignedClassResponse {
+export interface GetTeacherAssignedClassResponse {
   teacher_getTeachersAssignedClass: GetTeacherAssignedClass;
 }
 
 const GET_TEACHER_ASSIGNED_CLASS = gql`
   query Teacher_getTeachersAssignedClass {
     teacher_getTeachersAssignedClass {
-      message
-      status
-      classTeacherFor {
-        classArms {
-          classArmName
-          id
-        }
-        className
-        id
-      }
       assignedClasses {
         classArms {
           classArmName
@@ -45,20 +35,30 @@ const GET_TEACHER_ASSIGNED_CLASS = gql`
         className
         id
       }
+      classTeacherFor {
+        className
+        id
+        classArms {
+          classArmName
+          id
+        }
+      }
+      message
+      status
     }
   }
 `;
 
 export function useTeacherAssignedClass() {
-  const user = useUserInfo();
+  // const user = useUserInfo();
 
-  const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(GET_TEACHER_ASSIGNED_CLASS, {
-    skip: user?.role !== "teacher",
-  });
+  const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(GET_TEACHER_ASSIGNED_CLASS);
+
+  console.log({ data });
 
   return {
-    classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor,
-    classArms: data?.teacher_getTeachersAssignedClass?.assignedClasses ?? [],
+    classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor || [],
+    classArms: data?.teacher_getTeachersAssignedClass?.assignedClasses || [],
     message: data?.teacher_getTeachersAssignedClass.message,
     status: data?.teacher_getTeachersAssignedClass.status,
     isLoading: loading,

@@ -23,7 +23,6 @@ const TodaysEvents = () => {
     };
   }, [refetch]);
 
-
   return (
     <div className="pt-4">
       {loading ? (

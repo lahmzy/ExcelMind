@@ -4,20 +4,46 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
+import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import React, { useEffect, useState } from "react";
+import { useSchoolClasses } from "@/store/class-arms-store";
+import React, { useEffect, useMemo, useState } from "react";
 import AssessmentTimetable from "./Assessment/AssessmentTimetable";
 import ClassTimetable from "./ClassTimetable";
 import Settings from "./Settings";
 
 const Timetable = () => {
-  const { terms, isLoading } = useTerms();
-  const [options, setOptions] = useState<{ title: string; value: string }[]>();
-  const { academicYear } = useCurrentAcademicSession();
+  const { terms, isLoading: isTermsLoading } = useTerms();
+  const { academicYear, isLoading: isAcademicSessionLoading } = useCurrentAcademicSession();
 
-  console.log({ terms, academicYear: academicYear?.sessionYear });
+  // term/session options
+  const [options, setOptions] = useState<{ title: string; value: string }[]>();
+
   const [termFilter, setTermFilter] = useState("");
+
+  const { classLevels } = useClassLevels();
+  const { setData } = useSchoolClasses();
+
+  const classWithArms = useMemo(() => {
+    return (
+      classLevels?.flatMap(
+        (item) =>
+          item.classArms?.map((arm) => ({
+            armTitle: `${item.className ?? ""} - ${arm.classArmName ?? ""}`,
+            armId: arm?.id ?? "",
+            classId: item?.id ?? "",
+            className: item?.className ?? "",
+          })) || [],
+      ) || []
+    );
+  }, [classLevels]);
+
+  useEffect(() => {
+    if (classWithArms && classWithArms.length > 0) {
+      setData(classWithArms);
+    }
+  }, [classLevels]);
 
   const tabs = [
     {
@@ -60,7 +86,11 @@ const Timetable = () => {
           <p className="tracking-[0%] text-grey-500">An appropriate subheading goes in here</p>
         </div>
         <div className="flex items-center gap-4">
-          <Select onValueChange={(val) => setTermFilter(val)} value={termFilter}>
+          <Select
+            disabled={isTermsLoading || isAcademicSessionLoading}
+            onValueChange={(val) => setTermFilter(val)}
+            value={termFilter}
+          >
             <SelectTrigger className="px-4 py-[10px] text-sm font-medium text-custom-blue border-[0.5px] border-custom-blue h-auto bg-transparent">
               <SelectValue placeholder="Term" />
             </SelectTrigger>

@@ -3,6 +3,10 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  IConflictData,
+  useAdminTimetableScheduleConflict,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableScheduleConflict";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { Information } from "iconsax-react";
@@ -14,13 +18,17 @@ interface Props {
   id: string;
   days: ITimetableDay[];
 }
-const ActiveClassTimetable = ({ days, id }: Props) => {
+const ActiveClassTimetable = ({ days }: Props) => {
   const daysOnly = sortTableByDaysOfTheWeek(days || []).flatMap((item) => item.day);
 
   const timePeriods =
     days?.[0]?.periods.flatMap(
       (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
     ) || [];
+
+  const { data } = useAdminTimetableScheduleConflict();
+
+  console.log({ data });
 
   return (
     <div>
@@ -34,12 +42,12 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
                   gridTemplateColumns: `repeat(${daysOnly.length + 1}, 1fr)`,
                 }}
               >
-                <div className="py-3">
-                  <p className="text-center  font-bold text-sm uppercase text-black"></p>
+                <div className="py-3 px-4">
+                  <p className="text-center  w-[165px] font-bold tex  t-sm uppercase text-black"></p>
                 </div>
                 {daysOnly.map((day, i) => (
-                  <div className="py-3" key={i}>
-                    <p className="text-center  font-bold text-sm uppercase text-black">{day}</p>
+                  <div className="py-3  px-4 " key={i}>
+                    <p className="text-center w-[165px]  font-bold text-sm uppercase text-black">{day}</p>
                   </div>
                 ))}
               </div>
@@ -72,8 +80,8 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
                   {sortTableByDaysOfTheWeek(days).map((day) => (
                     <div className="" key={day.id}>
                       {day.periods?.map((period, index) => (
-                        <div className="py-3 px-4" key={index}>
-                          <SubjectTeacherInfo {...period} />
+                        <div className="py-3 px-4 " key={index}>
+                          <SubjectTeacherInfo {...period} conflicts={data || []} />
                         </div>
                       ))}
                     </div>
@@ -89,10 +97,14 @@ const ActiveClassTimetable = ({ days, id }: Props) => {
   );
 };
 
-function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "days">) {
+interface ISubjectTeacherInfo extends Omit<IPeriod, "days"> {
+  conflicts: IConflictData[];
+}
+function SubjectTeacherInfo({ subject, teacher, isFreePeriod, startTime, conflicts }: ISubjectTeacherInfo) {
   const isApproved = false;
+  const isConflicting = conflicts.find((conflict) => conflict.startTime === startTime);
   return (
-    <div className="border-[0.5px] border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
+    <div className="border-[0.5px] w-[165px] border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
       {isFreePeriod ? (
         <p className="text-wrap">FREE PERIOD</p>
       ) : (
@@ -101,7 +113,7 @@ function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "d
           {teacher?.fullName && (
             <div className="flex gap-[14px]  justify-between">
               <p className="text-xs text-grey-500 border-[#F2F5F899] text-wrap">{teacher?.fullName || ""}</p>
-              {isApproved ? <Approved /> : <Conflict />}
+              {isConflicting ? <Conflict /> : <Approved />}
             </div>
           )}
         </>
