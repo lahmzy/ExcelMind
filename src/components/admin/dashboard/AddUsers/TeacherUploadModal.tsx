@@ -12,6 +12,7 @@ import CloseDialogConfirmation from "./teachers/CloseDialogConfirmation";
 import TeacherStepFour from "./teachers/TeacherStepFour";
 import TeacherStepOne from "./teachers/TeacherStepOne";
 import TeacherStepTwo from "./teachers/TeacherStepTwo";
+import { CLASS_MATCH } from "@/lib/utils";
 
 interface Props extends PropsWithChildren {
   contentClassName?: string;
@@ -48,10 +49,12 @@ const TeacherUploadModal = ({ children }: Props) => {
       classLevels?.flatMap(
         (item) =>
           item.classArms?.map((arm) => ({
+            formattedArmTitle: `${CLASS_MATCH[item.className] || item.className} - ${arm.classArmName ?? ""}`,
             armTitle: `${item.className ?? ""} - ${arm.classArmName ?? ""}`,
             armId: arm?.id ?? "",
             classId: item?.id ?? "",
             className: item?.className ?? "",
+            formattedClassName: CLASS_MATCH[item?.className] || item?.className,
           })) || [],
       ) || []
     );

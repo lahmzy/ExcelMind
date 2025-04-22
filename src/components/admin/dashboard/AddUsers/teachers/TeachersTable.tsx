@@ -12,7 +12,7 @@ type TableType = CreateTeacher;
 const TeachersTable = () => {
   const { teachers, setTeachers } = useAdminCreateUserStore();
 
-  const { classLevels, isLoading } = useClassLevels();
+  const { isLoading } = useClassLevels();
 
   const { data } = useSchoolSubjects();
 
@@ -29,36 +29,34 @@ const TeachersTable = () => {
     },
     {
       name: "Subjects Teaching",
-      cell: (row: TableType) => (
-        <div>
-          {row.assignedClasses.map((item, index) => {
-            const result = item.subjectIds.map((subject) => {
-              const namedSubjects = data?.find((cls) => cls.id === subject);
-              return namedSubjects?.subjectName || "";
-            });
-            return (
-              <p key={index} className="my-3">
-                {result.join(", ")}
-              </p>
-            );
-          })}
-        </div>
-      ),
+      cell: (row: TableType) => {
+        const response = row.assignedClasses
+          .map((item) => item.subjectIds.flatMap((subj) => data?.find((cls) => cls.id === subj)?.subjectName))
+          .join(", ");
+
+        return (
+          <div>
+            <p className="my-3">{response}</p>
+          </div>
+        );
+      },
     },
     {
       name: "Assigned Classes",
-      cell: (row: TableType) => (
-        <p>
-          {row.assignedClasses.map((item, index) => {
-            const classWithName = classLevels.find((clsLevel) => clsLevel.id === item.classId);
-            return (
-              <span key={index} className="my-3">
-                {classWithName?.className}
-              </span>
-            );
-          })}
-        </p>
-      ),
+      cell: (row: TableType) => {
+        const result = row.assignedClasses
+          .map((item, index) => {
+            const classWithName = classesWithArms.find((clsLevel) => clsLevel.classId === item.classId);
+            return classWithName?.formattedClassName;
+          })
+          .join(", ");
+
+        return (
+          <p>
+            <span className="my-3">{result}</span>
+          </p>
+        );
+      },
     },
     {
       name: "Class Teacher for",
