@@ -88,7 +88,6 @@ const CreateTimetableForm = () => {
     setLoading,
     loading: isEditing,
     clearAll,
-    loading: isSubmitting,
   } = useTempTimetableStore();
 
   const currentStructure = data?.find((item) => item.id === structureID);
@@ -345,7 +344,7 @@ const CreateTimetableForm = () => {
                     </div>
                   ))}
                 </div>
-                {isLoading || loading || isSubmitting || isFetchingTimetable || isEditing ? (
+                {isLoading || loading || isFetchingTimetable || isEditing ? (
                   <div className="grid-cols-6 gap-4 grid pt-10">
                     {[...Array(42)].fill("i").map((_, i) => (
                       <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />

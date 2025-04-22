@@ -5,7 +5,7 @@ import React, { Suspense } from "react";
 const page = () => {
   return (
     <div className="max-w-[90%] mx-auto space-y-8">
-      <PreviewTimetableHeader formId={"timetable-form"} />
+      <PreviewTimetableHeader />
       <div className="">
         <Suspense fallback={<p>Loading...</p>}>
           <PreviewCreatedTimetable />
