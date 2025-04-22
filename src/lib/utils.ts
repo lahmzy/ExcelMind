@@ -122,11 +122,11 @@ export function getTodayDate(iso?: boolean): string {
   if (iso) {
     return today.toISOString();
   }
-  
+
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
-  
+
   return `${year}-${month}-${day}`;
 }
 
@@ -134,12 +134,9 @@ export const capitalizeFirstLetter = (text: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 };
 
-export function getDateRangeLabels(startDateStr?:string, endDateStr?:string) {
+export function getDateRangeLabels(startDateStr?: string, endDateStr?: string) {
+  if (!startDateStr || !endDateStr) return [];
 
-  if(!startDateStr||!endDateStr)
-    
-  return [];
-  
   const startDate = new Date(startDateStr);
   const endDate = new Date(endDateStr);
   const dateArray = [];
@@ -172,16 +169,15 @@ export function to24HourFormat(time: string) {
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
-
 export const convertTo12HourFormat = (time24: string) => {
   if (!time24) return "";
-  
-  const [hours, minutes] = time24.split(':');
+
+  const [hours, minutes] = time24.split(":");
   const hour = parseInt(hours, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const ampm = hour >= 12 ? "PM" : "AM";
   const hour12 = hour % 12 || 12; // Convert 0 to 12
-  
-  return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+
+  return `${hour12.toString().padStart(2, "0")}:${minutes} ${ampm}`;
 };
 
 export const isSameDay = (iso1: string, iso2: string) => {
@@ -189,9 +185,7 @@ export const isSameDay = (iso1: string, iso2: string) => {
   const date2 = new Date(iso2);
 
   return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
+    date1.getFullYear() === date2.getFullYear() && date1.getMonth() === date2.getMonth() && date1.getDate() === date2.getDate()
   );
 };
 
@@ -201,48 +195,45 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
 };
 
 export /**
-* Formats an ISO date string as:
-* - “Today” if it’s the current date,
-* - “Yesterday” if it was one day ago,
-* - otherwise “MMM dd, yyyy” (e.g. “Apr 05, 2025”).
-*/
+ * Formats an ISO date string as:
+ * - “Today” if it’s the current date,
+ * - “Yesterday” if it was one day ago,
+ * - otherwise “MMM dd, yyyy” (e.g. “Apr 05, 2025”).
+ */
 function formatDateLabel(isoString: string): string {
- const input = new Date(isoString);
- if (isNaN(input.getTime())) {
-   throw new Error(`Invalid date: ${isoString}`);
- }
+  const input = new Date(isoString);
+  if (isNaN(input.getTime())) {
+    throw new Error(`Invalid date: ${isoString}`);
+  }
 
- // Strip time → compare just dates
- const today = new Date();
- const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
- const yesterdayStart = new Date(todayStart);
- yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+  // Strip time → compare just dates
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const yesterdayStart = new Date(todayStart);
+  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
 
- const inputStart = new Date(input.getFullYear(), input.getMonth(), input.getDate());
+  const inputStart = new Date(input.getFullYear(), input.getMonth(), input.getDate());
 
- if (inputStart.getTime() === todayStart.getTime()) {
-   return "Today";
- }
+  if (inputStart.getTime() === todayStart.getTime()) {
+    return "Today";
+  }
 
- if (inputStart.getTime() === yesterdayStart.getTime()) {
-   return "Yesterday";
- }
+  if (inputStart.getTime() === yesterdayStart.getTime()) {
+    return "Yesterday";
+  }
 
- // Else format as “Apr 05, 2025”
- return input.toLocaleDateString(undefined, {
-   month: "short",
-   day: "2-digit",
-   year: "numeric",
- });
+  // Else format as “Apr 05, 2025”
+  return input.toLocaleDateString(undefined, {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
 }
 
 // --- Usage examples ---
-console.log(formatDateLabel(new Date().toISOString()));               // → “Today”
-console.log(formatDateLabel(new Date(Date.now() - 24*60*60*1000)
- .toISOString()));                                                   // → “Yesterday”
-console.log(formatDateLabel("2025-04-05T14:30:00.000Z"));              // → “Apr 05, 2025”
-
-
+console.log(formatDateLabel(new Date().toISOString())); // → “Today”
+console.log(formatDateLabel(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())); // → “Yesterday”
+console.log(formatDateLabel("2025-04-05T14:30:00.000Z")); // → “Apr 05, 2025”
 
 export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
@@ -251,3 +242,30 @@ export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   });
   return sortedDays;
 }
+
+interface IClassMatch {
+  [key: string]: string;
+}
+export const CLASS_MATCH: IClassMatch = {
+  JSS1: "JSS 1",
+  JSS2: "JSS 2",
+  JSS3: "JSS 3",
+  SS1: "SSS 1",
+  SS2: "SSS 2",
+  SS3: "SSS 3",
+  PRIMARY_1: "Primary 1",
+  PRIMARY_2: "Primary 2",
+  PRIMARY_3: "Primary 3",
+  PRIMARY_4: "Primary 4",
+  PRIMARY_5: "Primary 5",
+  PRIMARY_6: "Primary 6",
+  NURSERY_1: "Nursery 1",
+  NURSERY_2: "Nursery 2",
+  NURSERY_3: "Nursery 3",
+  NURSERY_4: "Nursery 4",
+  NURSERY_5: "Nursery 5",
+  KG_1: "KG 1",
+  KG_2: "KG 2",
+  KG_3: "KG 3",
+  CRECHE: "Creche",
+};

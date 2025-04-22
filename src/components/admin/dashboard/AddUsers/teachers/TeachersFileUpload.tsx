@@ -119,9 +119,15 @@ const TeachersFileUpload = () => {
             }
             // Remove empty rows
             const nonEmptyData = rawData.filter((row) =>
-              Object.values(row).every((value) => value && value.toString().trim() !== ""),
+              Object.values(row).some((value) => value && value.toString().trim() !== ""),
             );
 
+            console.log({ nonEmptyData });
+
+            if (nonEmptyData.length < 1) {
+              setError([...(error || []), "The file only contains empty rows. Please provide a valid file."]);
+              return;
+            }
             // Process the data with the new format
             const processedData = [];
 
