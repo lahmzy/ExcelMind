@@ -131,7 +131,7 @@ const ClassInfo = () => {
             <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{myClassName}</h1>
             <div className="flex gap-4">
               {activeKey === "assignments" && (
-                <Link href={`/teacher/teachings/${classId}/create`}>
+                <Link href={`/teacher/teachings/${classId}/create-assignment`}>
                   <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
                     <Add size={20} color="#FFF" />
                     <span>Create New Assignment</span>

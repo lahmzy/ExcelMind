@@ -1,0 +1,105 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft } from "iconsax-react";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { z } from "zod";
+import CreateAssignmentStepOne from "./CreateAssignmentStepOne";
+import CreateAssignmentStepTwo from "./CreateAssignmentStepTwo";
+
+export const AssignmentFormSchema = z.object({
+//   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
+  assigneeIds: z.array(z.string()).optional(),
+  classLevelIds: z.array(z.string()).optional(),
+  dueDate: z
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
+  isDraft: z.boolean(),
+  mode: z.enum(["OPEN", "CLOSED"]),
+  name: z.string().optional(),
+  notificationChannels: z.array(z.enum(["EMAIL", "SMS", "IN_APP", "PUSH", "SMS", "WHATSAPP"])).optional(),
+  points: z.number(),
+  questions: z.array(
+    z.object({
+      correctAnswer: z.object({
+        text: z.string(),
+        id: z.string(),
+      }),
+      id: z.string().optional(),
+      mediaType: z.enum(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT"]).optional(),
+      medialUrl: z.string().optional(),
+      name: z.string(),
+      options: z.array(
+        z.object({
+          id: z.string(),
+          text: z.string(),
+        }),
+      ),
+      orderIndex: z.number(),
+      questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
+    }),
+  ),
+  scheduledPublishDate: z.string().optional(),
+  scheduledPublishTime: z.string().optional(),
+  subjectId: z.string(),
+  termId: z.string(),
+});
+
+export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
+
+const AssignmentMain = () => {
+  const router = useRouter();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
+
+  const form = useForm<AssignmentFormType>({
+    defaultValues: {
+    //   assessmentType: "SHORT_ANSWER",
+      assigneeIds: [],
+      classLevelIds: [],
+      dueDate: "",
+      isDraft: false,
+      mode: "OPEN",
+      name: "",
+      notificationChannels: ["IN_APP"],
+      points: 0,
+      questions: [],
+      scheduledPublishDate: "",
+      scheduledPublishTime: "",
+      subjectId: "",
+      termId: "",
+    },
+    resolver: zodResolver(AssignmentFormSchema),
+  });
+  return (
+    <div className={`p-4 py-8 flex flex-col gap-6 max-w-${currentStep === 1 ? "1000px" : "full"}`}>
+      <div className="flex items-center gap-2 justify-between">
+        <div
+          className="flex items-center gap-2 cursor-pointer"
+          onClick={() => {
+            if (currentStep === 1) {
+              router.back();
+            } else {
+              setCurrentStep((prev) => prev - 1);
+            }
+          }}
+        >
+          <ArrowLeft size={16} color="#000" />
+          <h2 className="text-lg font-bold">Create Assignments</h2>
+        </div>
+      </div>
+      <FormProvider {...form}>
+        <form action="">
+          {currentStep === 1 && <CreateAssignmentStepOne setCurrentStep={setCurrentStep} />}
+
+          {currentStep === 2 && <CreateAssignmentStepTwo setCurrentStep={setCurrentStep} />}
+        </form>
+      </FormProvider>
+    </div>
+  );
+};
+
+export default AssignmentMain;
