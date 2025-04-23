@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecordCircle } from "iconsax-react";
 import Image from "next/image";
 import { useState } from "react";
-import pencil from "../../../../../../../public/images/pencil.png";
+import pencil from "../../../../../../../../public/images/pencil.png";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -21,7 +21,7 @@ const tabs = [
 
 
 const Page = () => {
-  const [currentSubject, setCurrentSubject] = useState("");
+  const [currentSubject, setCurrentSubject] = useState("all");
   const [value, setValue] = useState("all");
 
   const [newAssignment, setNewAssignment] = useState(true);
@@ -99,6 +99,7 @@ const Page = () => {
                 daysLeft={item.daysLeft}
                 isCompleted={item.isCompleted}
                 key={index}
+                subjectId={currentSubject}
               />
             ))}
           </main>
