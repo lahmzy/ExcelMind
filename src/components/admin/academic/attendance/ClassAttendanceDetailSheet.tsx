@@ -15,11 +15,12 @@ interface ClassAttendanceDetailProp {
 }
 
 const ClassAttendanceDetailSheet: FC<ClassAttendanceDetailProp> = ({ studentId, fullName }) => {
-  const [filterOptions, setFilterOptions] = useState<{ year: string; log: string }>({
-    year: getTodayDate(),
-    log: "All",
+  const [filterOptions, setFilterOptions] = useState<{ date: string; log: string }>({
+    date: getTodayDate(true),
+    log: "PRESENT",
   });
   const { data: studentDetail, loading } = useAdminGetStudentSubjectAttendanceDetail({
+    date: filterOptions?.date,
     studentId: studentId,
     log:
       filterOptions?.log === "ABSENT"
@@ -67,7 +68,7 @@ const ClassAttendanceDetailSheet: FC<ClassAttendanceDetailProp> = ({ studentId, 
       <div className="flex flex-col gap-3">
         <h2 className="font-bold text-em-black text-base">Classes</h2>
         <div className="py-3 bg-grey-100 px-2 rounded-lg flex justify-between">
-          <ClassesInfo stats="Class Attendance Rate" info={`${studentDetail?.attendanceRate} %` || ""} />
+          <ClassesInfo stats="Class Attendance Rate" info={`${studentDetail?.attendanceRate||0} %` || ""} />
           <ClassesInfo
             stats="Total Classes Attended"
             info={(studentDetail?.totalPresent || 0) + (studentDetail?.totalLate || 0)}
@@ -80,7 +81,7 @@ const ClassAttendanceDetailSheet: FC<ClassAttendanceDetailProp> = ({ studentId, 
           <CustomSelect
             options={attendanceAvailableFilterDates}
             label="Date:"
-            onChange={(e) => handleFilterOptions("year", e.target.value)}
+            onChange={(e) => handleFilterOptions("date", e.target.value)}
           />
           <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>

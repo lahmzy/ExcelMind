@@ -3,8 +3,11 @@ import React from 'react'
 import { ExportSquare } from 'iconsax-react'
 import StatusInfo from './StatusInfo'
 import TotalStaffAttendancePieGuage from './TotalStaffAttendancePieGuage'
+import { useTotalStaffSummary } from '@/store/total-staff-summary-store'
 
 const TotalStaffAttendance = () => {
+
+  const {summary:staffSummary} = useTotalStaffSummary()
   return (
     <div className='p-6 rounded-[10px] staff-shadow'>
       <header className='border-b border-b-grey-200 pb-4 flex gap-12 items-center p-6 rounded-t-[10px] justify-between'>
@@ -15,11 +18,11 @@ const TotalStaffAttendance = () => {
         </Button>
       </header>
       <main className='flex items-center gap-36'>
-        <TotalStaffAttendancePieGuage />
+        <TotalStaffAttendancePieGuage summary={staffSummary} />
         <div className='flex flex-col gap-6'>
-            <StatusInfo status="Present" amount={200} />
-            <StatusInfo status="Late"  amount={15} />
-            <StatusInfo status="Absent"  amount={15} />
+            <StatusInfo status="Present" amount={staffSummary?.totalPresent || 0} />
+            <StatusInfo status="Late"  amount={staffSummary?.totalLate || 0} />
+            <StatusInfo status="Absent"  amount={staffSummary?.totalAbsent || 0} />
         </div>
       </main>
     </div>
