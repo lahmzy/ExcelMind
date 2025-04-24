@@ -18,6 +18,7 @@ export default {
         "primary-blue-100": "var(--primary-blue-100)",
         "primary-blue-200": "var(--primary-blue-200)",
         "primary-blue-300": "var(--primary-blue-300)",
+        "primary-blue-400": "var(--primary-blue-400)",
         "primary-light-blue-100": "var(--primary-light-blue-100)",
         "primary-light-blue-300": "var(--primary-light-blue-300)",
         "primary-teal-100": "var(--primary-teal-100)",

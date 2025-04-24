@@ -5,7 +5,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { useSchoolClasses } from "@/store/class-arms-store";
@@ -28,7 +27,7 @@ const ClassTimetable = () => {
   const [classArmOptions, setClassArmOptions] = useState<{ label: string; value: string }[]>([]);
   const [selectedArm, setSelectedArm] = useState("");
 
-  const { data, isLoading } = useAdminTimetables({ classArmId: selectedArm });
+  const { data, isLoading, refetch } = useAdminTimetables({ classArmId: selectedArm });
 
   const currentClassTimetableStructure = timetableStructure?.find((item) => item.classLevelId === selectedClass);
 
@@ -146,7 +145,7 @@ const ClassTimetable = () => {
         )}
       </div>
       {data && data?.length > 0 ? (
-        <ActiveClassTimetable id={data?.[0]?.id} days={data?.[0]?.days} />
+        <ActiveClassTimetable refetchQuery={refetch} id={data?.[0]?.id} days={data?.[0]?.days} />
       ) : (
         <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
           <div className="grid place-items-center min-h-[70vh] ">

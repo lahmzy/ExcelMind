@@ -430,3 +430,12 @@ export const DELETE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
     }
   }
 `;
+
+export const RESOLVE_TIMETABLE_CONFLICT = gql`
+  mutation Admin_resolveTimetableConflict($input: ResolveTimetableConflictInput!) {
+    admin_resolveTimetableConflict(input: $input) {
+      message
+      status
+    }
+  }
+`;
