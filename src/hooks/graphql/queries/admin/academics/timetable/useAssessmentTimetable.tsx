@@ -26,14 +26,14 @@ export interface ResponseData {
   };
 }
 
-interface Response {
+export interface AssessmentTimetableResponse {
   data: { items: ResponseData[] };
   message: string;
   status: string;
 }
 
 interface QueryResponse {
-  admin_getAssessmentTimetable: Response;
+  admin_getAssessmentTimetable: AssessmentTimetableResponse;
 }
 
 export const GET_ASSESSMENT_TIMETABLE = gql`

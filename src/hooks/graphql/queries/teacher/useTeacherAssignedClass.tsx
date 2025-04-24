@@ -51,10 +51,7 @@ const GET_TEACHER_ASSIGNED_CLASS = gql`
 
 export function useTeacherAssignedClass() {
   // const user = useUserInfo();
-
   const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(GET_TEACHER_ASSIGNED_CLASS);
-
-  console.log({ data });
 
   return {
     classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor || [],
