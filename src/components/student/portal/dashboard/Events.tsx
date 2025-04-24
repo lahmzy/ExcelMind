@@ -75,7 +75,7 @@ function Header() {
 const EventsList = () => {
   const { events, loading } = useSchoolEvents();
 
-  const data = events?.filter((item) => moment(item.date).isSameOrAfter(moment())) || [];
+  const data = events?.filter((item) => moment().isSameOrBefore(item.date, "day")) || [];
 
   if (loading) {
     return (

@@ -3,6 +3,8 @@ import SelectField from "@/components/form/SelectField";
 import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
+import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
+import { to24HourFormat } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Category2, MessageQuestion } from "iconsax-react";
 import { Loader } from "lucide-react";
@@ -10,8 +12,6 @@ import React, { FC, useEffect } from "react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { staffOptions } from "./staffAttendanceData";
-import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
-import { to24HourFormat } from "@/lib/utils";
 
 const FormSchema = z.object({
   configs: z.array(
@@ -31,6 +31,7 @@ interface SectionProps {
   index: number;
   control: Control<FormType>;
   form: ReturnType<typeof useForm<FormType>>;
+
 }
 
 export type FormType = z.infer<typeof FormSchema>;
@@ -49,7 +50,9 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
             placeholder="Attendance Staff Type"
             disabled
           /> */}
-          <p className=" flex whitespace-nowrap flex-col justify-center items-center border border-grey-200 px-4 h-[51px] rounded-[5px]">{index === 0 ? "Teachers" : "Other Staff"}</p>
+          <p className=" flex whitespace-nowrap flex-col justify-center items-center border border-grey-200 px-4 h-[51px] rounded-[5px]">
+            {index === 0 ? "Teachers" : "Other Staff"}
+          </p>
         </div>
       </header>
       <main className="bg-background rounded-b-[10px] py-2 px-5 pb-8 flex flex-col gap-4">
@@ -114,8 +117,8 @@ interface AttendanceConfigurationFormProp {
 const AttendanceConfigurationForm: FC<AttendanceConfigurationFormProp> = ({ onSubmit }) => {
   const { data: attendanceConfigData, loading } = useAdminGetStaffAttendanceConfig();
 
-  console.log(attendanceConfigData)
-  
+  console.log(attendanceConfigData);
+
   const form = useForm<FormType>({
     defaultValues: {
       configs: [
@@ -142,7 +145,6 @@ const AttendanceConfigurationForm: FC<AttendanceConfigurationFormProp> = ({ onSu
 
   useEffect(() => {
     if (attendanceConfigData && attendanceConfigData.length > 0) {
-      
       const mappedData = attendanceConfigData.map((item, index) => ({
         category: item.category,
         attendanceStartTime: to24HourFormat(item.attendanceStartTime),
@@ -152,8 +154,7 @@ const AttendanceConfigurationForm: FC<AttendanceConfigurationFormProp> = ({ onSu
         allowManualUpdate: false,
         id: `backend-id-${index}`,
       }));
-      
-      
+
       form.reset({ configs: mappedData });
     }
   }, [attendanceConfigData, form]);
@@ -199,4 +200,4 @@ const AttendanceConfigurationForm: FC<AttendanceConfigurationFormProp> = ({ onSu
   );
 };
 
-export default AttendanceConfigurationForm
+export default AttendanceConfigurationForm;

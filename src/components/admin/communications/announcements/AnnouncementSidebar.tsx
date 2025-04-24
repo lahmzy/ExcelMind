@@ -43,9 +43,17 @@ const AnnouncementSidebar = () => {
     }
     return [];
   }, [data]);
+
   const SentAnnouncementsList = useMemo(() => {
     if (data) {
-      return data.filter((announcement) => !announcement.isScheduled);
+      return data.filter((announcement) => !announcement.isScheduled && announcement.isPublished);
+    }
+    return [];
+  }, [data]);
+  
+  const InQueueAnnouncementsList = useMemo(() => {
+    if (data) {
+      return data.filter((announcement) => !announcement.isPublished && !announcement.isScheduled);
     }
     return [];
   }, [data]);
@@ -66,19 +74,19 @@ const AnnouncementSidebar = () => {
       value: "0",
       Icon: <Send color="#F8A60A" size={14} />,
     },
-    {
-      title: "Failed",
-      value: "0",
-      Icon: <X color="#DB4A35" size={14} />,
-      // action: true,
-    },
+    // {
+    //   title: "Failed",
+    //   value: "0",
+    //   Icon: <X color="#DB4A35" size={14} />,
+    //   // action: true,
+    // },
   ];
   return (
     <div className="lg:space-y-3 flex w-full lg:w-fit flex-row lg:flex-col gap-4 md:justify-between lg:justify-normal flex-wrap">
       <StatCard Icon={options[0].Icon} title={options[0].title} value={SentAnnouncementsList?.length || 0} />
       <StatCard Icon={options[1].Icon} title={options[1].title} value={ScheduledAnnouncementsList?.length || 0} />
-      <StatCard Icon={options[2].Icon} title={options[2].title} value="0" />
-      <StatCard Icon={options[3].Icon} title={options[3].title} value="0" />
+      <StatCard Icon={options[2].Icon} title={options[2].title} value={InQueueAnnouncementsList?.length || 0} />
+      {/*<StatCard Icon={options[3].Icon} title={options[3].title} value="0" /> */}
     </div>
   );
 };

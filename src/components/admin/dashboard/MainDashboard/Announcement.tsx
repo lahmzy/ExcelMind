@@ -1,12 +1,10 @@
 "use client";
 
 import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IAnnouncementItem, useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
-import { Add, Record, VolumeMute } from "iconsax-react";
-import moment from "moment";
+import { Add, VolumeMute } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
 import Markdown from "react-markdown";
@@ -70,7 +68,7 @@ const Announcements = () => {
           <div className="space-y-4">
             <div className="space-y-3">{data?.map((item) => <AnnouncementCard key={item.id} {...item} />)}</div>
             <div className="flex justify-end">
-              <Link href="/admin/dashboard" className="text-sm font-bold text-primary-blue-200">
+              <Link href="/admin/communication/announcements" className="text-sm font-bold text-primary-blue-200 cursor-pointer">
                 See all announcements
               </Link>
             </div>

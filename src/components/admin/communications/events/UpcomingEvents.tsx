@@ -12,7 +12,7 @@ const UpcomingEvents = () => {
       order: "ASC",
     },
   });
-  
+
   useEffect(() => {
     const handleFocus = () => {
       refetch();
@@ -25,7 +25,7 @@ const UpcomingEvents = () => {
   }, [refetch]);
 
   const result = useMemo(() => {
-    return events.filter((event) => moment(event.date).isAfter(moment()));
+    return events.filter((event) => moment().isBefore(moment(event.date), "minute"));
   }, [events.length]);
 
   return (

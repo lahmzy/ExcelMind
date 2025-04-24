@@ -204,6 +204,7 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                               onFieldChange={(val) => field.onChange(val)}
                               className=" bg-white h-full px-5 py-2 lg:p-3"
                               placeholder="e.g. All classes"
+                              
                             />
                           </FormControl>
                         </FormItem>

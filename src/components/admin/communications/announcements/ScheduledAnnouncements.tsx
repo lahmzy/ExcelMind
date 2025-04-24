@@ -1,12 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { IAnnouncementItem, useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import React, { useMemo } from "react";
 import AnnouncementSidebar from "./AnnouncementSidebar";
 import EmptyAnnouncement from "./EmptyAnnouncement";
 import ScheduledCard from "./ScheduledCard";
 
-const ScheduledAnnouncements = () => {
-  const { data, isLoading } = useAnnouncements();
+interface Props {
+  data: IAnnouncementItem[];
+  isLoading: boolean;
+}
+const ScheduledAnnouncements = ({ data, isLoading }: Props) => {
+  // const { data, isLoading } = useAnnouncements();
 
   const ScheduledAnnouncementsList = useMemo(() => {
     if (data) {
