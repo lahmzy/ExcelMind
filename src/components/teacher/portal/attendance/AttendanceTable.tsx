@@ -39,9 +39,10 @@ type TableContent = {
 
 interface AttendanceTableProp {
   handleAttendanceTaken: () => void;
+  attendanceTaken:boolean
 }
 
-const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => {
+const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attendanceTaken }) => {
   const [open, setOpen] = useState(false);
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
@@ -52,7 +53,6 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   const [classGrade, setClassGrade] = useState("");
   const {classesWithArms} = useTeacherClassWithArms()
 
-  console.log(studentStatuses)
 
 
   const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
@@ -330,7 +330,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
           <Table columns={columns} data={transformedTable} customStyles={customStyles} />
           <div className="p-4 border-x border-x-grey-200  flex flex-col">
             <Button
-              disabled={submitLoading}
+              disabled={submitLoading || attendanceTaken}
               className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
             >
               {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}

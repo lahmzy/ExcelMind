@@ -1,7 +1,7 @@
 import { gql,useQuery } from "@apollo/client";
 import useUserInfo from "@/hooks/useUserInfo";
 
-interface TeacherAttendanceStudentSummary {
+export interface TeacherAttendanceStudentSummary {
   email: string;
   fullName: string;
   id: string;
@@ -52,6 +52,7 @@ const useClassAttendanceSummary = ({attendanceDate,classLevelId}:Options) => {
         classLevelId: classLevelId,
         attendanceDate:attendanceDate
       },
+      skip:!classLevelId
     },
   });
 
