@@ -5,35 +5,53 @@ import GuageCard from "@/components/admin/academic/attendance/GuageCard";
 import ControlledModal from "@/components/modal/ControlledModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import moment from "moment";
 import Image from "next/image";
-import React, { FC, useState } from "react";
+import { FC, useState } from "react";
 import cameron from "../../../../../../public/images/cameronWwilliamson.png";
 import concordFRules from "../../../../../../public/images/concordRules.png";
 import lessonNote from "../../../../../../public/images/lessonNote.png";
 import { studentsAttendane } from "../classData";
 import AttendancePie from "../students/attendance/AttendancePie";
-
+import ConfimTimeTable from "./ConfimTimeTable";
+import FlagTimePeriod from "./FlagTimePeriod";
+import RejectTimeTable from "./RejectTimeTable";
 
 interface TimeTableDetailProp {
   classType: string;
   startTime: string;
   endTime: string;
-  handleOpenModal:(modal:"confirmTimeTable"|"rejectTimeTable", state:boolean) => void
+  id: string;
+  subjectName: string;
+  // handleOpenModal: (modal: "confirmTimeTable" | "rejectTimeTable", state: boolean) => void;
 }
 
-const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTime,handleOpenModal }) => {
+const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, subjectName, id, startTime, endTime }) => {
+  const [modals, setModals] = useState({
+    confirmTimeTable: false,
+    rejectTimeTable: false,
+  });
 
+  const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
+    setModals((prev) => ({
+      confirmTimeTable: false,
+      rejectTimeTable: false,
+      [modal]: state, // Ensure only the target modal is open
+    }));
+  };
   return (
     <>
       <div className="py-8 px-[22px]">
         <header className="flex items-center justify-between border-b border-b-grey-300 mt-6 pb-2">
-          <h2 className="text-em-black font-bold text-2xl">Week 2 (7 Jan 2025 )</h2>
-          <Badge
-            onClick={() => handleOpenModal("confirmTimeTable", true)}
-            className="hover:text-background bg-background border p-2 cursor-pointer rounded-lg border-primary-blue-300 text-xs text-primary-blue-300 font-medium"
-          >
-            Review & Respond to Timetable
-          </Badge>
+          <h2 className="text-em-black font-bold text-2xl">Week 1 ({moment().format("D MMM, YYYY")} )</h2>
+          <FlagTimePeriod id={id}>
+            <Badge
+              // onClick={() => handleOpenModal("confirmTimeTable", true)}
+              className="hover:text-background bg-background border p-2 cursor-pointer rounded-lg border-primary-blue-300 text-xs text-primary-blue-300 font-medium"
+            >
+              Review & Respond to Timetable
+            </Badge>
+          </FlagTimePeriod>
         </header>
         <main className="mt-4">
           <div className="border-b border-b-grey-300 pb-2 flex flex-col gap-2 pt-4 px-2">
@@ -50,7 +68,7 @@ const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTim
               >
                 {classType}
               </Badge>
-              <h2 className="font-bold text-em-black text-2xl">Basic Science</h2>
+              <h2 className="font-bold text-em-black text-2xl">{subjectName || ""}</h2>
               <p className={`text-primary-blue-300 font-medium text-xs`}>
                 {startTime} - {endTime}
               </p>
@@ -105,6 +123,16 @@ const TimeTableDetail: FC<TimeTableDetailProp> = ({ classType, startTime, endTim
             </div>
           </div>
         </main>
+        <ControlledModal
+          open={modals.confirmTimeTable}
+          handleOpen={(state) => handleOpenModal("confirmTimeTable", state)}
+          content={<ConfimTimeTable handleRejectOpen={() => handleOpenModal("rejectTimeTable", true)} />}
+        />
+        <ControlledModal
+          open={modals.rejectTimeTable}
+          handleOpen={(state) => handleOpenModal("rejectTimeTable", state)}
+          content={<RejectTimeTable handleOpen={() => handleOpenModal("rejectTimeTable", false)} />}
+        />
       </div>
     </>
   );

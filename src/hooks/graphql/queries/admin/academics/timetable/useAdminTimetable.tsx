@@ -1,26 +1,9 @@
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { gql, useQuery } from "@apollo/client";
-interface Periods {
-  endTime: string;
-  id: string;
-  isFreePeriod: boolean;
-  startTime: string;
-  subject: {
-    applicableClasses: {
-      classArmName: string;
-      className: string;
-    };
-    code: string;
-    description: string;
-    id: string;
-    isCompulsory: boolean;
-    passMark: number;
-    subjectName: string;
-  };
-  subjectId: string;
-}
+
 export interface TimetableResultData {
   academicSessionId: string;
+  classLevelId: string;
   days: ITimetableDay[];
   id: string;
   isForAllArms: boolean;
@@ -48,6 +31,21 @@ export const GET_TIMETABLE_QUERY = gql`
           day
           id
           periods {
+            conflictMeta {
+              alternativeDay
+              alternativePeriodId
+              alternativeTime
+              conflictingPeriods {
+                endTime
+                id
+                startTime
+                subjectId
+                teacherId
+              }
+              reasonForUnavailability
+              rejected
+              rejectionReason
+            }
             endTime
             id
             isFreePeriod
@@ -131,10 +129,7 @@ export const GET_TIMETABLE_QUERY = gql`
   }
 `;
 
-export const useAdminTimetables = (queryParams: {
-  classArmId?: string;
-  timetableStructureId?: string;
-}) => {
+export const useAdminTimetables = (queryParams: { classArmId?: string; timetableStructureId?: string }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_QUERY, {
     variables: {
       input: { ...queryParams },

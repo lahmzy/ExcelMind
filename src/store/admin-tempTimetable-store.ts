@@ -53,6 +53,21 @@ export interface IPeriod {
     day: string;
     id: string;
   };
+  conflictMeta?: {
+    alternativeDay: string;
+    alternativePeriodId: string;
+    alternativeTime: string;
+    conflictingPeriods: {
+      endTime: string;
+      id: string;
+      startTime: string;
+      subjectId: string;
+      teacherId: string;
+    }[];
+    reasonForUnavailability: string;
+    rejected: boolean;
+    rejectionReason: string;
+  } | null;
   endTime: string;
   id: string;
   isFreePeriod: boolean;

@@ -1,7 +1,6 @@
 "use client";
 
 import FormButton from "@/components/form/FormButton";
-import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import Modal from "@/components/modal/Modal";
 import { Badge } from "@/components/ui/badge";
@@ -20,200 +19,19 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { REPORT_TIMETABLE_CONFLICT } from "@/hooks/graphql/mutations/teacher/timetable/mutations";
-import {
-  GetTeacherAssignedClassResponse,
-  useTeacherAssignedClass,
-} from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useTeacherSubjectTimetable } from "@/hooks/graphql/queries/teacher/useTeacherSubjectTimetable";
 import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
-import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
-import { gql, useMutation, useQuery } from "@apollo/client";
+import { ITimetableDay } from "@/store/admin-tempTimetable-store";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ArrowCircleLeft,
-  ArrowCircleRight,
-  ArrowLeft2,
-  ArrowRight2,
-  Clock,
-  DocumentDownload,
-  Edit2,
-  Information,
-} from "iconsax-react";
+import { ArrowCircleLeft, ArrowCircleRight, ArrowLeft2, ArrowRight2, Clock, DocumentDownload, Information } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { FormType } from "../teachings/SendReminder";
-
-const items = [
-  {
-    day: "Mon",
-    subjects: [
-      {
-        name: "Basic Science",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Mathematics",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "English",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "History",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Geography",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Physical Education",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Art",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-    ],
-  },
-  {
-    day: "Tues",
-    subjects: [
-      {
-        name: "Basic Science",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Mathematics",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "English",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "History",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Geography",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Physical Education",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Art",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-    ],
-  },
-  {
-    day: "Wed",
-    subjects: [
-      {
-        name: "Basic Science",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Mathematics",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "English",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "History",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Geography",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Physical Education",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Art",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-    ],
-  },
-  {
-    day: "Thurs",
-    subjects: [
-      {
-        name: "Basic Science",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Mathematics",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "English",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "History",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Geography",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Physical Education",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Art",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-    ],
-  },
-  {
-    day: "Fri",
-    subjects: [
-      {
-        name: "Basic Science",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Mathematics",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "English",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "History",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Geography",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Physical Education",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-      {
-        name: "Art",
-        time: `${moment().format("hh:mma")}-${moment().format("hh:mma")}`,
-      },
-    ],
-  },
-];
 
 const ClassTimeTable = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -230,9 +48,11 @@ const ClassTimeTable = () => {
     })),
   );
 
-  const { data, isLoading } = useTeacherTimetable({ classArmId: myClasses?.[currentClassIndex]?.value || "" });
+  const { data, isLoading } = useTeacherTimetable({ classArmIds: [myClasses?.[currentClassIndex]?.value] });
 
   const maxIndex = Math.max(0, (data?.[0]?.days?.[0]?.periods?.length ?? 0) - 1 || 6); //index of day with most subjects
+  
+  const maxClassIndex = myClasses?.length - 1 || 0;
 
   function handleNext() {
     if (currentIndex < maxIndex) {
@@ -245,23 +65,53 @@ const ClassTimeTable = () => {
     }
   }
   function handleNextClass() {
-    if (currentIndex < maxIndex) {
+    if (currentClassIndex < maxClassIndex) {
       setCurrentClassIndex(currentClassIndex + 1);
     }
   }
   function handlePrevClass() {
-    if (currentIndex > 0) {
+    if (currentClassIndex > 0) {
       setCurrentClassIndex(currentClassIndex - 1);
     }
   }
 
   const currentDay = showMore
-    ? data?.[0].days
-    : data?.[0].days.filter((item) => item.day.toLowerCase() === moment().format("dddd").toLowerCase());
+    ? data?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]?.days
+    : data
+        ?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]
+        ?.days.filter((item) => item.day.toLowerCase() === moment().format("dddd").toLowerCase());
 
-  const timePeriods = data?.[0]?.days?.[0]?.periods.flatMap((item) => item.startTime);
+  const timePeriods = currentDay?.[0]?.periods?.map((item) => ({ title: item.startTime, value: item.id }));
 
-  console.log({ currentDay, data, timePeriods });
+  const startAndEndTime = currentDay?.[0]?.periods?.flatMap(
+    (item) => `${moment(item.startTime, "HH:mm").format("hh:mma")} -  ${moment(item.endTime, "HH:mm").format("hh:mma")}`,
+  );
+
+  function handleDownload() {
+    const sortedDays = [...(currentDay || [])].sort((a, b) => {
+      const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+      return daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase());
+    });
+    const csvContent = [
+      ["Time", ...(sortedDays?.map((item) => item.day) || [])],
+      ...(startAndEndTime?.map((time, index) => [
+        time,
+        ...(sortedDays?.map((item) => {
+          const period = item.periods[index];
+          return period ? `${period.subject?.subjectName || "FREE PERIOD"}` : "";
+        }) || []),
+      ]) || []),
+    ]
+      .map((row) => row.join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "timetable.csv";
+    link.click();
+  }
+
   return (
     <div>
       <div className="flex justify-between items-center p-4">
@@ -275,12 +125,12 @@ const ClassTimeTable = () => {
           </Button>
         </div>
         <div className="flex items-center gap-4">
-          <Button className="font-medium text-xs text-grey-400" variant="ghost">
+          <Button className="font-medium text-xs text-grey-400" variant="ghost" onClick={handleDownload}>
             <DocumentDownload size={14} color="#8999A9" /> Download
           </Button>
-          <Button variant="ghost" className="font-medium text-xs text-grey-400">
+          {/* <Button variant="ghost" className="font-medium text-xs text-grey-400">
             <Edit2 size={14} color="#8999A9" /> Edit
-          </Button>
+          </Button> */}
         </div>
       </div>
       <Separator />
@@ -343,7 +193,7 @@ type ConflictFormType = z.infer<typeof ConflictFormSchema>;
 
 type TimetableProps = ITimetableDay["periods"][0];
 interface ClassInfoProps extends TimetableProps {
-  timePeriods?: string[];
+  timePeriods?: { title: string; value: string }[];
 }
 
 function ClassInfo({ subject, startTime, endTime, id, timePeriods }: ClassInfoProps) {
@@ -376,6 +226,7 @@ function ClassInfo({ subject, startTime, endTime, id, timePeriods }: ClassInfoPr
           conflictMeta: {
             alternativeDay: val.alternativeDay,
             alternativeTime: val.alternativeTime,
+            alternativePeriodId: timePeriods?.find((item) => item.title === val.alternativeTime)?.value,
             reasonForUnavailability: val.reasonForUnavailability,
           },
           periodId: id,
@@ -472,8 +323,8 @@ function ClassInfo({ subject, startTime, endTime, id, timePeriods }: ClassInfoPr
                                 disabled={loading}
                                 options={
                                   timePeriods?.map((item) => ({
-                                    label: moment(item, "HH:mm").format("hh:mmA"),
-                                    value: item,
+                                    label: moment(item.title, "HH:mm").format("hh:mmA"),
+                                    value: item.title,
                                   })) || []
                                 }
                               />

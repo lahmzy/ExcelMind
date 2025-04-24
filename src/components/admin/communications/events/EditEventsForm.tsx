@@ -164,7 +164,7 @@ const EditEventsForm = ({ data }: { data: Events }) => {
         description: data.description,
         endTime: moment(data.endTime, "h:mm A").format("HH:mm"),
         isRecurring: data.isRecurring,
-        location: data.location,
+        location: data?.location || "",
         sendAs: data.sendAs as [string, ...string[]],
         startTime: moment(data.startTime, "h:mm A").format("HH:mm"),
         title: data.title,

@@ -11,15 +11,32 @@ interface Response {
   teacher_getTimetables: QueryResult;
 }
 export const GET_TEACHER_TIMETABLE = gql`
-  query Teacher_getTimetables {
-    teacher_getTimetables {
+  query Teacher_getTimetables($input: TeacherGetAssignedTimetableInput!) {
+    teacher_getTimetables(input: $input) {
       data {
         academicSessionId
+        classLevelId
         days {
           day
           id
           periods {
+            conflictMeta {
+              alternativeDay
+              alternativePeriodId
+              alternativeTime
+              conflictingPeriods {
+                endTime
+                id
+                startTime
+                subjectId
+                teacherId
+              }
+              reasonForUnavailability
+              rejected
+              rejectionReason
+            }
             endTime
+            hasConflict
             id
             isFreePeriod
             startTime
@@ -100,22 +117,14 @@ export const GET_TEACHER_TIMETABLE = gql`
   }
 `;
 
-export const useTeacherTimetable = (queryParams: {
-  classArmId?: string;
-  classLevelId?: string;
-  timetableStructureId?: string;
-}) => {
+export const useTeacherTimetable = (queryParams?: { classArmIds?: string[]; academicSessionId?: string }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_TIMETABLE, {
+    variables: {
+      input: { ...queryParams },
+    },
     fetchPolicy: "network-only",
   });
 
-  // , {
-  //   variables: {
-  //     input: { ...queryParams },
-  //   },
-  // }
-
-  console.log({ data });
   return {
     data: data?.teacher_getTimetables?.data,
     message: data?.teacher_getTimetables?.message,

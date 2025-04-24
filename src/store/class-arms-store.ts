@@ -5,6 +5,8 @@ interface Data {
   armId: string;
   classId: string;
   className: string;
+  formattedClassName: string;
+  formattedArmTitle: string;
 }
 
 interface StoreData {

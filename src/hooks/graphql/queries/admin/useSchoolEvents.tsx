@@ -114,6 +114,7 @@ type Filter = {
   startDate?: string;
   startTime?: string;
   title?: string;
+  isRecurring?: boolean;
 };
 
 type Sort = {
