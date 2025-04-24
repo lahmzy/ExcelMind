@@ -7,6 +7,7 @@ import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSes
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useSchoolClasses } from "@/store/class-arms-store";
 import React, { useEffect, useMemo, useState } from "react";
 import AssessmentTimetable from "./Assessment/AssessmentTimetable";
@@ -30,10 +31,12 @@ const Timetable = () => {
       classLevels?.flatMap(
         (item) =>
           item.classArms?.map((arm) => ({
+            formattedArmTitle: `${CLASS_MATCH[item.className] || item.className} - ${arm.classArmName ?? ""}`,
             armTitle: `${item.className ?? ""} - ${arm.classArmName ?? ""}`,
             armId: arm?.id ?? "",
             classId: item?.id ?? "",
             className: item?.className ?? "",
+            formattedClassName: CLASS_MATCH[item?.className] || item?.className,
           })) || [],
       ) || []
     );

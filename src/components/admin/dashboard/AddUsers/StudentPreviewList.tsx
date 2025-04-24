@@ -40,7 +40,7 @@ function ClassLevelIDToName({ id }: { id: string }) {
   const { classesWithArms } = useClassWithArms();
 
   const selectedClass = classesWithArms?.find((item) => item.armId === id);
-  return <span>{selectedClass?.armTitle ?? ""}</span>;
+  return <span>{selectedClass?.formattedArmTitle ?? ""}</span>;
 }
 const StudentPreviewList = () => {
   const { students } = useAdminCreateUserStore();

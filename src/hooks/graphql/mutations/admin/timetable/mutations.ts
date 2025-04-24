@@ -348,10 +348,6 @@ export const UPDATE_ASSESSMENT_TIMETABLE = gql`
   mutation Admin_updateAssessmentTimetable($timetableId: String!, $updates: UpdateAssessmentTimetableInput!) {
     admin_updateAssessmentTimetable(timetableId: $timetableId, updates: $updates) {
       data {
-        classLevel {
-          classArmName
-          className
-        }
         date
         endTime
         id
@@ -389,30 +385,6 @@ export const UPDATE_ASSESSMENT_TIMETABLE = gql`
         }
         startTime
         status
-        subject {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
-          id
-          isCompulsory
-          passMark
-          subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
-          }
-        }
         timetable {
           assessmentDate
           assessmentType
@@ -453,6 +425,15 @@ export const DELETE__TIMETABLE = gql`
 export const DELETE_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
   mutation Admin_deleteAssessmentTimetableStructure($adminDeleteAssessmentTimetableStructureId: String!) {
     admin_deleteAssessmentTimetableStructure(id: $adminDeleteAssessmentTimetableStructureId) {
+      message
+      status
+    }
+  }
+`;
+
+export const RESOLVE_TIMETABLE_CONFLICT = gql`
+  mutation Admin_resolveTimetableConflict($input: ResolveTimetableConflictInput!) {
+    admin_resolveTimetableConflict(input: $input) {
       message
       status
     }

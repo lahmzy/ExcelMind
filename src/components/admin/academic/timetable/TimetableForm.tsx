@@ -17,6 +17,7 @@ import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
+import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -108,7 +109,11 @@ const TimetableForm = ({ selectedClassId }: { selectedClassId: string }) => {
 
   return (
     <>
-      {timetableStructure ? (
+      {structureLoading ? (
+        <div className="flex justify-center">
+          <Loader className="animate-spin" />
+        </div>
+      ) : timetableStructure ? (
         timetableStructure?.length > 0 && (
           <div className="">
             <Tabs defaultValue={tabs[0].id} className="w-full">

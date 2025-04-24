@@ -100,10 +100,20 @@ const AddStudentFIleUpload = () => {
               setError([...(error || []), "The file is empty or contains no valid data."]);
               return;
             }
+            
 
+
+            // Remove empty rows
+            const nonEmptyRows = parsedData.filter((row) => row.some((cell) => cell !== ""));
+            
+            if (nonEmptyRows.length <= 1) {
+              setError([...(error || []), "The file only contains empty rows. Please provide a valid file."]);
+              return;
+            }
+            
             const headers = parsedData[0];
 
-            const studentsData = parsedData.slice(1).map((row) => {
+            const studentsData = nonEmptyRows.slice(1).map((row) => {
               return headers.reduce((studentObject, header, index) => {
                 if (header === "classLevelId") {
                   studentObject[header as keyof CreateStudent] =
@@ -114,9 +124,8 @@ const AddStudentFIleUpload = () => {
                 return studentObject;
               }, {} as CreateStudent);
             });
-
+            console.log({ studentsData });
             setStudents(studentsData);
-
           }
         } catch (err) {
           setError([...(error || []), "An Error occurred while parsing the file. Please check the file format and try again."]);

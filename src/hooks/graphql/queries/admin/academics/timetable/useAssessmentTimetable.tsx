@@ -3,153 +3,66 @@ import React from "react";
 import { AssessmentTimetableStructureData } from "./useAssessmentTimetableStructure";
 
 export interface ResponseData {
-  classLevel: {
-    classArmName: string;
+  classId: string;
+  className: string;
+  timetable: {
+    classId: string;
     className: string;
-  };
-  date: string;
-  endTime: string;
-  id: string;
-  invigilators: {
-    assignedClasses: {
-      classArmName: string;
-      className: string;
-    }[];
-    classArm: {
-      classArmName: string;
-      className: string;
-    };
-    classTeacherFor: {
-      classArmName: string[];
-      className: string[];
-    }[];
-    fullName: string;
     subjects: {
-      description: string;
-      id: string;
+      date: string;
+      endTime: string;
+      formattedDate: string;
+      formattedTime: string;
+      invigilators: {
+        id: string;
+        name: string;
+      }[];
+      startTime: string;
+      status: string;
+      subjectId: string;
       subjectName: string;
+      timetableId: string;
     }[];
   };
-  startTime: string;
-  status: string;
-  subject: {
-    applicableClasses: {
-      classArmName: string;
-      className: string;
-    }[];
-    code: string;
-    id: string;
-    subjectName: string;
-    teachers: {
-      fullName: string;
-    }[];
-  };
-  timetable: AssessmentTimetableStructureData;
-  timetableId: string;
 }
 
-interface Response {
-  data: ResponseData[];
+export interface AssessmentTimetableResponse {
+  data: { items: ResponseData[] };
   message: string;
   status: string;
 }
 
 interface QueryResponse {
-  admin_getAssessmentTimetable: Response;
+  admin_getAssessmentTimetable: AssessmentTimetableResponse;
 }
 
 export const GET_ASSESSMENT_TIMETABLE = gql`
   query Admin_getAssessmentTimetable($filter: GetAssessmentTimetableInput!) {
     admin_getAssessmentTimetable(filter: $filter) {
       data {
-        academicSessionId
-        # classLevel {
-        #   classArmName
-        #   className
-        # }
-        date
-        endTime
-        id
-        invigilators {
-          admissionNumber
-          assignedClasses {
-            classArmName
+        items {
+          classId
+          className
+          timetable {
+            classId
             className
-          }
-          avatarUrl
-          classArm {
-            classArmName
-            className
-          }
-          classTeacherFor {
-            classArmName
-            className
-          }
-          country
-          firstName
-          fullName
-          isHRComplete
-          lastName
-          phoneNumber
-          state
-          subjects {
-            code
-            description
-            id
-            isCompulsory
-            passMark
-            subjectName
-          }
-          timeZone
-        }
-        startTime
-        status
-        subject {
-          applicableClasses {
-            classArmName
-            className
-          }
-          code
-          description
-          id
-          isCompulsory
-          passMark
-          subjectName
-          teachers {
-            admissionNumber
-            avatarUrl
-            country
-            firstName
-            fullName
-            isHRComplete
-            lastName
-            phoneNumber
-            state
-            timeZone
+            subjects {
+              date
+              endTime
+              formattedDate
+              formattedTime
+              invigilators {
+                id
+                name
+              }
+              startTime
+              status
+              subjectId
+              subjectName
+              timetableId
+            }
           }
         }
-        timetable {
-          assessmentDate
-          # assessmentType
-          assignSubjectTeachersAsInvigilator
-          autoAssignInvigilators
-          classIds
-          classes {
-            classArmName
-            className
-          }
-          endDate
-          endTime
-          id
-          invigilatorIds
-          numberOfSubjectsPerDay
-          startDate
-          startTime
-          subjectIds
-          timeAllocationPerSubject
-          useSameScheduleForAllClasses
-        }
-        timetableId
       }
       message
       status
@@ -171,7 +84,7 @@ const useAssessmentTimetable = (filter: {
     },
   });
   return {
-    data: data?.admin_getAssessmentTimetable.data,
+    data: data?.admin_getAssessmentTimetable?.data?.items,
     message: data?.admin_getAssessmentTimetable.message,
     status: data?.admin_getAssessmentTimetable.status,
     loading,

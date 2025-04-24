@@ -2,25 +2,35 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RESOLVE_TIMETABLE_CONFLICT } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import {
+  IConflictData,
+  useAdminTimetableScheduleConflict,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableScheduleConflict";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
+import { TimetableConflictMeta } from "@/types";
+import { useMutation } from "@apollo/client";
 import { Information } from "iconsax-react";
+import { Loader2 } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
-import { useState } from "react";
+import { toast } from "sonner";
 
 interface Props {
   id: string;
   days: ITimetableDay[];
+  refetchQuery: () => void;
 }
-const ActiveClassTimetable = ({ days }: Props) => {
+const ActiveClassTimetable = ({ days, refetchQuery }: Props) => {
   const daysOnly = sortTableByDaysOfTheWeek(days || []).flatMap((item) => item.day);
 
   const timePeriods =
     days?.[0]?.periods.flatMap(
       (val) => `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
     ) || [];
+
+  const { data } = useAdminTimetableScheduleConflict();
 
   return (
     <div>
@@ -73,7 +83,7 @@ const ActiveClassTimetable = ({ days }: Props) => {
                     <div className="" key={day.id}>
                       {day.periods?.map((period, index) => (
                         <div className="py-3 px-4 " key={index}>
-                          <SubjectTeacherInfo {...period} />
+                          <SubjectTeacherInfo refetchQuery={refetchQuery} {...period} conflicts={data || []} />
                         </div>
                       ))}
                     </div>
@@ -89,8 +99,11 @@ const ActiveClassTimetable = ({ days }: Props) => {
   );
 };
 
-function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "days">) {
-  const isApproved = false;
+interface ISubjectTeacherInfo extends Omit<IPeriod, "days"> {
+  conflicts: IConflictData[];
+  refetchQuery: VoidFunction;
+}
+function SubjectTeacherInfo({ subject, refetchQuery, teacher, isFreePeriod, id, conflictMeta }: ISubjectTeacherInfo) {
   return (
     <div className="border-[0.5px] w-[165px] border-grey-200 rounded-[8px] flex flex-col bg-white p-3 space-y-2 min-h-[69px]">
       {isFreePeriod ? (
@@ -101,7 +114,7 @@ function SubjectTeacherInfo({ subject, teacher, isFreePeriod }: Omit<IPeriod, "d
           {teacher?.fullName && (
             <div className="flex gap-[14px]  justify-between">
               <p className="text-xs text-grey-500 border-[#F2F5F899] text-wrap">{teacher?.fullName || ""}</p>
-              {isApproved ? <Approved /> : <Conflict />}
+              {conflictMeta ? <Conflict refetchQuery={refetchQuery} {...conflictMeta} periodId={id} /> : <Approved />}
             </div>
           )}
         </>
@@ -126,7 +139,12 @@ function Approved() {
     </Dialog>
   );
 }
-function Conflict() {
+
+interface ConflictProps extends TimetableConflictMeta {
+  periodId: string;
+  refetchQuery: VoidFunction;
+}
+function Conflict(props: ConflictProps) {
   return (
     <Dialog>
       <DialogTrigger>
@@ -139,21 +157,40 @@ function Conflict() {
             <Information size={16} color="#DB4A35" />
             <p className="font-medium text-base">Conflict raised</p>
           </div>
-          <ViewConflict />
+          <ViewConflict {...props} />
         </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-function ViewConflict() {
-  const [form, setForm] = useState({
-    reason: "",
-    availablePeriod: "",
-    timeFrom: "",
-    timeTo: "",
+function ViewConflict({
+  alternativeDay,
+  periodId,
+  alternativePeriodId,
+  alternativeTime,
+  reasonForUnavailability,
+  refetchQuery,
+}: ConflictProps) {
+  const [resolveConflict, { loading }] = useMutation(RESOLVE_TIMETABLE_CONFLICT, {
+    onCompleted: (data) => {
+      if (data?.admin_resolveTimetableConflict.status === "success") {
+        toast.success(data?.admin_resolveTimetableConflict.message || "Resolved successfully");
+      }
+      refetchQuery();
+    },
+    onError: (error) => {
+      toast.success(error.message || "An error occurred");
+    },
   });
 
+  function handleResolution(type: "accept" | "reject") {
+    resolveConflict({
+      variables: {
+        input: { periodId, approved: type === "accept" ? true : false, rejectionReason: "" },
+      },
+    });
+  }
   return (
     <Dialog>
       <DialogTrigger className="underline">View</DialogTrigger>
@@ -170,35 +207,56 @@ function ViewConflict() {
               <label htmlFor="reason" className="font-medium text-base text-grey-500">
                 Reason for unavailability
               </label>
-              <Input id="reason" className="p-3 lg:p-4 text-black font-medium h-auto" />
+              <Input
+                id="reason"
+                className="p-3 lg:p-4 text-black font-medium h-auto"
+                readOnly
+                value={reasonForUnavailability || ""}
+              />
             </div>
             <div className="space-y-2">
               <label htmlFor="reason" className="font-medium text-base text-grey-500">
                 Available Period
               </label>
               <div className="grid grid-cols-2 gap-8">
-                <Select>
-                  <SelectTrigger className="p-3 lg:p-4 text-black font-medium h-auto">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="monday">Monday</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Input
+                  id="alternativeDay"
+                  className="p-3 lg:p-4 text-black font-medium h-auto"
+                  readOnly
+                  value={alternativeDay || ""}
+                />
 
-                <Input id="reason" className="p-3 lg:p-4 text-black font-medium h-auto" />
+                <Input
+                  id="alternative period"
+                  readOnly
+                  className="p-3 lg:p-4 text-black font-medium h-auto"
+                  value={alternativeTime}
+                />
               </div>
             </div>
-            <div className="flex justify-end items-center gap-2.5">
-              <Button className="h-auto p-4 text-custom-blue text-sm font-medium bg-white border border-grey-200 rounded-[5px]">
-                Reject conflict
-              </Button>
-              <Button className="h-auto p-4 text-white border border-custom-blue text-sm font-medium bg-custom-blue rounded-[5px]">
-                Change schedule
-              </Button>
-            </div>
+            {loading ? (
+              <Loader2 />
+            ) : (
+              <div className="flex justify-end items-center gap-2.5">
+                <Button
+                  type="button"
+                  onClick={() => handleResolution("reject")}
+                  disabled={loading}
+                  className="h-auto p-4 text-custom-blue text-sm font-medium bg-white border border-grey-200 rounded-[5px]"
+                >
+                  Reject conflict
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => handleResolution("accept")}
+                  disabled={loading}
+                  className="h-auto p-4 text-white border border-custom-blue text-sm font-medium bg-custom-blue rounded-[5px]"
+                >
+                  Change schedule
+                </Button>
+              </div>
+            )}
           </form>
-          {/* Conflict details */}
         </div>
       </DialogContent>
     </Dialog>

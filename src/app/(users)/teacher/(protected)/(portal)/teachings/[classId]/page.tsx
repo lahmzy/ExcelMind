@@ -38,6 +38,7 @@ const Page = () => {
   };
 
   const pathname = usePathname();
+
   const breadcrumbs = generateBreadcrumbs(pathname);
 
   const [viewSubmissions, setViewSubmissions] = useState(false);
@@ -113,40 +114,40 @@ const Page = () => {
   ];
 
   const [activeKey, setActiveKey] = useState(tabHeader[0].value);
+  // if classes is initializing show pre-class Video
 
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-[38px]">
-        <div className="flex flex-wrap gap-6 justify-between items-center">
-          <div className="flex flex-col gap-2">
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-6 justify-between items-center">
             <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">Grade 2B</h1>
-
-            <div className="flex items-center gap-2">
-              {breadcrumbs.map((item) => (
-                <React.Fragment key={item.path}>
-                  {item.isActive ? (
-                    <h1 className="text-black">{item.label}</h1>
-                  ) : (
-                    <>
-                      <Link href={item.path} className="text-gray-400 hover:text-gray-600">
-                        <h1>{item.label}</h1>
-                      </Link>
-                      <ChevronRight className="h-5 w-4 font-bold" />
-                    </>
-                  )}
-                </React.Fragment>
-              ))}
+            <div className="flex gap-4">
+              {activeKey === "assignments" && (
+                <Link href={`/teacher/teachings/${classId}/create`}>
+                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                    <Add size={20} color="#FFF" />
+                    <span>Create New Assignment</span>
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
-          <div className="flex gap-4">
-            {activeKey === "assignments" && (
-              <Link href={`/teacher/teachings/${classId}/create`}>
-                <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                  <Add size={20} color="#FFF" />
-                  <span>Create New Assignment</span>
-                </Button>
-              </Link>
-            )}
+          <div className="flex items-center gap-2">
+            {breadcrumbs.map((item) => (
+              <React.Fragment key={item.path}>
+                {item.isActive ? (
+                  <h1 className="text-black">{item.label}</h1>
+                ) : (
+                  <>
+                    <Link href={item.path} className="text-gray-400 hover:text-gray-600">
+                      <h1>{item.label}</h1>
+                    </Link>
+                    <ChevronRight className="h-5 w-4 font-bold" />
+                  </>
+                )}
+              </React.Fragment>
+            ))}
           </div>
         </div>
       </div>

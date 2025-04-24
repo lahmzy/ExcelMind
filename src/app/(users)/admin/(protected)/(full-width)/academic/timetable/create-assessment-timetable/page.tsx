@@ -5,7 +5,9 @@ import { Suspense } from "react";
 const page = () => {
   return (
     <div className="max-w-[90%] mx-auto space-y-8">
-      <CreateAssessmentHeader />
+      <Suspense fallback={<p>Loading...</p>}>
+        <CreateAssessmentHeader formId="assessment-form" />
+      </Suspense>
       <div className="">
         <Suspense fallback={<p>Loading...</p>}>
           <AssessmentTimetableForm />
