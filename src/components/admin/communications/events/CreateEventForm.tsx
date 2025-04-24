@@ -48,7 +48,6 @@ export const FormSchema = z.object({
     .array(z.object({ title: z.string(), value: z.string() }))
     .nonempty({ message: "Parents list must not be empty" }),
   recurrenceType: z.enum(["CUSTOM", "DAILY", "MONTHLY", "WEEKLY"]).optional(),
-  repeatDates: z.array(z.string()).optional(),
   repeatDays: z.array(z.string()),
   repeatInterval: z
     .number()
@@ -161,7 +160,7 @@ const daysOfWeek = [
 ];
 
 const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
-  const { isLoading } = useClassWithArms();
+  const { isLoading, classesWithArms } = useClassWithArms();
   const { classLevels } = useClassLevels();
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
 
@@ -188,7 +187,6 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
       isRecurring: false,
       location: "",
       parentClassLevelIds: [],
-      repeatDates: [],
       repeatDays: [],
       sendAs: [],
       startTime: "",
@@ -222,7 +220,6 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
           isRecurring: false,
           location: "",
           parentClassLevelIds: [],
-          repeatDates: [],
           repeatDays: [],
           sendAs: [],
           startTime: "",
@@ -258,12 +255,24 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
   });
 
   async function send(val: FormType) {
+    // ...val,
     const payload = {
-      ...val,
+      customRecurrenceUnit: val.customRecurrenceUnit,
+      date: val.date,
+      description: val.description,
+      isRecurring: val.isRecurring,
+      location: val.location,
+      repeatDays: val.repeatDays,
+      repeatInterval: val.repeatInterval,
+      repeatUntil: val.repeatUntil,
+      sendAs: val.sendAs,
+      skipWeekends: val.skipWeekends,
+      title: val.title,
+      ...(val.id && { id: val.id }),
       eventBannerUrl: "",
       startTime: moment(val.startTime, "HH:mm").format("h:mm A"),
       endTime: moment(val.endTime, "HH:mm").format("h:mm A"),
-
+      ...(val.recurrenceType !== "CUSTOM" && { recurrenceType: val.recurrenceType }),
       parentClassLevelIds: val.parentClassLevelIds.flatMap((item) => item.value),
       teacherClassLevelIds: val.teacherClassLevelIds.flatMap((item) => item.value),
       studentClassLevelIds: val.studentClassLevelIds.flatMap((item) => item.value),

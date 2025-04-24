@@ -54,13 +54,12 @@ type FormType = z.infer<typeof FormSchema>;
 const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?: string }) => {
   const router = useRouter();
   const { classLevels } = useClassLevels();
-  const { data, isLoading } = useAssessmentsStructure();
+  const { data, isLoading, refetch } = useAssessmentsStructure();
 
   const { data: teachers } = useTeachers();
 
   const [createAssessmentTimetableStructure, { loading }] = useMutation(CREATE_ASSESSMENT_TIMETABLE_STRUCTURE, {
     onCompleted: (data) => {
-      console.log({ data });
       if (data?.admin_createAssessmentTimetableStructure.status === "success") {
         toast.success(data?.admin_createAssessmentTimetableStructure.message);
         router.push(
@@ -99,7 +98,9 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
 
   const sameForAllClasses = form.watch("useSameScheduleForAllClasses");
 
-  console.log({ errorState: form.formState.errors });
+  useEffect(() => {
+    refetch();
+  }, []);
 
   useEffect(() => {
     if (assessmentTypeId) {

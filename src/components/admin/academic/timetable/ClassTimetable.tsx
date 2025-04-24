@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { useSchoolClasses } from "@/store/class-arms-store";
@@ -17,9 +17,9 @@ import ActiveClassTimetable from "./ActiveClassTimetable";
 import CreateTimetable from "./CreateTimetable";
 
 const ClassTimetable = () => {
-  const { classLevels, isLoading: classesLoading } = useClassLevels();
+  const { classesWithArms, isLoading: classesLoading } = useClassWithArms();
 
-  const { data: classesWithArms } = useSchoolClasses();
+  // const { data: classesWithArms } = useSchoolClasses();
 
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
 
@@ -31,9 +31,9 @@ const ClassTimetable = () => {
 
   const currentClassTimetableStructure = timetableStructure?.find((item) => item.classLevelId === selectedClass);
 
-  const classes = classLevels?.map((cls) => ({
-    label: cls.className,
-    value: cls.id,
+  const classes = classesWithArms?.map((cls) => ({
+    label: cls.formattedClassName,
+    value: cls.classId,
   }));
 
   useEffect(() => {
@@ -51,7 +51,7 @@ const ClassTimetable = () => {
       const options = classesWithArms.filter((item) => item.classId === selectedClass) || [];
       setClassArmOptions(
         options.map((option) => ({
-          label: option.armTitle,
+          label: option.formattedArmTitle,
           value: option.armId,
         })),
       );

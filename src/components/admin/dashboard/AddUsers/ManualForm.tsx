@@ -79,7 +79,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                               {classesWithArms?.map((classArm) => (
                                 <CommandItem
                                   key={classArm.armId}
-                                  value={classArm.armTitle}
+                                  value={classArm.formattedArmTitle}
                                   onSelect={() => {
                                     field.onChange(classArm.armId);
                                   }}

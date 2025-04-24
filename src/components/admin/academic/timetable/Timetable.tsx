@@ -3,13 +3,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAcademicSession } from "@/hooks/graphql/queries/admin/useAcademicSession";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { CLASS_MATCH } from "@/lib/utils";
 import { useSchoolClasses } from "@/store/class-arms-store";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AssessmentTimetable from "./Assessment/AssessmentTimetable";
 import ClassTimetable from "./ClassTimetable";
 import Settings from "./Settings";

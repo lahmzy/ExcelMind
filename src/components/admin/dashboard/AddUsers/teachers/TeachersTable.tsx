@@ -63,7 +63,7 @@ const TeachersTable = () => {
       cell: (row: TableType) => {
         const result = row.classTeacherFor
           .map((item) => classesWithArms.find((c) => c.armId === item))
-          ?.flatMap((vl) => vl?.armTitle)
+          ?.flatMap((vl) => vl?.formattedArmTitle)
           .join(", ");
         return result || <span className="text-grey-400">None</span>;
       },

@@ -7,12 +7,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDIT_TIMETABLE, GENERATE_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import { GET_TIMETABLE_QUERY, useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
-import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
+import {
+  TimetableStructureQueryData,
+  useTimetableStructures,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { sortTableByDaysOfTheWeek } from "@/lib/utils";
+import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,6 +75,7 @@ const CreateTimetableForm = () => {
   const [selectedArm, setSelectedArm] = useState("");
   const { academicYear } = useCurrentAcademicSession();
   const [currentClass, setCurrentClass] = useState<ClassLevel | null>(null);
+  const [currentStructure, setCurrentStructure] = useState<TimetableStructureQueryData>();
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -79,7 +83,7 @@ const CreateTimetableForm = () => {
   const classId = searchParams.get("class");
 
   const { classLevels, isLoading: classesLoading } = useClassLevels();
-  const { data, isLoading } = useTimetableStructures();
+  const { data, isLoading, refetch } = useTimetableStructures();
   const {
     setDays,
     schoolDays,
@@ -90,7 +94,14 @@ const CreateTimetableForm = () => {
     clearAll,
   } = useTempTimetableStore();
 
-  const currentStructure = data?.find((item) => item.id === structureID);
+  useEffect(() => {
+    refetch();
+  }, []);
+  useEffect(() => {
+    if (data && structureID) {
+      setCurrentStructure(data?.find((item) => item.id === structureID));
+    }
+  }, [data, structureID]);
 
   const { data: timetable, isLoading: isFetchingTimetable } = useAdminTimetables({
     timetableStructureId: structureID as string,
@@ -278,7 +289,7 @@ const CreateTimetableForm = () => {
         </div>
         <CustomSelect
           wrapperClassName="bg-white"
-          label={`Class: ${currentClass?.className || ""}`}
+          label={`Class: ${CLASS_MATCH[currentClass?.className || ""] || ""}`}
           options={
             currentClass?.classArms?.map((item) => ({
               label: item.classArmName,

@@ -3,7 +3,6 @@ import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/d
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import React from "react";
 import { toast } from "sonner";
-
 import { CREATE_TEACHERS } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { useMutation } from "@apollo/client";
 import TeacherDialogCloseButton from "./TeacherDialogCloseButton";
