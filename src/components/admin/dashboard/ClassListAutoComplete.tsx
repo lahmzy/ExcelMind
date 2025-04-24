@@ -45,7 +45,7 @@ const ClassListAutoComplete = ({ name, onFieldChange, inputStyles, placeholder, 
     <div className="h-full flex flex-col">
       <div className="flex-1">
         {isLoading ? (
-          <Loader />
+          <Loader className="animate-spin" />
         ) : (
           <Autocomplete
             multiple

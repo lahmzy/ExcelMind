@@ -5,7 +5,6 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown, Loader2, Trash2 } from "lucide-react";
@@ -64,7 +63,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                           >
                             <span className={cn("text-grey-400 text-sm", field.value && "text-black")}>
                               {field.value
-                                ? classesWithArms?.find((state) => state.armId === field.value)?.armTitle
+                                ? classesWithArms?.find((state) => state.armId === field.value)?.formattedArmTitle
                                 : "Select student class..."}
                             </span>{" "}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -88,7 +87,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                                   <Check
                                     className={cn("mr-2 h-4 w-4", field.value === classArm.armId ? "opacity-100" : "opacity-0")}
                                   />
-                                  {classArm.armTitle}
+                                  {classArm.formattedArmTitle}
                                 </CommandItem>
                               ))}
                             </CommandGroup>

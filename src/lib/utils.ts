@@ -265,5 +265,8 @@ export const CLASS_MATCH: IClassMatch = {
   KG_1: "KG 1",
   KG_2: "KG 2",
   KG_3: "KG 3",
+  KINDERGARTEN_1: "KG 1",
+  KINDERGARTEN_2: "KG 2",
+  KINDERGARTEN_3: "KG 3",
   CRECHE: "Creche",
 };
