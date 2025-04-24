@@ -42,3 +42,21 @@ export const assignments = [
   },
 ];
 
+export const questionOptions = [
+  {
+    label:"Width = 5 meters, Length = 10 meters",
+    value:"A"
+  },
+  {
+    label:"Width = 5 meters, Length = 10 meters",
+    value:"B"
+  },
+  {
+    label:"Width = 5 meters, Length = 10 meters",
+    value:"C"
+  },
+  {
+    label:"Width = 5 meters, Length = 10 meters",
+    value:"D"
+  }
+]
