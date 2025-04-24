@@ -17,9 +17,15 @@ interface StudentsAttendanceTableProp {
 
 const StudentSchoolAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterOptions }) => {
 
+  console.log(filterOptions)
+
   const { data: studentAttendance, loading: studentLoading } = useAdminGetStudentSchoolAttendance({
     attendanceDate: filterOptions?.date,
-    classLevelId: filterOptions?.classLevelId,
+    ...(filterOptions?.classLevelId !== "all"
+      ? { classLevelId: filterOptions.classLevelId }
+      : {}),
+    status:  filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : filterOptions?.log === "ABSENT" ? "ABSENT" : undefined
+
   });
 
   return (

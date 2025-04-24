@@ -4,6 +4,8 @@ import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
 import { twMerge } from "tailwind-merge";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
+import moment from "moment";
+import { TeacherAttendanceStudentSummary } from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -194,13 +196,6 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 };
 
- /**
- * Formats an ISO date string as:
- * - “Today” if it’s the current date,
- * - “Yesterday” if it was one day ago,
- * - otherwise “MMM dd, yyyy” (e.g. “Apr 05, 2025”).
- */
-
 
 export function formatDateLabel(isoString: string): string {
   const input = new Date(isoString);
@@ -270,3 +265,53 @@ export const CLASS_MATCH: IClassMatch = {
   KINDERGARTEN_3: "KG 3",
   CRECHE: "Creche",
 };
+
+
+type DayOption = { label: string; value: string };
+
+export const weekOptions: DayOption[] = Array.from({ length: 7 }, (_, i) => {
+  
+  const day = moment().startOf("isoWeek").add(i, "days");
+  return {
+    label: day.format("ddd"),      
+    value: day.format("YYYY-MM-DD"),     
+  };
+});
+
+
+
+interface AttendanceCounts {
+  totalStudents:  number;
+  totalPresent:   number;
+  totalAbsent:    number;
+  totalLate:      number; 
+}
+
+export function summarizeAttendance(
+  list: TeacherAttendanceStudentSummary[]
+): AttendanceCounts {
+  return list.reduce<AttendanceCounts>(
+    (acc, { status }) => {
+      acc.totalStudents++;
+      switch (status) {
+        case "PRESENT":
+          acc.totalPresent++;
+          break;
+        case "ABSENT":
+          acc.totalAbsent++;
+          break;
+        case "LATE":
+          acc.totalLate++;
+          break;
+      }
+      return acc;
+    },
+    {
+      totalStudents: 0,
+      totalPresent:  0,
+      totalAbsent:   0,
+      totalLate:     0,
+    }
+  );
+}
+

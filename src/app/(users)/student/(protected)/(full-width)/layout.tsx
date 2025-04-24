@@ -15,10 +15,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen flex flex-col">
       <AltStudentHeader />
-      <div className="py-8 bg-grey-100 h-full sm:px-16 px-3 relative w-full">
-        <div className="absolute flex items-center gap-4 lg:left-12 left-1">
-          <Image src={redCancel} alt="red-cancel" className="w-11 h-11" />
-          <p className="font-bold text-em-black capitalize">{segments[1]}</p>
+      <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 relative w-full">
+        {/* Desktop Cancel Button */}
+        <div className="lg:absolute flex items-center gap-4 lg:left-12 left-1">
+          <Image onClick={() => router.back()} src={redCancel} alt="red-cancel" className="w-11 h-11" />
+          <p className="font-bold text-em-black capitalize text-center md:text-left mr-[60px] md:mr-0 w-full">{segments[1]}</p>
         </div>
         {children}
       </div>
