@@ -80,8 +80,15 @@ const AssessmentTimetableForm = () => {
     refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }, { query: GET_ASSESSMENT_TIMETABLE }],
   });
 
+  console.log({
+    assessmentTimetable,
+    checkAss: !assessmentTimetable,
+    checkload: !isTimetableFetching,
+  });
+
   useEffect(() => {
     if (!isTimetableFetching && !assessmentTimetable) {
+      console.log("this should run");
       if (academicYear?.id) {
         generateTimetable({
           variables: {
@@ -93,7 +100,7 @@ const AssessmentTimetableForm = () => {
         });
       }
     }
-  }, [assessmentTimetable, academicYear?.id]);
+  }, [assessmentTimetable, academicYear, structureID]);
 
   const divideDateRangeIntoWeeks = (startDate: string, endDate: string) => {
     const start = moment(startDate).startOf("week");

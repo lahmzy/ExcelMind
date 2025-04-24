@@ -1,10 +1,9 @@
-import React from "react";
-import Tabs from "./Tabs";
+import ClassLesson from "./ClassLesson";
 
 const Lesson = () => {
   return (
     <div>
-      <Tabs />
+      <ClassLesson />
     </div>
   );
 };

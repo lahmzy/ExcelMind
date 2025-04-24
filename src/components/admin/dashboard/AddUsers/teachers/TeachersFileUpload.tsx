@@ -117,11 +117,21 @@ const TeachersFileUpload = () => {
               setError([...(error || []), "The file is empty or contains no valid data."]);
               return;
             }
+            // Remove empty rows
+            const nonEmptyData = rawData.filter((row) =>
+              Object.values(row).some((value) => value && value.toString().trim() !== ""),
+            );
 
+            console.log({ nonEmptyData });
+
+            if (nonEmptyData.length < 1) {
+              setError([...(error || []), "The file only contains empty rows. Please provide a valid file."]);
+              return;
+            }
             // Process the data with the new format
             const processedData = [];
 
-            for (const row of rawData) {
+            for (const row of nonEmptyData) {
               // Get the classes and subjects
               const assignedClassesString = row["Assigned Classes"] || "";
               const subjectsString = row["Subjects"] || "";
@@ -192,6 +202,7 @@ const TeachersFileUpload = () => {
                 email: row["Email"],
               });
             }
+
             console.log({ processedData });
             // Set state with the processed data
             setTeachers(processedData);
