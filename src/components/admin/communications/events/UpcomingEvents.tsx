@@ -25,7 +25,9 @@ const UpcomingEvents = () => {
   }, [refetch]);
 
   const result = useMemo(() => {
-    return events.filter((event) => moment().isBefore(moment(event.date), "minute"));
+    return events.filter((event) => {
+      return moment(moment(`${event.date} ${event.startTime}`, "YYYY-MM-DD hh:mmA")).isAfter(moment());
+    });
   }, [events.length]);
 
   return (
