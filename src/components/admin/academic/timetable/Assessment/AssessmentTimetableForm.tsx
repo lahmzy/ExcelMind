@@ -13,10 +13,12 @@ import {
   useAssessmentTimetableStructure,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { cn } from "@/lib/utils";
+import { useSchoolClasses } from "@/store/class-arms-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import { Loader2 } from "lucide-react";
@@ -32,7 +34,8 @@ const AssessmentTimetableForm = () => {
   const structureID = searchParams.get("id");
 
   const { data, isLoading } = useAssessmentTimetableStructure();
-  const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
+  const { classesWithArms: classLevels, isLoading: isClassLevelLoading } = useClassWithArms();
+  // const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
 
   const assessmentStructure = data?.find((item) => item.id === structureID);
 
@@ -55,12 +58,12 @@ const AssessmentTimetableForm = () => {
     if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
       tempVal = assessmentStructure?.classes.map((item) => ({
         className: item.className,
-        id: classLevels?.find((cls) => cls.className === item.className)?.id || "",
+        id: classLevels?.find((cls) => cls.className === item.className)?.classId || "",
       }));
     } else if (classLevels?.length > 0) {
       tempVal = classLevels?.map((item) => ({
-        className: item.className,
-        id: item.id,
+        className: item.formattedClassName,
+        id: item.classId,
       }));
     }
     if (tempVal && tempVal.length > 0) {

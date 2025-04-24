@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface QueryData {
+export interface TimetableStructureQueryData {
   assemblyDays: string[];
   assemblyEndTime: string;
   assemblyStartTime: string;
@@ -19,7 +19,7 @@ interface QueryData {
 }
 
 interface QueryResponse {
-  data: QueryData[];
+  data: TimetableStructureQueryData[];
   message: string;
   status: string;
 }
