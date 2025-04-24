@@ -69,7 +69,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
   };
 
   const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2 });
-  console.log(attendanceAvailableFilterDates)
+ 
 
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">

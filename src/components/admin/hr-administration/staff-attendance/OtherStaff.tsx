@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import ronald from "../../../../../public/images/ronald.png";
 import { departmentOption, positionOption, staffAvailability } from "./staffAttendanceData";
 import TeacherStaffDetail from "./TeacherStaffDetail";
+import { useTotalStaffSummary } from "@/store/total-staff-summary-store";
 
 const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "status"];
 
@@ -34,7 +35,7 @@ interface OtherStaffProps {
 const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
 
    const [filterOptions, setFilterOptions] = useState<{ log: string }>({
-      log: "PRESENT",
+      log: "All",
     });
   
     const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
@@ -53,19 +54,17 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
   const { records, setRecords, updateRecordTime } = useManualStaffRecord();
   const { data: attendanceConfigData, loading: configLoading } = useAdminGetStaffAttendanceConfig();
 
-  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
-    const newTime = e.target.value;
-    updateRecordTime(id, newTime);
-  };
+   const { setSummary } = useTotalStaffSummary()
 
   useEffect(() => {
-    if (staffAttendanceList.length) {
-      const transformed = staffAttendanceList.map((item) => ({
+    if (staffAttendanceList?.data?.length) {
+      const transformed = staffAttendanceList?.data.map((item) => ({
         staffId: item.staffId,
         checkInTime: item.checkInTime ?? "",
         category: "TEACHER" as const,
       }));
       setRecords(transformed);
+      setSummary(staffAttendanceList?.summary)
     } else if (!loading) {
       setRecords([]);
     }
@@ -150,7 +149,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
               </TableRow>
             </TableHeader>
             <TableBody className="">
-              {staffAttendanceList.map((staff, index) => {
+              {staffAttendanceList?.data?.map((staff, index) => {
                 const toMinutes = (time: string) => {
                   const [hours, minutes] = time.split(":").map(Number);
                   return hours * 60 + minutes;

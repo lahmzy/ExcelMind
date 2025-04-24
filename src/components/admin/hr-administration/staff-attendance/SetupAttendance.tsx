@@ -6,7 +6,7 @@ import { Setting2 } from 'iconsax-react';
 
 const SetupAttendance  = () => {
   return (
-    <div className="min-h-[469px] mt-16 flex flex-col gap-8 items-center justify-center border border-grey-200 rounded-[10px]">
+    <div className="min-h-[469px] my-16 flex flex-col gap-8 items-center justify-center border border-grey-200 rounded-[10px]">
       <main className="flex flex-col gap-3 items-center">
         <ClipboardText size="60" color="#094989" />
         <h4 className="text-lg font-bold text-em-blac">Set Up Attendance Rules to Record Staff Presence & Punctuality</h4>

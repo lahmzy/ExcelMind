@@ -5,11 +5,12 @@ import AttendancePieGuage from "./AttendancePieGuage";
 import TeachersAttendanceTable from "./TeachersAttendanceTable";
 import { useState } from "react";
 import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
+import { getTodayDate } from "@/lib/utils";
 
 const TeachersAttendance = () => {
 
    const [filterOptions, setFilterOptions] = useState<{ date: string;status: string }>({
-      date: "2025-04-15",
+      date: getTodayDate(),
       status: "TAUGHT",
     });
 
@@ -25,7 +26,7 @@ const {attendanceAvailableFilterDates} = useAvailableFilterDates({dateFormat:3})
   return (
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
-        <CustomSelect options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
+        <CustomSelect value={filterOptions?.date} options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("date", e.target.value)} />
         <CustomSelect options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("status", e.target.value)}  />
       </header>
       <main className="pl-3 flex gap-7">

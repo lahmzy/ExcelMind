@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import ronald from "../../../../../public/images/ronald.png";
 import { staffAvailability } from "./staffAttendanceData";
 import TeacherStaffDetail from "./TeacherStaffDetail";
+import { useTotalStaffSummary } from "@/store/total-staff-summary-store";
 
 const headers = ["Staff Name", "Email", "Class Info", "Check in Time", "Status"];
 
@@ -27,7 +28,7 @@ interface TeachersTabProps {
 
 const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
   const [filterOptions, setFilterOptions] = useState<{ log: string }>({
-    log: "PRESENT",
+    log: "All",
   });
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
@@ -46,6 +47,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
   const { data: attendanceConfigData, loading: configLoading } = useAdminGetStaffAttendanceConfig();
 
   const { records, setRecords, updateRecordTime } = useManualStaffRecord();
+  const { setSummary } = useTotalStaffSummary()
 
   const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
     const newTime = e.target.value;
@@ -53,17 +55,18 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
   };
 
   useEffect(() => {
-    if (teacherAttendanceList.length) {
-      const transformed = teacherAttendanceList.map((item) => ({
+    if (teacherAttendanceList?.data?.length) {
+      const transformed = teacherAttendanceList?.data?.map((item) => ({
         staffId: item.staffId,
         checkInTime: item.checkInTime ?? "",
         category: "TEACHER" as const,
       }));
       setRecords(transformed);
+      setSummary(teacherAttendanceList?.summary)
     } else if (!loading) {
       setRecords([]);
     }
-  }, [teacherAttendanceList, loading, setRecords]);
+  }, [teacherAttendanceList, loading, setRecords,setSummary]);
 
   const [saveAttendance, { loading: saveAttendanceLoading }] = useMutation(ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE, {
     onCompleted: (data) => {
@@ -145,7 +148,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {teacherAttendanceList.map((teacher, index) => {
+              {teacherAttendanceList?.data.map((teacher, index) => {
                 const toMinutes = (time: string) => {
                   const [hours, minutes] = time.split(":").map(Number);
                   return hours * 60 + minutes;

@@ -22,7 +22,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
   const { term: schoolTerm } = useTermSession();
 
 
- console.log(classesWithArms)
+ 
 
   const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
 

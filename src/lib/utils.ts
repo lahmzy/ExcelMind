@@ -194,13 +194,15 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 };
 
-export /**
+ /**
  * Formats an ISO date string as:
  * - “Today” if it’s the current date,
  * - “Yesterday” if it was one day ago,
  * - otherwise “MMM dd, yyyy” (e.g. “Apr 05, 2025”).
  */
-function formatDateLabel(isoString: string): string {
+
+
+export function formatDateLabel(isoString: string): string {
   const input = new Date(isoString);
   if (isNaN(input.getTime())) {
     throw new Error(`Invalid date: ${isoString}`);
@@ -230,10 +232,6 @@ function formatDateLabel(isoString: string): string {
   });
 }
 
-// --- Usage examples ---
-console.log(formatDateLabel(new Date().toISOString())); // → “Today”
-console.log(formatDateLabel(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())); // → “Yesterday”
-console.log(formatDateLabel("2025-04-05T14:30:00.000Z")); // → “Apr 05, 2025”
 
 export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {

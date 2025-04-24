@@ -11,7 +11,7 @@ const RatingsTable: FC<RatingsTableProp> = ({ attributeName, subCategories, onCh
   const ratingOptions = [1, 2, 3, 4, 5];
 
   return (
-    <div className="lg:min-w-[476px] bg-background pl-2 grow rounded-sm">
+    <div className="lg:max-w-[476px] bg-background pl-2 grow rounded-sm">
       <table className="w-full rounded-sm">
         <thead>
           <tr className="border-b border-b-grey-200">

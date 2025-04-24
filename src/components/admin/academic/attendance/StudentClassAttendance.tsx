@@ -6,6 +6,7 @@ import useTermSession from "@/store/attendance-store";
 import { FC, useState } from "react";
 import { logOptions } from "./attendanceData";
 import StudentClassAttendanceTable from "./StudentClassAttendanceTable";
+import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
 
 
 interface StudentClassAttendanceProps {
@@ -20,12 +21,13 @@ const StudentClassAttendance:FC<StudentClassAttendanceProps> = ({transformedArms
 
   
   const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
+  const { classesWithArms} = useClassWithArms();
 
-  const attendanceAvailableFilterDates = getDateRangeLabels(currentSchoolTerm?.startDate, currentSchoolTerm?.endDate);
+  const {attendanceAvailableFilterDates} = useAvailableFilterDates({dateFormat:3})
 
   const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
     date: getTodayDate() || "",
-    classLevelId: "ecb8c57f-83bb-44f0-aee8-dacee8cf6e2a",
+    classLevelId: classesWithArms[0]?.armId,
     log: "",
   });
 
@@ -42,14 +44,14 @@ const StudentClassAttendance:FC<StudentClassAttendanceProps> = ({transformedArms
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect
-          defaultValue={filterOptions.date}
+          value={filterOptions.date}
           name="date"
           options={attendanceAvailableFilterDates}
           label="Date:"
           onChange={(e) => handleFilterOptions("date", e.target.value)}
         />
         <CustomSelect
-          defaultValue={filterOptions.classLevelId}
+        value={filterOptions.classLevelId}
           options={transformedArms}
           label="Class"
           onChange={(e) => handleFilterOptions("classLevelId", e.target.value)}

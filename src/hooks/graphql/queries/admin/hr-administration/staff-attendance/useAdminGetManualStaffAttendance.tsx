@@ -35,7 +35,7 @@ interface AdminGetManualStaffAttendance {
     message: string
     status: string
     data: ManualStaffAttendanceRecord[]
-    summary: AttendanceCountSummary[]
+    summary: AttendanceCountSummary
 }
 
 interface AdminGetManualStaffAttendanceResponse {
@@ -107,7 +107,7 @@ const useAdminGetGetManualStaffAttendance = ({date,department,jobRole,log,catego
             loading,
             refetch,
             error,
-            data: data?.admin_getManualStaffAttendance?.data ?? [],
+            data: data?.admin_getManualStaffAttendance,
             message: data?.admin_getManualStaffAttendance.message,
             status: data?.admin_getManualStaffAttendance.status,
           };
