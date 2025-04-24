@@ -394,7 +394,7 @@ function TeacherSubjectSelector({
           classLevelId: currentClass,
           date,
           endTime: endTime,
-          invigilatorIds: invigilators?.[0],
+          invigilatorIds: [invigilators?.[0].id],
           startTime: startTime,
           status: "DRAFT",
           subjectId: subjectId,

@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 export const ClassStructureEditor = () => {
   const router = useRouter();
+
   const [updateClassStructure, { loading }] = useMutation(UPDATE_CLASS_STRUCTURE, {
     onCompleted: (data) => {
       if (data?.admin_updateClassStructure.status === "success") {
@@ -23,7 +24,7 @@ export const ClassStructureEditor = () => {
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_CLASS_STRUCTURES }],
+    refetchQueries: [{ query: GET_CLASS_STRUCTURES, variables: { getClassStructuresId: "" } }],
   });
 
   const handleSubmit = async (formData: ClassFormData) => {

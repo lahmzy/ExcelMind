@@ -11,6 +11,7 @@ import { Add } from "iconsax-react";
 import { Loader } from "lucide-react";
 import React, { useEffect } from "react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
@@ -39,13 +40,14 @@ interface SectionProps {
   index: number;
   control: Control<FormType>;
   form: ReturnType<typeof useForm<FormType>>;
+  removeStructure: (val: number) => void;
 }
 
 interface ClassFormProps {
   onSubmit: (data: FormType) => void;
 }
 
-const FormSection = React.memo(({ control, index, form }: SectionProps) => {
+const FormSection = React.memo(({ control, removeStructure, index, form }: SectionProps) => {
   const { append, fields, remove } = useFieldArray({
     control,
     name: `classStructure.${index}.classLevels`,
@@ -54,17 +56,30 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
   const selectedStructure = form.watch(`classStructure.${index}.structureType`);
   return (
     <section className="bg-white">
-      <div className="flex gap-3 p-5 font-semibold bg-white items-center ">
-        <ClassIcon />
-        <div className="sm:min-w-[219px]">
-          <SelectField
-            control={control}
-            name={`classStructure.${index}.structureType`}
-            options={CLASS_STRUCTURE}
-            className="placeholder:text-sm rounded-[5px] text-sm !p-2"
-            placeholder="Class Structure Type"
-          />
+      <div className="flex justify-between items-center">
+        <div className="flex gap-3 p-5 font-semibold bg-white items-center ">
+          <ClassIcon />
+          <div className="sm:min-w-[219px]">
+            <SelectField
+              control={control}
+              name={`classStructure.${index}.structureType`}
+              options={CLASS_STRUCTURE}
+              className="placeholder:text-sm rounded-[5px] text-sm !p-2"
+              placeholder="Class Structure Type"
+            />
+          </div>
         </div>
+        {/* <button
+          type="button"
+          onClick={() => {
+            removeStructure(index);
+            toast.success("You removed a class structure");
+          }}
+          className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 "
+          // disabled={fields.length === 1}
+        >
+          <TrashIcon />
+        </button> */}
       </div>
 
       <div className="bg-[#DBE5F0] text-sm px-10 py-4 grid grid-cols-2 gap-6 font-semibold">
@@ -232,7 +247,9 @@ const ClassForm = ({ onSubmit }: ClassFormProps) => {
     <>
       <Form {...form}>
         <form id="classStructureForm" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-12">
-          {fields?.map((field, index) => <FormSection key={field.id} index={index} control={form.control} form={form} />)}
+          {fields?.map((field, index) => (
+            <FormSection removeStructure={remove} key={field.id} index={index} control={form.control} form={form} />
+          ))}
         </form>
       </Form>
       <button

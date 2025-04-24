@@ -4,6 +4,7 @@ import CustomTabs from "@/components/tabs/Tabs";
 import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import SentAnnouncements from "./SentAnnouncements";
 
 const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), {
@@ -15,16 +16,24 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 });
 
 const Announcements = () => {
-  const { data } = useAnnouncements();
-  console.log({ data });
+  const { data, isLoading } = useAnnouncements();
+  const [filter, setFilter] = useState("all");
+
+  const sentAnnouncements = data
+    ?.filter((item) => !item.isScheduled)
+    .filter(
+      (item) => filter === "all" || (filter === "isPublished" && item.isPublished) || (filter === "inQueue" && !item.isPublished),
+    );
+  const scheduledAnnouncements = data?.filter((item) => item.isScheduled);
+
   return (
     <section>
       <div>
         <div>
           <CustomTabs
             tabContent={[
-              { key: "sent", content: <SentAnnouncements /> },
-              { key: "scheduled", content: <ScheduledAnnouncement /> },
+              { key: "sent", content: <SentAnnouncements data={sentAnnouncements || []} isLoading={isLoading} /> },
+              { key: "scheduled", content: <ScheduledAnnouncement data={scheduledAnnouncements || []} isLoading={isLoading} /> },
             ]}
             tabHeader={[
               { label: "Sent", value: "sent" },
@@ -36,10 +45,11 @@ const Announcements = () => {
               label="Status"
               options={[
                 { label: "All", value: "all" },
-                { label: "Sent", value: "sent" },
-                { label: "In Queue", value: "in queue" },
-                { label: "Failed", value: "failed" },
+                { label: "Sent", value: "isPublished" },
+                { label: "In Queue", value: "inQueue" },
               ]}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
             />
           </CustomTabs>
         </div>
