@@ -13,13 +13,11 @@ import {
   GET_ASSESSMENT_TIMETABLE_STRUCTURE,
   useAssessmentTimetableStructure,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { cn } from "@/lib/utils";
-import { useSchoolClasses } from "@/store/class-arms-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import { Loader2 } from "lucide-react";
@@ -34,7 +32,7 @@ const AssessmentTimetableForm = () => {
   const searchParams = useSearchParams();
   const structureID = searchParams.get("id");
 
-  const { data, isLoading } = useAssessmentTimetableStructure();
+  const { data, isLoading, refetch: refetchAssessmentStructure } = useAssessmentTimetableStructure();
   const { classesWithArms: classLevels, isLoading: isClassLevelLoading } = useClassWithArms();
   // const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
 
@@ -52,6 +50,10 @@ const AssessmentTimetableForm = () => {
   } = useAssessmentTimetable({
     assessmentTimetableStructureId: structureID || "",
   });
+
+  useEffect(() => {
+    refetchAssessmentStructure();
+  }, []);
 
   // FETCH AND SET CLASSES THAT ARE TIED TO THE TIMETABLE
   useEffect(() => {
@@ -97,7 +99,7 @@ const AssessmentTimetableForm = () => {
         });
       }
     }
-  }, [assessmentTimetable, academicYear, structureID]);
+  }, [assessmentTimetable,assessmentStructure, academicYear, structureID]);
 
   const divideDateRangeIntoWeeks = (startDate: string, endDate: string) => {
     const start = moment(startDate).startOf("week");
@@ -117,7 +119,6 @@ const AssessmentTimetableForm = () => {
 
   // CURRENT TIMETABLE SELECTION
   const classAssessmentTimetable = assessmentTimetable?.find((item) => item.classId === timetableClassFilter);
-
 
   // TIMETABLE WEEKS
   const weeks = assessmentStructure ? divideDateRangeIntoWeeks(assessmentStructure.startDate, assessmentStructure.endDate) : [];
