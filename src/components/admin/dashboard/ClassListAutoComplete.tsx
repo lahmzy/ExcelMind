@@ -19,8 +19,12 @@ interface Props {
 }
 
 const ClassListAutoComplete = ({ name, onFieldChange, inputStyles, placeholder, className, defaultValues }: Props) => {
-  const { classLevels, isLoading } = useClassLevels();
+  const { classLevels, isLoading, refetch } = useClassLevels();
   const [value, setValue] = useState<{ value: string; title: string }[]>([]);
+
+  useEffect(() => {
+    refetch();
+  }, []);
 
   const classes = useMemo(() => {
     return (
@@ -49,6 +53,7 @@ const ClassListAutoComplete = ({ name, onFieldChange, inputStyles, placeholder, 
         ) : (
           <Autocomplete
             multiple
+            disableCloseOnSelect
             id={name}
             options={[{ title: "All", value: "all items" }, ...classes]}
             getOptionKey={(option) => option.value}

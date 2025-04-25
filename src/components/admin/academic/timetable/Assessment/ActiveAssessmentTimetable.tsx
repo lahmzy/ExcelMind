@@ -37,9 +37,11 @@ const ActiveAssessmentTimetable = () => {
         <Button className="bg-white border border-grey-200 py-2.5 px-4 rounded-5px text-custom-blue">
           <Share color="#094989" size={16} /> Publish
         </Button>
-        <Button className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px ">
-          Create new timetable
-        </Button>
+        <CreateAssessmentTimetable>
+          <Button className="border border-custom-blue bg-custom-blue text-white py-2.5 px-4 rounded-5px ">
+            Create new timetable
+          </Button>
+        </CreateAssessmentTimetable>
       </div>
       <main className="bg-grey-100 border border-grey-100 w-full p-8 space-y-8 rounded-[20px]">
         {isLoading ? (

@@ -97,6 +97,7 @@ const CreateTimetableForm = () => {
   useEffect(() => {
     refetch();
   }, []);
+
   useEffect(() => {
     if (data && structureID) {
       setCurrentStructure(data?.find((item) => item.id === structureID));
@@ -147,6 +148,10 @@ const CreateTimetableForm = () => {
   // GENERATING NEW TIMETABLE
   const [generateTimetable, { loading }] = useMutation(GENERATE_TIMETABLE, {
     onCompleted: (data) => {
+      if (data?.createTimetable.status !== "success") {
+        toast.error(data?.createTimetable.message);
+        return;
+      }
       toast.success(data.createTimetable.message);
       const responseData = data?.createTimetable?.data?.[0];
       const val = {
@@ -225,7 +230,6 @@ const CreateTimetableForm = () => {
   const [editTimetable, { loading: editLoading }] = useMutation(EDIT_TIMETABLE, {
     onCompleted: (data) => {
       if (data?.editTimetable.status === "success") {
-        toast.success(data?.editTimetable?.message);
         return;
       }
       toast.error(data?.editTimetable?.message);
@@ -257,6 +261,8 @@ const CreateTimetableForm = () => {
           return;
         }
       });
+
+      toast.success("Attendance updated successfully");
 
       if (results.length === timetableIds.length) {
         router.push("/admin/academic/timetable");
@@ -468,7 +474,7 @@ function TeacherSubjectSelector({
                 {
                   endTime: rest.endTime,
                   id: periodId,
-                  isFreePeriod: rest.isFreePeriod,
+                  isFreePeriod: rest.subject?.id || data?.subjectId || teacher?.id || data.teacherId ? false : rest.isFreePeriod,
                   startTime: rest.startTime,
                   subjectId: rest.subject?.id,
                   teacherId: teacher?.id,

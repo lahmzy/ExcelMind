@@ -22,6 +22,7 @@ import { GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import useFileUpload from "@/hooks/useFileUpload";
+import useUserInfo from "@/hooks/useUserInfo";
 import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -162,8 +163,10 @@ const daysOfWeek = [
 
 const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
   const { isLoading, classesWithArms } = useClassWithArms();
+  const user = useUserInfo();
 
   const { classLevels } = useClassLevels();
+
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
 
   const levels = [...classLevels, ...teacherClassLevel];
@@ -186,6 +189,16 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
     }
     return [];
   }, [levels?.length]);
+
+  const teacherClasses = useMemo(() => {
+    if (teacherClassLevel) {
+      return teacherClassLevel.map((item) => ({
+        title: CLASS_MATCH[item.className],
+        value: item.id,
+      }));
+    }
+    return [];
+  }, [teacherClassLevel?.length]);
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -367,11 +380,12 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                 <>
                   <div className="">
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="studentClassLevelIds"
                       label="Add Students"
                       placeholder=""
-                      data={classes}
+                      data={[{ title: "All", value: "all items" }, ...classes]}
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
@@ -379,11 +393,16 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                   </div>
                   <div>
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="teacherClassLevelIds"
                       label="Add Teachers"
                       placeholder=""
-                      data={classes}
+                      data={
+                        user?.role === "teacher"
+                          ? [{ title: "All", value: "all items" }, ...teacherClasses]
+                          : [{ title: "All", value: "all items" }, ...classes]
+                      }
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
@@ -391,11 +410,12 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                   </div>
                   <div>
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="parentClassLevelIds"
                       label="Add Parents"
                       placeholder=""
-                      data={classes}
+                      data={[{ title: "All", value: "all items" }, ...classes]}
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
