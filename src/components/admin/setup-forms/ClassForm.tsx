@@ -177,7 +177,7 @@ const ArmsSection = React.memo(({ control, index, formIndex, form }: ArmsProps) 
   );
 });
 
-const formatClassName = (className: string) => {
+export const formatClassName = (className: string) => {
   const classMapping: { [key: string]: string } = {
     CRECHE: "CRE",
     NURSERY_1: "NUR1",
