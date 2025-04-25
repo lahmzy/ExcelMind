@@ -38,7 +38,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
     }));
   };
 
-  const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
+  const { data: teacherAttendanceList, loading,refetch } = useAdminGetGetManualStaffAttendance({
     date: formatToISOStartOfDay(currentDate),
     category: "TEACHER",
     log: filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined 
@@ -71,6 +71,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
   const [saveAttendance, { loading: saveAttendanceLoading }] = useMutation(ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE, {
     onCompleted: (data) => {
       toast.success(data.admin_saveManualStaffAttendance.message);
+      refetch()
     },
     onError: (error) => {
       toast.error(error.message);

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { capitalizeFirstLetter, to24HourFormat } from "@/lib/utils";
 import { FC } from "react";
+import NoAttendanceTaken from "../../academic/attendance/NoAttendanceTaken";
 
 const headers = ["Date", "Clock-in-Time", "Status"];
 
@@ -12,7 +13,7 @@ interface DetailTableProps {
 const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
   return (
     <div className="rounded-xl border border-grey-200">
-      <Table className="rounded-lg">
+     {!tableData.length ? <NoAttendanceTaken headers={headers} /> :  <Table className="rounded-lg">
         <TableHeader className="bg-grey-200">
           <TableRow>
             {headers.map((item, index) => (
@@ -48,7 +49,7 @@ const TeacherStaffDetailTable: FC<DetailTableProps> = ({ tableData }) => {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </Table>}
     </div>
   );
 };

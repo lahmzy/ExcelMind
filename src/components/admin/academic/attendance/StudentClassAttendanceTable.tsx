@@ -27,7 +27,7 @@ const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ fil
     classLevelId: filterOptions?.classLevelId,
     academicSessionId: academicYear?.id,
     termId: currentSchoolTerm?.id,
-    log:"PRESENT"
+    log:  filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : filterOptions?.log === "ABSENT" ? "ABSENT" : undefined
   });
 
   console.log(adminClassSubjectdata);

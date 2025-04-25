@@ -40,7 +40,7 @@ interface TeacherStaffDetailProp {
 const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDate}) => {
 
      const { terms } = useTerms();
-      const { term: schoolTerm } = useTermSession();
+     const { term: schoolTerm } = useTermSession();
     
     
      
