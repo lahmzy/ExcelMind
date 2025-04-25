@@ -9,14 +9,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { CREATE_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
+import moment from "moment";
 import { useRouter } from "next/navigation";
-import { format } from "path";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -53,7 +53,8 @@ type FormType = z.infer<typeof FormSchema>;
 
 const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?: string }) => {
   const router = useRouter();
-  const { classLevels } = useClassLevels();
+  const { classesWithArms } = useClassWithArms();
+
   const { data, isLoading, refetch } = useAssessmentsStructure();
 
   const { data: teachers } = useTeachers();
@@ -115,23 +116,23 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
     value: item.id,
   }));
 
-  const classes = classLevels?.map((item) => ({
-    title: item.className,
-    value: item.id,
+  const classes = classesWithArms?.map((item) => ({
+    title: item.formattedClassName,
+    value: item.classId,
   }));
 
   function onSubmit(val: FormType) {
     const payload = {
       assessmentType: val.assessmentType,
-      assessmentDate: val.assessmentDate.from,
+      assessmentDate: new Date(val.assessmentDate.from).toISOString(),
       autoAssignInvigilators: val.autoAssignInvigilators,
       classIds: val.useSameScheduleForAllClasses
         ? classes.flatMap((item) => item.value)
         : val.classIds?.flatMap((item) => item.value),
-      endDate: val.assessmentDate.to,
+      endDate: new Date(val.assessmentDate.to).toISOString(),
       endTime: val.endTime,
       numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
-      startDate: val.assessmentDate.from,
+      startDate: new Date(val.assessmentDate.from).toISOString(),
       startTime: val.startTime,
       subjectIds: val.subjectIds.flatMap((item) => item.value),
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,
@@ -146,8 +147,6 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
       },
     });
   }
-  console.log(form.formState.errors);
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} id="assessment-form">
