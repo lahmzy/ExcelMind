@@ -242,6 +242,7 @@ function EditAnnouncement({
         variables: {
           filters: {
             isDraft: true,
+            classIds: [],
           },
         },
       },
@@ -436,6 +437,7 @@ function EditAnnouncement({
                       </div>
                       <div>
                         <AutoComplete
+                          disableCloseOnSelect
                           control={form.control}
                           data={daysOfTheWeek}
                           name="daysOfTheWeek"

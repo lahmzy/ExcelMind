@@ -134,7 +134,8 @@ const AddEvents = () => {
                               <Switch
                                 checked={field.value}
                                 onCheckedChange={field.onChange}
-                                className="w-[26.67px] h-[21.71px]"
+                                className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-primary-blue-100"
+                                thumbClassName="size-3 data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-blue-200"
                               />
                             </FormControl>
                           </FormItem>

@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Events, useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { formatRelativeDate } from "@/lib/utils";
 
-import { ArrowRight2, Location } from "iconsax-react";
+import { ArrowLeft2, ArrowRight2, Location } from "iconsax-react";
 import moment from "moment";
 
 function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }: Events) {
@@ -58,24 +58,55 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
 }
 
 function Header() {
-  const { scrollNext, canScrollNext } = useCarousel();
+  const { scrollNext, canScrollNext, canScrollPrev, scrollPrev } = useCarousel();
   return (
     <div className="flex justify-between items-center gap-4 h-full">
       <h2 className="text-lg tracking-[-2%] text-[#111A24] ">Upcoming Events</h2>
-      <Button
-        className="h-auto bg-transparent p-0 shadow-none hover:bg-transparent"
-        disabled={!canScrollNext}
-        onClick={scrollNext}
-      >
-        <ArrowRight2 strokeWidth={10} color="#000" size={24} />
-      </Button>
+      <div className="flex gap-1">
+        <Button
+          className="h-auto bg-transparent p-0 shadow-none hover:bg-transparent"
+          disabled={!canScrollPrev}
+          onClick={scrollPrev}
+        >
+          <ArrowLeft2 strokeWidth={10} color="#000" size={24} />
+        </Button>
+        <Button
+          className="h-auto bg-transparent p-0 shadow-none hover:bg-transparent"
+          disabled={!canScrollNext}
+          onClick={scrollNext}
+        >
+          <ArrowRight2 strokeWidth={10} color="#000" size={24} />
+        </Button>
+      </div>
     </div>
   );
 }
 const EventsList = () => {
   const { events, loading } = useSchoolEvents();
 
-  const data = events?.filter((item) => moment().isSameOrBefore(item.date, "day")) || [];
+  const data =
+    events
+      ?.filter((item) => {
+        const startDate = moment(item.date);
+        const currentDate = moment();
+        console.log({
+          startDate: startDate.format("DD-MM-YYYY"),
+          currentDate: currentDate.format("DD-MM-YYYY"),
+        });
+        return currentDate.isSameOrBefore(startDate, "day");
+      })
+      .sort((a, b) => {
+        // If dates are different, sort by date first
+        if (moment(a.date).valueOf() !== moment(b.date).valueOf()) {
+          return moment(a.date).valueOf() - moment(b.date).valueOf();
+        }
+
+        // If dates are the same, sort by startTime
+        // Assuming startTime is in a format that can be compared, like "13:00" or "14:30"
+        return a.startTime.localeCompare(b.startTime);
+      }) || [];
+
+  console.log({ data });
 
   if (loading) {
     return (
