@@ -1,4 +1,5 @@
 "use client";
+import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -58,7 +59,7 @@ const AssessmentTimetableForm = () => {
     if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
       tempVal = assessmentStructure?.classes.map((item) => ({
         className: item.className,
-        id: classLevels?.find((cls) => cls.className === item.className)?.classId || "",
+        id: classLevels?.find((cls) => formatClassName(cls.className) === item.className)?.classId || "",
       }));
     } else if (classLevels?.length > 0) {
       tempVal = classLevels?.map((item) => ({
@@ -83,15 +84,8 @@ const AssessmentTimetableForm = () => {
     refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }, { query: GET_ASSESSMENT_TIMETABLE }],
   });
 
-  console.log({
-    assessmentTimetable,
-    checkAss: !assessmentTimetable,
-    checkload: !isTimetableFetching,
-  });
-
   useEffect(() => {
     if (!isTimetableFetching && !assessmentTimetable) {
-      console.log("this should run");
       if (academicYear?.id) {
         generateTimetable({
           variables: {
@@ -123,6 +117,7 @@ const AssessmentTimetableForm = () => {
 
   // CURRENT TIMETABLE SELECTION
   const classAssessmentTimetable = assessmentTimetable?.find((item) => item.classId === timetableClassFilter);
+
 
   // TIMETABLE WEEKS
   const weeks = assessmentStructure ? divideDateRangeIntoWeeks(assessmentStructure.startDate, assessmentStructure.endDate) : [];
@@ -389,7 +384,6 @@ function TeacherSubjectSelector({
     .map((inv) => ({ id: inv?.id || "", name: inv?.fullName || "" }));
 
   function updateColumn(data: { [key: string]: string | string[] }) {
-    console.log({ data });
     editTimetable({
       variables: {
         timetableId: timetableId,

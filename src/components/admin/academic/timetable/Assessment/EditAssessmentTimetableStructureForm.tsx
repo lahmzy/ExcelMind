@@ -1,3 +1,4 @@
+import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import AutoComplete from "@/components/form/AutoComplete";
 import DateRangePicker from "@/components/form/DateRangePicker";
 import FormButton from "@/components/form/FormButton";
@@ -14,6 +15,8 @@ import {
 } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
@@ -56,7 +59,8 @@ type FormType = z.infer<typeof FormSchema>;
 
 const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timetableStructureId: string }) => {
   const router = useRouter();
-  const { classLevels } = useClassLevels();
+
+  const { classesWithArms } = useClassWithArms();
   // School Assessment setup
   const { data, isLoading } = useAssessmentsStructure();
 
@@ -109,10 +113,10 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
           assignSubjectTeachersAsInvigilator: assessmentStructure?.autoAssignInvigilators,
         }),
         classIds: assessmentStructure.classes
-          .map((item) => classLevels.find((level) => level.className === item.className))
+          .map((item) => classesWithArms.find((level) => formatClassName(level.className) === item.className))
           .map((cls) => ({
-            title: cls?.className,
-            value: cls?.id,
+            title: cls?.formattedClassName,
+            value: cls?.classId,
           })),
         endTime: assessmentStructure?.endTime,
         id: assessmentStructure?.id,
@@ -141,9 +145,9 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
     value: item.id,
   }));
 
-  const classes = classLevels?.map((item) => ({
+  const classes = classesWithArms?.map((item) => ({
     title: item.className,
-    value: item.id,
+    value: item.classId,
   }));
 
   function onSubmit(val: FormType) {
