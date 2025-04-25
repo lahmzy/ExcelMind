@@ -14,7 +14,7 @@ const ScheduledAnnouncements = ({ data, isLoading }: Props) => {
 
   const ScheduledAnnouncementsList = useMemo(() => {
     if (data) {
-      return data.filter((announcement) => announcement.isScheduled);
+      return data.filter((announcement) => announcement.isScheduled && !announcement.isPublished);
     }
     return [];
   }, [data]);

@@ -476,7 +476,7 @@ function EditAnnouncement({
                         type="submit"
                         className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
                       >
-                        Post
+                        Update
                       </FormButton>
                     </div>
                   </div>

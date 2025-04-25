@@ -288,7 +288,12 @@ const EditEventsForm = ({ data }: { data: Events }) => {
                         </FormDescription>
                       </div>
                       <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-primary-blue-100"
+                          thumbClassName="size-3 data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-blue-200"
+                        />
                       </FormControl>
                     </FormItem>
                   )}
@@ -593,7 +598,12 @@ function CustomOptions({ open, setOpen }: { open: boolean; setOpen: React.Dispat
                     <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip weekends</FormLabel>
                   </div>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-primary-blue-100"
+                      thumbClassName="size-3 data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-blue-200"
+                    />
                   </FormControl>
                 </FormItem>
               )}

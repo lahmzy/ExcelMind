@@ -22,6 +22,7 @@ import { GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import useFileUpload from "@/hooks/useFileUpload";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Message } from "iconsax-react";
@@ -161,6 +162,7 @@ const daysOfWeek = [
 
 const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
   const { isLoading, classesWithArms } = useClassWithArms();
+
   const { classLevels } = useClassLevels();
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
 
@@ -170,10 +172,15 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
 
   const { loading, initiateFileUpload } = useFileUpload();
 
+  // const classLevels = classesWithArms?.map((item) => ({
+  //   title: item.armTitle,
+  //   value: item.armId,
+  // }));
+
   const classes = useMemo(() => {
     if (levels) {
       return levels.map((item) => ({
-        title: item.className,
+        title: CLASS_MATCH[item.className],
         value: item.id,
       }));
     }
@@ -486,7 +493,7 @@ function CustomEvent({ open, setOpen }: { open: boolean; setOpen: React.Dispatch
                 control={form.control}
                 name="customRecurrenceUnit"
                 options={frequencyOptions}
-                className="min-w-[150px]"
+                className="min-w-[150px] h-full"
               />
             </div>
           </div>
@@ -664,7 +671,12 @@ function CustomEvent({ open, setOpen }: { open: boolean; setOpen: React.Dispatch
                     <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip weekends</FormLabel>
                   </div>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-primary-blue-100"
+                      thumbClassName="size-3 data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-blue-200"
+                    />
                   </FormControl>
                 </FormItem>
               )}

@@ -1,4 +1,5 @@
 "use client";
+
 import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
