@@ -100,7 +100,7 @@ const TeacherDetailSheet: FC<DetailSheetProps> = ({ attendee, teacherId }) => {
           <CustomSelect options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("status", e.target.value)} />
         </header>
         <main>
-          <DetailTable tableData={detailTableData || []} />
+          <DetailTable isLoading={loading} tableData={detailTableData || []} />
         </main>
       </section>
     </div>

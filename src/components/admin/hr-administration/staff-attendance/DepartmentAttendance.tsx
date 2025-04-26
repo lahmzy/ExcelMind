@@ -1,3 +1,4 @@
+import NoAttendanceTaken from "../../academic/attendance/NoAttendanceTaken";
 import DeparmentAttendanceOverview from "./DeparmentAttendanceOverview";
 import StatusIndicator from "./StatusIndicator";
 import { departmentAttendanceData, statusIndicator } from "./staffAttendanceData";
@@ -13,7 +14,7 @@ const DepartmentAttendance = () => {
           ))}
         </div>
       </header>
-      <main className="flex flex-col gap-5 mt-6">
+      {/* <main className="flex flex-col gap-5 mt-6">
         {departmentAttendanceData.map((dept) => (
           <DeparmentAttendanceOverview
             key={dept.departmentName}
@@ -23,7 +24,8 @@ const DepartmentAttendance = () => {
             percentLate={dept.percentLate}
           />
         ))}
-      </main>
+      </main> */}
+      <NoAttendanceTaken />
     </div>
   );
 };

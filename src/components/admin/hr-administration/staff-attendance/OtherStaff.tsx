@@ -25,6 +25,9 @@ import ronald from "../../../../../public/images/ronald.png";
 import { departmentOption, positionOption, staffAvailability } from "./staffAttendanceData";
 import TeacherStaffDetail from "./TeacherStaffDetail";
 import { useTotalStaffSummary } from "@/store/total-staff-summary-store";
+import NoAttendanceTaken from "../../academic/attendance/NoAttendanceTaken";
+import moment from "moment";
+import { CloseCircle } from "iconsax-react";
 
 const headers = ["Staff Name", "Email", "Department", "Position", "Check in Time", "status"];
 
@@ -46,7 +49,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
     };
   
 
-  const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
+  const { data: staffAttendanceList, loading, refetch } = useAdminGetGetManualStaffAttendance({
     date: formatToISOStartOfDay(currentDate),
     category: "OTHER",
     log: filterOptions?.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions?.log === "LATE" ? "LATE" : undefined 
@@ -70,9 +73,25 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
     }
   }, [staffAttendanceList, loading, setRecords]);
 
+    const [attendanceTaken, setAttendanceTaken] = useState<{ status: boolean; lastTimeTaken: string }>({
+      status: false,
+      lastTimeTaken: "",
+    });
+  
+  
+    const handleAttendanceTaken = (value: boolean) => {
+      const formattedTime = moment().format("h:mmA"); // e.g. "10:20AM"
+      setAttendanceTaken({
+        status: value,
+        lastTimeTaken: formattedTime,
+      });
+    };
+
   const [saveAttendance, { loading: saveAttendanceLoading }] = useMutation(ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE, {
     onCompleted: (data) => {
       toast.success(data.admin_saveManualStaffAttendance.message);
+      refetch()
+      handleAttendanceTaken(true)
     },
     onError: (error) => {
       toast.error(error.message);
@@ -104,6 +123,16 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
 
   return (
     <div>
+        {attendanceTaken?.status && (
+        <div className="relative flex my-8 items-center justify-between px-6 rounded-[4px] h-10 bg-[#CCF2E3]">
+          <p className="text-base text-black font-normal">
+            You have successfully takens teachers attendance for today.{" "}
+            <span className="font-medium">Last Saved at ${attendanceTaken?.lastTimeTaken}</span>
+          </p>
+          <CloseCircle className="cursor-pointer" onClick={() => handleAttendanceTaken(false)} size={16} color="#1F2D3B" />
+          <span className="block absolute bg-[##4BB543] h-full left-0 w-1"></span>
+        </div>
+      )}
       <header className="flex justify-between items-center">
         <div className="flex items-center gap-2">
           <CustomSelect defaultValue="" label="Staff Availabilility" options={staffAvailability} onChange={(e) => handleFilterOptions("log",e.target.value)} />
@@ -112,21 +141,24 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
         </div>
         {isSameDay(currentDate, getTodayDate(true)) ? (
           <form onSubmit={handleSubmit} className="flex items-center gap-3">
-            <Link href="/admin/staff-record/manual-other-staff-record-entry">
+           {attendanceTaken.status ? (
               <Button
                 type="button"
                 className="h-[50px] bg-background px-4 rounded-[5px] text-primary-blue-300 border border-grey-200"
+                onClick={() => handleAttendanceTaken(false)}
               >
-                Preview Attendance
+                Edit Attendance
               </Button>
-            </Link>
-            <Button
-              type="submit"
-              disabled={saveAttendanceLoading}
-              className="h-[50px] bg-primary-blue-300 px-4 rounded-[5px] text-background"
-            >
-              {saveAttendanceLoading ? <Loader className="animate-spin" /> : "Save attendance"}
-            </Button>
+            ) : (
+              <Link href="/admin/staff-record/manual-teacher-record-entry">
+                <Button
+                  type="button"
+                  className={`h-[50px] bg-background px-4 rounded-[5px]  text-primary-blue-300 border border-grey-200`}
+                >
+                  Preview Attendance
+                </Button>
+              </Link>
+            )}
           </form>
         ) : (
           ""
@@ -136,7 +168,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
         <div>Loading...</div>
       ) : (
         <main className="mt-4 border border-grey-200 rounded-xl">
-          <Table className="rounded-lg">
+          {!staffAttendanceList?.data.length ? <NoAttendanceTaken headers={headers} /> : <Table className="rounded-lg">
             <TableHeader className="bg-grey-200">
               <TableRow>
                 {headers.map((item, index) => (
@@ -195,7 +227,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
                         defaultValue={to24HourFormat(staff.checkInTime || "")}
                         className="inline-block grow bg-transparent rounded-[5px] h-9 p-4 border border-grey-200"
                         type="time"
-                        disabled={!isSameDay(currentDate,getTodayDate(true))}
+                        disabled={!isSameDay(currentDate,getTodayDate(true)) || attendanceTaken?.status}
                       />
                     </TableCell>
                     <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
@@ -217,7 +249,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
                 );
               })}
             </TableBody>
-          </Table>
+          </Table>}
         </main>
       )}
     </div>

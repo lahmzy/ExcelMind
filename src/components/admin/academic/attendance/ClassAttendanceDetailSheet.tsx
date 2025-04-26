@@ -59,7 +59,7 @@ const ClassAttendanceDetailSheet: FC<ClassAttendanceDetailProp> = ({ studentId, 
           <Image src={adamson} alt="adamson" width={80} height={80} />
           <div className="flex flex-col gap-1">
             <h2 className="font-bold text-lg text-em-black">{fullName}</h2>
-            <p className="text-xs font-medium text-grey-500">1234567891 BD</p>
+            <p className="text-xs font-medium text-grey-500"></p>
             <p className="text-sm font-medium text-em-black">JSS 2 - GOLD</p>
           </div>
         </div>
@@ -85,7 +85,7 @@ const ClassAttendanceDetailSheet: FC<ClassAttendanceDetailProp> = ({ studentId, 
           />
           <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>
-        <main><DetailTable tableData={detailTableData || []} /></main>
+        <main><DetailTable isLoading={loading} tableData={detailTableData || []} /></main>
       </section>
     </div>
   );

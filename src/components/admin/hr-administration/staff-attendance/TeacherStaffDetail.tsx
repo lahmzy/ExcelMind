@@ -124,7 +124,7 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDat
       <CustomSelect options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
       </header>
       <main>
-        <TeacherStaffDetailTable tableData={detailTableData || []} />
+        <TeacherStaffDetailTable isLoading={loading} tableData={detailTableData || []} />
       </main>
     </section>
   </div>
