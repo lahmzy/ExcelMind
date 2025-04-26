@@ -10,7 +10,7 @@ import TimeTableTab from "@/components/teacher/portal/class/timetable/TimeTableT
 const tabs = [
     { id: "students", label: "Students", component: <StudentTab /> },
     { id: "subjects", label: "Subjects", component: <SubjectTab /> },
-    { id: "time-table", label: "Time Table", component: <TimeTableTab /> },
+    { id: "time-table", label: "Timetable", component: <TimeTableTab /> },
     { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
     { id: "tests", label: "Tests", component: <div>Tests</div> },
     { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },

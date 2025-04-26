@@ -122,7 +122,7 @@ const CreateTimetableForm = () => {
     if (currentClass) {
       setSelectedArm(currentClass.classArms?.[0].id || "");
     }
-  }, [currentClass?.id]);
+  }, [currentClass]);
 
   const currentTimetable = (timetable && timetable?.[0]) || null;
 
@@ -188,9 +188,10 @@ const CreateTimetableForm = () => {
     ],
   });
 
+
   useEffect(() => {
     if (isFetchingTimetable) return;
-
+  
     if (timetable && timetable.length > 0) {
       const shortened = timetable?.[0];
       updateTimetableIds(shortened.id);

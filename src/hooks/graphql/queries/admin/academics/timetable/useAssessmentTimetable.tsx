@@ -82,6 +82,7 @@ const useAssessmentTimetable = (filter: {
     variables: {
       filter: filter,
     },
+    fetchPolicy: "network-only",
   });
   return {
     data: data?.admin_getAssessmentTimetable?.data?.items,

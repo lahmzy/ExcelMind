@@ -76,7 +76,9 @@ export const GET_ASSESSMENT_TIMETABLE_STRUCTURE = gql`
 `;
 
 export const useAssessmentTimetableStructure = () => {
-  const { data, loading, error, refetch } = useQuery<QueryResponse>(GET_ASSESSMENT_TIMETABLE_STRUCTURE);
+  const { data, loading, error, refetch } = useQuery<QueryResponse>(GET_ASSESSMENT_TIMETABLE_STRUCTURE, {
+    fetchPolicy: "network-only",
+  });
   return {
     data: data?.admin_getAssessmentTimetableStructures.data || [],
     status: data?.admin_getAssessmentTimetableStructures.status,
