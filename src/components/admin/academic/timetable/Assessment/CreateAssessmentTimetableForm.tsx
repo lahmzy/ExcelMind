@@ -11,11 +11,12 @@ import { CREATE_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
-import moment from "moment";
+import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -53,7 +54,7 @@ type FormType = z.infer<typeof FormSchema>;
 
 const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?: string }) => {
   const router = useRouter();
-  const { classesWithArms } = useClassWithArms();
+  const { classLevels } = useClassWithArms();
 
   const { data, isLoading, refetch } = useAssessmentsStructure();
 
@@ -107,7 +108,7 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
     if (assessmentTypeId) {
       form.reset({ assessmentType: assessmentTypeId });
     }
-  }, [assessmentTypeId]);
+  }, [assessmentTypeId, form]);
 
   const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
 
@@ -116,9 +117,9 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
     value: item.id,
   }));
 
-  const classes = classesWithArms?.map((item) => ({
-    title: item.formattedClassName,
-    value: item.classId,
+  const classes = classLevels?.map((item) => ({
+    title: CLASS_MATCH[item.className],
+    value: item.id,
   }));
 
   function onSubmit(val: FormType) {
@@ -175,15 +176,19 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
           />
 
           <section className="space-y-6">
-            <SelectField
-              key={Date.now()}
-              label="Assessment Types"
-              control={form.control}
-              name="assessmentType"
-              options={assessmentTypes}
-              className="w-full md:max-w-[70%] rounded-[5px] border-grey-200"
-              labelClassName="text-black"
-            />
+            {isLoading ? (
+              <Loader className="animate-spin" />
+            ) : (
+              <SelectField
+                key={Date.now()}
+                label="Assessment Types"
+                control={form.control}
+                name="assessmentType"
+                options={assessmentTypes}
+                className="w-full md:max-w-[70%] rounded-[5px] border-grey-200"
+                labelClassName="text-black"
+              />
+            )}
             <div className="">
               <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Assessment Schedule</Label>
               <div className="bg-[#FBFDFE] border border-grey-100 space-y-5 px-4 py-3 rounded-[10px]">

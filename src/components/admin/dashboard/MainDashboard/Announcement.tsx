@@ -66,7 +66,7 @@ const Announcements = () => {
           <EmptyList />
         ) : (
           <div className="space-y-4">
-            <div className="space-y-3">{data?.map((item) => <AnnouncementCard key={item.id} {...item} />)}</div>
+            <div className="space-y-3">{data?.slice(0, 4)?.map((item) => <AnnouncementCard key={item.id} {...item} />)}</div>
             <div className="flex justify-end">
               <Link href="/admin/communication/announcements" className="text-sm font-bold text-primary-blue-200 cursor-pointer">
                 See all announcements

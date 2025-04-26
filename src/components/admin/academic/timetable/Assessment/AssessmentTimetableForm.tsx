@@ -18,7 +18,7 @@ import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import { Loader2 } from "lucide-react";
@@ -34,14 +34,15 @@ const AssessmentTimetableForm = () => {
   const structureID = searchParams.get("id");
 
   const { data, isLoading, refetch: refetchAssessmentStructure } = useAssessmentTimetableStructure();
-  const { classesWithArms: classLevels, isLoading: isClassLevelLoading } = useClassWithArms();
-  // const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
+
+  const { classLevels, isLoading: isClassLevelLoading } = useClassWithArms();
 
   const assessmentStructure = data?.find((item) => item.id === structureID);
 
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
 
   const [classes, setClasses] = useState<{ className: string; id: string }[]>([]);
+
   const [timetableClassFilter, setTimetableClassFilter] = useState("");
 
   const {
@@ -62,12 +63,12 @@ const AssessmentTimetableForm = () => {
     if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
       tempVal = assessmentStructure?.classes.map((item) => ({
         className: item.className,
-        id: classLevels?.find((cls) => formatClassName(cls.className) === item.className)?.classId || "",
+        id: classLevels?.find((cls) => formatClassName(cls.className) === item.className)?.id || "",
       }));
     } else if (classLevels?.length > 0) {
       tempVal = classLevels?.map((item) => ({
-        className: item.formattedClassName,
-        id: item.classId,
+        className: item.className,
+        id: item.id,
       }));
     }
     if (tempVal && tempVal.length > 0) {
@@ -78,13 +79,27 @@ const AssessmentTimetableForm = () => {
 
   const [generateTimetable, { loading }] = useMutation(GENERATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
-      toast.success(data.admin_createAssessmentTimetable.message);
+      if (data.admin_createAssessmentTimetable.status === "success") {
+        toast.success(data.admin_createAssessmentTimetable.message);
+        return;
+      }
+      toast.error(data.admin_createAssessmentTimetable.message);
       refetch();
     },
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }, { query: GET_ASSESSMENT_TIMETABLE }],
+    refetchQueries: [
+      { query: GET_ASSESSMENT_TIMETABLE_STRUCTURE },
+      {
+        query: GET_ASSESSMENT_TIMETABLE,
+        variables: {
+          filter: {
+            assessmentTimetableStructureId: structureID,
+          },
+        },
+      },
+    ],
   });
 
   useEffect(() => {
@@ -100,7 +115,7 @@ const AssessmentTimetableForm = () => {
         });
       }
     }
-  }, [assessmentTimetable,assessmentStructure, academicYear, structureID]);
+  }, [assessmentTimetable, isTimetableFetching, assessmentStructure, academicYear, structureID]);
 
   const divideDateRangeIntoWeeks = (startDate: string, endDate: string) => {
     const start = moment(startDate).startOf("week");
@@ -187,8 +202,11 @@ const AssessmentTimetableForm = () => {
       <div className="flex gap-4">
         <div className="rounded-[100px] flex gap-3 items-center border border-grey-200 pl-2 bg-white">
           <p className="font-medium flex-1 text-xs text-black">Class:</p>
-          <div className="flex gap-2">
-            {classes &&
+          <div className="flex flex-wrap gap-2 p-1">
+            {isLoading ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              classes &&
               classes?.map((item, i) => (
                 <Button
                   key={i}
@@ -198,9 +216,10 @@ const AssessmentTimetableForm = () => {
                     timetableClassFilter === item.id && "bg-primary-blue-300 text-white",
                   )}
                 >
-                  {item.className}
+                  {CLASS_MATCH[item.className]}
                 </Button>
-              ))}
+              ))
+            )}
           </div>
         </div>
       </div>

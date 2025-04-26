@@ -13,21 +13,21 @@ interface Props extends PropsWithChildren {
 function Modal({ contentProps, cardClassName, children }: Props) {
   const { className, ...rest } = contentProps || {};
   return (
-    <DialogOverlay className="bg-[#000]/90">
-      <DialogContent
-        showCloseButton={false}
-        className={cn("bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]", className)}
-        aria-describedby="modal"
-        {...rest}
-      >
-        <div className="flex justify-end ">
-          <DialogClose className="bg-white rounded-full size-10 flex justify-center items-center">
-            <X size={20} color="#506375" />
-          </DialogClose>
-        </div>
-        <div className={cn("bg-white rounded-lg px-8 py-12 max-h-[90vh] overflow-y-auto", cardClassName)}>{children}</div>
-      </DialogContent>
-    </DialogOverlay>
+    // <DialogOverlay className="bg-[#efe7e7]">
+    <DialogContent
+      showCloseButton={false}
+      className={cn("bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]", className)}
+      aria-describedby="modal"
+      {...rest}
+    >
+      <div className="flex justify-end ">
+        <DialogClose className="bg-white rounded-full size-10 flex justify-center items-center">
+          <X size={20} color="#506375" />
+        </DialogClose>
+      </div>
+      <div className={cn("bg-white rounded-lg px-8 py-12 max-h-[90vh] overflow-y-auto", cardClassName)}>{children}</div>
+    </DialogContent>
+    // </DialogOverlay>
   );
 }
 
