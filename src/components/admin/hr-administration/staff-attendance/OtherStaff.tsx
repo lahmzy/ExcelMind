@@ -77,10 +77,15 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
       status: false,
       lastTimeTaken: "",
     });
+
+    const [showNotification,setShowNotification] = useState(false)
   
   
     const handleAttendanceTaken = (value: boolean) => {
       const formattedTime = moment().format("h:mmA"); // e.g. "10:20AM"
+      if (value) {
+        setShowNotification(true);
+      }
       setAttendanceTaken({
         status: value,
         lastTimeTaken: formattedTime,
@@ -123,13 +128,13 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
 
   return (
     <div>
-        {attendanceTaken?.status && (
+        {showNotification && (
         <div className="relative flex my-8 items-center justify-between px-6 rounded-[4px] h-10 bg-[#CCF2E3]">
           <p className="text-base text-black font-normal">
             You have successfully takens teachers attendance for today.{" "}
             <span className="font-medium">Last Saved at ${attendanceTaken?.lastTimeTaken}</span>
           </p>
-          <CloseCircle className="cursor-pointer" onClick={() => handleAttendanceTaken(false)} size={16} color="#1F2D3B" />
+          <CloseCircle className="cursor-pointer" onClick={() => setShowNotification(false)} size={16} color="#1F2D3B" />
           <span className="block absolute bg-[##4BB543] h-full left-0 w-1"></span>
         </div>
       )}
