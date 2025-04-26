@@ -8,15 +8,16 @@ import NoAttendanceTaken from "./NoAttendanceTaken";
 interface DetailTableProps {
   tableData: DailySchoolAttendanceRecord[];
   filterOptions: { date: { month: number; year: number }; log?: string };
+  isLoading:boolean
 }
 const headers = ["Date", "Subject"];
 
-const SchoolDetailTable: FC<DetailTableProps> = ({ tableData }) => {
+const SchoolDetailTable: FC<DetailTableProps> = ({ tableData,isLoading }) => {
   return (
     <div>
       <div className="rounded-xl border border-grey-200">
         {!tableData.length ? (
-          <NoAttendanceTaken headers={headers} />
+          <NoAttendanceTaken isLoading={isLoading} headers={headers} />
         ) :  <Table className="rounded-lg">
         <TableHeader className="bg-grey-200">
           <TableRow>

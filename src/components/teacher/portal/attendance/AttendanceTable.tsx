@@ -55,7 +55,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
 
 
 
-  const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
+  const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
 
   const transformedTable = useTransfomedToFitTable(studentList)
 
@@ -210,6 +210,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
 
   const [submitAttendance, { loading: submitLoading }] = useMutation(TEACHER_CREATE_ATTENDANCE, {
     onCompleted: (data) => {
+      refetch()
       toast.success(data.teacher_createStudentAttendance.message);
       handleAttendanceTaken();
     },

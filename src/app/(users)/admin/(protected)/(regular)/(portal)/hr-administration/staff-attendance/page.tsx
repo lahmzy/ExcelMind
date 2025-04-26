@@ -48,7 +48,7 @@ const HrAdministrationStaffAttendance = () => {
             <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">
               {formatDateLabel(date || "")}
             </p>
-            <Popover>
+            <Popover >
               <PopoverTrigger className={`max-w-[227px] border-0 px-2`} asChild>
                 <Button
                   variant={"outline"}
@@ -58,7 +58,7 @@ const HrAdministrationStaffAttendance = () => {
                   {date ? format(date, "yyyy-MM-dd") : <span className="max-w-[130px]">Pick a date</span>}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className={`w-auto p-0 ${loading ? "hidden" : ""}`} align="start">
                 <Calendar
                   mode="single"
                   selected={date ? new Date(date) : undefined}

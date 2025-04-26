@@ -77,7 +77,7 @@ const TeacherDetailSheet: FC<DetailSheetProps> = ({ attendee, teacherId }) => {
       </header>
       <main className="flex gap-6 items-center">
         <AttendanceDetailPieGauge totalClassMissed={teacherDetail?.totalMissed} totalClassTaught={teacherDetail?.totalTaught} attendee={"Teachers"} />
-        <div className="shadow-sm background-white w-full rounded-[10px] grid grid-cols-2 gap-2 px-2 py-3">
+        <div style={{ boxShadow: '0px 4px 20px rgba(219, 229, 240, 0.4)' }} className="background-white w-full rounded-[10px] grid grid-cols-2 gap-2 px-2 py-3">
           <TeacherGuageCard status="Total Clasess Taught" amount={teacherDetail?.totalTaught || 0} bgColor="green" />
           <TeacherGuageCard status="Total Classes Missed" amount={teacherDetail?.totalMissed || 0} bgColor="yellow" />
         </div>
@@ -100,7 +100,7 @@ const TeacherDetailSheet: FC<DetailSheetProps> = ({ attendee, teacherId }) => {
           <CustomSelect options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("status", e.target.value)} />
         </header>
         <main>
-          <DetailTable tableData={detailTableData || []} />
+          <DetailTable isLoading={loading} tableData={detailTableData || []} />
         </main>
       </section>
     </div>
