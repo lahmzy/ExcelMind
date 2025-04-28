@@ -16,24 +16,18 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 });
 
 const Announcements = () => {
-  const { data, isLoading } = useAnnouncements();
   const [filter, setFilter] = useState("all");
+  const { data, isLoading } = useAnnouncements({ isPublished: filter === "inQueue" ? false : true });
 
-  const sentAnnouncements = data
-    ?.filter((item) => !item.isScheduled)
-    .filter(
-      (item) => filter === "all" || (filter === "isPublished" && item.isPublished) || (filter === "inQueue" && !item.isPublished),
-    );
-  const scheduledAnnouncements = data?.filter((item) => item.isScheduled);
-
+  console.log({ data });
   return (
     <section>
       <div>
         <div>
           <CustomTabs
             tabContent={[
-              { key: "sent", content: <SentAnnouncements data={sentAnnouncements || []} isLoading={isLoading} /> },
-              { key: "scheduled", content: <ScheduledAnnouncement data={scheduledAnnouncements || []} isLoading={isLoading} /> },
+              { key: "sent", content: <SentAnnouncements data={data || []} isLoading={isLoading} /> },
+              { key: "scheduled", content: <ScheduledAnnouncement /> },
             ]}
             tabHeader={[
               { label: "Sent", value: "sent" },

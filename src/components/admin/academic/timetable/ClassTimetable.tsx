@@ -7,7 +7,6 @@ import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
-import { useSchoolClasses } from "@/store/class-arms-store";
 import { Calendar2, Edit2, ExportSquare } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
@@ -149,7 +148,7 @@ const ClassTimetable = () => {
           <div className="grid place-items-center min-h-[70vh] ">
             <div className="flex flex-col justify-center items-center w-[304px] m-auto">
               <Calendar2 size={24} color="#8999A9" />
-              <p className="mt-2 mb-6 text-grey-400">No timetable for created yet</p>
+              <p className="mt-2 mb-6 text-grey-400">No timetable created yet</p>
               {currentClassTimetableStructure ? (
                 <Link
                   href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}

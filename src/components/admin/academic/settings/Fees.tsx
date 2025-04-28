@@ -6,7 +6,7 @@ import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
 import { Button } from "@/components/ui/button";
 import { useClassStructure } from "@/hooks/graphql/queries/admin/useClassStructure";
 import { useSchoolFees } from "@/hooks/graphql/queries/admin/useSchoolFees";
-import { moneyFormatter } from "@/lib/utils";
+import { CLASS_MATCH, moneyFormatter } from "@/lib/utils";
 import { ImportCurve, Money3 } from "iconsax-react";
 import { Loader } from "lucide-react";
 import Image from "next/image";
@@ -30,7 +30,7 @@ export default function Fees() {
 
   const selectOptions = useMemo(() => {
     return classStructure.flatMap((item) =>
-      item.classLevels.flatMap((clsLevel) => ({ label: clsLevel.className, value: clsLevel.id })),
+      item.classLevels.flatMap((clsLevel) => ({ label: CLASS_MATCH[clsLevel.className], value: clsLevel.id })),
     );
   }, [classStructure]);
 
