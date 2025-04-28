@@ -140,7 +140,7 @@ const EventsList = () => {
           <CarouselContent className="mt-[25px] ">
             {data?.map((item, index) => (
               <CarouselItem key={index} className=" sm:basis-1/2">
-                <div className="h-full ">
+                <div className="min-h-[144px]">
                   <EventCard {...item} />
                 </div>
               </CarouselItem>
