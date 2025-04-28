@@ -13,7 +13,7 @@ function EventCard({ title, startTime, endTime, location, date, eventBannerUrl }
   if (eventBannerUrl) {
     return (
       <div
-        className=" relative rounded-[10px]  h-full"
+        className=" relative rounded-[10px] min-h-[144px]"
         style={{
           backgroundImage: `url(${eventBannerUrl})`,
           backgroundSize: "cover",

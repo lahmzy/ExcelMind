@@ -9,7 +9,7 @@ import { DialogClose } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { CREATE_TIMETABLE_STRUCTURE, UPDATE_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { UPDATE_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import {
   GET_TIMETABLE_STRUCTURE,
   useTimetableStructures,
@@ -17,7 +17,6 @@ import {
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -35,7 +34,7 @@ const TimetableFormSchema = z.object({
     }),
   ),
   //   classLevelId: z.string(),
-  timetableStructureId: z.string(),
+  id: z.string(),
   schoolActivitiesEndTime: z.string(),
   schoolActivitiesStartTime: z.string(),
   schoolDays: z.array(z.object({ title: z.string(), value: z.string() })),
@@ -82,9 +81,15 @@ const daysOfWeek = [
   },
 ];
 
-const EditTimetableStructureForm = ({ selectedClassId }: { selectedClassId: string }) => {
-  console.log(selectedClassId);
-
+const EditTimetableStructureForm = ({
+  selectedClassId,
+  open,
+  setOpen,
+}: {
+  open: boolean;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedClassId: string;
+}) => {
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
 
   const form = useForm<TimetableFormType>({
@@ -116,21 +121,19 @@ const EditTimetableStructureForm = ({ selectedClassId }: { selectedClassId: stri
     if (selectedClassId) {
       // reset form values when class template changes
       const selectedStructure = timetableStructure?.find((item) => item.id === selectedClassId);
-      console.log({ selectedStructure });
       form.reset({
         assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
         assemblyEndTime: selectedStructure?.assemblyEndTime || "",
         assemblyStartTime: selectedStructure?.assemblyStartTime || "",
         breakPeriods: selectedStructure?.breakPeriods || [{ name: "", startTime: "", endTime: "" }],
         isDefault: selectedStructure?.isDefault || false,
-        // classLevelId: selectedStructure?.classLevelId || "",
         schoolActivitiesStartTime: selectedStructure?.schoolActivitiesStartTime || "",
         schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
         schoolDays:
           selectedStructure?.schoolDays?.map(
             (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
           ) || [],
-        timetableStructureId: selectedStructure?.id || "",
+        id: selectedStructure?.id || "",
         totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay.toString() || "1",
       });
     }
@@ -140,16 +143,19 @@ const EditTimetableStructureForm = ({ selectedClassId }: { selectedClassId: stri
     onCompleted: (data) => {
       if (data?.admin_updateTimetableStructure.status === "success") {
         toast.success(data?.admin_updateTimetableStructure.message);
+        setOpen(true);
       } else {
         toast.error(data?.admin_updateTimetableStructure.message);
       }
     },
     onError: (error) => {
-      toast.success(error.message);
+      toast.error(error.message);
       console.error("Error updating timetable structure", error);
     },
     refetchQueries: [{ query: GET_TIMETABLE_STRUCTURE }],
   });
+
+  console.log(form.getValues());
 
   function submit(val: TimetableFormType) {
     const payload = {
@@ -163,7 +169,7 @@ const EditTimetableStructureForm = ({ selectedClassId }: { selectedClassId: stri
     });
   }
 
-  console.log(form.getValues());
+  console.log(form.formState.errors);
 
   return (
     <Form {...form}>

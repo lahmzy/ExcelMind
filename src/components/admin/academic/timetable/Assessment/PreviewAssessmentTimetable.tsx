@@ -119,11 +119,13 @@ const PreviewAssessmentTimetable = () => {
     ),
   );
 
+  console.log({ result: classAssessmentTimetable?.timetable?.subjects });
   return (
     <div className="space-y-6">
       <div className="flex gap-4">
         <div className="flex bg-white rounded-[100px] gap-2">
-          {classes &&
+          {!isLoading &&
+            classes &&
             classes?.map((item, i) => (
               <Button
                 key={i}
@@ -223,7 +225,7 @@ function TeacherSubjectView({ subjectName, invigilators }: ResponseData["timetab
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 w-[148px]  h-[100px]">
       <p className="font-bold line-clamp-2 text-sm text-black border-none">{subjectName || ""}</p>
-      <p className="text-xs text-grey-500 line-clamp-2 w-fit border-[#F2F5F899]">Ayra Star</p>
+      <p className="text-xs text-grey-500 line-clamp-2 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
     </div>
   );
 }
