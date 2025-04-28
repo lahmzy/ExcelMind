@@ -106,6 +106,10 @@ export const GET_ANNOUNCEMENT = gql`
             className
           }
           avatarUrl
+          classArm {
+            classArmName
+            className
+          }
           classLevel {
             classArmName
             className
@@ -117,6 +121,7 @@ export const GET_ANNOUNCEMENT = gql`
           country
           firstName
           fullName
+          isHRComplete
           lastName
           phoneNumber
           state
@@ -125,9 +130,24 @@ export const GET_ANNOUNCEMENT = gql`
               classArmName
               className
             }
+            code
+            description
+            id
             isCompulsory
             passMark
             subjectName
+            teachers {
+              admissionNumber
+              avatarUrl
+              country
+              firstName
+              fullName
+              isHRComplete
+              lastName
+              phoneNumber
+              state
+              timeZone
+            }
           }
           timeZone
         }
@@ -171,6 +191,7 @@ export const useAnnouncements = (filters?: {
   isDraft?: boolean;
   isPublished?: boolean;
   isReoccuring?: boolean;
+  isScheduled?: boolean;
 }) => {
   const { data, loading, error, refetch } = useQuery<AnnouncementResponse>(GET_ANNOUNCEMENT, {
     variables: {

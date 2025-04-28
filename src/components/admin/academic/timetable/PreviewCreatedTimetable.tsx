@@ -73,7 +73,7 @@ const PreviewCreatedTimetable = () => {
           <div className="grid place-items-center min-h-[70vh] ">
             <div className="flex flex-col justify-center items-center w-[304px] m-auto">
               <Calendar2 size={24} color="#8999A9" />
-              <p className="mt-2 mb-6 text-grey-400">No timetable for created yet</p>
+              <p className="mt-2 mb-6 text-grey-400">No timetable created yet</p>
             </div>
           </div>
         </main>

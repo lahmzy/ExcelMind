@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 import { useSchoolClasses } from "@/store/class-arms-store";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
@@ -21,7 +21,7 @@ interface Props {
 
 const TeacherFields = ({ index, control, remove, form }: Props) => {
   const { data: classesWithArms } = useSchoolClasses();
-  
+
   const classArms = classesWithArms?.map((item) => ({
     title: item.formattedArmTitle,
     value: item.armId,
@@ -137,7 +137,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
   });
 
   // const { classLevels } = useClassLevels();
-  const { classesWithArms, isLoading: isClassesLoading } = useClassWithArms();
+  const { classLevels, isLoading: isClassesLoading } = useClassWithArms();
   const { data, isLoading } = useSchoolSubjects();
 
   const subjects = data?.map((subject) => ({
@@ -162,7 +162,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                       <FormItem>
                         <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
                         <FormControl>
-                          <Popover>
+                          <Popover modal={true}>
                             <PopoverTrigger asChild>
                               <FormControl>
                                 <Button
@@ -172,31 +172,32 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                                 >
                                   <span className="text-grey-400 text-sm">
                                     {field.value
-                                      ? classesWithArms?.find((level) => level.classId === field.value)?.className
+                                      ? classLevels?.find((level) => level.id === field.value)?.className
                                       : "Select Class"}
                                   </span>
                                   <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
+
                             <PopoverContent className="p-0">
                               <Command className="w-full">
                                 <CommandInput placeholder="Search class..." />
                                 <CommandList>
                                   <CommandEmpty>No class found.</CommandEmpty>
                                   <CommandGroup>
-                                    {classesWithArms?.map((level) => (
+                                    {classLevels?.map((level) => (
                                       <CommandItem
-                                        key={level.classId}
-                                        value={level.formattedClassName}
+                                        key={level.id}
+                                        value={level.className}
                                         onSelect={() => {
-                                          field.onChange(level.classId);
+                                          field.onChange(level.id);
                                         }}
                                       >
                                         <Check
-                                          className={cn("mr-2 h-4 w-4", field.value === level.classId ? "opacity-100" : "opacity-0")}
+                                          className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
                                         />
-                                        {level.formattedClassName}
+                                        {CLASS_MATCH[level.className]}
                                       </CommandItem>
                                     ))}
                                   </CommandGroup>
