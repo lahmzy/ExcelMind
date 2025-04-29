@@ -2,6 +2,7 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { sortTableByDaysOfTheWeek } from "@/lib/utils";
@@ -34,9 +35,15 @@ const PreviewCreatedTimetable = () => {
     }
   }, [currentClass?.id]);
 
+  console.log({ selectedArm });
+
   useEffect(() => {
     if (classLevels) {
       setCurrentClass(classLevels.find((item) => item.id === classId) || null);
+      console.log(
+        "number 40",
+        classLevels.find((item) => item.id === classId),
+      );
     }
   }, [classLevels?.length]);
 
@@ -157,8 +164,30 @@ export default PreviewCreatedTimetable;
 function TeacherSubjectSelector({ teacher, subject }: { teacher: string; subject: string }) {
   return (
     <div className="border-[0.5px] w-[165px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 min-h-[69px]">
-      <p className="font-bold text-sm text-black border-none">{subject}</p>
-      <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{teacher}</p>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="font-bold text-sm text-black border-none line-clamp-1">{subject}</p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="font-bold text-sm text-black border-none">{subject}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="text-xs text-grey-500 w-fit border-[#F2F5F899] line-clamp-1">{teacher}</p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{teacher}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }

@@ -263,7 +263,7 @@ const CreateTimetableForm = () => {
         }
       });
 
-      toast.success("Attendance updated successfully");
+      toast.success("Timetable updated successfully");
 
       if (results.length === timetableIds.length) {
         router.push("/admin/academic/timetable");

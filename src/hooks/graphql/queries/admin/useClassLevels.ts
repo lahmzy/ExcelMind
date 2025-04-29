@@ -40,8 +40,9 @@ export const GET_CLASS_LEVELS = gql`
 `;
 
 export function useClassLevels() {
-
-  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS);
+  const { data, loading, error, refetch } = useQuery<GetClassLevelsResponse>(GET_CLASS_LEVELS, {
+    fetchPolicy: "network-only",
+  });
 
   return {
     classLevels: data?.getClassLevels.data ?? [],

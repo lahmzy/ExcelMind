@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { RESOLVE_TIMETABLE_CONFLICT } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import {
   IConflictData,
@@ -110,10 +111,29 @@ function SubjectTeacherInfo({ subject, refetchQuery, teacher, isFreePeriod, id, 
         <p className="text-wrap">FREE PERIOD</p>
       ) : (
         <>
-          <p className="font-bold text-sm text-black border-none text-wrap">{subject?.subjectName || ""}</p>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger>
+                <p className="font-bold text-sm text-black border-none line-clamp-1">{subject?.subjectName || ""}</p>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="font-bold text-sm text-black border-none">{subject?.subjectName || ""}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           {teacher?.fullName && (
             <div className="flex gap-[14px]  justify-between">
-              <p className="text-xs text-grey-500 border-[#F2F5F899] text-wrap">{teacher?.fullName || ""}</p>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <p className="text-xs text-grey-500 border-[#F2F5F899] line-clamp-1">{teacher?.fullName || ""}</p>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs text-grey-500 border-[#F2F5F899] text-wrap">{teacher?.fullName || ""}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
               {conflictMeta ? <Conflict refetchQuery={refetchQuery} {...conflictMeta} periodId={id} /> : <Approved />}
             </div>
           )}

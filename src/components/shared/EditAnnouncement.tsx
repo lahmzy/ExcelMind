@@ -15,11 +15,10 @@ import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Modal } from "@mui/material";
-import { Document, DocumentText, Link1, Message, PresentionChart, VolumeHigh } from "iconsax-react";
+import { Document, DocumentText, Link1, Message, PresentionChart } from "iconsax-react";
 import { Loader } from "lucide-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
-import { format } from "path";
 import React, { useEffect } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import "react-quill-new/dist/quill.snow.css";
@@ -478,7 +477,7 @@ function EditAnnouncement({
                         type="submit"
                         className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
                       >
-                        Post
+                        Update
                       </FormButton>
                     </div>
                   </div>

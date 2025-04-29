@@ -134,6 +134,7 @@ export const useAdminTimetables = (queryParams: { classArmId?: string; timetable
     variables: {
       input: { ...queryParams },
     },
+    fetchPolicy: "network-only",
   });
 
   return {
