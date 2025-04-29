@@ -72,7 +72,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
       </header>
       <main className="pl-3 flex gap-7">
         <StudentSchoolAttendanceTable filterOptions={filterOptions} />
-        <AttendancePieGauge dateRange={filterOptions?.date} attendee="Students" />
+        <AttendancePieGauge classLevelId={filterOptions?.classLevelId} dateRange={filterOptions?.date} attendee="Students" />
       </main>
     </div>
   );

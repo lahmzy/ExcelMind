@@ -73,7 +73,7 @@ const Attendances = () => {
 
   const { data: studentList, loading } = useClassAttendanceSummary({ classLevelId: classArmId, attendanceDate: currentDay });
 
-  const counts = summarizeAttendance(studentList)
+  const counts = summarizeAttendance(studentList?.data || [])
 
   const present = counts?.totalPresent || 0
   const late = counts?.totalLate || 0
@@ -92,7 +92,7 @@ const Attendances = () => {
       <Separator />
       {loading ? (
         <Loader className="animate-spin justify-center items-center" />
-      ) : studentList?.length ? (
+      ) : studentList?.data?.length ? (
         <>
           <CardContent className="px-4 py-4 flex flex-col gap-4">
             <section className="flex flex-col gap-4 px-2">
