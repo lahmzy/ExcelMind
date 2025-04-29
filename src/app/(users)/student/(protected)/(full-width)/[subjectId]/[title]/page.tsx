@@ -32,7 +32,7 @@ const handleFinish = () => {
 
 }
   return (
-    <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5">
+    <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5 z-10 relative">
       <Slider defaultValue={[50]} max={100} step={1} className="w-full" />
       <main className="w-full mt-7">
       {questionType === "mcq" &&  <QuestionCard

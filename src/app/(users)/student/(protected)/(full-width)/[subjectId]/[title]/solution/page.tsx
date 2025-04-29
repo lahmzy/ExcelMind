@@ -55,6 +55,7 @@ const handleFinish = () => {
           onFinish={handleFinish}
           completed={completed}
         />
+        
       </main>
       {questionType === "mcq" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
     </div>
