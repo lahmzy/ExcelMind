@@ -10,19 +10,16 @@ import FileCard from "@/components/student/portal/assignment/FileCard";
 
 
 
-
 const Page = () => {
 
 const [currentIdx, setCurrentIdx] = useState(0);
 const [completed,setCompleted] = useState(false)
-const [questionType,setQuestionType] = useState<"mcq" | "theory" | "file">("file")
+const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file">("mcq")
 
 const totalQuestions = assignmentQuestions.length;
 const question = assignmentQuestions[currentIdx]
 
 
-const answers = useQuizStore((s) => s.answers);
-const allAnswered = answers.length >= totalQuestions;
 
 
 const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
@@ -50,7 +47,7 @@ const handleFinish = () => {
           onFinish={handleFinish}
           completed={completed}
         />}
-        {questionType === "theory" && <TheoryQuestionCard  id={question.id}
+        {questionType === "essay" && <TheoryQuestionCard  id={question.id}
           questionTitle={"What were the primary factors that led to Nigeria gaining independence from British colonial rule in 1960?"}
           currentIndex={currentIdx}
           totalQuestions={totalQuestions}

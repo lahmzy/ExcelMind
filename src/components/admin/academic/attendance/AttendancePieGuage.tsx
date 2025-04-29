@@ -10,9 +10,10 @@ import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 interface pieGuageProps {
   attendee?: "Teachers" | "Students";
   dateRange: string
+  classLevelId: string
 }
 
-const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
+const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange,classLevelId}) => {
 
    const { term: termId, setTerm } = useTermSession();
    const { academicYear } = useCurrentAcademicSession(); 
@@ -22,6 +23,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
   
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
+    // classLevelId:classLevelId ?? undefined,
     termId: termId.termId,
     dateRange:{
       startDate:dateRange,

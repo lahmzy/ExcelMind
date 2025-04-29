@@ -113,7 +113,7 @@ const QuestionCard: FC<QuestionCardProp> = ({ questionTitle, options, solution,c
       </footer>
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted />
+          <AssignmentCompleted questionType="mcq" />
         </div>
       )}
     </div>

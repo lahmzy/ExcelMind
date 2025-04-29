@@ -12,6 +12,7 @@ export interface TeacherAttendanceStudentSummary {
 }
 
 interface ClassAttendanceSummary {
+  attendanceTaken: boolean
   data: TeacherAttendanceStudentSummary[];
   message: string;
   status: string;
@@ -24,6 +25,7 @@ interface ClassAttendanceSummaryResponse {
 const TEACHER_GET_CLASS_ATTENDANCE_SUMMARY = gql`
   query Teacher_getClassAttendanceSummary($filters: TeachersAttendanceSummaryFilterInput!) {
     teacher_getClassAttendanceSummary(filters: $filters) {
+     attendanceTaken
       data {
         id
         fullName
@@ -60,7 +62,7 @@ const useClassAttendanceSummary = ({attendanceDate,classLevelId}:Options) => {
     loading,
     refetch,
     error,
-    data: data?.teacher_getClassAttendanceSummary.data ?? [],
+    data: data?.teacher_getClassAttendanceSummary,
     message: data?.teacher_getClassAttendanceSummary.message,
     status: data?.teacher_getClassAttendanceSummary.status,
   };
