@@ -126,7 +126,7 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
   const attendanceEndTime = to24HourFormat(staffConfig?.attendanceEndTime || "");
   const lateMarkingEndTime = to24HourFormat(staffConfig?.lateMarkingEndTime || "");
 
-  return (
+  return ( 
     <div>
         {showNotification && (
         <div className="relative flex my-8 items-center justify-between px-6 rounded-[4px] h-10 bg-[#CCF2E3]">

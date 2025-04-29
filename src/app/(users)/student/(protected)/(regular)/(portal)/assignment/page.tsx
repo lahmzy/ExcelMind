@@ -5,7 +5,7 @@ import { assignments, assignmentTabsLabel, subjects } from "@/components/student
 import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RecordCircle } from "iconsax-react";
+import { RecordCircle,Record } from "iconsax-react";
 import Image from "next/image";
 import { useState } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
@@ -60,7 +60,7 @@ const Page = () => {
                   {currentSubject === item.value ? (
                     <RecordCircle onClick={() => setCurrentSubject(item.value)} size={18} color="#094989" />
                   ) : (
-                    <RecordCircle onClick={() => setCurrentSubject(item.value)} size={18} color="#AFBDCA" />
+                    <Record onClick={() => setCurrentSubject(item.value)} size={18} color="#AFBDCA" />
                   )}
                 </div>
               </div>

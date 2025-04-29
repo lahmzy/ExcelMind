@@ -13,9 +13,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const segments = pathname.split("/").filter(Boolean);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col relative">
       <AltStudentHeader />
-      <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 relative w-full">
+      <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 w-full">
         {/* Desktop Cancel Button */}
         <div className="lg:absolute flex items-center gap-4 lg:left-12 left-1">
           <Image onClick={() => router.back()} src={redCancel} alt="red-cancel" className="w-11 h-11" />
