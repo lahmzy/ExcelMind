@@ -26,6 +26,7 @@ const ClassTimetable = () => {
 
   const { data, isLoading, refetch } = useAdminTimetables({ classArmId: selectedArm });
 
+  // TODO: use an endpoint to fetch this
   const currentClassTimetableStructure = timetableStructure?.find((item) => item.classLevelId === selectedClass);
 
   const classes = classLevels?.map((cls) => ({
@@ -46,6 +47,7 @@ const ClassTimetable = () => {
   useEffect(() => {
     if (selectedClass) {
       const options = classesWithArms.filter((item) => item.classId === selectedClass) || [];
+      console.log({ running: classesWithArms });
       setClassArmOptions(
         options.map((option) => ({
           label: option.formattedArmTitle,
@@ -131,16 +133,20 @@ const ClassTimetable = () => {
             >
               <ExportSquare size={16} color="#094989" /> Export Timetable
             </Button>
-            <Link
-              href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}
-            >
-              <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
-                <Edit2 size={16} color="#094989" /> Edit Timetable
-              </Button>
-            </Link>
+            {currentClassTimetableStructure && (
+              <Link
+                href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}
+              >
+                <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
+                  <Edit2 size={16} color="#094989" /> Edit Timetable
+                </Button>
+              </Link>
+            )}
           </div>
         )}
       </div>
+
+
       {data && data?.length > 0 ? (
         <ActiveClassTimetable refetchQuery={refetch} id={data?.[0]?.id} days={data?.[0]?.days} />
       ) : (
