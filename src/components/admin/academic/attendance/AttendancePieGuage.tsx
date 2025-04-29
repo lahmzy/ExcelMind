@@ -23,7 +23,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange,classLevelId
   
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
-    // classLevelId:classLevelId ?? undefined,
+    classLevelId:classLevelId ?? undefined,
     termId: termId.termId,
     dateRange:{
       startDate:dateRange,
