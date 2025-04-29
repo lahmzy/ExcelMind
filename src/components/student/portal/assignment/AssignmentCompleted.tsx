@@ -9,28 +9,35 @@ import AssignmentCompletedProgress from "./AssignmentCompletedProgress";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-interface QuestionScoreProp {
-  questionOrScore: "question" | "score";
-  amount: number;
+interface SummaryCardProp {
+  title: string;
+  desc: string|number;
 }
 
-const QuestionAndScore: FC<QuestionScoreProp> = ({ questionOrScore, amount }) => {
+const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
   return (
     <div className="flex gap-2 px-4 py-4 rounded-[12px] shadow-[0px_0px_8px_0px_rgba(69,69,69,0.07)] w-[180px]">
-      <Image className="w-[18px] h-[19.76px]" src={questionOrScore === "question" ? bookQuestion : flame} alt="icon" />
+      <Image className="w-[18px] h-[19.76px]" src={title === "Total Question" ? bookQuestion : flame} alt="icon" />
       <div className="flex flex-col gap-1">
         <p className="text-em-black text-xs font-normal">
-          {questionOrScore === "question" ? "Total Question" : "AssigmentScore"}
+          {title}
         </p>
-        <span className="text-em-black font-bold text-sm">{questionOrScore === "question" ? amount : `${amount}%`}</span>
+        <span className="text-em-black font-bold text-sm">{title === "Assignment Score" ?`${desc}%` : desc}</span>
       </div>
     </div>
   );
 };
 
-const AssignmentCompleted = () => {
+interface AssignmentCompletedProp {
+   questionType?:"mcq" | "essay" | "file"
+}
+
+const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType}) => {
 
   const pathname = usePathname()
+
+  const essay = questionType === "file" || questionType === "essay"
+
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">
       <header className="flex flex-col items-center gap-[9px]">
@@ -40,19 +47,23 @@ const AssignmentCompleted = () => {
       <main className="flex flex-col items-center">
         <h1 className="font-bold text-2xl">Mathematics</h1>
         <div className="flex flex-col gap-4 items-center">
-          <p className="text-[#6F66DA] font-bold text-base">Overall Progress</p>
-          <AssignmentCompletedProgress correctAnswer={28} totalQuestion={36} />
+          <p className={`text-[#6F66DA] font-bold text-base ${essay ? "hidden" : "block"}`}>Overall Progress</p>
+          {!essay ? <AssignmentCompletedProgress correctAnswer={28} totalQuestion={36} /> :
+           <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
+            Your Teacher would review your work and get mark to you
+           </p>
+          }
         </div>
-        <section className="flex flex-col items-center gap-2">
-          <h3>Here is your result :</h3>
+        <section className={`flex flex-col items-center gap-2 ${essay ? "mt-[81.33px]" : "" }`}>
+          <h3 className="text-lg font-medium text-[#666666]"> {essay? "summary" : "Here is your result "} :</h3>
           <div className="flex gap-4 justify-center mt-2">
-            <QuestionAndScore questionOrScore="question" amount={36} />
-            <QuestionAndScore questionOrScore="score" amount={87} />
+            <SummaryCard title="Total Question" desc={36} />
+            <SummaryCard title = {essay ? "Essay" : "Assignment Score"} desc={87} />
           </div>
         </section>
       </main>
-      <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">
-          <Link className="block" href={`${pathname}/solution`}>
+      <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">  
+          <Link className={`${essay ? "hidden" : "block"}`} href={`${pathname}/solution`}>
           <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] bg-background">
             <span className="text-base text-[#094989] font-bold inline-block">Solutions</span>
             <ArrowRight2 size={20} color="#094989" />
@@ -63,7 +74,7 @@ const AssignmentCompleted = () => {
             Got to Homepage
           </Button>
          </Link>
-        </footer>
+      </footer>
     </div>
   );
 };

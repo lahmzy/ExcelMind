@@ -62,7 +62,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
     </footer>
     {completed && (
       <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-        <AssignmentCompleted />
+        <AssignmentCompleted questionType='essay' />
       </div>
     )}
   </div>

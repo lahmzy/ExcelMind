@@ -6,6 +6,7 @@ import { assignmentQuestions, questionsWithSolutions } from "@/components/studen
 import { useState } from "react";
 import { useQuizStore } from "@/store/quiz-store";
 import { usePathname } from "next/navigation";
+import AssignmentCompletedProgress from "@/components/student/portal/assignment/AssignmentCompletedProgress";
 
 
 
@@ -14,6 +15,8 @@ const Page = () => {
 
 const [currentIdx, setCurrentIdx] = useState(0);
 const [completed,setCompleted] = useState(false);
+
+const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file" | "">("mcq")
 
 
 const totalQuestions = questionsWithSolutions.length;
@@ -34,6 +37,8 @@ const handleFinish = () => {
 
 }
 
+
+
   return (
     <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5">
       <Slider defaultValue={[50]} max={100} step={1} className="w-full" />
@@ -51,6 +56,7 @@ const handleFinish = () => {
           completed={completed}
         />
       </main>
+      {questionType === "mcq" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
     </div>
   );
 };

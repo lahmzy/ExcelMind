@@ -38,26 +38,31 @@ type TableContent = {
 };
 
 interface AttendanceTableProp {
-  handleAttendanceTaken: () => void;
+  handleAttendanceTaken: (value:boolean) => void;
   attendanceTaken:boolean
+  date: string | null
+  setDate: React.Dispatch<React.SetStateAction<string | null>>
+  classGrade: string
+  setClassGrade: React.Dispatch<React.SetStateAction<string>>
+
 }
 
-const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attendanceTaken }) => {
+const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attendanceTaken,date,setDate,classGrade,setClassGrade }) => {
   const [open, setOpen] = useState(false);
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
-  const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
+
   const [studentStatuses,setStudentStatuses] = useState<{studentId:string,status:string}[]>([])
 
-  const [classGrade, setClassGrade] = useState("");
+
   const {classesWithArms} = useTeacherClassWithArms()
 
 
 
   const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
 
-  const transformedTable = useTransfomedToFitTable(studentList)
+  const transformedTable = useTransfomedToFitTable(studentList?.data||[])
 
   const updateStudentStatus = (id: string, status: "PRESENT" | "ABSENT") => {
     setStudentStatuses((prev) => {
@@ -119,15 +124,18 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
   };
 
   useEffect(() => {
-    if (!studentList || studentList.length === 0) return;
+
+    handleAttendanceTaken(studentList?.attendanceTaken ?? false)
+    refetch()
+    if (!studentList || studentList?.data.length === 0) return;
     
-    const addToPresentIds = studentList.filter((item) => (item.status === "PRESENT")).map((item) => item.id);
-    const addToAbsentIds = studentList.filter((item) => (item.status === "ABSENT")).map((item) => item.id);
+    const addToPresentIds = studentList?.data.filter((item) => (item.status === "PRESENT")).map((item) => item.id);
+    const addToAbsentIds = studentList?.data.filter((item) => (item.status === "ABSENT")).map((item) => item.id);
 
     setPresentIds(addToPresentIds);
     setAbsentIds(addToAbsentIds);
     
-    const newStatuses = studentList
+    const newStatuses = studentList?.data
       .filter(item => item.status === "PRESENT" || item.status === "ABSENT")
       .map(item => ({
         studentId: item.id,
@@ -212,7 +220,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
     onCompleted: (data) => {
       refetch()
       toast.success(data.teacher_createStudentAttendance.message);
-      handleAttendanceTaken();
+      handleAttendanceTaken(true);
     },
     onError: (error) => {
       toast.error(error.message);
