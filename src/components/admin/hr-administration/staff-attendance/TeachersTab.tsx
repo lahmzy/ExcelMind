@@ -225,12 +225,12 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
                   let statusColorClass = "bg-[#FAE4E1] text-error-red";
                   let statusText = "ABSENT";
 
-                  if (teacherTime && (teacherTimeMinutes <= attendanceEndMinutes || (!isToday && teacher.status === "PRESENT"))) {
+                  if (teacherTime && ((!isToday && teacher.status === "PRESENT")|| teacherTimeMinutes <= attendanceEndMinutes )) {
                     statusColorClass = "text-success-green bg-[#E4F4E3]";
                     statusText = "PRESENT";
                   } else if (
                     teacherTime &&
-                    (teacherTimeMinutes <= lateMarkingEndMinutes || (!isToday && teacher.status === "LATE"))
+                    ((!isToday && teacher.status === "LATE") || teacherTimeMinutes <= lateMarkingEndMinutes  )
                   ) {
                     statusColorClass = "text-warning-yellow bg-[#FEF2DA]";
                     statusText = "LATE";

@@ -27,10 +27,11 @@ const StudentClassAttendance:FC<StudentClassAttendanceProps> = ({transformedArms
 
   const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
     date: getTodayDate() || "",
-    classLevelId: classesWithArms[0]?.armId,
+    classLevelId: transformedArms[0].value,
     log: "",
   });
 
+  console.log(filterOptions?.classLevelId,5)
 
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
@@ -51,7 +52,7 @@ const StudentClassAttendance:FC<StudentClassAttendanceProps> = ({transformedArms
           onChange={(e) => handleFilterOptions("date", e.target.value)}
         />
         <CustomSelect
-        value={filterOptions.classLevelId}
+          value={filterOptions.classLevelId}
           options={transformedArms}
           label="Class"
           onChange={(e) => handleFilterOptions("classLevelId", e.target.value)}
