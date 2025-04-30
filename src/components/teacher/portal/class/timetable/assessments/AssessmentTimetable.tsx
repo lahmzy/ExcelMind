@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import useTeacherAssessmentStructure from "@/hooks/graphql/queries/teacher/useTeacherAssessmentStructure";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import useTeacherSubjectAssessmentTimetable from "@/hooks/graphql/queries/teacher/useTeacherSubjectAssessmentTimetable";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
@@ -14,6 +15,9 @@ const AssessmentTimetable = () => {
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
 
   const { isLoading, data } = useTeacherSubjectAssessmentTimetable();
+  const { data: assessmentStructure } = useTeacherAssessmentStructure();
+
+  console.log({ assessmentStructure });
 
   const myClasses = classArms?.flatMap((item) => ({
     title: item.className,
@@ -35,8 +39,8 @@ const AssessmentTimetable = () => {
     }
   }
 
-  const startDate = "2025-5-16";
-  const endDate = "2025-5-30";
+  const startDate = assessmentStructure?.startDate || new Date().toString();
+  const endDate = assessmentStructure?.endDate || new Date().toString();
 
   const generateDateRange = (start: string, end: string) => {
     const dates = [];

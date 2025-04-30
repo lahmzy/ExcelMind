@@ -1,34 +1,64 @@
-import { Button } from "@/components/ui/button";
-import { Add } from "iconsax-react";
-import React from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+"use client";
+
 import StudentTab from "@/components/teacher/portal/class/StudentTab";
 import SubjectTab from "@/components/teacher/portal/class/subjects/SubjectTab";
-import TimeTableTab from "@/components/teacher/portal/class/timetable/TimeTableTab";
-
+import AllTimetable from "@/components/teacher/portal/class/timetable/TimeTableTab";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
+import { Add } from "iconsax-react";
+import { useEffect } from "react";
 
 const tabs = [
-    { id: "students", label: "Students", component: <StudentTab /> },
-    { id: "subjects", label: "Subjects", component: <SubjectTab /> },
-    { id: "time-table", label: "Timetable", component: <TimeTableTab /> },
-    { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
-    { id: "tests", label: "Tests", component: <div>Tests</div> },
-    { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },
-    { id: "exam", label: "Exam", component: <div>Exam</div> },
-  ];
+  { id: "students", label: "Students", component: <StudentTab /> },
+  { id: "subjects", label: "Subjects", component: <SubjectTab /> },
+  { id: "time-table", label: "Timetable", component: <AllTimetable /> },
+  { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
+  { id: "tests", label: "Tests", component: <div>Tests</div> },
+  { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },
+  { id: "exam", label: "Exam", component: <div>Exam</div> },
+];
 
-const page = () => {
+const Page = () => {
+  const { classTeacherFor } = useTeacherAssignedClass();
+  const { setData, data, setCurrentClassId, currentClassId } = useClassTeacherClassesStore();
+
+  useEffect(() => {
+    if (classTeacherFor) {
+      const formatted = classTeacherFor.flatMap((cls) =>
+        cls.classArms.map((item) => ({
+          classArmId: item.id,
+          classArmName: `${cls.className} - ${item.classArmName}`,
+        })),
+      );
+      setData(formatted);
+      setCurrentClassId(formatted[0]?.classArmId || "");
+    }
+  }, [classTeacherFor.length]);
+
   return (
     <section className="flex flex-col gap-[45px]">
       <header className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-em-black">Student</h1>
-        <Button className="h-[39px] bg-[#094989] justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
-          <Add className="h-9 w-9" size={16} color="#ffffff" />
-          <span className="inline-block">Add Students</span>
-        </Button>
+        <div className="flex gap-4 items-center">
+          <Select value={currentClassId || ""} onValueChange={(val) => setCurrentClassId(val)}>
+            <SelectTrigger className="border-[0.5px] border-primary-blue-300 bg-transparent">
+              <SelectValue placeholder="class" />
+            </SelectTrigger>
+            <SelectContent>
+              {data?.map((item) => <SelectItem key={item.classArmId} value={item.classArmId}>{item.classArmName || ""}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Button className="h-[39px] bg-[#094989] justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
+            <Add className="h-9 w-9" size={16} color="#ffffff" />
+            <span className="inline-block">Add Students</span>
+          </Button>
+        </div>
       </header>
       <main className="pb-12 bg-background rounded-lg px-1">
-        <Tabs className="w-full" defaultValue='students'>
+        <Tabs className="w-full" defaultValue="students">
           <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
             {tabs.map((tab) => (
               <TabsTrigger
@@ -54,4 +84,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

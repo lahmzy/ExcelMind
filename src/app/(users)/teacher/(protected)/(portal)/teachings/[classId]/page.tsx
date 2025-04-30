@@ -5,6 +5,7 @@ import Assignment from "@/components/teacher/portal/teachings/Assignment";
 import Events from "@/components/teacher/portal/teachings/Events";
 import Lesson from "@/components/teacher/portal/teachings/Lessons/Lesson";
 import Messages from "@/components/teacher/portal/teachings/Messages";
+import TeachingTimetable from "@/components/teacher/portal/teachings/timetable/TeachingTimetable";
 import { Button } from "@/components/ui/button";
 import { Add } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
@@ -53,6 +54,10 @@ const Page = () => {
       value: "lessons",
     },
     {
+      label: "Timetable",
+      value: "timetable",
+    },
+    {
       label: "Quizzes",
       value: "quizzes",
     },
@@ -88,6 +93,10 @@ const Page = () => {
       content: <Lesson />,
     },
     {
+      key: "timetable",
+      content: <TeachingTimetable />,
+    },
+    {
       key: "quizzes",
       content: <></>,
     },
@@ -116,6 +125,7 @@ const Page = () => {
   const [activeKey, setActiveKey] = useState(tabHeader[0].value);
   // if classes is initializing show pre-class Video
 
+  console.log({ activeKey });
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-[38px]">
@@ -133,7 +143,7 @@ const Page = () => {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             {breadcrumbs.map((item) => (
               <React.Fragment key={item.path}>
                 {item.isActive ? (
@@ -148,7 +158,7 @@ const Page = () => {
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -156,7 +166,7 @@ const Page = () => {
         <div className="w-full">
           <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
-        {!viewSubmissions && (
+        {(!viewSubmissions && activeKey !== "timetable") && (
           <div className="space-y-4 w-full lg:w-fit">
             <div className="border">
               <Events />

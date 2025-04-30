@@ -13,6 +13,7 @@ import moment from "moment";
 import { useState } from "react";
 import TimeTableCard from "./TimeTableCard";
 import AssessmentTimetable from "./assessments/AssessmentTimetable";
+import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 
 function AllTimetable() {
   // const get assessments
@@ -40,33 +41,35 @@ function AllTimetable() {
 }
 
 const TimeTableTab = () => {
+  const {currentClassId } = useClassTeacherClassesStore();
+
   const { classArms } = useTeacherAssignedClass();
   const [currentClassIndex, setCurrentClassIndex] = useState(0);
   const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
 
-  const myClasses = classArms?.flatMap((item) =>
-    item.classArms.map((val) => ({
-      title: `${item.className} - ${val.classArmName}`,
-      value: val.id,
-    })),
-  );
+  // const myClasses = classArms?.flatMap((item) =>
+  //   item.classArms.map((val) => ({
+  //     title: `${item.className} - ${val.classArmName}`,
+  //     value: val.id,
+  //   })),
+  // );
 
-  const maxClassIndex = myClasses?.length - 1 || 0;
+  // const maxClassIndex = myClasses?.length - 1 || 0;
 
   const { data, isLoading } = useTeacherSubjectTimetable({ academicSessionId: academicYear?.id });
 
-  const timetable = [...(data?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]?.days || [])];
+  const timetable = [...(data?.filter((item) => item.classLevelId === currentClassId)?.[0]?.days || [])];
 
-  function handleNextClass() {
-    if (currentClassIndex < maxClassIndex) {
-      setCurrentClassIndex(currentClassIndex + 1);
-    }
-  }
-  function handlePrevClass() {
-    if (currentClassIndex > 0) {
-      setCurrentClassIndex(currentClassIndex - 1);
-    }
-  }
+  // function handleNextClass() {
+  //   if (currentClassIndex < maxClassIndex) {
+  //     setCurrentClassIndex(currentClassIndex + 1);
+  //   }
+  // }
+  // function handlePrevClass() {
+  //   if (currentClassIndex > 0) {
+  //     setCurrentClassIndex(currentClassIndex - 1);
+  //   }
+  // }
 
   
   return (
@@ -83,7 +86,7 @@ const TimeTableTab = () => {
             <ArrowRight2 size={16} color="#8999A9" />
           </div>
         </header> */}
-        <div className="flex items-center gap-2">
+        {/* <div className="flex items-center gap-2">
           <Button className="p-0" variant="ghost" onClick={handlePrevClass}>
             <ArrowLeft2 size={24} color="#8999A9" />
           </Button>
@@ -91,7 +94,7 @@ const TimeTableTab = () => {
           <Button variant="ghost" className="p-0" onClick={handleNextClass}>
             <ArrowRight2 size={24} color="#8999A9" />
           </Button>
-        </div>
+        </div> */}
       </div>
       <main className="bg-[#F8F8FB] mt-4 rounded-[8px] p-4">
         <ScrollArea>

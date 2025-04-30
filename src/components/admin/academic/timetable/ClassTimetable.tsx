@@ -119,7 +119,7 @@ const ClassTimetable = () => {
             />
           </div>
           {/* if class structure exists, at least one class arm has timetable created */}
-          {currentClassTimetableStructure && (
+          {data?.[0]?.timetableStructureId && (
             <div className="w-fit">
               <CustomRadio data={classArmOptions} value={selectedArm} setValue={setSelectedArm} />
             </div>
@@ -133,9 +133,9 @@ const ClassTimetable = () => {
             >
               <ExportSquare size={16} color="#094989" /> Export Timetable
             </Button>
-            {currentClassTimetableStructure && (
+            {data?.[0]?.timetableStructureId && (
               <Link
-                href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}
+                href={`/admin/academic/timetable/create-timetable?id=${data?.[0].timetableStructureId}&class=${selectedClass}`}
               >
                 <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
                   <Edit2 size={16} color="#094989" /> Edit Timetable
@@ -145,7 +145,6 @@ const ClassTimetable = () => {
           </div>
         )}
       </div>
-
 
       {data && data?.length > 0 ? (
         <ActiveClassTimetable refetchQuery={refetch} id={data?.[0]?.id} days={data?.[0]?.days} />
