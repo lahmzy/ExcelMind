@@ -70,7 +70,8 @@ export function useAdminGetStudentsSubjectClassAttendanceSummary({
           date: date,
           academicSessionId: academicSessionId,
         },
-      }
+      },
+      skip: !classLevelId
     },
   );
 

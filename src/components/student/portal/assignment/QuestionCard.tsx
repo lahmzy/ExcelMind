@@ -36,7 +36,7 @@ const QuestionCard: FC<QuestionCardProp> = ({ questionTitle, options, solution,c
 
   return (
     <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4">
-      <h2>{questionTitle}</h2>
+      <h2 className="font-medium text-base text-foreground">{questionTitle}</h2>
       <main className="flex flex-col gap-[15px]">
       {options.map((opt, idx) => {
        
