@@ -34,6 +34,8 @@ function TeachingTimetable() {
   const startDate = assessmentStructure?.[0]?.startDate || new Date().toString();
   const endDate = assessmentStructure?.[0]?.endDate || new Date().toString();
 
+  const uniqueAssessmentTypes = Array.from(new Set(assessmentStructure?.map((item) => item.assessmentStructure) || []));
+
   const dateRanges = generateDateRange(startDate, endDate);
 
   function handleNextWeek() {
@@ -57,8 +59,11 @@ function TeachingTimetable() {
           }}
         >
           <TabsTrigger value="0">Class Timetable</TabsTrigger>
-          <TabsTrigger value="1">Test Timetable</TabsTrigger>
-          <TabsTrigger value="2">Exam Timetable</TabsTrigger>
+          {uniqueAssessmentTypes?.map((item) => (
+            <TabsTrigger key={item.id} value={item.id}>
+              {item.assessmentType} Timetable
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         {/* CLASS AND WEEK SELECTOR */}
@@ -94,12 +99,12 @@ function TeachingTimetable() {
       <TabsContent value="0">
         <SubjectTimetable />
       </TabsContent>
-      <TabsContent value="1">
-        <SubjectAssessmentTimetable />
-      </TabsContent>
-      <TabsContent value="2">
-        <SubjectAssessmentTimetable />
-      </TabsContent>
+
+      {uniqueAssessmentTypes?.map((item) => (
+        <TabsContent value={item.id} key={item.id}>
+          <SubjectAssessmentTimetable assessmentTypeId={item.id} />
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }

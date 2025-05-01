@@ -66,7 +66,7 @@ export const useSchoolSubjects = () => {
   const { data, loading, error, refetch } = useQuery<AssessmentSetupResponse>(GET_ASSESSMENTS_SETUP);
 
   return {
-    data: data?.admin_getAssessmentSetup.data.compulsorySubjects,
+    data: data?.admin_getAssessmentSetup.data?.compulsorySubjects || [],
     message: data?.admin_getAssessmentSetup.message,
     status: data?.admin_getAssessmentSetup.status,
     isLoading: loading,

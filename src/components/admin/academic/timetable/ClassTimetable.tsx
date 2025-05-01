@@ -119,7 +119,7 @@ const ClassTimetable = () => {
             />
           </div>
           {/* if class structure exists, at least one class arm has timetable created */}
-          {data?.[0]?.timetableStructureId && (
+          {data?.[0]?.structure.id && (
             <div className="w-fit">
               <CustomRadio data={classArmOptions} value={selectedArm} setValue={setSelectedArm} />
             </div>
@@ -133,10 +133,8 @@ const ClassTimetable = () => {
             >
               <ExportSquare size={16} color="#094989" /> Export Timetable
             </Button>
-            {data?.[0]?.timetableStructureId && (
-              <Link
-                href={`/admin/academic/timetable/create-timetable?id=${data?.[0].timetableStructureId}&class=${selectedClass}`}
-              >
+            {data?.[0]?.structure.id && (
+              <Link href={`/admin/academic/timetable/create-timetable?id=${data?.[0]?.structure.id}&class=${selectedClass}`}>
                 <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
                   <Edit2 size={16} color="#094989" /> Edit Timetable
                 </Button>

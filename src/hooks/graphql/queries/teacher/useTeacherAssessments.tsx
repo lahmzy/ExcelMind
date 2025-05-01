@@ -24,6 +24,8 @@ export const GET_TEACHER_ASSESSMENTS = gql`
             subjects {
               assessmentEndDate
               assessmentStartDate
+              assessmentType
+              assessmentTypeId
               date
               endTime
               formattedDate
