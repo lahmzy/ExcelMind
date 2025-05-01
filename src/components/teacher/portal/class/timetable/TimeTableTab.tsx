@@ -2,97 +2,97 @@
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
+import useTeacherAssessmentStructure from "@/hooks/graphql/queries/teacher/useTeacherAssessmentStructure";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useTeacherSubjectTimetable } from "@/hooks/graphql/queries/teacher/useTeacherSubjectTimetable";
-import { ArrowLeft2, ArrowRight2 } from "iconsax-react";
+import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
+import { generateDateRange } from "@/lib/utils";
+import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
+import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useState } from "react";
 import TimeTableCard from "./TimeTableCard";
 import AssessmentTimetable from "./assessments/AssessmentTimetable";
 
 function AllTimetable() {
-  // const get assessments
+  const { data: assessmentStructure } = useTeacherAssessmentStructure();
+  const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
+  // const { classTeacherFor } = useTeacherAssignedClass();
+
+  // const classAssessment = assessmentStructure?.filter((item) =>
+  //   item.classes.find((cls) => classTeacherFor.flatMap((cl) => cl.className).includes(cls.className)),
+  // );
+
+  // console.log({ classAssessment });
+
+  const startDate = assessmentStructure?.[0].startDate || new Date().toString();
+  const endDate = assessmentStructure?.[0].endDate || new Date().toString();
+  
+  const dateRanges = generateDateRange(startDate, endDate);
+
+  function handleNextWeek() {
+    if (currentWeekIndex < dateRanges.length - 1) {
+      setCurrentWeekIndex(currentWeekIndex + 1);
+    }
+  }
+  function handlePrevWeek() {
+    if (currentWeekIndex > 0) {
+      setCurrentWeekIndex(currentWeekIndex - 1);
+    }
+  }
+
+  const uniqueAssessmentTypes = Array.from(new Set(assessmentStructure?.map((item) => item.assessmentStructure) || []));
+
   return (
     <Tabs defaultValue="class" className="mt-6">
-      <TabsList
-        className="grid w-[569px] grid-cols-3 mb-[18px]"
-        style={{
-          background: "linear-gradient(87.55deg, rgba(27, 34, 107, 0.03) 6.36%, rgba(66, 127, 255, 0.03) 151.33%)",
-        }}
-      >
-        <TabsTrigger value="class">Class Timetable</TabsTrigger>
-        <TabsTrigger value="test">Test Timetable</TabsTrigger>
-        <TabsTrigger value="exam">Exam Timetable</TabsTrigger>
-      </TabsList>
+      <div className="flex justify-between  mb-[18px]">
+        <TabsList
+          className="grid w-[569px] grid-cols-3"
+          style={{
+            background: "linear-gradient(87.55deg, rgba(27, 34, 107, 0.03) 6.36%, rgba(66, 127, 255, 0.03) 151.33%)",
+          }}
+        >
+          <TabsTrigger value="class">Class Timetable</TabsTrigger>
+          {uniqueAssessmentTypes?.map((item) => <TabsTrigger key={item.id} value={item.id}>{item.assessmentType} Timetable</TabsTrigger>)}
+        </TabsList>
+        <div className="flex mb-2.5 p-2 ml-auto w-fit justify-end items-center gap-2 border-[0.5px] border-primary-blue-300 rounded">
+          <Button className="p-0 h-auto" variant="ghost" onClick={handlePrevWeek}>
+            <ArrowLeft2 size={24} color="#8999A9" />
+          </Button>
+          <div className="flex items-center gap-2">
+            <Calendar size={16} color="#094989" />
+            <span className="font-bold text-primary-blue-300 text-xs">Week {currentWeekIndex + 1}</span>
+          </div>
+          <Button variant="ghost" className="p-0 h-auto" onClick={handleNextWeek}>
+            <ArrowRight2 size={24} color="#8999A9" />
+          </Button>
+        </div>
+      </div>
       <TabsContent value="class">
         <TimeTableTab />
       </TabsContent>
-      <TabsContent value="test">
-        <AssessmentTimetable />
-      </TabsContent>
-      <TabsContent value="exam"></TabsContent>
+      {uniqueAssessmentTypes?.map((item) => (
+        <TabsContent value={item.id} key={item.id}>
+          <AssessmentTimetable assessmentTypeId={item.id} currentWeekIndex={currentWeekIndex} />
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }
 
 const TimeTableTab = () => {
-  const { classArms } = useTeacherAssignedClass();
-  const [currentClassIndex, setCurrentClassIndex] = useState(0);
+  const { currentClassId } = useClassTeacherClassesStore();
+
   const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
 
-  const myClasses = classArms?.flatMap((item) =>
-    item.classArms.map((val) => ({
-      title: `${item.className} - ${val.classArmName}`,
-      value: val.id,
-    })),
-  );
+  const { data, isLoading } = useTeacherTimetable({ classArmIds: [currentClassId || ""] });
 
-  const maxClassIndex = myClasses?.length - 1 || 0;
+  const timetable = [...(data?.filter((item) => item.classLevelId === currentClassId)?.[0]?.days || [])];
 
-  const { data, isLoading } = useTeacherSubjectTimetable({ academicSessionId: academicYear?.id });
-
-  const timetable = [...(data?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]?.days || [])];
-
-  function handleNextClass() {
-    if (currentClassIndex < maxClassIndex) {
-      setCurrentClassIndex(currentClassIndex + 1);
-    }
-  }
-  function handlePrevClass() {
-    if (currentClassIndex > 0) {
-      setCurrentClassIndex(currentClassIndex - 1);
-    }
-  }
-
-  
   return (
     <div>
-      <div className="">
-        {/* <header className="flex justify-between items-center pt-2">
-          <h2 className="text-base font-bold text-em-black">Week 1 (7 Jan 2025 - 14 Jan 2025)</h2>
-          <div className="flex items-center gap-2">
-            <ArrowLeft2 size={16} color="#8999A9" />
-            <div className="flex items-center gap-1">
-              <Calendar size={16} color="#8999A9" />
-              <span>Week 1</span>
-            </div>
-            <ArrowRight2 size={16} color="#8999A9" />
-          </div>
-        </header> */}
-        <div className="flex items-center gap-2">
-          <Button className="p-0" variant="ghost" onClick={handlePrevClass}>
-            <ArrowLeft2 size={24} color="#8999A9" />
-          </Button>
-          <span className="font-bold text-black">{myClasses[currentClassIndex]?.title || "Class"} Timetable</span>
-          <Button variant="ghost" className="p-0" onClick={handleNextClass}>
-            <ArrowRight2 size={24} color="#8999A9" />
-          </Button>
-        </div>
-      </div>
       <main className="bg-[#F8F8FB] mt-4 rounded-[8px] p-4">
         <ScrollArea>
           {isLoading || isAcademicSessionLoading ? (
@@ -113,9 +113,11 @@ const TimeTableTab = () => {
                     {moment(day.day, "dddd").format("ddd")}
                   </h3>
                   <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${day.periods?.length}, 1fr)` }}>
-                    {day.periods.map((subject, index) => (
-                      <TimeTableCard key={index} {...subject} />
-                    ))}
+                    {day.periods
+                      .filter((item) => !item.isFreePeriod)
+                      .map((subject, index) => (
+                        <TimeTableCard key={index} {...subject} />
+                      ))}
                   </div>
                 </div>
               ))

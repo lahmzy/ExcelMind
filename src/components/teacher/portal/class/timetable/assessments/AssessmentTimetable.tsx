@@ -1,42 +1,34 @@
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import useTeacherAssessments from "@/hooks/graphql/queries/teacher/useTeacherAssessments";
+import useTeacherAssessmentStructure from "@/hooks/graphql/queries/teacher/useTeacherAssessmentStructure";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import useTeacherSubjectAssessmentTimetable from "@/hooks/graphql/queries/teacher/useTeacherSubjectAssessmentTimetable";
+import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useState } from "react";
 import AssessmentCard from "./AssessmentCard";
 
-const AssessmentTimetable = () => {
+const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmentTypeId: string; currentWeekIndex:number }) => {
   const { classArms } = useTeacherAssignedClass();
   const [currentClassIndex, setCurrentClassIndex] = useState(0);
-  const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
-
-  const { isLoading, data } = useTeacherSubjectAssessmentTimetable();
 
   const myClasses = classArms?.flatMap((item) => ({
     title: item.className,
     value: item.id, //parent class id
   }));
 
-  const maxClassIndex = myClasses?.length - 1 || 0;
+  const currentParentClassId = myClasses?.[0].value;
+  const { loading, data } = useTeacherAssessments({ classArmId: currentParentClassId || "", status: "SUBMITTED" });
 
-  const timetable = [...(data?.items?.filter((item) => item.classId === myClasses[currentClassIndex].value) || [])];
+  // get assessment structure type. this will determine which structure to use
+  const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
-  function handleNextClass() {
-    if (currentClassIndex < maxClassIndex) {
-      setCurrentClassIndex(currentClassIndex + 1);
-    }
-  }
-  function handlePrevClass() {
-    if (currentClassIndex > 0) {
-      setCurrentClassIndex(currentClassIndex - 1);
-    }
-  }
+  const timetable = [...(data?.filter((item) => item.classId === myClasses[currentClassIndex].value) || [])];
 
-  const startDate = "2025-5-16";
-  const endDate = "2025-5-30";
+  const startDate = assessmentStructure?.[0].startDate || new Date().toString();
+  const endDate = assessmentStructure?.[0].endDate || new Date().toString();
 
   const generateDateRange = (start: string, end: string) => {
     const dates = [];
@@ -73,46 +65,34 @@ const AssessmentTimetable = () => {
 
   const dateRanges = generateDateRange(startDate, endDate);
 
-  function handleNextWeek() {
-    if (currentWeekIndex < dateRanges.length - 1) {
-      setCurrentWeekIndex(currentWeekIndex + 1);
-    }
-  }
-  function handlePrevWeek() {
-    if (currentWeekIndex > 0) {
-      setCurrentWeekIndex(currentWeekIndex - 1);
-    }
-  }
+  // function handleNextWeek() {
+  //   if (currentWeekIndex < dateRanges.length - 1) {
+  //     setCurrentWeekIndex(currentWeekIndex + 1);
+  //   }
+  // }
+  // function handlePrevWeek() {
+  //   if (currentWeekIndex > 0) {
+  //     setCurrentWeekIndex(currentWeekIndex - 1);
+  //   }
+  // }
 
   const subjects = timetable.filter((item) => item.classId === myClasses[currentClassIndex]?.value)?.[0]?.timetable?.subjects;
 
   return (
     <div>
-      <div className="flex mb-2.5 p-2 ml-auto w-fit justify-end items-center gap-2 border-[0.5px] border-primary-blue-300 rounded">
-        <Button className="p-0 h-auto" variant="ghost" onClick={handlePrevWeek}>
-          <ArrowLeft2 size={24} color="#8999A9" />
-        </Button>
-        <div className="flex items-center gap-2">
-          <Calendar size={16} color="#094989" />
-          <span className="font-bold text-primary-blue-300 text-xs">Week {currentClassIndex + 1}</span>
-        </div>
-        <Button variant="ghost" className="p-0 h-auto" onClick={handleNextWeek}>
-          <ArrowRight2 size={24} color="#8999A9" />
-        </Button>
-      </div>
       <div
-        className="py-4 px-6"
+        className="py-4 px-6 max-w-[1240px]"
         style={{
           background: "linear-gradient(87.55deg, rgba(27, 34, 107, 0.03) 6.36%, rgba(66, 127, 255, 0.03) 151.33%)",
         }}
       >
-        {isLoading ? (
+        {loading ? (
           <div className="grid grid-cols-7 gap-4">
             {[...Array(35)].fill(1).map((_, index) => (
               <Skeleton key={index} className="w-full h-20" />
             ))}
           </div>
-        ) : data && data.items.length > 0 ? (
+        ) : data && data.length > 0 ? (
           <ScrollArea>
             <div className="">
               <p className="text-sm font-bold text-black mb-4">
@@ -121,7 +101,7 @@ const AssessmentTimetable = () => {
               {dateRanges[currentWeekIndex]?.map((item, i) => (
                 <div className="flex gap-14 mb-4" key={i}>
                   <div className="h-[99px] w-14">
-                    <p className="text-sm font-bold text-black uppercase">{`${moment(item).format("ddd D")}`}</p>
+                    <p className="text-sm font-bold text-black uppercase">{`${moment(item).format("ddd")}`}</p>
                   </div>
                   <div className="col-span-5 flex gap-4">
                     {subjects

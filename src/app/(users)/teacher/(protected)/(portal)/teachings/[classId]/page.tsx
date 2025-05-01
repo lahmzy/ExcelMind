@@ -5,12 +5,15 @@ import Assignment from "@/components/teacher/portal/teachings/Assignment";
 import Events from "@/components/teacher/portal/teachings/Events";
 import Lesson from "@/components/teacher/portal/teachings/Lessons/Lesson";
 import Messages from "@/components/teacher/portal/teachings/Messages";
+import TeachingTimetable from "@/components/teacher/portal/teachings/timetable/TeachingTimetable";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { Add } from "iconsax-react";
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import React, { useState } from "react";
+import { useQueryState } from "nuqs";
+import { useState } from "react";
 
 type BreadcrumbItem = {
   label: string;
@@ -18,9 +21,49 @@ type BreadcrumbItem = {
   isActive?: boolean;
 };
 
+const tabHeader = [
+  {
+    label: "Subjects",
+    value: "subjects",
+  },
+  {
+    label: "Lessons",
+    value: "lessons",
+  },
+  {
+    label: "Timetable",
+    value: "timetable",
+  },
+  {
+    label: "Quizzes",
+    value: "quizzes",
+  },
+  {
+    label: "Assignments",
+    value: "assignments",
+  },
+  {
+    label: "Tests",
+    value: "tests",
+  },
+  {
+    label: "Exams",
+    value: "exams",
+  },
+  {
+    label: "CA",
+    value: "ca",
+  },
+  {
+    label: "Grades",
+    value: "grades",
+  },
+];
 const Page = () => {
   const params = useParams();
   const classId = params.classId as string;
+  const [activeKey, setActiveKey] = useQueryState("tab", { defaultValue: tabHeader[0].value });
+
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
@@ -43,41 +86,16 @@ const Page = () => {
 
   const [viewSubmissions, setViewSubmissions] = useState(false);
 
-  const tabHeader = [
-    {
-      label: "Subjects",
-      value: "subjects",
-    },
-    {
-      label: "Lessons",
-      value: "lessons",
-    },
-    {
-      label: "Quizzes",
-      value: "quizzes",
-    },
-    {
-      label: "Assignments",
-      value: "assignments",
-    },
-    {
-      label: "Tests",
-      value: "tests",
-    },
-    {
-      label: "Exams",
-      value: "exams",
-    },
-    {
-      label: "CA",
-      value: "ca",
-    },
-    {
-      label: "Grades",
-      value: "grades",
-    },
-  ];
+  const { classArms, isLoading } = useTeacherAssignedClass();
 
+  const currentClass = classArms
+    .flatMap((cls) =>
+      cls.classArms.map((item) => ({
+        className: `${cls.className} - ${item.classArmName}`,
+        id: item.id,
+      })),
+    )
+    .find((item) => item.id === classId);
   const tabContent = [
     {
       key: "subjects",
@@ -86,6 +104,10 @@ const Page = () => {
     {
       key: "lessons",
       content: <Lesson />,
+    },
+    {
+      key: "timetable",
+      content: <TeachingTimetable />,
     },
     {
       key: "quizzes",
@@ -113,7 +135,7 @@ const Page = () => {
     },
   ];
 
-  const [activeKey, setActiveKey] = useState(tabHeader[0].value);
+  // const [activeKey, setActiveKey] = useState(tabHeader[0].value);
   // if classes is initializing show pre-class Video
 
   return (
@@ -121,7 +143,11 @@ const Page = () => {
       <div className="space-y-[38px]">
         <div className="space-y-2">
           <div className="flex flex-wrap gap-6 justify-between items-center">
-            <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">Grade 2B</h1>
+            {isLoading ? (
+              <Skeleton className="h-6 w-20 bg-white" />
+            ) : (
+              <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{currentClass?.className || ""}</h1>
+            )}
             <div className="flex gap-4">
               {activeKey === "assignments" && (
                 <Link href={`/teacher/teachings/${classId}/create`}>
@@ -133,7 +159,7 @@ const Page = () => {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             {breadcrumbs.map((item) => (
               <React.Fragment key={item.path}>
                 {item.isActive ? (
@@ -148,7 +174,7 @@ const Page = () => {
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -156,7 +182,7 @@ const Page = () => {
         <div className="w-full">
           <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
-        {!viewSubmissions && (
+        {!viewSubmissions && activeKey !== "timetable" && (
           <div className="space-y-4 w-full lg:w-fit">
             <div className="border">
               <Events />

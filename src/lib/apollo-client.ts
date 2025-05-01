@@ -55,6 +55,7 @@ const client = new ApolloClient({
       TimetableStructure: { keyFields: false },
       AssessmentTimetableStructuresResponse: { keyFields: false },
       AnnouncementsResponse: { keyFields: false },
+      EventType: { keyFields: false },
     },
   }),
   defaultOptions: {

@@ -2,6 +2,7 @@ import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/tim
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
+import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 import moment from "moment";
@@ -269,6 +270,45 @@ export const CLASS_MATCH: IClassMatch = {
   KINDERGARTEN_2: "KG 2",
   KINDERGARTEN_3: "KG 3",
   CRECHE: "Creche",
+};
+
+
+export function convertTo12Hrs(time: string) {
+  return moment(time, "HH:mm").format("hh:mm A");
+}
+
+
+export const generateDateRange = (start: string, end: string) => {
+  const dates = [];
+  let current = moment(start);
+  const endDate = moment(end);
+
+  // If start date is not Monday, go back to the previous Monday
+  if (current.day() !== 1) {
+    const daysToSubtract = current.day() === 0 ? 6 : current.day() - 1;
+    current = current.clone().subtract(daysToSubtract, "days");
+  }
+
+  while (current.isSameOrBefore(endDate)) {
+    // Only add weekdays (Monday-Friday)
+    if (current.day() !== 0 && current.day() !== 6) {
+      dates.push(current.clone());
+    }
+    current.add(1, "day");
+  }
+
+  const weeks: moment.Moment[][] = [];
+  let currentWeek: moment.Moment[] = [];
+
+  dates.forEach((date) => {
+    currentWeek.push(date);
+    if (date.day() === 5 || date.isSame(endDate)) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  });
+
+  return weeks;
 };
 
 

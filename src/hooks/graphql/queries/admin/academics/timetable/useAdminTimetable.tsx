@@ -8,6 +8,7 @@ export interface TimetableResultData {
   id: string;
   isForAllArms: boolean;
   status: string;
+  timetableStructureId:string;
 }
 
 interface Result {
@@ -124,6 +125,7 @@ export const GET_TIMETABLE_QUERY = gql`
         id
         isForAllArms
         status
+        timetableStructureId
       }
     }
   }
