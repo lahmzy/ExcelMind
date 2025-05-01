@@ -22,7 +22,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
   const { term: schoolTerm } = useTermSession();
 
 
- console.log(classesWithArms)
+ 
 
   const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
 
@@ -32,11 +32,11 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
   const { term: termId, setTerm } = useTermSession();
   const { academicYear } = useCurrentAcademicSession(); 
 
- 
+ console.log(classesWithArms[0]?.armId)
  
   const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
     date: getTodayDate() || "",
-    classLevelId: classesWithArms[0]?.armId,
+    classLevelId: "all",
     log: "",
   });
 
@@ -59,7 +59,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
         />
          <CustomSelect
           defaultValue={filterOptions.classLevelId}
-          options={transformedArms}
+          options={[{label:"All",value:"all"},...transformedArms]}
           label="Class"
           onChange={(e) => handleFilterOptions("classLevelId", e.target.value)}
         />
@@ -72,7 +72,7 @@ const StudentSchoolAttendance:FC<StudentSchoolAttendanceProps> = ({transformedAr
       </header>
       <main className="pl-3 flex gap-7">
         <StudentSchoolAttendanceTable filterOptions={filterOptions} />
-        <AttendancePieGauge dateRange={filterOptions?.date} attendee="Students" />
+        <AttendancePieGauge classLevelId={filterOptions?.classLevelId} dateRange={filterOptions?.date} attendee="Students" />
       </main>
     </div>
   );

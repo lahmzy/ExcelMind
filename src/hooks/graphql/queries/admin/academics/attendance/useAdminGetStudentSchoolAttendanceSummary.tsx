@@ -90,7 +90,7 @@ interface Options{
           academicSessionId:academicSessionId
         },
       },
-      skip:skip,
+      skip:!termId,
       fetchPolicy: 'no-cache',
     });
   

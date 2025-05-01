@@ -38,26 +38,31 @@ type TableContent = {
 };
 
 interface AttendanceTableProp {
-  handleAttendanceTaken: () => void;
+  handleAttendanceTaken: (value:boolean) => void;
+  attendanceTaken:boolean
+  date: string | null
+  setDate: React.Dispatch<React.SetStateAction<string | null>>
+  classGrade: string
+  setClassGrade: React.Dispatch<React.SetStateAction<string>>
+
 }
 
-const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => {
+const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attendanceTaken,date,setDate,classGrade,setClassGrade }) => {
   const [open, setOpen] = useState(false);
   const [presentIds, setPresentIds] = useState<string[]>([]);
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [markAll, setMarkAll] = useState("");
-  const [date, setDate] = useState<string | null>(format(new Date(), "yyyy-MM-dd"));
+
   const [studentStatuses,setStudentStatuses] = useState<{studentId:string,status:string}[]>([])
 
-  const [classGrade, setClassGrade] = useState("");
+
   const {classesWithArms} = useTeacherClassWithArms()
 
-  console.log(studentStatuses)
 
 
-  const {data:studentList,loading} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
+  const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})
 
-  const transformedTable = useTransfomedToFitTable(studentList)
+  const transformedTable = useTransfomedToFitTable(studentList?.data||[])
 
   const updateStudentStatus = (id: string, status: "PRESENT" | "ABSENT") => {
     setStudentStatuses((prev) => {
@@ -119,15 +124,18 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
   };
 
   useEffect(() => {
-    if (!studentList || studentList.length === 0) return;
+
+    handleAttendanceTaken(studentList?.attendanceTaken ?? false)
+    refetch()
+    if (!studentList || studentList?.data.length === 0) return;
     
-    const addToPresentIds = studentList.filter((item) => (item.status === "PRESENT")).map((item) => item.id);
-    const addToAbsentIds = studentList.filter((item) => (item.status === "ABSENT")).map((item) => item.id);
+    const addToPresentIds = studentList?.data.filter((item) => (item.status === "PRESENT")).map((item) => item.id);
+    const addToAbsentIds = studentList?.data.filter((item) => (item.status === "ABSENT")).map((item) => item.id);
 
     setPresentIds(addToPresentIds);
     setAbsentIds(addToAbsentIds);
     
-    const newStatuses = studentList
+    const newStatuses = studentList?.data
       .filter(item => item.status === "PRESENT" || item.status === "ABSENT")
       .map(item => ({
         studentId: item.id,
@@ -210,8 +218,9 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
 
   const [submitAttendance, { loading: submitLoading }] = useMutation(TEACHER_CREATE_ATTENDANCE, {
     onCompleted: (data) => {
+      refetch()
       toast.success(data.teacher_createStudentAttendance.message);
-      handleAttendanceTaken();
+      handleAttendanceTaken(true);
     },
     onError: (error) => {
       toast.error(error.message);
@@ -330,7 +339,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken }) => 
           <Table columns={columns} data={transformedTable} customStyles={customStyles} />
           <div className="p-4 border-x border-x-grey-200  flex flex-col">
             <Button
-              disabled={submitLoading}
+              disabled={submitLoading || attendanceTaken}
               className="px-4 self-end h-[39px] min-w-[153px] text-background bg-primary-blue-300 rounded-[5px]"
             >
               {submitLoading ? <Loader className="animate-spin" /> : "Submit Attendance"}

@@ -1,11 +1,18 @@
-import React from 'react'
+import React, { FC } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { AttendanceCountSummary } from '@/store/total-staff-summary-store';
 
-const TotalStaffAttendancePieGuage = () => {
+
+
+interface TotalStaffAttendancePieGuageProp {
+ summary: AttendanceCountSummary
+}
+
+const TotalStaffAttendancePieGuage:FC<TotalStaffAttendancePieGuageProp> = ({summary}) => {
     const data = [
-        { name: "Present", value: 200, color: "#22C55E" }, // Green
-        { name: "Late", value: 20, color: "#FACC15" }, // Yellow
-        { name: "Absent", value: 20, color: "#EF4444" }, // 
+        { name: "Present", value: summary?.totalPresent||0, color: "#22C55E" }, // Green
+        { name: "Late", value: summary?.totalLate||0, color: "#FACC15" }, // Yellow
+        { name: "Absent", value: summary?.totalAbsent||0, color: "#EF4444" }, // 
     ];
     
    
@@ -39,7 +46,7 @@ const TotalStaffAttendancePieGuage = () => {
 
     {/* Centered Text */}
     <div className="absolute text-center px-1">
-      <p className="font-bold text-em-black text-xs">240</p>
+      <p className="font-bold text-em-black text-xs">{summary?.total || 0}</p>
       <p className="text-em-black text-lg font-bold">Staff</p>
     </div>
   </div>

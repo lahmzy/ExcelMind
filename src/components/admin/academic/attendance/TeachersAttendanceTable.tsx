@@ -18,8 +18,7 @@ interface TeacherAttendanceTableProps {
 const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}) => {
   const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : undefined });
 
-  console.log(teacherAttendanceData);
-  const classesMissed = 0
+ 
   return (
     <main className="w-full mt-6 grow">
       <div className="rounded-xl border border-gray-200">
@@ -79,19 +78,18 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher?.classesToBeTaught || ""} Classes</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher?.classesToBeTaught || ""}</TableCell>
                   <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
                     <div className="flex items-center gap-1">
                       <span
-                        className={`h-[10px] w-[10px] rounded-full ${classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
+                        className={`h-[10px] w-[10px] rounded-full ${teacher?.attendanceRemark !== "✔ All attended" ? "bg-warning-yellow" : "bg-success-green"}`}
                       ></span>
                       <div className="flex flex-col">
                         <p className="text-grey-400 font-medium text-sm">
                           <span className="text-em-black font-semibold">{teacher?.attendanceInfo || ""}</span>{" "}
-                          Classes Attended
                         </p>
-                        <span className={`${classesMissed > 0 ? "inline-block" : "hidden"} `}>
-                          {classesMissed} Missed
+                        <span className={`${teacher?.attendanceRemark !== "✔ All attended"  ? "inline-block" : "hidden"} `}>
+                          {teacher?.attendanceRemark}
                         </span>
                       </div>
                     </div>

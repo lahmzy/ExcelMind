@@ -88,7 +88,7 @@ const Page = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {staffAttendanceList.map((staff, index) => {
+                {staffAttendanceList?.data?.map((staff, index) => {
                   const findSpecificStaff = records.find((item) => item.staffId === staff.staffId);
 
                   const staffTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff.checkInTime) : "";

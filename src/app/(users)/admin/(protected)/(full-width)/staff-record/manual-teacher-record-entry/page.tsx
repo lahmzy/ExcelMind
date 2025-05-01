@@ -91,7 +91,7 @@ const { data: teacherAttendanceList, loading } = useAdminGetGetManualStaffAttend
             </TableRow>
           </TableHeader>
           <TableBody>
-            {teacherAttendanceList.map((teacher, index) => {
+            {teacherAttendanceList?.data.map((teacher, index) => {
 
               const findSpecificTeacher = records.find(item => item.staffId === teacher.staffId)
 
