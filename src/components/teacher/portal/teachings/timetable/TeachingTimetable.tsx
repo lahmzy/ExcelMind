@@ -31,8 +31,8 @@ function TeachingTimetable() {
 
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
-  const startDate = assessmentStructure?.startDate || new Date().toString();
-  const endDate = assessmentStructure?.endDate || new Date().toString();
+  const startDate = assessmentStructure?.[0]?.startDate || new Date().toString();
+  const endDate = assessmentStructure?.[0]?.endDate || new Date().toString();
 
   const dateRanges = generateDateRange(startDate, endDate);
 
