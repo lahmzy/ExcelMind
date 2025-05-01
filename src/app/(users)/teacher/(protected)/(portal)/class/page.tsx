@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 import { Add } from "iconsax-react";
+import { useSearchParams } from "next/navigation";
+import { useQueryState } from "nuqs";
 import { useEffect } from "react";
 
 const tabs = [
@@ -24,6 +26,8 @@ const tabs = [
 const Page = () => {
   const { classTeacherFor } = useTeacherAssignedClass();
   const { setData, data, setCurrentClassId, currentClassId } = useClassTeacherClassesStore();
+
+  const [activeTab, setActiveTab] = useQueryState("tab");
 
   useEffect(() => {
     if (classTeacherFor) {
@@ -41,14 +45,18 @@ const Page = () => {
   return (
     <section className="flex flex-col gap-[45px]">
       <header className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-em-black">Student</h1>
+        <h1 className="text-2xl font-bold text-em-black capitalize">{activeTab || ""}</h1>
         <div className="flex gap-4 items-center">
           <Select value={currentClassId || ""} onValueChange={(val) => setCurrentClassId(val)}>
             <SelectTrigger className="border-[0.5px] border-primary-blue-300 bg-transparent">
               <SelectValue placeholder="class" />
             </SelectTrigger>
             <SelectContent>
-              {data?.map((item) => <SelectItem key={item.classArmId} value={item.classArmId}>{item.classArmName || ""}</SelectItem>)}
+              {data?.map((item) => (
+                <SelectItem key={item.classArmId} value={item.classArmId}>
+                  {item.classArmName || ""}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button className="h-[39px] bg-[#094989] justify-end px-4 text-background text-sm font-bold flex items-center gap-2">
@@ -58,7 +66,7 @@ const Page = () => {
         </div>
       </header>
       <main className="pb-12 bg-background rounded-lg px-1">
-        <Tabs className="w-full" defaultValue="students">
+        <Tabs className="w-full" defaultValue="students" value={activeTab || ""} onValueChange={(val) => setActiveTab(val)}>
           <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
             {tabs.map((tab) => (
               <TabsTrigger

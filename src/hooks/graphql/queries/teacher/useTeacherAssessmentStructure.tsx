@@ -35,7 +35,7 @@ export interface Data {
 }
 
 interface Result {
-  data: Data;
+  data: Data[];
   status: string;
   message: string;
 }
