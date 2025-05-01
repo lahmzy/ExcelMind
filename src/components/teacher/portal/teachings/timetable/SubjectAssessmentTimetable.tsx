@@ -12,16 +12,18 @@ import AssessmentCard from "../../class/timetable/assessments/AssessmentCard";
 
 // use Assessment id as props
 
-const SubjectAssessmentTimetable = () => {
+const SubjectAssessmentTimetable = ({ assessmentTypeId }: { assessmentTypeId: string }) => {
   const { selectedSubjectClassId } = useSubjectTeacherSubjectsStore();
   const { classArms } = useTeacherAssignedClass();
 
-  const [currentClassIndex, setCurrentClassIndex] = useState(0);
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
 
   const { isLoading, data } = useTeacherSubjectAssessmentTimetable();
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
+  // use structure that matches assessmentTypeId
+
+  console.log(assessmentStructure?.filter((item) => item.assessmentStructure.id === assessmentTypeId));
   const startDate = assessmentStructure?.[0]?.startDate || new Date().toString();
   const endDate = assessmentStructure?.[0]?.endDate || new Date().toString();
 
@@ -78,7 +80,7 @@ const SubjectAssessmentTimetable = () => {
   console.log(timetable.flatMap((item) => item.classId));
   const subjects = timetable?.[0]?.timetable?.subjects;
 
-  console.log({ subjects });
+  console.log({ subjects, assessmentStructure });
 
   return (
     <div>

@@ -51,6 +51,8 @@ const SubjectTimetable = () => {
     ),
   ).map((time) => JSON.parse(time));
 
+  console.log({ timePeriods, timetable, selectedSubjectClassId });
+
   return (
     <div className="w-full">
       <main className=" mt-4 rounded-[8px] bg-white p-4">
@@ -84,6 +86,7 @@ const SubjectTimetable = () => {
                       {day.day}
                     </p>
                     {timePeriods?.map((time) => {
+                      console.log("start time", time.start);
                       const periodExist = day.periods.find((period) => period.startTime === time.start) || null;
                       return (
                         <div key={time.start} className="py-2 min-w-[156px] border-b pr-4 h-[180px]">

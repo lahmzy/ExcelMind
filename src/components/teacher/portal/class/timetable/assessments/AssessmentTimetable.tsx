@@ -1,31 +1,37 @@
-import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import useTeacherAssessments from "@/hooks/graphql/queries/teacher/useTeacherAssessments";
 import useTeacherAssessmentStructure from "@/hooks/graphql/queries/teacher/useTeacherAssessmentStructure";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
-import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useState } from "react";
 import AssessmentCard from "./AssessmentCard";
 
-const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmentTypeId: string; currentWeekIndex:number }) => {
+const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmentTypeId: string; currentWeekIndex: number }) => {
   const { classArms } = useTeacherAssignedClass();
   const [currentClassIndex, setCurrentClassIndex] = useState(0);
 
-  const myClasses = classArms?.flatMap((item) => ({
-    title: item.className,
-    value: item.id, //parent class id
-  }));
+  // const myClasses = classArms?.flatMap((item) => ({
+  //   title: item.className,
+  //   value: item.id, //parent class id
+  // }));
 
-  const currentParentClassId = myClasses?.[0].value;
-  const { loading, data } = useTeacherAssessments({ classArmId: currentParentClassId || "", status: "SUBMITTED" });
+  const myClassesWithArms = classArms?.flatMap((item) =>
+    item.classArms.map((arm) => ({
+      title: `${item.className} - ${arm.classArmName}`,
+      value: arm.id,
+    })),
+  );
+
+  const currentParentClassId = myClassesWithArms?.[0].value;
+
+  // const { loading, data } = useTeacherAssessments({ classArmId: currentParentClassId || "", status: "SUBMITTED" });
+  const { loading, data } = useTeacherAssessments({ status: "SUBMITTED" });
 
   // get assessment structure type. this will determine which structure to use
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
-  const timetable = [...(data?.filter((item) => item.classId === myClasses[currentClassIndex].value) || [])];
+  const timetable = [...(data?.filter((item) => item.classId === myClassesWithArms[currentClassIndex].value) || [])];
 
   const startDate = assessmentStructure?.[0].startDate || new Date().toString();
   const endDate = assessmentStructure?.[0].endDate || new Date().toString();
@@ -76,7 +82,8 @@ const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmen
   //   }
   // }
 
-  const subjects = timetable.filter((item) => item.classId === myClasses[currentClassIndex]?.value)?.[0]?.timetable?.subjects;
+  const subjects =
+    timetable.filter((item) => item.classId === myClassesWithArms[currentClassIndex]?.value)?.[0]?.timetable?.subjects || [];
 
   return (
     <div>
@@ -105,10 +112,8 @@ const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmen
                   </div>
                   <div className="col-span-5 flex gap-4">
                     {subjects
-                      .filter((subject) => moment(subject.date).isSame(item))
-                      .map((item, i) => (
-                        <AssessmentCard key={i} {...item} />
-                      ))}
+                      ?.filter((subject) => moment(subject.date).isSame(item))
+                      .map((item, i) => <AssessmentCard key={i} {...item} />)}
                   </div>
                 </div>
               ))}
