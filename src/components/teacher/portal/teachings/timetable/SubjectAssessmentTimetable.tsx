@@ -22,8 +22,8 @@ const SubjectAssessmentTimetable = () => {
   const { isLoading, data } = useTeacherSubjectAssessmentTimetable();
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
-  const startDate = assessmentStructure?.startDate || new Date().toString();
-  const endDate = assessmentStructure?.endDate || new Date().toString();
+  const startDate = assessmentStructure?.[0]?.startDate || new Date().toString();
+  const endDate = assessmentStructure?.[0]?.endDate || new Date().toString();
 
   const classArmParentClass = classArms?.find((item) => item.classArms.flatMap((arm) => arm.id).includes(selectedSubjectClassId));
 

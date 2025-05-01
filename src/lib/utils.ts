@@ -2,7 +2,6 @@ import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/tim
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
-import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 import moment from "moment";
