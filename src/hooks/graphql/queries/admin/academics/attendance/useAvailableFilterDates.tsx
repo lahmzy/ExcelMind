@@ -1,13 +1,15 @@
 import useTermSession from '@/store/attendance-store';
 import { useTerms } from '../../useTerms';
 import { format,addDays,isAfter,addMonths } from "date-fns";
+import { formatToISOStartOfDay } from '@/lib/utils';
 
 type Props = {
   dateFormat?: number;
+  isoVal?:boolean
   // ... other props
 };
 
-const useAvailableFilterDates = ({ dateFormat=2 }: Props) => {
+const useAvailableFilterDates = ({ dateFormat=2, isoVal}: Props) => {
   const { terms } = useTerms();
   const { term: schoolTerm } = useTermSession();
 
@@ -27,7 +29,7 @@ const useAvailableFilterDates = ({ dateFormat=2 }: Props) => {
       const endMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
       while (!isAfter(current, endMonth)) {
         dates.push({
-          value: format(current, "MM-yyyy"), // e.g., 04-2025
+          value: !isoVal ? format(current, "MM-yyyy") : formatToISOStartOfDay(current), // e.g., 2025-04-01T00:00:00.000Z
           label: format(current, "MMM yyyy")   // e.g., Apr 2025
         });
         current = addMonths(current, 1);
