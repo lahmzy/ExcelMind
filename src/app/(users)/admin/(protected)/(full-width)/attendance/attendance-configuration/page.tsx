@@ -10,12 +10,16 @@ import { useMutation } from '@apollo/client';
 import { toast } from 'sonner';
 import { convertTo12HourFormat } from '@/lib/utils';
 import { MapPin } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const Page = () => {
+
+  const router = useRouter()
 
   const [upsertAttendanceConfig, { loading: upsertLoading }] = useMutation(ADMIN_UPSERT_STAFF_ATTENDANCE_CONFIG, {
       onCompleted: (data) => {
         toast.success(data.admin_upsertStaffAttendanceConfig.message);
+        router.push("/admin/hr-administration/staff-attendance")
       },
       onError: (error) => {
         toast.error(error.message);
@@ -38,7 +42,6 @@ const Page = () => {
       };
     });
 
-      console.log(mappedConfigs)
 
        await upsertAttendanceConfig({
             variables: {
