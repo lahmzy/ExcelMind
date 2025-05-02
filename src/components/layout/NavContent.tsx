@@ -22,7 +22,6 @@ const NavContent = ({ navItems }: { navItems: NavItems[] }) => {
       <SidebarMenu className="space-y-4">
         {navItems.map((item, index) => {
           const isActive = pathname.startsWith((item.url ?? "").split("?")?.[0] ?? "");
-          console.log({ pathname, url: item.url });
           return (
             <React.Fragment key={index}>
               {item.isCollapsible ? (

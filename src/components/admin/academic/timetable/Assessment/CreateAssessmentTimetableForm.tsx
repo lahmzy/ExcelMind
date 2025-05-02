@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
 import { Loader } from "lucide-react";
+import moment from "moment";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -125,15 +126,15 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
   function onSubmit(val: FormType) {
     const payload = {
       assessmentType: val.assessmentType,
-      assessmentDate: new Date(val.assessmentDate.from).toISOString(),
+      assessmentDate: moment(val.assessmentDate.from).format("YYYY-MM-DD"),
       autoAssignInvigilators: val.autoAssignInvigilators,
       classIds: val.useSameScheduleForAllClasses
         ? classes.flatMap((item) => item.value)
         : val.classIds?.flatMap((item) => item.value),
-      endDate: new Date(val.assessmentDate.to).toISOString(),
+      endDate: moment(val.assessmentDate.to).format("YYYY-MM-DD"),
       endTime: val.endTime,
       numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
-      startDate: new Date(val.assessmentDate.from).toISOString(),
+      startDate: moment(val.assessmentDate.from).format("YYYY-MM-DD"),
       startTime: val.startTime,
       subjectIds: val.subjectIds.flatMap((item) => item.value),
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,

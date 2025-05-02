@@ -11,21 +11,28 @@ import { useSubjectTeacherSubjectsStore } from "@/store/subject-teacher-subjects
 import { compareAsc, parse } from "date-fns";
 import moment from "moment";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
 const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 const SubjectTimetable = () => {
-  const { selectedSubjectClassId } = useSubjectTeacherSubjectsStore();
+  // const { selectedSubjectClassId } = useSubjectTeacherSubjectsStore();
+
+  const params = useParams();
+  const selectedSubjectClassId = params.classId;
 
   const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
 
-  const { data, isLoading } = useTeacherSubjectTimetable({ academicSessionId: academicYear?.id });
+  const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
 
   const { classArms } = useTeacherAssignedClass();
+  console.log({ selectedSubjectClassId });
 
   const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])];
 
   const timetableCopy = [...timetable];
+
+  console.log({ data, timetable });
 
   const currentClass = classArms
     .flatMap((cls) =>
@@ -50,8 +57,6 @@ const SubjectTimetable = () => {
         .map((time) => JSON.stringify(time)),
     ),
   ).map((time) => JSON.parse(time));
-
-  console.log({ timePeriods, timetable, selectedSubjectClassId });
 
   return (
     <div className="w-full">
@@ -86,7 +91,6 @@ const SubjectTimetable = () => {
                       {day.day}
                     </p>
                     {timePeriods?.map((time) => {
-                      console.log("start time", time.start);
                       const periodExist = day.periods.find((period) => period.startTime === time.start) || null;
                       return (
                         <div key={time.start} className="py-2 min-w-[156px] border-b pr-4 h-[180px]">

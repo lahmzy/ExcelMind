@@ -5,9 +5,9 @@ import { getCookie } from "cookies-next";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 
-// uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://a5f0-2c0f-2a80-ac3-a410-9d97-5a60-34e2-3b79.ngrok-free.app/graphql",
+// uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://ql4svvx1-8081.uks1.devtunnels.ms/graphql",
   credentials: "include",
 });
 
@@ -56,6 +56,7 @@ const client = new ApolloClient({
       AssessmentTimetableStructuresResponse: { keyFields: false },
       AnnouncementsResponse: { keyFields: false },
       EventType: { keyFields: false },
+      AssessmentTimetableStructuresResp: { keyFields: false },
     },
   }),
   defaultOptions: {

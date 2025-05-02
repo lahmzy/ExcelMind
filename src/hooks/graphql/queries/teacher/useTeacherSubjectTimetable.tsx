@@ -101,12 +101,16 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
   }
 `;
 
-export const useTeacherSubjectTimetable = (queryParams: { academicSessionId?: string }) => {
+export const useTeacherSubjectTimetable = (academicSessionId?: string) => {
+  console.log({ academicSessionId });
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_SUBJECT_TIMETABLE, {
     variables: {
-      input: { academicSessionId: queryParams.academicSessionId || "" },
+      input: {
+        academicSessionId: academicSessionId,
+      },
     },
-    skip: !!queryParams.academicSessionId,
+    skip: !academicSessionId,
+    fetchPolicy: "network-only",
   });
 
   return {

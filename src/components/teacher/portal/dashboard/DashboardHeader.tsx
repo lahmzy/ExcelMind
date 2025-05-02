@@ -4,10 +4,20 @@ import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { VolumeHigh } from "iconsax-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const DashboardHeader = () => {
   const { user, isLoading } = useCurrentUser();
   const { classTeacherFor } = useTeacherAssignedClass();
+  const router = useRouter();
+
+  // useEffect(() => {
+  //   if (classTeacherFor && classTeacherFor.length === 0) {
+  //     router.push("/teacher/teachings");
+  //   }
+  // }, [classTeacherFor]);
+
   return (
     <div className="flex flex-wrap gap-6 justify-between items-center">
       <div className="">

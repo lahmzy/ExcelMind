@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { EDIT_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
+import { GET_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import {
   GET_ASSESSMENT_TIMETABLE_STRUCTURE,
   useAssessmentTimetableStructure,
@@ -48,7 +49,6 @@ const FormSchema = z.object({
   startTime: z.string().nonempty(),
   subjectIds: z.array(z.object({ title: z.string().nonempty(), value: z.string().nonempty() })),
   useSameScheduleForAllClasses: z.boolean(),
-  //   invigilatorOption: z.string().nonempty(),
   timeAllocationPerSubject: z.object({
     allotedHour: z.string().nonempty(),
     allotedMinute: z.string().nonempty(),
@@ -79,7 +79,17 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }],
+    refetchQueries: [
+      { query: GET_ASSESSMENT_TIMETABLE_STRUCTURE },
+      {
+        query: GET_ASSESSMENT_TIMETABLE,
+        variables: {
+          filter: {
+            assessmentTimetableStructureId: timetableStructureId,
+          },
+        },
+      },
+    ],
   });
 
   const hourOptions = Array.from({ length: 7 }, (_, i) => i.toString().padStart(2, "0"));
@@ -104,6 +114,16 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
     resolver: zodResolver(FormSchema),
   });
 
+  console.log({ cls: assessmentStructure?.classes, classesWithArms: classesWithArms || "" });
+  console.log(
+    "here",
+    assessmentStructure?.classes
+      .map((item) => classesWithArms?.find((level) => level.className === item.className))
+      .map((cls) => ({
+        title: cls?.formattedClassName,
+        value: cls?.classId,
+      })),
+  );
   useEffect(() => {
     if (assessmentStructure) {
       form.reset({
@@ -113,7 +133,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
           assignSubjectTeachersAsInvigilator: assessmentStructure?.autoAssignInvigilators,
         }),
         classIds: assessmentStructure.classes
-          .map((item) => classesWithArms.find((level) => formatClassName(level.className) === item.className))
+          .map((item) => classesWithArms.find((level) => level.className === item.className))
           .map((cls) => ({
             title: cls?.formattedClassName,
             value: cls?.classId,
@@ -136,7 +156,7 @@ const EditAssessmentTimetableStructureForm = ({ timetableStructureId }: { timeta
         useSameScheduleForAllClasses: assessmentStructure.useSameScheduleForAllClasses,
       });
     }
-  }, [assessmentStructure]);
+  }, [assessmentStructure, classesWithArms?.length]);
 
   const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
 
