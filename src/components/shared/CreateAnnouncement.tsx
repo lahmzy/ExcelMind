@@ -192,7 +192,6 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         query: GET_ANNOUNCEMENT,
         variables: {
           filters: {
-            classIds: [],
             isPublished: true,
           },
         },
