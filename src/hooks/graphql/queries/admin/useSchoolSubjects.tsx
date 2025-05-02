@@ -63,7 +63,9 @@ export const GET_ASSESSMENTS_SETUP = gql`
   }
 `;
 export const useSchoolSubjects = () => {
-  const { data, loading, error, refetch } = useQuery<AssessmentSetupResponse>(GET_ASSESSMENTS_SETUP);
+  const { data, loading, error, refetch } = useQuery<AssessmentSetupResponse>(GET_ASSESSMENTS_SETUP, {
+    fetchPolicy: "network-only",
+  });
 
   return {
     data: data?.admin_getAssessmentSetup.data?.compulsorySubjects || [],

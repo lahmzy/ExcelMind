@@ -373,6 +373,7 @@ function TeacherSubjectSelector({
   subjectId,
   invigilators,
   subjectName,
+
   date,
   endTime,
   startTime,
@@ -407,16 +408,20 @@ function TeacherSubjectSelector({
   function updateColumn(data: { [key: string]: string | string[] }) {
     editTimetable({
       variables: {
-        timetableId: timetableId,
         updates: {
-          classLevelId: currentClass,
-          date,
-          endTime: endTime,
-          invigilatorIds: [invigilators?.[0].id],
-          startTime: startTime,
-          status: "DRAFT",
-          subjectId: subjectId,
-          ...data,
+          data: [
+            {
+              classLevelId: currentClass,
+              date,
+              endTime,
+              id: timetableId,
+              invigilatorIds: [invigilators?.[0].id],
+              startTime: startTime,
+              subjectId: subjectId,
+              status: "SUBMITTED",
+              ...data,
+            },
+          ],
         },
       },
     });

@@ -19,17 +19,16 @@ import AssessmentTimetable from "./assessments/AssessmentTimetable";
 function AllTimetable() {
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
-  // const { classTeacherFor } = useTeacherAssignedClass();
 
-  // const classAssessment = assessmentStructure?.filter((item) =>
-  //   item.classes.find((cls) => classTeacherFor.flatMap((cl) => cl.className).includes(cls.className)),
-  // );
+  const [activeTab, setActiveTab] = useState("class");
 
-  // console.log({ classAssessment });
 
-  const startDate = assessmentStructure?.[0].startDate || new Date().toString();
-  const endDate = assessmentStructure?.[0].endDate || new Date().toString();
-  
+  const currentAssessmentStructure =
+    activeTab !== "class" ? assessmentStructure?.filter((struct) => struct.assessmentStructure.id === activeTab) : [];
+
+  const startDate = currentAssessmentStructure?.[0]?.startDate || new Date().toString();
+  const endDate = currentAssessmentStructure?.[0]?.endDate || new Date().toString();
+
   const dateRanges = generateDateRange(startDate, endDate);
 
   function handleNextWeek() {
@@ -46,7 +45,7 @@ function AllTimetable() {
   const uniqueAssessmentTypes = Array.from(new Set(assessmentStructure?.map((item) => item.assessmentStructure) || []));
 
   return (
-    <Tabs defaultValue="class" className="mt-6">
+    <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val)} className="mt-6">
       <div className="flex justify-between  mb-[18px]">
         <TabsList
           className="grid w-[569px] grid-cols-3"
@@ -55,7 +54,11 @@ function AllTimetable() {
           }}
         >
           <TabsTrigger value="class">Class Timetable</TabsTrigger>
-          {uniqueAssessmentTypes?.map((item) => <TabsTrigger key={item.id} value={item.id}>{item.assessmentType} Timetable</TabsTrigger>)}
+          {uniqueAssessmentTypes?.map((item) => (
+            <TabsTrigger key={item.id} value={item.id}>
+              {item.assessmentType} Timetable
+            </TabsTrigger>
+          ))}
         </TabsList>
         <div className="flex mb-2.5 p-2 ml-auto w-fit justify-end items-center gap-2 border-[0.5px] border-primary-blue-300 rounded">
           <Button className="p-0 h-auto" variant="ghost" onClick={handlePrevWeek}>

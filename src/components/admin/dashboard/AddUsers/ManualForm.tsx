@@ -53,7 +53,7 @@ const ManualForm = ({ index, remove, control }: Props) => {
                   <Loader2 className="animate-spin" size={14} />
                 ) : (
                   <FormControl>
-                    <Popover>
+                    <Popover modal>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button

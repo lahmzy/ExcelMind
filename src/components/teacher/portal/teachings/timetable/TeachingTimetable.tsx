@@ -16,7 +16,7 @@ function TeachingTimetable() {
   const { classArms } = useTeacherAssignedClass();
   const { selectedSubjectClassId, setSelectedSubjectClassId } = useSubjectTeacherSubjectsStore();
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useState("0");
   // TODO: const get assessments
 
   const teachingSubjectsClass = classArms?.flatMap((cls) =>
@@ -48,9 +48,8 @@ function TeachingTimetable() {
       setCurrentWeekIndex(currentWeekIndex - 1);
     }
   }
-
   return (
-    <Tabs value={activeTab.toString()} onValueChange={(val) => setActiveTab(Number(val))} className="mt-6">
+    <Tabs value={activeTab.toString()} onValueChange={(val) => setActiveTab(val)} className="mt-6">
       <div className="flex items-center justify-between  mb-[18px]">
         <TabsList
           className="grid w-[569px] grid-cols-3"
@@ -67,7 +66,7 @@ function TeachingTimetable() {
         </TabsList>
 
         {/* CLASS AND WEEK SELECTOR */}
-        {activeTab !== 0 && (
+        {activeTab !== "0" && (
           <div className="flex gap-4 items-center">
             <div className="flex p-2 ml-auto min-w-[137px]  justify-between items-center gap-2 border-[0.5px] border-primary-blue-300 rounded">
               <Button className="p-0 h-auto" variant="ghost" onClick={handlePrevWeek}>
