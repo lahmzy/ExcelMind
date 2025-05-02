@@ -223,26 +223,32 @@ export default PreviewAssessmentTimetable;
 function TeacherSubjectView({ subjectName, invigilators }: ResponseData["timetable"]["subjects"][0]) {
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 w-[148px]  h-[100px]">
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <p className="font-bold text-sm text-black border-none line-clamp-1">{subjectName || ""}</p>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p className="font-bold text-sm text-black border-none">{subjectName || ""}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>
-            <p className="text-xs text-grey-500 line-clamp-1 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="font-bold text-sm text-black border-none line-clamp-1 text-start">{subjectName || ""}</p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="font-bold text-sm text-black border-none">{subjectName || ""}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="text-xs text-grey-500 line-clamp-1 w-fit border-[#F2F5F899] text-start">
+                {invigilators?.[0]?.name || ""}
+              </p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }
