@@ -3,8 +3,6 @@
 import UserSidebar from "@/components/layout/Sidebar";
 import { ClassLevel } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
-import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import {
   Book,
   Buildings,
@@ -19,7 +17,6 @@ import {
   VolumeHigh,
 } from "iconsax-react";
 import { useEffect, useMemo, useState } from "react";
-import { SIDEBAR_LIST } from "../teacher-constants";
 
 const TeacherSidebar = () => {
   const [list, setList] = useState([

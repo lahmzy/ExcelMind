@@ -27,7 +27,7 @@ const CreateAssessmentHeader = ({ formId }: { formId: string }) => {
   const [editTimetable, { loading }] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
       if (data?.admin_updateAssessmentTimetable.status === "success") {
-        toast.success(data?.admin_updateAssessmentTimetable?.message);
+        toast.success("Assessment Timetable updated successfully");
         return;
       }
       toast.error(data?.admin_updateAssessmentTimetable?.message);
