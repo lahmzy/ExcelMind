@@ -4,9 +4,9 @@ import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { cn } from "@/lib/utils";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
@@ -19,7 +19,6 @@ const PreviewAssessmentTimetable = () => {
   const structureId = searchParams.get("id");
 
   const { data, isLoading } = useAssessmentTimetableStructure();
-  // const { classLevels, isLoading: isClassLevelLoading } = useClassLevels()
 
   const { classesWithArms, isLoading: isClassLevelLoading } = useClassWithArms();
 
@@ -224,8 +223,26 @@ export default PreviewAssessmentTimetable;
 function TeacherSubjectView({ subjectName, invigilators }: ResponseData["timetable"]["subjects"][0]) {
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 w-[148px]  h-[100px]">
-      <p className="font-bold line-clamp-2 text-sm text-black border-none">{subjectName || ""}</p>
-      <p className="text-xs text-grey-500 line-clamp-2 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger>
+            <p className="font-bold text-sm text-black border-none line-clamp-1">{subjectName || ""}</p>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="font-bold text-sm text-black border-none">{subjectName || ""}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger>
+            <p className="text-xs text-grey-500 line-clamp-1 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }

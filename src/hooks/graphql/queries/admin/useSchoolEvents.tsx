@@ -128,6 +128,7 @@ export const useSchoolEvents = (options?: { filters?: Filter; sort?: Sort }) => 
       sort: { field: options?.sort?.field || "", order: options?.sort?.order || "DESC" },
     },
     pollInterval: 8500,
+    fetchPolicy: "network-only",
   });
 
   return {
