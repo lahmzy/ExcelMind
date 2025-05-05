@@ -106,6 +106,7 @@ export const useTeacherSubjectTimetable = (queryParams: { academicSessionId?: st
     variables: {
       input: { academicSessionId: queryParams.academicSessionId || "" },
     },
+    skip: !!queryParams.academicSessionId,
   });
 
   return {

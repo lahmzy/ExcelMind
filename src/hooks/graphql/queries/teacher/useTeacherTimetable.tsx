@@ -110,6 +110,23 @@ export const GET_TEACHER_TIMETABLE = gql`
         id
         isForAllArms
         status
+        structure {
+          assemblyDays
+          assemblyEndTime
+          assemblyStartTime
+          breakPeriods {
+            endTime
+            name
+            startTime
+          }
+          classLevelId
+          id
+          isDefault
+          schoolActivitiesEndTime
+          schoolActivitiesStartTime
+          schoolDays
+          totalPeriodsPerDay
+        }
       }
       message
       status

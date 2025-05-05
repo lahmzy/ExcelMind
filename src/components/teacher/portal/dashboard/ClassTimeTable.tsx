@@ -20,7 +20,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { REPORT_TIMETABLE_CONFLICT } from "@/hooks/graphql/mutations/teacher/timetable/mutations";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useTeacherSubjectTimetable } from "@/hooks/graphql/queries/teacher/useTeacherSubjectTimetable";
 import { useTeacherTimetable } from "@/hooks/graphql/queries/teacher/useTeacherTimetable";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { useMutation } from "@apollo/client";
@@ -39,7 +38,8 @@ const ClassTimeTable = () => {
 
   const [showMore, setShowMore] = useState(false);
 
-  const { classTeacherFor } = useTeacherAssignedClass();
+  const { classTeacherFor, isLoading: isClassLoading } = useTeacherAssignedClass();
+  console.log({ classTeacherFor });
 
   const myClasses = classTeacherFor?.flatMap((item) =>
     item.classArms.map((val) => ({
@@ -51,7 +51,7 @@ const ClassTimeTable = () => {
   const { data, isLoading } = useTeacherTimetable({ classArmIds: [myClasses?.[currentClassIndex]?.value] });
 
   const maxIndex = Math.max(0, (data?.[0]?.days?.[0]?.periods?.length ?? 0) - 1 || 6); //index of day with most subjects
-  
+
   const maxClassIndex = myClasses?.length - 1 || 0;
 
   function handleNext() {

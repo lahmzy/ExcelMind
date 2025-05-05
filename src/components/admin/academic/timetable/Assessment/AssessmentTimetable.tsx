@@ -1,10 +1,7 @@
 import { Button } from "@/components/ui/button";
-import useAssessmentTimetable from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
-import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { Calendar2 } from "iconsax-react";
 import { Loader } from "lucide-react";
-import React from "react";
 import ActiveAssessmentTimetable from "./ActiveAssessmentTimetable";
 import CreateAssessmentTimetable from "./CreateAssessmentTimetable";
 

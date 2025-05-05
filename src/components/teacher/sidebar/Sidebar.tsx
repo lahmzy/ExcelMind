@@ -31,7 +31,7 @@ const TeacherSidebar = () => {
     },
     {
       title: "My Class",
-      url: "/teacher/class",
+      url: "/teacher/class?tab=students",
       icon: People,
       isActive: false,
     },
