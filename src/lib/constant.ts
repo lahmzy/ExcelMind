@@ -6,5 +6,5 @@ export const EXCELMIND_USER = "excelmindUser";
 export const ORG_ID = "excelmindOrganizationId";
 
 // export const DEVELOPMENT_ORG_ID = "176b0ff3-75bb-4f1c-99fb-da6e131c4d1b";
-export const DEVELOPMENT_ORG_ID = "68b69af3-0a32-4d50-be5d-a3fa11614998" //school1;
+export const DEVELOPMENT_ORG_ID = "373bf8d3-525f-4033-b58f-2aa2f53e1d77" //school1;
 // export const DEVELOPMENT_ORG_ID = "09409b9c-ef66-4a43-9ff8-aa85c33d2ac9" //school2;

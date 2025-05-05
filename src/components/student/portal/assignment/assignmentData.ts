@@ -1,3 +1,10 @@
+import { StudentAssignmentQuestionType } from "@/hooks/graphql/queries/student/assignment/useStudentGetAssignments";
+
+export interface QuestionWithSolution extends Omit<StudentAssignmentQuestionType, "questionType"> {
+  questionType: "mcq";
+  correct: string;
+}
+
 export const subjects = [
   { label: "Mathematics", value: "mathematics" },
   { label: "English", value: "english" },
@@ -43,71 +50,117 @@ export const assignments = [
 ];
 
 // Questions payload before answers have been added
-export const assignmentQuestions = [
+
+
+export const assignmentQuestions: StudentAssignmentQuestionType[] = [
   {
-    id: 1,
-    title: "A rectangular garden has a length that is 5 meters longer than its width. If the perimeter of the garden is 34 meters, what are the dimensions of the garden?",
+    id: "1",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "A rectangular garden has a length that is 5 meters longer than its width. If the perimeter of the garden is 34 meters, what are the dimensions of the garden?",
     options: [
-      { label: "Width = 5 meters, Length = 10 meters", value: "a" },
-      { label: "Width = 6 meters, Length = 11 meters", value: "b" },
-      { label: "Width = 7 meters, Length = 12 meters", value: "c" },
-      { label: "Width = 8 meters, Length = 13 meters", value: "d" },
+      { text: "Width = 5 meters, Length = 10 meters", id: "a" },
+      { text: "Width = 6 meters, Length = 11 meters", id: "b" },
+      { text: "Width = 7 meters, Length = 12 meters", id: "c" },
+      { text: "Width = 8 meters, Length = 13 meters", id: "d" },
     ],
+    orderIndex: 1,
+    questionType: "mcq",
   },
   {
-    id: 2,
-    title: "Solve for y: 2y + 7 = 19. What is the value of y?",
+    id: "2",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "Solve for y: 2y + 7 = 19. What is the value of y?",
     options: [
-      { label: "y = 6",  value: "a" },
-      { label: "y = 7",  value: "b" },
-      { label: "y = 12", value: "c" },
-      { label: "y = 4",  value: "d" },
+      { text: "y = 6", id: "a" },
+      { text: "y = 7", id: "b" },
+      { text: "y = 12", id: "c" },
+      { text: "y = 4", id: "d" },
     ],
+    orderIndex: 2,
+    questionType: "mcq",
   },
   {
-    id: 3,
-    title: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
+    id: "3",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
     options: [
-      { label: "40°",  value: "a" },
-      { label: "60°",  value: "b" },
-      { label: "80°",  value: "c" },
-      { label: "100°", value: "d" },
+      { text: "40°", id: "a" },
+      { text: "60°", id: "b" },
+      { text: "80°", id: "c" },
+      { text: "100°", id: "d" },
     ],
+    orderIndex: 3,
+    questionType: "mcq",
+  },
+  {
+    id: "4",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "Explain the principle of conservation of energy and provide an everyday example of its application.",
+    options: [],
+    orderIndex: 4,
+    questionType: "essay",
+  },
+  {
+    id: "5",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "Describe how photosynthesis in plants converts light energy into chemical energy.",
+    options: [],
+    orderIndex: 5,
+    questionType: "essay",
   },
 ];
 
-export const questionsWithSolutions = [
+
+
+export const questionsWithSolutions: QuestionWithSolution[] = [
   {
-    id:1,
-    title: "A rectangular garden has a length that is 5 meters longer than its width. If the perimeter of the garden is 34 meters, what are the dimensions of the garden?",
+    id: "1",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "A rectangular garden has a length that is 5 meters longer than its width. If the perimeter of the garden is 34 meters, what are the dimensions of the garden?",
     options: [
-      { label: "Width = 5 meters, Length = 10 meters", value: "a" },
-      { label: "Width = 6 meters, Length = 11 meters", value: "b" },
-      { label: "Width = 7 meters, Length = 12 meters", value: "c" },
-      { label: "Width = 8 meters, Length = 13 meters", value: "d" },
+      { text: "Width = 5 meters, Length = 10 meters", id: "a" },
+      { text: "Width = 6 meters, Length = 11 meters", id: "b" },
+      { text: "Width = 7 meters, Length = 12 meters", id: "c" },
+      { text: "Width = 8 meters, Length = 13 meters", id: "d" },
     ],
+    orderIndex: 1,
+    questionType: "mcq",
     correct: "a",
   },
   {
-    id:2,
-    title: "Solve for y: 2y + 7 = 19. What is the value of y?",
+    id: "2",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "Solve for y: 2y + 7 = 19. What is the value of y?",
     options: [
-      { label: "y = 6",  value: "a" },
-      { label: "y = 7",  value: "b" },
-      { label: "y = 12", value: "c" },
-      { label: "y = 4",  value: "d" },
+      { text: "y = 6",  id: "a" },
+      { text: "y = 7",  id: "b" },
+      { text: "y = 12", id: "c" },
+      { text: "y = 4",  id: "d" },
     ],
+    orderIndex: 2,
+    questionType: "mcq",
     correct: "a",
   },
   {
-    id:3,
-    title: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
+    id: "3",
+    mediaType: undefined,
+    mediaUrl: undefined,
+    name: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
     options: [
-      { label: "40°",  value: "a" },
-      { label: "60°",  value: "b" },
-      { label: "80°",  value: "c" },
-      { label: "100°", value: "d" },
+      { text: "40°",  id: "a" },
+      { text: "60°",  id: "b" },
+      { text: "80°",  id: "c" },
+      { text: "100°", id: "d" },
     ],
+    orderIndex: 3,
+    questionType: "mcq",
     correct: "c",
   },
 ];
