@@ -9,6 +9,10 @@ export interface ResponseData {
     classId: string;
     className: string;
     subjects: {
+      assessmentEndDate: string;
+      assessmentStartDate: string;
+      assessmentType: string;
+      assessmentTypeId: string;
       date: string;
       endTime: string;
       formattedDate: string;

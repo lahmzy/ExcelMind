@@ -16,6 +16,10 @@ export const GET_TEACHER_CLASS_ASSESSMENT_TIMETABLE = gql`
             classId
             className
             subjects {
+              assessmentEndDate
+              assessmentStartDate
+              assessmentType
+              assessmentTypeId
               date
               endTime
               formattedDate

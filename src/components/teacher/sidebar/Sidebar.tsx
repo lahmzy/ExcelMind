@@ -3,8 +3,6 @@
 import UserSidebar from "@/components/layout/Sidebar";
 import { ClassLevel } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
-import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import {
   Book,
   Buildings,
@@ -19,7 +17,6 @@ import {
   VolumeHigh,
 } from "iconsax-react";
 import { useEffect, useMemo, useState } from "react";
-import { SIDEBAR_LIST } from "../teacher-constants";
 
 const TeacherSidebar = () => {
   const [list, setList] = useState([
@@ -31,7 +28,7 @@ const TeacherSidebar = () => {
     },
     {
       title: "My Class",
-      url: "/teacher/class",
+      url: "/teacher/class?tab=students",
       icon: People,
       isActive: false,
     },
@@ -109,7 +106,7 @@ const TeacherSidebar = () => {
     },
   ]);
 
-  const { isLoading, classArms } = useTeacherAssignedClass();
+  const { isLoading, classArms, classTeacherFor } = useTeacherAssignedClass();
 
   const classesWithArms = useMemo(() => {
     return classArms?.reduce(
@@ -133,14 +130,15 @@ const TeacherSidebar = () => {
   }, [classArms]);
 
   useEffect(() => {
+    const listCopy = [...list];
+
     if (classesWithArms) {
       const arms = classesWithArms.map((item) => ({
         title: item.armTitle,
         url: `/teacher/teachings/${item.armId}`,
       }));
-      const listCopy = [...list];
-      const itemIndex = listCopy?.findIndex((item) => item.title === "Teachings");
 
+      const itemIndex = listCopy?.findIndex((item) => item.title === "Teachings");
       if (itemIndex === -1) return;
       const listItem = listCopy[itemIndex];
 
@@ -149,8 +147,9 @@ const TeacherSidebar = () => {
         isCollapsible: listItem.isCollapsible ?? false,
         items: [{ title: "Overview", url: "/teacher/teachings" }, ...arms],
       };
-      setList(listCopy);
     }
+
+    setList(listCopy);
   }, [classesWithArms?.length]);
 
   return <UserSidebar navItems={list} />;

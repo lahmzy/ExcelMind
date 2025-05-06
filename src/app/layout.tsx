@@ -4,6 +4,7 @@ import TenantThemeProvider from "@/provider/TenantThemeProvider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 const Satoshi = localFont({
@@ -78,8 +79,9 @@ export default function RootLayout({
       <body className={Satoshi.variable}>
         <ApolloClientProvider>
           <NextTopLoader color="#094989" />
-
-          <TenantThemeProvider>{children}</TenantThemeProvider>
+          <NuqsAdapter>
+            <TenantThemeProvider>{children}</TenantThemeProvider>
+          </NuqsAdapter>
           <Toaster
             duration={5000}
             position="top-right"

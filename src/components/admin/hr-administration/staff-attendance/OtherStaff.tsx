@@ -106,7 +106,9 @@ const OtherStaff: FC<OtherStaffProps> = ({ currentDate }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const formattedRecords = records.map((record) => ({
+    const markedStaff = records.filter((record) => record.checkInTime !=="")
+
+    const formattedRecords = markedStaff.map((record) => ({
       ...record,
       checkInTime: convertTo12HourFormat(record.checkInTime),
     }));

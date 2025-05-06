@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { UPDATE_ASSESSMENT_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import useAssessmentTimetable, {
-    GET_ASSESSMENT_TIMETABLE,
+  GET_ASSESSMENT_TIMETABLE,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { useMutation } from "@apollo/client";
 import { ArrowLeft } from "iconsax-react";
@@ -27,7 +27,7 @@ const PreviewAssessmentTimetableHeader = () => {
   const [editTimetable, { loading }] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
       if (data?.admin_updateAssessmentTimetable.status === "success") {
-        toast.success(data?.admin_updateAssessmentTimetable?.message);
+        toast.success("Assessment Timetable updated successfully");
         return;
       }
       toast.error(data?.admin_updateAssessmentTimetable?.message);
@@ -48,11 +48,18 @@ const PreviewAssessmentTimetableHeader = () => {
   });
 
   function submit(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    const payload = assessmentTimetable
+      ?.flatMap((item) => item.timetable.subjects.flatMap((sub) => sub.timetableId))
+      .map((item) => ({
+        id: item,
+        status: "SUBMITTED",
+      }));
+
     editTimetable({
       variables: {
-        timetableId: assessmentTimetable?.[0].timetable.subjects?.[0].timetableId,
         updates: {
-          status: "SUBMITTED",
+          data: payload,
         },
       },
     });

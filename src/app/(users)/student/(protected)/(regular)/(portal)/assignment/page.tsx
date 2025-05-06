@@ -9,6 +9,9 @@ import { RecordCircle,Record } from "iconsax-react";
 import Image from "next/image";
 import { useState } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
+import useStudentSubject from "@/hooks/graphql/queries/student/assignment/useStudentSubject";
+import useGetCurrentUser from "@/hooks/graphql/queries/student/useGetCurrentUser";
+import useStudentGetAssignments from "@/hooks/graphql/queries/student/assignment/useStudentGetAssignments";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -25,6 +28,11 @@ const Page = () => {
   const [value, setValue] = useState("all");
 
   const [newAssignment, setNewAssignment] = useState(true);
+
+  const {data:studentInfo} = useGetCurrentUser()
+
+  const {data,loading} = useStudentSubject({classLevelId:studentInfo?.classLevelId})
+  // const {data:assignments} = useStudentGetAssignments()
 
   return (
     <section>
@@ -81,7 +89,7 @@ const Page = () => {
                   <TabsTrigger
                     key={tab.id}
                     value={tab.id}
-                    onClick={() => setValue(tab.id)}
+                    onClick={() => setCurrentSubject(tab.id)}
                     className=" data-[state=active]:border-[#094989] data-[state=active]:shadow-none py-2 my-0
              data-[state=active]:text-[#094989] hover:brightness-110 font-medium border border-grey-200 rounded-full text-grey-400 text-sm transition-colors"
                   >

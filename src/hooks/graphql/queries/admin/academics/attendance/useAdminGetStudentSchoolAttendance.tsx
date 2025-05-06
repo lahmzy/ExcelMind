@@ -83,7 +83,7 @@ export function useAdminGetStudentSchoolAttendance(options?: {
   
         },
       },
-      skip: user?.role !== "owner" && user?.role !== "admin",
+      skip: !options?.attendanceDate,
     });
   
     return {

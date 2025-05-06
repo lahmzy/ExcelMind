@@ -8,6 +8,23 @@ export interface TimetableResultData {
   id: string;
   isForAllArms: boolean;
   status: string;
+  structure: {
+    assemblyDays: string[];
+    assemblyEndTime: string;
+    assemblyStartTime: string;
+    breakPeriods: {
+      endTime: string;
+      name: string;
+      startTime: string;
+    }[];
+    classLevelId: string;
+    id: string;
+    isDefault: boolean;
+    schoolActivitiesEndTime: string;
+    schoolActivitiesStartTime: string;
+    schoolDays: string[];
+    totalPeriodsPerDay: number;
+  };
 }
 
 interface Result {
@@ -23,10 +40,9 @@ interface Response {
 export const GET_TIMETABLE_QUERY = gql`
   query Admin_getTimetables($input: GetTimetableInput!) {
     admin_getTimetables(input: $input) {
-      message
-      status
       data {
         academicSessionId
+        classLevelId
         days {
           day
           id
@@ -47,6 +63,7 @@ export const GET_TIMETABLE_QUERY = gql`
               rejectionReason
             }
             endTime
+            hasConflict
             id
             isFreePeriod
             startTime
@@ -103,10 +120,6 @@ export const GET_TIMETABLE_QUERY = gql`
                 teachers {
                   admissionNumber
                   avatarUrl
-                  classArm {
-                    classArmName
-                    className
-                  }
                   country
                   firstName
                   fullName
@@ -124,7 +137,26 @@ export const GET_TIMETABLE_QUERY = gql`
         id
         isForAllArms
         status
+        structure {
+          assemblyDays
+          assemblyEndTime
+          assemblyStartTime
+          breakPeriods {
+            endTime
+            name
+            startTime
+          }
+          classLevelId
+          id
+          isDefault
+          schoolActivitiesEndTime
+          schoolActivitiesStartTime
+          schoolDays
+          totalPeriodsPerDay
+        }
       }
+      message
+      status
     }
   }
 `;

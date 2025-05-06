@@ -115,13 +115,15 @@ const AddStudentFIleUpload = () => {
 
             const studentsData = nonEmptyRows.slice(1).map((row) => {
               return headers.reduce((studentObject, header, index) => {
-                if (header === "classLevelId") {
-                  studentObject[header as keyof CreateStudent] =
-                    classesWithArms?.find((item) => item.armTitle.toLowerCase() === row[index].toLowerCase())?.armId || "";
-                } else {
-                  studentObject[header as keyof CreateStudent] = row[index] || "";
-                }
-                return studentObject;
+              if (header === "classLevelId") {
+                const armId = classesWithArms?.find((item) => 
+                item.armTitle.toLowerCase() === row[index].toLowerCase()
+                )?.armId;
+                if (armId) studentObject[header as keyof CreateStudent] = armId;
+              } else if (row[index]) {
+                studentObject[header as keyof CreateStudent] = row[index];
+              }
+              return studentObject;
               }, {} as CreateStudent);
             });
             console.log({ studentsData });

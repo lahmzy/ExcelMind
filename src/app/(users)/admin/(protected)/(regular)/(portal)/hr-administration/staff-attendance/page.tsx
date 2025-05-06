@@ -15,6 +15,7 @@ import { Edit2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
 
 const HrAdministrationStaffAttendance = () => {
   const [date, setDate] = useState<string | null>(new Date().toISOString());
@@ -34,6 +35,8 @@ const HrAdministrationStaffAttendance = () => {
     }
   }, [schoolTerm, setTerm]);
 
+   const { data: attendanceConfigData, loading:configurationLoading } = useAdminGetStaffAttendanceConfig();
+
   return (
     <section>
       <header className="px-12 pt-6 flex flex-col gap-4">
@@ -43,7 +46,7 @@ const HrAdministrationStaffAttendance = () => {
             <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
           </div>
           <div
-            className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceList?.data?.length ? "block" : "hidden"}`}
+            className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${attendanceConfigData?.length ? "block" : "hidden"}`}
           >
             <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">
               {formatDateLabel(date || "")}
@@ -74,7 +77,7 @@ const HrAdministrationStaffAttendance = () => {
           </div>
         </div>
         <Link
-          className={`${staffAttendanceList?.data?.length ? "" : "hidden"}`}
+          className={`${attendanceConfigData?.length ? "" : "hidden"}`}
           href={"/admin/attendance/attendance-configuration"}
         >
           <Button className="flex items-center gap-2 border border-grey-200 rounded-[5px] px-4 h-[39px] bg-background">
@@ -86,7 +89,7 @@ const HrAdministrationStaffAttendance = () => {
       <main className="px-12">
         {loading ? (
           <div className="min-h-[400px] w-full flex justify-center items-center ">Loading... staff Data</div>
-        ) : staffAttendanceList?.data?.length ? (
+        ) : attendanceConfigData?.length ? (
           <div>
             <StaffAttendanceTop />
             <StaffAttendanceBottom currentDate={date || ""} />

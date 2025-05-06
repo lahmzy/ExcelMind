@@ -1,11 +1,12 @@
 import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
+import { TeacherAttendanceStudentSummary } from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
-import { twMerge } from "tailwind-merge";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 import moment from "moment";
-import { TeacherAttendanceStudentSummary } from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
+import { twMerge } from "tailwind-merge";
+import client from "./apollo-client";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -52,6 +53,7 @@ export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
+  client.resetStore();
   // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
@@ -196,7 +198,6 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 };
 
-
 export function formatDateLabel(isoString: string): string {
   const input = new Date(isoString);
   if (isNaN(input.getTime())) {
@@ -226,7 +227,6 @@ export function formatDateLabel(isoString: string): string {
     year: "numeric",
   });
 }
-
 
 export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
@@ -271,30 +271,62 @@ export const CLASS_MATCH: IClassMatch = {
   CRECHE: "Creche",
 };
 
+export function convertTo12Hrs(time: string) {
+  return moment(time, "HH:mm").format("hh:mm A");
+}
+
+export const generateDateRange = (start: string, end: string) => {
+  console.log({ start, end });
+  const dates = [];
+  let current = moment(start);
+  const endDate = moment(end);
+
+  // If start date is not Monday, go back to the previous Monday
+  if (current.day() !== 1 && current.day() !== 0) {
+    const daysToSubtract = current.day() === 0 ? 6 : current.day() - 1;
+    current = current.clone().subtract(daysToSubtract, "days");
+  }
+
+  while (current.isSameOrBefore(endDate)) {
+    // Only add weekdays (Monday-Friday)
+    if (current.day() !== 0 && current.day() !== 6) {
+      dates.push(current.clone());
+    }
+    current.add(1, "day");
+  }
+
+  const weeks: moment.Moment[][] = [];
+  let currentWeek: moment.Moment[] = [];
+
+  dates.forEach((date) => {
+    currentWeek.push(date);
+    if (date.day() === 5 || date.isSame(endDate)) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  });
+
+  return weeks;
+};
 
 type DayOption = { label: string; value: string };
 
 export const weekOptions: DayOption[] = Array.from({ length: 7 }, (_, i) => {
-  
   const day = moment().startOf("isoWeek").add(i, "days");
   return {
-    label: day.format("ddd"),      
-    value: day.format("YYYY-MM-DD"),     
+    label: day.format("ddd"),
+    value: day.format("YYYY-MM-DD"),
   };
 });
 
-
-
 interface AttendanceCounts {
-  totalStudents:  number;
-  totalPresent:   number;
-  totalAbsent:    number;
-  totalLate:      number; 
+  totalStudents: number;
+  totalPresent: number;
+  totalAbsent: number;
+  totalLate: number;
 }
 
-export function summarizeAttendance(
-  list: TeacherAttendanceStudentSummary[]
-): AttendanceCounts {
+export function summarizeAttendance(list: TeacherAttendanceStudentSummary[]): AttendanceCounts {
   return list.reduce<AttendanceCounts>(
     (acc, { status }) => {
       acc.totalStudents++;
@@ -313,10 +345,9 @@ export function summarizeAttendance(
     },
     {
       totalStudents: 0,
-      totalPresent:  0,
-      totalAbsent:   0,
-      totalLate:     0,
-    }
+      totalPresent: 0,
+      totalAbsent: 0,
+      totalLate: 0,
+    },
   );
 }
-

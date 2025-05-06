@@ -6,7 +6,7 @@ import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import Image from "next/image";
 import { FC, useState } from "react";
 import adamson from "../../../../../public/images/johson.png";
-import { logOptions, schoolTableDetail } from "./attendanceData";
+import { logOptions, schoolTableDetail, studentSchoolDetailLogOptions } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
 import GuageCard from "./GuageCard";
 import SchoolDetailTable from "./SchoolDetailTable";
@@ -107,7 +107,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
             label="Date:"
             onChange={(e) => handleFilterOptions("date", e.target.value)}
           />
-          <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
+          <CustomSelect options={studentSchoolDetailLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>
         <main>
           <SchoolDetailTable isLoading={loading} filterOptions={filterOptions} tableData={studentDetail?.data || []} />

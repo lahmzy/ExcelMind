@@ -110,6 +110,23 @@ export const GET_TEACHER_TIMETABLE = gql`
         id
         isForAllArms
         status
+        structure {
+          assemblyDays
+          assemblyEndTime
+          assemblyStartTime
+          breakPeriods {
+            endTime
+            name
+            startTime
+          }
+          classLevelId
+          id
+          isDefault
+          schoolActivitiesEndTime
+          schoolActivitiesStartTime
+          schoolDays
+          totalPeriodsPerDay
+        }
       }
       message
       status
@@ -120,7 +137,8 @@ export const GET_TEACHER_TIMETABLE = gql`
 export const useTeacherTimetable = (queryParams?: { classArmIds?: string[]; academicSessionId?: string }) => {
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_TIMETABLE, {
     variables: {
-      input: { ...queryParams },
+      input: { academicSessionId: queryParams?.academicSessionId },
+      // input: { ...queryParams },
     },
     fetchPolicy: "network-only",
   });

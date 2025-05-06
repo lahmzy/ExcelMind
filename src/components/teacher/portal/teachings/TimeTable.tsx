@@ -26,7 +26,7 @@ const TimeTable = () => {
     return (
       <Card className="rounded-[8px] shadow-none border-none">
         <CardHeader className="p-4">
-          <CardTitle className="font-bold text-black tracking-[0%] text-base">Grade 2B Timetable</CardTitle>
+          <CardTitle className="font-bold text-black tracking-[0%] text-base">Class Timetable</CardTitle>
         </CardHeader>
         <Separator />
         <CardContent className="p-0">
