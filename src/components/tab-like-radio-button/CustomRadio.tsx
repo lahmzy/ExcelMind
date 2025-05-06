@@ -9,9 +9,10 @@ interface RadioProps {
   value: string;
   setValue: React.Dispatch<React.SetStateAction<string>>;
   data: { label: string; value: string }[];
+  assignmentRadio?: boolean
 }
 
-const CustomRadio = ({ value, setValue, data }: RadioProps) => {
+const CustomRadio = ({ value, setValue, data,assignmentRadio }: RadioProps) => {
   return (
     <RadioGroup
       onValueChange={(e) => setValue(e)}
@@ -23,7 +24,7 @@ const CustomRadio = ({ value, setValue, data }: RadioProps) => {
           <RadioGroupItem value={item?.value} id={item?.value} className="absolute opacity-0 inset-0" />
           <Label
             htmlFor={item?.value}
-            className={cn(
+            className={cn(assignmentRadio && "text-[#8999A9]",
               "py-[6px] h-full px-3 text-xs font-medium cursor-pointer",
               value === item?.value && "bg-primary-blue-300 text-white rounded-[100px]",
             )}

@@ -19,6 +19,8 @@ const CLASS_STRUCTURE = {
 const ClassStructure = () => {
   const { data, isLoading } = useClassStructure();
 
+  console.log({ data });
+
   if (isLoading)
     return (
       <div className="flex items-center justify-center">

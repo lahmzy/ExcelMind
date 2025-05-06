@@ -9,14 +9,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/u
 import { Switch } from "@/components/ui/switch";
 import { CREATE_ASSESSMENT_TIMETABLE_STRUCTURE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import { useAssessmentsStructure } from "@/hooks/graphql/queries/admin/useAssessmentsStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectValue } from "@radix-ui/react-select";
 import { Information } from "iconsax-react";
+import { Loader } from "lucide-react";
+import moment from "moment";
 import { useRouter } from "next/navigation";
-import { format } from "path";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -53,14 +55,14 @@ type FormType = z.infer<typeof FormSchema>;
 
 const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?: string }) => {
   const router = useRouter();
-  const { classLevels } = useClassLevels();
-  const { data, isLoading } = useAssessmentsStructure();
+  const { classLevels } = useClassWithArms();
+
+  const { data, isLoading, refetch } = useAssessmentsStructure();
 
   const { data: teachers } = useTeachers();
 
   const [createAssessmentTimetableStructure, { loading }] = useMutation(CREATE_ASSESSMENT_TIMETABLE_STRUCTURE, {
     onCompleted: (data) => {
-      console.log({ data });
       if (data?.admin_createAssessmentTimetableStructure.status === "success") {
         toast.success(data?.admin_createAssessmentTimetableStructure.message);
         router.push(
@@ -99,13 +101,15 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
 
   const sameForAllClasses = form.watch("useSameScheduleForAllClasses");
 
-  console.log({ errorState: form.formState.errors });
+  useEffect(() => {
+    refetch();
+  }, []);
 
   useEffect(() => {
     if (assessmentTypeId) {
       form.reset({ assessmentType: assessmentTypeId });
     }
-  }, [assessmentTypeId]);
+  }, [assessmentTypeId, form]);
 
   const assessmentTypes = data?.assessmentStructures?.map((item) => ({ label: item.assessmentType, value: item.id })) || [];
 
@@ -115,22 +119,22 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
   }));
 
   const classes = classLevels?.map((item) => ({
-    title: item.className,
+    title: CLASS_MATCH[item.className],
     value: item.id,
   }));
 
   function onSubmit(val: FormType) {
     const payload = {
       assessmentType: val.assessmentType,
-      assessmentDate: val.assessmentDate.from,
+      assessmentDate: moment(val.assessmentDate.from).format("YYYY-MM-DD"),
       autoAssignInvigilators: val.autoAssignInvigilators,
       classIds: val.useSameScheduleForAllClasses
         ? classes.flatMap((item) => item.value)
         : val.classIds?.flatMap((item) => item.value),
-      endDate: val.assessmentDate.to,
+      endDate: moment(val.assessmentDate.to).format("YYYY-MM-DD"),
       endTime: val.endTime,
       numberOfSubjectsPerDay: val.numberOfSubjectsPerDay,
-      startDate: val.assessmentDate.from,
+      startDate: moment(val.assessmentDate.from).format("YYYY-MM-DD"),
       startTime: val.startTime,
       subjectIds: val.subjectIds.flatMap((item) => item.value),
       timeAllocationPerSubject: `${val.timeAllocationPerSubject.allotedHour}:${val.timeAllocationPerSubject.allotedMinute}`,
@@ -145,8 +149,6 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
       },
     });
   }
-  console.log(form.formState.errors);
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} id="assessment-form">
@@ -175,15 +177,19 @@ const CreateAssessmentTimetableForm = ({ assessmentTypeId }: { assessmentTypeId?
           />
 
           <section className="space-y-6">
-            <SelectField
-              key={Date.now()}
-              label="Assessment Types"
-              control={form.control}
-              name="assessmentType"
-              options={assessmentTypes}
-              className="w-full md:max-w-[70%] rounded-[5px] border-grey-200"
-              labelClassName="text-black"
-            />
+            {isLoading ? (
+              <Loader className="animate-spin" />
+            ) : (
+              <SelectField
+                key={Date.now()}
+                label="Assessment Types"
+                control={form.control}
+                name="assessmentType"
+                options={assessmentTypes}
+                className="w-full md:max-w-[70%] rounded-[5px] border-grey-200"
+                labelClassName="text-black"
+              />
+            )}
             <div className="">
               <Label className="font-medium text-xs lg:text-sm text-black mb-3 block">Assessment Schedule</Label>
               <div className="bg-[#FBFDFE] border border-grey-100 space-y-5 px-4 py-3 rounded-[10px]">

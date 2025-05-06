@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Events } from "@/hooks/graphql/queries/admin/useSchoolEvents";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 import moment from "moment";
 import Image from "next/image";
 import { useState } from "react";
@@ -73,10 +73,10 @@ const EventCard = (data: Props) => {
           </div>
           <div className="flex gap-2 items-center">
             <Image src="/icons/people-teal.png" alt="location pin" width={16} height={16} className="size-4" />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {studentClassLevels?.map((item) => (
                 <Badge key={item.className} className="bg-grey-100 rounded-[5px] p-1 px-2 hover:bg-grey-100">
-                  <span className="font-medium text-[10px] text-grey-500">{item.className}</span>
+                  <span className="font-medium text-[10px] text-grey-500">{CLASS_MATCH[item.className]}</span>
                 </Badge>
               ))}
             </div>

@@ -18,6 +18,7 @@ interface Props<T extends FieldValues> {
   tagClassName?: string;
   data: { title: string; value: string; [key: string]: string | number }[];
   disabled?: boolean;
+  disableCloseOnSelect?: boolean;
 }
 
 const AutoComplete = <T extends FieldValues>({
@@ -30,6 +31,7 @@ const AutoComplete = <T extends FieldValues>({
   control,
   className,
   disabled,
+  disableCloseOnSelect = false,
 }: Props<T>) => {
   return (
     <FormField
@@ -42,6 +44,7 @@ const AutoComplete = <T extends FieldValues>({
             <div className="flex-1">
               <Autocomplete
                 multiple
+                disableCloseOnSelect={disableCloseOnSelect}
                 disabled={disabled}
                 id={name}
                 options={data}
@@ -49,7 +52,12 @@ const AutoComplete = <T extends FieldValues>({
                 filterSelectedOptions
                 isOptionEqualToValue={(option, value) => option.value === value?.value}
                 onChange={(_, val) => {
-                  field.onChange(val);
+                  if (val.find((item) => item.value === "all items")) {
+                    val = data.filter((item) => item.value !== "all items");
+                    field.onChange(val);
+                  } else {
+                    field.onChange(val);
+                  }
                 }}
                 value={field.value}
                 disablePortal

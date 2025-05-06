@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
@@ -18,6 +18,7 @@ import { FormType } from "../../../shared/CreateAnnouncement";
 const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<string>> }) => {
   const [open, setOpen] = useState(false);
   const form = useFormContext<FormType>();
+
   const { classLevels, isLoading: isClassLoading } = useClassLevels();
   const { classLevels: teacherClasses, isLoading: isTeacherClassLoading } = useTeacherClassLevels();
 
@@ -116,7 +117,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                             <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
                               <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
                                 <span className="flex flex-1  items-center gap-3 min-w-[100px]">
-                                  <span className="text-black font-medium">{item.label}</span>
+                                  <span className="text-black font-medium">{CLASS_MATCH[item.label]}</span>
                                 </span>
                                 <FormControl>
                                   <Checkbox

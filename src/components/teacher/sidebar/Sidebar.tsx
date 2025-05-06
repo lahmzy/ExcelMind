@@ -188,7 +188,7 @@ function DashboardSidebar() {
     },
     {
       title: "My Class",
-      url: "/teacher/class",
+      url: "/teacher/class?tab=students",
       icon: People,
       isActive: false,
     },
@@ -261,7 +261,7 @@ function DashboardSidebar() {
     },
   ]);
 
-  const { isLoading, classArms } = useTeacherAssignedClass();
+  const { isLoading, classArms, classTeacherFor } = useTeacherAssignedClass();
 
   const classesWithArms = useMemo(() => {
     return classArms?.reduce(
@@ -285,14 +285,15 @@ function DashboardSidebar() {
   }, [classArms]);
 
   useEffect(() => {
+    const listCopy = [...list];
+
     if (classesWithArms) {
       const arms = classesWithArms.map((item) => ({
         title: item.armTitle,
         url: `/teacher/teachings/${item.armId}`,
       }));
-      const listCopy = [...list];
-      const itemIndex = listCopy?.findIndex((item) => item.title === "Teachings");
 
+      const itemIndex = listCopy?.findIndex((item) => item.title === "Teachings");
       if (itemIndex === -1) return;
       const listItem = listCopy[itemIndex];
 
@@ -301,8 +302,9 @@ function DashboardSidebar() {
         isCollapsible: listItem.isCollapsible ?? false,
         items: [{ title: "Overview", url: "/teacher/teachings" }, ...arms],
       };
-      setList(listCopy);
     }
+
+    setList(listCopy);
   }, [classesWithArms?.length]);
 
   return <UserSidebar navItems={list} />;

@@ -68,7 +68,7 @@ const EventsList = () => {
               ))}
             </div>
             <div className="flex justify-end">
-              <Link href="/admin/communication/events" className="text-sm font-bold text-primary-blue-200">
+              <Link href="/admin/communication/events" className="text-sm font-bold text-primary-blue-200 cursor-pointer">
                 See all events
               </Link>
             </div>

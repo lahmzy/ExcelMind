@@ -4,14 +4,12 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 import { useSchoolClasses } from "@/store/class-arms-store";
 import { BadgeAlert, Check, ChevronsUpDownIcon, Loader, Plus, Trash2 } from "lucide-react";
 import { Control, useFieldArray, useForm } from "react-hook-form";
-import ClassListAutoComplete from "../../ClassListAutoComplete";
 import { FormType } from "./AddTeacherManual";
 
 interface Props {
@@ -22,10 +20,10 @@ interface Props {
 }
 
 const TeacherFields = ({ index, control, remove, form }: Props) => {
-  // const { classesWithArms } = useClassWithArms();
   const { data: classesWithArms } = useSchoolClasses();
+
   const classArms = classesWithArms?.map((item) => ({
-    title: item.armTitle,
+    title: item.formattedArmTitle,
     value: item.armId,
   }));
 
@@ -138,7 +136,8 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
     name: `fields.${index}.assignedClasses`,
   });
 
-  const { classLevels, isLoading: isClassesLoading } = useClassLevels();
+  // const { classLevels } = useClassLevels();
+  const { classLevels, isLoading: isClassesLoading } = useClassWithArms();
   const { data, isLoading } = useSchoolSubjects();
 
   const subjects = data?.map((subject) => ({
@@ -163,7 +162,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                       <FormItem>
                         <FormLabel className="font-medium text-base text-grey-500 leading-[21.6px] mb-2">Class</FormLabel>
                         <FormControl>
-                          <Popover>
+                          <Popover modal={true}>
                             <PopoverTrigger asChild>
                               <FormControl>
                                 <Button
@@ -180,6 +179,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
+
                             <PopoverContent className="p-0">
                               <Command className="w-full">
                                 <CommandInput placeholder="Search class..." />
@@ -189,7 +189,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                                     {classLevels?.map((level) => (
                                       <CommandItem
                                         key={level.id}
-                                        value={level.id}
+                                        value={level.className}
                                         onSelect={() => {
                                           field.onChange(level.id);
                                         }}
@@ -197,7 +197,7 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
                                         <Check
                                           className={cn("mr-2 h-4 w-4", field.value === level.id ? "opacity-100" : "opacity-0")}
                                         />
-                                        {level.className}
+                                        {CLASS_MATCH[level.className]}
                                       </CommandItem>
                                     ))}
                                   </CommandGroup>

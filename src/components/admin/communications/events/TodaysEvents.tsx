@@ -2,12 +2,16 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
+import useUserInfo from "@/hooks/useUserInfo";
+import { cn } from "@/lib/utils";
 import moment from "moment";
 import React, { useEffect, useMemo } from "react";
 import EmptyList from "./EmptyList";
 import EventCard from "./EventCard";
 
 const TodaysEvents = () => {
+  const user = useUserInfo();
+
   const { events, loading, refetch } = useSchoolEvents({
     filters: { startDate: moment().format("YYYY-MM-DD"), endDate: moment().format("YYYY-MM-DD") },
   });
@@ -27,9 +31,9 @@ const TodaysEvents = () => {
     <div className="pt-4">
       {loading ? (
         <div className="space-y-[18px]">
-          <Skeleton className="w-full h-[200px]" />
-          <Skeleton className="w-full h-[200px]" />
-          <Skeleton className="w-full h-[200px]" />
+          <Skeleton className={cn("w-full h-[200px]", user?.role === "teacher" && "bg-white")} />
+          <Skeleton className={cn("w-full h-[200px]", user?.role === "teacher" && "bg-white")} />
+          <Skeleton className={cn("w-full h-[200px]", user?.role === "teacher" && "bg-white")} />
         </div>
       ) : (
         <>

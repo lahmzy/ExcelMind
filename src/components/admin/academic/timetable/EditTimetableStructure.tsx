@@ -1,16 +1,17 @@
 import Modal from "@/components/modal/Modal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DialogDescription } from "@radix-ui/react-dialog";
-import React, { PropsWithChildren } from "react";
+import React, { PropsWithChildren, useState } from "react";
+import EditTimetableStructureForm from "./EditTimetableStructureForm";
 import TimetableForm from "./TimetableForm";
 import TimetableNewForm from "./TimetableNewForm";
-import EditTimetableStructureForm from "./EditTimetableStructureForm";
 
 interface Props extends PropsWithChildren {
   selectedClassId: string;
 }
 
 const EditTimetableStructure = ({ children, selectedClassId }: Props) => {
+  const [open, setOpen] = useState(false);
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -25,7 +26,7 @@ const EditTimetableStructure = ({ children, selectedClassId }: Props) => {
         </div>
         <hr className="mt-4 mb-8" />
         <div>
-            <EditTimetableStructureForm selectedClassId={selectedClassId} />
+          <EditTimetableStructureForm selectedClassId={selectedClassId} open={open} setOpen={setOpen} />
         </div>
       </Modal>
     </Dialog>

@@ -6,6 +6,8 @@ import { Like, Like1, LikeDislike } from "iconsax-react";
 import React from "react";
 
 const ApproveResult = () => {
+
+  
   return (
     <Dialog>
       <DialogTrigger className="rounded-[5px] bg-[#094989] text-white py-[10px] px-4 text-sm tracking-[0%]">

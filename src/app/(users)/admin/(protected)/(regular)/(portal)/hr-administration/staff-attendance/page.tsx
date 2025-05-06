@@ -6,28 +6,36 @@ import StaffAttendanceTop from "@/components/admin/hr-administration/staff-atten
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import useAdminGetGetManualStaffAttendance from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { cn, formatDateLabel } from "@/lib/utils";
+import { cn, formatDateLabel, formatToISOStartOfDay } from "@/lib/utils";
 import useTermSession from "@/store/attendance-store";
 import { format } from "date-fns";
 import { Edit2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
 
 const HrAdministrationStaffAttendance = () => {
-  const [staffAttendanceData, setStaffAttendanceDate] = useState(["apple", "berry", "cherry"]);
   const [date, setDate] = useState<string | null>(new Date().toISOString());
 
   const { setTerm, term } = useTermSession();
 
   const { terms: schoolTerm } = useTerms();
 
+  const { data: staffAttendanceList, loading } = useAdminGetGetManualStaffAttendance({
+    date: formatToISOStartOfDay(date || ""),
+    category: "TEACHER",
+  });
+
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
     }
   }, [schoolTerm, setTerm]);
+
+   const { data: attendanceConfigData, loading:configurationLoading } = useAdminGetStaffAttendanceConfig();
 
   return (
     <section>
@@ -38,10 +46,12 @@ const HrAdministrationStaffAttendance = () => {
             <p className="text-[#566676] text-base font-normal leading-5">View and manage staff attendance</p>
           </div>
           <div
-            className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${staffAttendanceData?.length ? "block" : "hidden"}`}
+            className={`border border-grey-200 py-[10px] px-4 rounded-[10px] ${attendanceConfigData?.length ? "block" : "hidden"}`}
           >
-            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">{formatDateLabel(date||"")}</p>
-            <Popover>
+            <p className="border-b border-b-grey-100 pb-2 text-sm font-medium text-grey-500 px-2">
+              {formatDateLabel(date || "")}
+            </p>
+            <Popover >
               <PopoverTrigger className={`max-w-[227px] border-0 px-2`} asChild>
                 <Button
                   variant={"outline"}
@@ -51,7 +61,7 @@ const HrAdministrationStaffAttendance = () => {
                   {date ? format(date, "yyyy-MM-dd") : <span className="max-w-[130px]">Pick a date</span>}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className={`w-auto p-0 ${loading ? "hidden" : ""}`} align="start">
                 <Calendar
                   mode="single"
                   selected={date ? new Date(date) : undefined}
@@ -66,7 +76,10 @@ const HrAdministrationStaffAttendance = () => {
             </Popover>
           </div>
         </div>
-        <Link className={`${staffAttendanceData?.length ? "" : "hidden"}`} href={"/admin/attendance/attendance-configuration"}>
+        <Link
+          className={`${attendanceConfigData?.length ? "" : "hidden"}`}
+          href={"/admin/attendance/attendance-configuration"}
+        >
           <Button className="flex items-center gap-2 border border-grey-200 rounded-[5px] px-4 h-[39px] bg-background">
             <Edit2 size={16} color="#094989" />
             <span className="inline-block text-primary-blue-300">Attendance configuration</span>
@@ -74,7 +87,9 @@ const HrAdministrationStaffAttendance = () => {
         </Link>
       </header>
       <main className="px-12">
-        {staffAttendanceData?.length ? (
+        {loading ? (
+          <div className="min-h-[400px] w-full flex justify-center items-center ">Loading... staff Data</div>
+        ) : attendanceConfigData?.length ? (
           <div>
             <StaffAttendanceTop />
             <StaffAttendanceBottom currentDate={date || ""} />

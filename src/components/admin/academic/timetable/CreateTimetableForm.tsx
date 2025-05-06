@@ -7,12 +7,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { EDIT_TIMETABLE, GENERATE_TIMETABLE } from "@/hooks/graphql/mutations/admin/timetable/mutations";
 import { GET_TIMETABLE_QUERY, useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
-import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
+import {
+  TimetableStructureQueryData,
+  useTimetableStructures,
+} from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { sortTableByDaysOfTheWeek } from "@/lib/utils";
+import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,6 +75,7 @@ const CreateTimetableForm = () => {
   const [selectedArm, setSelectedArm] = useState("");
   const { academicYear } = useCurrentAcademicSession();
   const [currentClass, setCurrentClass] = useState<ClassLevel | null>(null);
+  const [currentStructure, setCurrentStructure] = useState<TimetableStructureQueryData>();
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -79,7 +83,7 @@ const CreateTimetableForm = () => {
   const classId = searchParams.get("class");
 
   const { classLevels, isLoading: classesLoading } = useClassLevels();
-  const { data, isLoading } = useTimetableStructures();
+  const { data, isLoading, refetch } = useTimetableStructures();
   const {
     setDays,
     schoolDays,
@@ -90,7 +94,15 @@ const CreateTimetableForm = () => {
     clearAll,
   } = useTempTimetableStore();
 
-  const currentStructure = data?.find((item) => item.id === structureID);
+  useEffect(() => {
+    refetch();
+  }, []);
+
+  useEffect(() => {
+    if (data && structureID) {
+      setCurrentStructure(data?.find((item) => item.id === structureID));
+    }
+  }, [data, structureID]);
 
   const { data: timetable, isLoading: isFetchingTimetable } = useAdminTimetables({
     timetableStructureId: structureID as string,
@@ -110,7 +122,7 @@ const CreateTimetableForm = () => {
     if (currentClass) {
       setSelectedArm(currentClass.classArms?.[0].id || "");
     }
-  }, [currentClass?.id]);
+  }, [currentClass]);
 
   const currentTimetable = (timetable && timetable?.[0]) || null;
 
@@ -136,6 +148,10 @@ const CreateTimetableForm = () => {
   // GENERATING NEW TIMETABLE
   const [generateTimetable, { loading }] = useMutation(GENERATE_TIMETABLE, {
     onCompleted: (data) => {
+      if (data?.createTimetable.status !== "success") {
+        toast.error(data?.createTimetable.message);
+        return;
+      }
       toast.success(data.createTimetable.message);
       const responseData = data?.createTimetable?.data?.[0];
       const val = {
@@ -172,9 +188,10 @@ const CreateTimetableForm = () => {
     ],
   });
 
+
   useEffect(() => {
     if (isFetchingTimetable) return;
-
+  
     if (timetable && timetable.length > 0) {
       const shortened = timetable?.[0];
       updateTimetableIds(shortened.id);
@@ -214,7 +231,6 @@ const CreateTimetableForm = () => {
   const [editTimetable, { loading: editLoading }] = useMutation(EDIT_TIMETABLE, {
     onCompleted: (data) => {
       if (data?.editTimetable.status === "success") {
-        toast.success(data?.editTimetable?.message);
         return;
       }
       toast.error(data?.editTimetable?.message);
@@ -247,6 +263,8 @@ const CreateTimetableForm = () => {
         }
       });
 
+      toast.success("Timetable updated successfully");
+
       if (results.length === timetableIds.length) {
         router.push("/admin/academic/timetable");
         clearAll();
@@ -278,7 +296,7 @@ const CreateTimetableForm = () => {
         </div>
         <CustomSelect
           wrapperClassName="bg-white"
-          label={`Class: ${currentClass?.className || ""}`}
+          label={`Class: ${CLASS_MATCH[currentClass?.className || ""] || ""}`}
           options={
             currentClass?.classArms?.map((item) => ({
               label: item.classArmName,
@@ -457,7 +475,7 @@ function TeacherSubjectSelector({
                 {
                   endTime: rest.endTime,
                   id: periodId,
-                  isFreePeriod: rest.isFreePeriod,
+                  isFreePeriod: rest.subject?.id || data?.subjectId || teacher?.id || data.teacherId ? false : rest.isFreePeriod,
                   startTime: rest.startTime,
                   subjectId: rest.subject?.id,
                   teacherId: teacher?.id,

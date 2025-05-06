@@ -3,13 +3,13 @@ import {
   Buildings,
   Calendar2,
   Category2,
+  MedalStar,
   MessageText,
   People,
   Polygon,
   Setting2,
   Teacher,
   VolumeHigh,
-  MedalStar
 } from "iconsax-react";
 import { NavItems } from "../layout/Sidebar";
 
@@ -22,7 +22,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
   {
     title: "My Class",
-    url: "/teacher/class",
+    url: "/teacher/class?tab=students",
     icon: People,
     isActive: false,
   },

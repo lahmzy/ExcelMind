@@ -4,6 +4,7 @@ import CustomTabs from "@/components/tabs/Tabs";
 import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useState } from "react";
 import SentAnnouncements from "./SentAnnouncements";
 
 const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), {
@@ -15,7 +16,9 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 });
 
 const Announcements = () => {
-  const { data } = useAnnouncements();
+  const [filter, setFilter] = useState("all");
+  const { data, isLoading } = useAnnouncements({ isPublished: filter === "inQueue" ? false : true });
+
   console.log({ data });
   return (
     <section>
@@ -23,7 +26,7 @@ const Announcements = () => {
         <div>
           <CustomTabs
             tabContent={[
-              { key: "sent", content: <SentAnnouncements /> },
+              { key: "sent", content: <SentAnnouncements data={data || []} isLoading={isLoading} /> },
               { key: "scheduled", content: <ScheduledAnnouncement /> },
             ]}
             tabHeader={[
@@ -36,10 +39,11 @@ const Announcements = () => {
               label="Status"
               options={[
                 { label: "All", value: "all" },
-                { label: "Sent", value: "sent" },
-                { label: "In Queue", value: "in queue" },
-                { label: "Failed", value: "failed" },
+                { label: "Sent", value: "isPublished" },
+                { label: "In Queue", value: "inQueue" },
               ]}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
             />
           </CustomTabs>
         </div>

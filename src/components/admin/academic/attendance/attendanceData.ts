@@ -178,23 +178,38 @@ export const logOptions = [
   }
 ]
 
-export const teacherLogOptions = [
+export const studentSchoolDetailLogOptions = [
   {
     value:"all",
     label:"All"
+  },
+  {
+    value:"PRESENT",
+    label:"Present"
+  },
+  {
+    value:"ABSENT",
+    label:"absent"
+  }
+]
+
+export const teacherLogOptions = [
+  {
+    value:"All",
+    label:"All"
+  },
+  {
+    value:"PRESENT",
+    label:"Present"
   },
   {
     value:"LATE",
     label:"Late"
   },
   {
-    value:"MISSED",
-    label:"Missed"
+    value:"ABSENT",
+    label:"Absent"
   },
-  {
-    value:"TAUGHT",
-    label:"Taught"
-  }
 ]
 
 

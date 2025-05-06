@@ -4,11 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminTimetables } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { useTimetableStructures } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
-import { sortTableByDaysOfTheWeek } from "@/lib/utils";
+import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
-import { useSchoolClasses } from "@/store/class-arms-store";
 import { Calendar2, Edit2, ExportSquare } from "iconsax-react";
 import moment from "moment";
 import Link from "next/link";
@@ -18,9 +16,7 @@ import ActiveClassTimetable from "./ActiveClassTimetable";
 import CreateTimetable from "./CreateTimetable";
 
 const ClassTimetable = () => {
-  const { classLevels, isLoading: classesLoading } = useClassLevels();
-
-  const { data: classesWithArms } = useSchoolClasses();
+  const { classesWithArms, classLevels, isLoading: classesLoading } = useClassWithArms();
 
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
 
@@ -28,12 +24,13 @@ const ClassTimetable = () => {
   const [classArmOptions, setClassArmOptions] = useState<{ label: string; value: string }[]>([]);
   const [selectedArm, setSelectedArm] = useState("");
 
-  const { data, isLoading } = useAdminTimetables({ classArmId: selectedArm });
+  const { data, isLoading, refetch } = useAdminTimetables({ classArmId: selectedArm });
 
+  // TODO: use an endpoint to fetch this
   const currentClassTimetableStructure = timetableStructure?.find((item) => item.classLevelId === selectedClass);
 
   const classes = classLevels?.map((cls) => ({
-    label: cls.className,
+    label: CLASS_MATCH[cls.className],
     value: cls.id,
   }));
 
@@ -52,7 +49,7 @@ const ClassTimetable = () => {
       const options = classesWithArms.filter((item) => item.classId === selectedClass) || [];
       setClassArmOptions(
         options.map((option) => ({
-          label: option.armTitle,
+          label: option.formattedArmTitle,
           value: option.armId,
         })),
       );
@@ -121,7 +118,7 @@ const ClassTimetable = () => {
             />
           </div>
           {/* if class structure exists, at least one class arm has timetable created */}
-          {currentClassTimetableStructure && (
+          {data?.[0]?.structure.id && (
             <div className="w-fit">
               <CustomRadio data={classArmOptions} value={selectedArm} setValue={setSelectedArm} />
             </div>
@@ -135,24 +132,25 @@ const ClassTimetable = () => {
             >
               <ExportSquare size={16} color="#094989" /> Export Timetable
             </Button>
-            <Link
-              href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}
-            >
-              <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
-                <Edit2 size={16} color="#094989" /> Edit Timetable
-              </Button>
-            </Link>
+            {data?.[0]?.structure.id && (
+              <Link href={`/admin/academic/timetable/create-timetable?id=${data?.[0]?.structure.id}&class=${selectedClass}`}>
+                <Button className="py-2.5 px-4 bg-white text-custom-blue border border-grey-200 text-sm font-medium">
+                  <Edit2 size={16} color="#094989" /> Edit Timetable
+                </Button>
+              </Link>
+            )}
           </div>
         )}
       </div>
+
       {data && data?.length > 0 ? (
-        <ActiveClassTimetable id={data?.[0]?.id} days={data?.[0]?.days} />
+        <ActiveClassTimetable refetchQuery={refetch} id={data?.[0]?.id} days={data?.[0]?.days} />
       ) : (
         <main className="bg-grey-100 rounded-[20px] min-h-[70vh]">
           <div className="grid place-items-center min-h-[70vh] ">
             <div className="flex flex-col justify-center items-center w-[304px] m-auto">
               <Calendar2 size={24} color="#8999A9" />
-              <p className="mt-2 mb-6 text-grey-400">No timetable for created yet</p>
+              <p className="mt-2 mb-6 text-grey-400">No timetable created yet</p>
               {currentClassTimetableStructure ? (
                 <Link
                   href={`/admin/academic/timetable/create-timetable?id=${currentClassTimetableStructure?.id}&class=${selectedClass}`}

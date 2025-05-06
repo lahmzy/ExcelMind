@@ -11,7 +11,6 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
 import { GET_ANNOUNCEMENT } from "@/hooks/graphql/queries/useAnnouncements";
-import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
@@ -32,7 +31,6 @@ import ScheduleAnnouncement from "../teacher/portal/announcement/ScheduleAnnounc
 import UploadLink from "../teacher/portal/announcement/UploadLink";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -194,7 +192,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         query: GET_ANNOUNCEMENT,
         variables: {
           filters: {
-            classIds: [],
+            isPublished: true,
           },
         },
       },
@@ -203,6 +201,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         variables: {
           filters: {
             isDraft: true,
+            classIds: [],
           },
         },
       },
@@ -434,6 +433,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                       </div>
                       <div>
                         <AutoComplete
+                          disableCloseOnSelect
                           control={form.control}
                           data={daysOfTheWeek}
                           name="daysOfTheWeek"

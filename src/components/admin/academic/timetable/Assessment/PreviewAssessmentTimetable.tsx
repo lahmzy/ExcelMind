@@ -1,11 +1,13 @@
 "use client";
 
+import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import useAssessmentTimetable, { ResponseData } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetable";
 import { useAssessmentTimetableStructure } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { cn } from "@/lib/utils";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
@@ -17,7 +19,8 @@ const PreviewAssessmentTimetable = () => {
   const structureId = searchParams.get("id");
 
   const { data, isLoading } = useAssessmentTimetableStructure();
-  const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
+
+  const { classesWithArms, isLoading: isClassLevelLoading } = useClassWithArms();
 
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
 
@@ -36,19 +39,19 @@ const PreviewAssessmentTimetable = () => {
     if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
       tempVal = assessmentStructure?.classes.map((item) => ({
         className: item.className,
-        id: classLevels?.find((cls) => cls.className === item.className)?.id || "",
+        id: classesWithArms?.find((cls) => formatClassName(cls.className) === item.className)?.classId || "",
       }));
-    } else if (classLevels?.length > 0) {
-      tempVal = classLevels?.map((item) => ({
-        className: item.className,
-        id: item.id,
+    } else if (classesWithArms?.length > 0) {
+      tempVal = classesWithArms?.map((item) => ({
+        className: item.formattedClassName,
+        id: item.classId,
       }));
     }
     if (tempVal && tempVal.length > 0) {
       setTimetableClassFilter(tempVal[0].id);
       setClasses(tempVal);
     }
-  }, [classLevels, assessmentStructure?.classes]);
+  }, [classesWithArms, assessmentStructure?.classes]);
 
   const classAssessmentTimetable = timetable?.find((item) => item.classId === timetableClassFilter);
 
@@ -71,8 +74,6 @@ const PreviewAssessmentTimetable = () => {
   // TIMETABLE WEEKS
   const weeks = assessmentStructure ? divideDateRangeIntoWeeks(assessmentStructure.startDate, assessmentStructure.endDate) : [];
 
-  console.log({ weeks, assessmentStructure });
-  console.log({ classAssessmentTimetable });
   const goToNextWeek = () => {
     if (currentWeekIndex < weeks.length - 1) {
       return setCurrentWeekIndex(currentWeekIndex + 1);
@@ -93,7 +94,6 @@ const PreviewAssessmentTimetable = () => {
       const start = moment(weekStart, "D MMMM YYYY");
       const end = moment(weekEnd, "D MMMM YYYY");
       const daysInWeek = [];
-      console.log({ week });
 
       while (start.isSameOrBefore(end)) {
         // if (schoolDays.includes(start.format("dddd"))) {
@@ -118,11 +118,13 @@ const PreviewAssessmentTimetable = () => {
     ),
   );
 
+  console.log({ result: classAssessmentTimetable?.timetable?.subjects });
   return (
     <div className="space-y-6">
       <div className="flex gap-4">
         <div className="flex bg-white rounded-[100px] gap-2">
-          {classes &&
+          {!isLoading &&
+            classes &&
             classes?.map((item, i) => (
               <Button
                 key={i}
@@ -221,8 +223,32 @@ export default PreviewAssessmentTimetable;
 function TeacherSubjectView({ subjectName, invigilators }: ResponseData["timetable"]["subjects"][0]) {
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2 w-[148px]  h-[100px]">
-      <p className="font-bold line-clamp-2 text-sm text-black border-none">{subjectName || ""}</p>
-      <p className="text-xs text-grey-500 line-clamp-2 w-fit border-[#F2F5F899]">Ayra Star</p>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="font-bold text-sm text-black border-none line-clamp-1 text-start">{subjectName || ""}</p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="font-bold text-sm text-black border-none">{subjectName || ""}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <p className="text-xs text-grey-500 line-clamp-1 w-fit border-[#F2F5F899] text-start">
+                {invigilators?.[0]?.name || ""}
+              </p>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs text-grey-500 w-fit border-[#F2F5F899]">{invigilators?.[0]?.name || ""}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }

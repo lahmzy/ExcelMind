@@ -22,6 +22,8 @@ import { GET_SCHOOL_EVENTS } from "@/hooks/graphql/queries/admin/useSchoolEvents
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import useFileUpload from "@/hooks/useFileUpload";
+import useUserInfo from "@/hooks/useUserInfo";
+import { CLASS_MATCH } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Message } from "iconsax-react";
@@ -48,7 +50,6 @@ export const FormSchema = z.object({
     .array(z.object({ title: z.string(), value: z.string() }))
     .nonempty({ message: "Parents list must not be empty" }),
   recurrenceType: z.enum(["CUSTOM", "DAILY", "MONTHLY", "WEEKLY"]).optional(),
-  repeatDates: z.array(z.string()).optional(),
   repeatDays: z.array(z.string()),
   repeatInterval: z
     .number()
@@ -161,8 +162,11 @@ const daysOfWeek = [
 ];
 
 const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.SetStateAction<boolean>> }) => {
-  const { isLoading } = useClassWithArms();
+  const { isLoading, classesWithArms } = useClassWithArms();
+  const user = useUserInfo();
+
   const { classLevels } = useClassLevels();
+
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
 
   const levels = [...classLevels, ...teacherClassLevel];
@@ -171,15 +175,30 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
 
   const { loading, initiateFileUpload } = useFileUpload();
 
+  // const classLevels = classesWithArms?.map((item) => ({
+  //   title: item.armTitle,
+  //   value: item.armId,
+  // }));
+
   const classes = useMemo(() => {
     if (levels) {
       return levels.map((item) => ({
-        title: item.className,
+        title: CLASS_MATCH[item.className],
         value: item.id,
       }));
     }
     return [];
   }, [levels?.length]);
+
+  const teacherClasses = useMemo(() => {
+    if (teacherClassLevel) {
+      return teacherClassLevel.map((item) => ({
+        title: CLASS_MATCH[item.className],
+        value: item.id,
+      }));
+    }
+    return [];
+  }, [teacherClassLevel?.length]);
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -188,7 +207,6 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
       isRecurring: false,
       location: "",
       parentClassLevelIds: [],
-      repeatDates: [],
       repeatDays: [],
       sendAs: [],
       startTime: "",
@@ -222,7 +240,6 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
           isRecurring: false,
           location: "",
           parentClassLevelIds: [],
-          repeatDates: [],
           repeatDays: [],
           sendAs: [],
           startTime: "",
@@ -258,12 +275,24 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
   });
 
   async function send(val: FormType) {
+    // ...val,
     const payload = {
-      ...val,
+      customRecurrenceUnit: val.customRecurrenceUnit,
+      date: val.date,
+      description: val.description,
+      isRecurring: val.isRecurring,
+      location: val.location,
+      repeatDays: val.repeatDays,
+      repeatInterval: val.repeatInterval,
+      repeatUntil: val.repeatUntil,
+      sendAs: val.sendAs,
+      skipWeekends: val.skipWeekends,
+      title: val.title,
+      ...(val.id && { id: val.id }),
       eventBannerUrl: "",
       startTime: moment(val.startTime, "HH:mm").format("h:mm A"),
       endTime: moment(val.endTime, "HH:mm").format("h:mm A"),
-
+      ...(val.recurrenceType !== "CUSTOM" && { recurrenceType: val.recurrenceType }),
       parentClassLevelIds: val.parentClassLevelIds.flatMap((item) => item.value),
       teacherClassLevelIds: val.teacherClassLevelIds.flatMap((item) => item.value),
       studentClassLevelIds: val.studentClassLevelIds.flatMap((item) => item.value),
@@ -351,11 +380,12 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                 <>
                   <div className="">
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="studentClassLevelIds"
                       label="Add Students"
                       placeholder=""
-                      data={classes}
+                      data={[{ title: "All", value: "all items" }, ...classes]}
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
@@ -363,11 +393,16 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                   </div>
                   <div>
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="teacherClassLevelIds"
                       label="Add Teachers"
                       placeholder=""
-                      data={classes}
+                      data={
+                        user?.role === "teacher"
+                          ? [{ title: "All", value: "all items" }, ...teacherClasses]
+                          : [{ title: "All", value: "all items" }, ...classes]
+                      }
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
@@ -375,11 +410,12 @@ const CreateEventForm = ({ setOpenModal }: { setOpenModal: React.Dispatch<React.
                   </div>
                   <div>
                     <AutoComplete
+                      disableCloseOnSelect
                       control={form.control}
                       name="parentClassLevelIds"
                       label="Add Parents"
                       placeholder=""
-                      data={classes}
+                      data={[{ title: "All", value: "all items" }, ...classes]}
                       inputStyles={{
                         paddingBlock: ".75rem !important",
                       }}
@@ -477,7 +513,7 @@ function CustomEvent({ open, setOpen }: { open: boolean; setOpen: React.Dispatch
                 control={form.control}
                 name="customRecurrenceUnit"
                 options={frequencyOptions}
-                className="min-w-[150px]"
+                className="min-w-[150px] h-full"
               />
             </div>
           </div>
@@ -655,7 +691,12 @@ function CustomEvent({ open, setOpen }: { open: boolean; setOpen: React.Dispatch
                     <FormLabel className="font-medium text-xs tracking-[0%] text-black">Skip weekends</FormLabel>
                   </div>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} className="w-[26.67px] h-[21.71px]" />
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      className="w-[26.67px] h-[21.71px] data-[state=checked]:bg-primary-blue-100"
+                      thumbClassName="size-3 data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-blue-200"
+                    />
                   </FormControl>
                 </FormItem>
               )}

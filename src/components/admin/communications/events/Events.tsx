@@ -4,6 +4,8 @@ import CustomTabs from "@/components/tabs/Tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchoolEvents } from "@/hooks/graphql/queries/admin/useSchoolEvents";
+import useUserInfo from "@/hooks/useUserInfo";
+import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import React from "react";
 import AllEvents from "./AllEvents";
@@ -52,6 +54,8 @@ const tabContent = [
 ];
 
 const Events = () => {
+  const user = useUserInfo();
+
   const [date, setDate] = React.useState<Date | undefined>();
   const { events, loading } = useSchoolEvents({
     sort: {
@@ -64,10 +68,10 @@ const Events = () => {
     return (
       <div className="flex gap-6">
         <div className="basis-1/3">
-          <Skeleton className="w-full h-[300px]" />
+          <Skeleton className={cn("w-full h-[300px]", user?.role === "teacher" && "bg-white")} />
         </div>
         <div className="basis-2/3">
-          <Skeleton className="w-full h-[400px] " />
+          <Skeleton className={cn("w-full h-[400px] ", user?.role === "teacher" && "bg-white")} />
         </div>
       </div>
     );

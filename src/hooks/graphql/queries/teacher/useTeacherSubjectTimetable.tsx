@@ -8,13 +8,14 @@ interface QueryResult {
 }
 
 interface Response {
-  teacher_getTimetables: QueryResult;
+  teacher_getAssignedSubjectsTimetables: QueryResult;
 }
 export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
-  query Teacher_getAssignedSubjectsTimetables($input: GetTimetableInput!) {
+  query Teacher_getAssignedSubjectsTimetables($input: TeacherGetTimetableInput!) {
     teacher_getAssignedSubjectsTimetables(input: $input) {
       data {
         academicSessionId
+        classLevelId
         days {
           day
           id
@@ -100,21 +101,22 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
   }
 `;
 
-export const useTeacherSubjectTimetable = (queryParams: {
-  classArmId?: string;
-  classLevelId?: string;
-  timetableStructureId?: string;
-}) => {
+export const useTeacherSubjectTimetable = (academicSessionId?: string) => {
+  console.log({ academicSessionId });
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_SUBJECT_TIMETABLE, {
     variables: {
-      input: { ...queryParams },
+      input: {
+        academicSessionId: academicSessionId,
+      },
     },
+    skip: !academicSessionId,
+    fetchPolicy: "network-only",
   });
 
   return {
-    data: data?.teacher_getTimetables?.data,
-    message: data?.teacher_getTimetables?.message,
-    status: data?.teacher_getTimetables?.status,
+    data: data?.teacher_getAssignedSubjectsTimetables?.data,
+    message: data?.teacher_getAssignedSubjectsTimetables?.message,
+    status: data?.teacher_getAssignedSubjectsTimetables?.status,
     isLoading: loading,
     error,
     refetch,

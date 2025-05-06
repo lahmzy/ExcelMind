@@ -70,7 +70,7 @@ const Page = () => {
           <Calendar color="#302F37" size={20} />
           <p className="font-medium text-base">{format(new Date(date), "do MMM yyyy")}</p>
         </div>
-        <section className="rounded-[20px] bg-[#DBE5F0] p-8 border border-grey-100 mt-4">
+       {loading ? <p className="min-h-[200px] flex flex-col justify-center items-center">Loaading attendance Preview...</p> :  <section className="rounded-[20px] bg-[#DBE5F0] p-8 border border-grey-100 mt-4">
           <div className="bg-background p-8">
             <Table className="rounded-lg">
               <TableHeader className="bg-grey-200">
@@ -88,7 +88,7 @@ const Page = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {staffAttendanceList.map((staff, index) => {
+                {staffAttendanceList?.data?.map((staff, index) => {
                   const findSpecificStaff = records.find((item) => item.staffId === staff.staffId);
 
                   const staffTime = findSpecificStaff?.checkInTime ? to24HourFormat(findSpecificStaff.checkInTime) : "";
@@ -149,7 +149,7 @@ const Page = () => {
               </TableBody>
             </Table>
           </div>
-        </section>
+        </section>}
       </main>
     </form>
   );

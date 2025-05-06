@@ -1,21 +1,17 @@
 "use client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { IAnnouncementItem, useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
 import React, { useMemo } from "react";
 import AnnouncementSidebar from "./AnnouncementSidebar";
 import EmptyAnnouncement from "./EmptyAnnouncement";
 import SentCard from "./SentCard";
 
-const SentAnnouncements = () => {
-  const { data, isLoading } = useAnnouncements();
+interface Props {
+  data: IAnnouncementItem[];
+  isLoading: boolean;
+}
 
-  const sentAnnouncementsList = useMemo(() => {
-    if (data) {
-      return data.filter((announcement) => announcement.isPublished);
-    }
-    return [];
-  }, [data]);
-
+const SentAnnouncements = ({ data, isLoading }: Props) => {
   return (
     <div className="pt-4 flex gap-12 flex-wrap lg:flex-nowrap">
       <div className="space-y-[18px] max-w-[826px] w-full">
@@ -25,10 +21,8 @@ const SentAnnouncements = () => {
             <Skeleton className="h-40 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
-        ) : sentAnnouncementsList?.length > 0 ? (
-          sentAnnouncementsList
-            ?.filter((announcement) => announcement.isPublished)
-            ?.map((item) => <SentCard key={item.id} {...item} />)
+        ) : data?.length > 0 ? (
+          data?.filter((announcement) => !announcement.isScheduled)?.map((item) => <SentCard key={item.id} {...item} />)
         ) : (
           <div className="px-4">
             <EmptyAnnouncement />

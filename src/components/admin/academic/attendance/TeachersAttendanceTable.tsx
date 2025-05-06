@@ -8,6 +8,7 @@ import { studentsAttendanceData } from "./attendanceData";
 import TeacherDetailSheet from "./TeacherDetailSheet";
 import { FC } from "react";
 import ronald from "../../../../../public/images/ronald.png"
+import NoAttendanceTaken from "./NoAttendanceTaken";
 
 const headers = ["Teacher", "Class Info", "Classes to be Taught", "Attendance Info", "Classed Taught this term"];
 
@@ -16,29 +17,14 @@ interface TeacherAttendanceTableProps {
 }
 
 const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}) => {
-  const { data: teacherAttendanceData } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : undefined });
+  const { data: teacherAttendanceData,loading } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : undefined });
 
-  console.log(teacherAttendanceData);
-  const classesMissed = 0
+ 
   return (
     <main className="w-full mt-6 grow">
       <div className="rounded-xl border border-gray-200">
         {!teacherAttendanceData?.length ? (
-          <div>
-            <header className="flex items-center justify-around bg-grey-200 rounded-t-xl">
-              {headers.map((item, index) => (
-                <p className="text-grey-500 font-medium text-sm leading-[18.9px] rounded-t-xl px-4 py-4" key={index}>
-                  {item}
-                </p>
-              ))}
-            </header>
-            <main className="flex flex-col items-center justify-center min-h-[102px]">
-              <div className="flex flex-col gap-2 items-center">
-                <Calendar2 size={24} color="#8999A9" />
-                <span className="text-base font-normal text-grey-400">No attendance Taken</span>
-              </div>
-            </main>
-          </div>
+         <NoAttendanceTaken headers={headers} isLoading={loading} />
         ) : (
           <Table className="rounded-lg">
             <TableHeader className="bg-grey-200">
@@ -79,19 +65,18 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher?.classesToBeTaught || ""} Classes</TableCell>
+                  <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher?.classesToBeTaught || ""}</TableCell>
                   <TableCell className="text-sm font-medium text-grey-500 py-4 items-center ">
                     <div className="flex items-center gap-1">
                       <span
-                        className={`h-[10px] w-[10px] rounded-full ${classesMissed ? "bg-warning-yellow" : "bg-success-green"}`}
+                        className={`h-[10px] w-[10px] rounded-full ${teacher?.attendanceRemark !== "✔ All attended" ? "bg-warning-yellow" : "bg-success-green"}`}
                       ></span>
                       <div className="flex flex-col">
                         <p className="text-grey-400 font-medium text-sm">
                           <span className="text-em-black font-semibold">{teacher?.attendanceInfo || ""}</span>{" "}
-                          Classes Attended
                         </p>
-                        <span className={`${classesMissed > 0 ? "inline-block" : "hidden"} `}>
-                          {classesMissed} Missed
+                        <span className={`${teacher?.attendanceRemark !== "✔ All attended"  ? "inline-block" : "hidden"} `}>
+                          {teacher?.attendanceRemark}
                         </span>
                       </div>
                     </div>

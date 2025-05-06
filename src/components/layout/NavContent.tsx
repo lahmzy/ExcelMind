@@ -21,11 +21,11 @@ const NavContent = ({ navItems }: { navItems: NavItems[] }) => {
     <SidebarGroup>
       <SidebarMenu className="space-y-4">
         {navItems.map((item, index) => {
-          const isActive = pathname.startsWith(item.url ?? "");
+          const isActive = pathname.startsWith((item.url ?? "").split("?")?.[0] ?? "");
           return (
             <React.Fragment key={index}>
               {item.isCollapsible ? (
-                <Collapsible  asChild defaultOpen={item.isActive} className="group/collapsible">
+                <Collapsible asChild defaultOpen={item.isActive} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton tooltip={item.title} className="text-grey-500 font-medium">

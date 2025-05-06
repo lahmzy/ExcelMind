@@ -49,6 +49,13 @@ const client = new ApolloClient({
   cache: new InMemoryCache({
     typePolicies: {
       ClassLevelType: { keyFields: false },
+      DaySchedule: { keyFields: false },
+      TimetableResponse: { keyFields: false },
+      TimetableStructure: { keyFields: false },
+      AssessmentTimetableStructuresResponse: { keyFields: false },
+      AnnouncementsResponse: { keyFields: false },
+      EventType: { keyFields: false },
+      AssessmentTimetableStructuresResp: { keyFields: false },
     },
   }),
   defaultOptions: {

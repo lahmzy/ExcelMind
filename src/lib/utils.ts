@@ -1,8 +1,11 @@
 import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
+import { TeacherAttendanceStudentSummary } from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
+import moment from "moment";
 import { twMerge } from "tailwind-merge";
+import client from "./apollo-client";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
 export function cn(...inputs: ClassValue[]) {
@@ -50,6 +53,7 @@ export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
+  client.resetStore();
   // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
@@ -194,13 +198,7 @@ export const formatToISOStartOfDay = (date: Date | string): string => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
 };
 
-export /**
- * Formats an ISO date string as:
- * - “Today” if it’s the current date,
- * - “Yesterday” if it was one day ago,
- * - otherwise “MMM dd, yyyy” (e.g. “Apr 05, 2025”).
- */
-function formatDateLabel(isoString: string): string {
+export function formatDateLabel(isoString: string): string {
   const input = new Date(isoString);
   if (isNaN(input.getTime())) {
     throw new Error(`Invalid date: ${isoString}`);
@@ -229,11 +227,6 @@ function formatDateLabel(isoString: string): string {
     year: "numeric",
   });
 }
-
-// --- Usage examples ---
-console.log(formatDateLabel(new Date().toISOString())); // → “Today”
-console.log(formatDateLabel(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())); // → “Yesterday”
-console.log(formatDateLabel("2025-04-05T14:30:00.000Z")); // → “Apr 05, 2025”
 
 export function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
@@ -264,8 +257,97 @@ export const CLASS_MATCH: IClassMatch = {
   NURSERY_3: "Nursery 3",
   NURSERY_4: "Nursery 4",
   NURSERY_5: "Nursery 5",
+  NUR1: "Nursery 1",
+  NUR2: "Nursery 2",
+  NUR3: "Nursery 3",
+  NUR4: "Nursery 4",
+  NUR5: "Nursery 5",
   KG_1: "KG 1",
   KG_2: "KG 2",
   KG_3: "KG 3",
+  KINDERGARTEN_1: "KG 1",
+  KINDERGARTEN_2: "KG 2",
+  KINDERGARTEN_3: "KG 3",
   CRECHE: "Creche",
 };
+
+export function convertTo12Hrs(time: string) {
+  return moment(time, "HH:mm").format("hh:mm A");
+}
+
+export const generateDateRange = (start: string, end: string) => {
+  console.log({ start, end });
+  const dates = [];
+  let current = moment(start);
+  const endDate = moment(end);
+
+  // If start date is not Monday, go back to the previous Monday
+  if (current.day() !== 1 && current.day() !== 0) {
+    const daysToSubtract = current.day() === 0 ? 6 : current.day() - 1;
+    current = current.clone().subtract(daysToSubtract, "days");
+  }
+
+  while (current.isSameOrBefore(endDate)) {
+    // Only add weekdays (Monday-Friday)
+    if (current.day() !== 0 && current.day() !== 6) {
+      dates.push(current.clone());
+    }
+    current.add(1, "day");
+  }
+
+  const weeks: moment.Moment[][] = [];
+  let currentWeek: moment.Moment[] = [];
+
+  dates.forEach((date) => {
+    currentWeek.push(date);
+    if (date.day() === 5 || date.isSame(endDate)) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  });
+
+  return weeks;
+};
+
+type DayOption = { label: string; value: string };
+
+export const weekOptions: DayOption[] = Array.from({ length: 7 }, (_, i) => {
+  const day = moment().startOf("isoWeek").add(i, "days");
+  return {
+    label: day.format("ddd"),
+    value: day.format("YYYY-MM-DD"),
+  };
+});
+
+interface AttendanceCounts {
+  totalStudents: number;
+  totalPresent: number;
+  totalAbsent: number;
+  totalLate: number;
+}
+
+export function summarizeAttendance(list: TeacherAttendanceStudentSummary[]): AttendanceCounts {
+  return list.reduce<AttendanceCounts>(
+    (acc, { status }) => {
+      acc.totalStudents++;
+      switch (status) {
+        case "PRESENT":
+          acc.totalPresent++;
+          break;
+        case "ABSENT":
+          acc.totalAbsent++;
+          break;
+        case "LATE":
+          acc.totalLate++;
+          break;
+      }
+      return acc;
+    },
+    {
+      totalStudents: 0,
+      totalPresent: 0,
+      totalAbsent: 0,
+      totalLate: 0,
+    },
+  );
+}

@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface QueryData {
+export interface TimetableStructureQueryData {
   assemblyDays: string[];
   assemblyEndTime: string;
   assemblyStartTime: string;
@@ -19,7 +19,7 @@ interface QueryData {
 }
 
 interface QueryResponse {
-  data: QueryData[];
+  data: TimetableStructureQueryData[];
   message: string;
   status: string;
 }
@@ -55,7 +55,9 @@ export const GET_TIMETABLE_STRUCTURE = gql`
 `;
 
 export const useTimetableStructures = () => {
-  const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_STRUCTURE);
+  const { data, loading, error, refetch } = useQuery<Response>(GET_TIMETABLE_STRUCTURE, {
+    fetchPolicy: "network-only",
+  });
   return {
     data: data?.admin_getTimetableStructures?.data,
     message: data?.admin_getTimetableStructures?.message,

@@ -1,4 +1,6 @@
 "use client";
+
+import { formatClassName } from "@/components/admin/setup-forms/ClassForm";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,11 +14,11 @@ import {
   GET_ASSESSMENT_TIMETABLE_STRUCTURE,
   useAssessmentTimetableStructure,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useAssessmentTimetableStructure";
-import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { cn } from "@/lib/utils";
+import { CLASS_MATCH, cn } from "@/lib/utils";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
 import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import { Loader2 } from "lucide-react";
@@ -31,14 +33,16 @@ const AssessmentTimetableForm = () => {
   const searchParams = useSearchParams();
   const structureID = searchParams.get("id");
 
-  const { data, isLoading } = useAssessmentTimetableStructure();
-  const { classLevels, isLoading: isClassLevelLoading } = useClassLevels();
+  const { data, isLoading, refetch: refetchAssessmentStructure } = useAssessmentTimetableStructure();
+
+  const { classLevels, isLoading: isClassLevelLoading } = useClassWithArms();
 
   const assessmentStructure = data?.find((item) => item.id === structureID);
 
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
 
   const [classes, setClasses] = useState<{ className: string; id: string }[]>([]);
+
   const [timetableClassFilter, setTimetableClassFilter] = useState("");
 
   const {
@@ -49,13 +53,17 @@ const AssessmentTimetableForm = () => {
     assessmentTimetableStructureId: structureID || "",
   });
 
+  useEffect(() => {
+    refetchAssessmentStructure();
+  }, []);
+
   // FETCH AND SET CLASSES THAT ARE TIED TO THE TIMETABLE
   useEffect(() => {
     let tempVal: { className: string; id: string }[] = [];
     if (assessmentStructure && assessmentStructure?.classes?.length > 0) {
       tempVal = assessmentStructure?.classes.map((item) => ({
         className: item.className,
-        id: classLevels?.find((cls) => cls.className === item.className)?.id || "",
+        id: classLevels?.find((cls) => formatClassName(cls.className) === item.className)?.id || "",
       }));
     } else if (classLevels?.length > 0) {
       tempVal = classLevels?.map((item) => ({
@@ -71,13 +79,27 @@ const AssessmentTimetableForm = () => {
 
   const [generateTimetable, { loading }] = useMutation(GENERATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
-      toast.success(data.admin_createAssessmentTimetable.message);
+      if (data.admin_createAssessmentTimetable.status === "success") {
+        toast.success(data.admin_createAssessmentTimetable.message);
+        return;
+      }
+      toast.error(data.admin_createAssessmentTimetable.message);
       refetch();
     },
     onError: (error) => {
       toast.error(error.message);
     },
-    refetchQueries: [{ query: GET_ASSESSMENT_TIMETABLE_STRUCTURE }, { query: GET_ASSESSMENT_TIMETABLE }],
+    refetchQueries: [
+      { query: GET_ASSESSMENT_TIMETABLE_STRUCTURE },
+      {
+        query: GET_ASSESSMENT_TIMETABLE,
+        variables: {
+          filter: {
+            assessmentTimetableStructureId: structureID,
+          },
+        },
+      },
+    ],
   });
 
   useEffect(() => {
@@ -93,7 +115,7 @@ const AssessmentTimetableForm = () => {
         });
       }
     }
-  }, [assessmentTimetable, academicYear?.id]);
+  }, [assessmentTimetable, isTimetableFetching, assessmentStructure, academicYear, structureID]);
 
   const divideDateRangeIntoWeeks = (startDate: string, endDate: string) => {
     const start = moment(startDate).startOf("week");
@@ -180,8 +202,11 @@ const AssessmentTimetableForm = () => {
       <div className="flex gap-4">
         <div className="rounded-[100px] flex gap-3 items-center border border-grey-200 pl-2 bg-white">
           <p className="font-medium flex-1 text-xs text-black">Class:</p>
-          <div className="flex gap-2">
-            {classes &&
+          <div className="flex flex-wrap gap-2 p-1">
+            {isLoading ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              classes &&
               classes?.map((item, i) => (
                 <Button
                   key={i}
@@ -191,9 +216,10 @@ const AssessmentTimetableForm = () => {
                     timetableClassFilter === item.id && "bg-primary-blue-300 text-white",
                   )}
                 >
-                  {item.className}
+                  {CLASS_MATCH[item.className]}
                 </Button>
-              ))}
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -347,6 +373,7 @@ function TeacherSubjectSelector({
   subjectId,
   invigilators,
   subjectName,
+
   date,
   endTime,
   startTime,
@@ -379,19 +406,22 @@ function TeacherSubjectSelector({
     .map((inv) => ({ id: inv?.id || "", name: inv?.fullName || "" }));
 
   function updateColumn(data: { [key: string]: string | string[] }) {
-    console.log({ data });
     editTimetable({
       variables: {
-        timetableId: timetableId,
         updates: {
-          classLevelId: currentClass,
-          date,
-          endTime: endTime,
-          invigilatorIds: invigilators?.[0],
-          startTime: startTime,
-          status: "DRAFT",
-          subjectId: subjectId,
-          ...data,
+          data: [
+            {
+              classLevelId: currentClass,
+              date,
+              endTime,
+              id: timetableId,
+              invigilatorIds: [invigilators?.[0].id],
+              startTime: startTime,
+              subjectId: subjectId,
+              status: "SUBMITTED",
+              ...data,
+            },
+          ],
         },
       },
     });

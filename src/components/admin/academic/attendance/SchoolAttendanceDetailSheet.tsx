@@ -6,7 +6,7 @@ import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import Image from "next/image";
 import { FC, useState } from "react";
 import adamson from "../../../../../public/images/johson.png";
-import { logOptions, schoolTableDetail } from "./attendanceData";
+import { logOptions, schoolTableDetail, studentSchoolDetailLogOptions } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
 import GuageCard from "./GuageCard";
 import SchoolDetailTable from "./SchoolDetailTable";
@@ -69,7 +69,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
   };
 
   const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2 });
-  console.log(attendanceAvailableFilterDates)
+ 
 
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">
@@ -80,7 +80,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
           <Image src={adamson} alt="adamson" width={80} height={80} />
           <div className="flex flex-col gap-1">
             <h2 className="font-bold text-lg text-em-black">{fullName}</h2>
-            <p className="text-xs font-medium text-grey-500">1234567891 BD</p>
+            <p className="text-xs font-medium text-grey-500"></p>
             <p className="text-sm font-medium text-em-black">JSS 2 - GOLD</p>
           </div>
         </div>
@@ -94,9 +94,9 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
           late={studentDetail?.totalLate}
           attendee={attendee}
         />
-        <div className="shadow-sm background-white w-full rounded-[10px] flex items-center justify-between p-3">
+        <div className="shadow-sm background-white w-full rounded-[10px] flex items-center justify-center gap-16 p-3">
           <GuageCard bgColor="green" status="Present" amount={studentDetail?.totalPresent || 0} />
-          <GuageCard bgColor="yellow" status="Late" amount={studentDetail?.totalLate || 0} />
+          {/* <GuageCard bgColor="yellow" status="Late" amount={studentDetail?.totalLate || 0} /> */}
           <GuageCard bgColor="red" status="Absent" amount={studentDetail?.totalAbsent || 0} />
         </div>
       </main>
@@ -107,10 +107,10 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
             label="Date:"
             onChange={(e) => handleFilterOptions("date", e.target.value)}
           />
-          <CustomSelect options={logOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
+          <CustomSelect options={studentSchoolDetailLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>
         <main>
-          <SchoolDetailTable filterOptions={filterOptions} tableData={studentDetail?.data || []} />
+          <SchoolDetailTable isLoading={loading} filterOptions={filterOptions} tableData={studentDetail?.data || []} />
         </main>
       </section>
     </div>

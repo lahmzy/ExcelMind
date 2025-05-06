@@ -40,7 +40,7 @@ interface TeacherStaffDetailProp {
 const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDate}) => {
 
      const { terms } = useTerms();
-      const { term: schoolTerm } = useTermSession();
+     const { term: schoolTerm } = useTermSession();
     
     
      
@@ -49,7 +49,7 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDat
 
     const [filterOptions, setFilterOptions] = useState<{ month: string; log: string }>({
          month: formatToISOStartOfDay(currentDate),
-         log: "PRESENT",
+         log: "All",
       });
 
    
@@ -88,8 +88,8 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDat
   });
 
 
-  const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2 })
-
+  const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2,isoVal:true })
+  console.log(attendanceAvailableFilterDates)
  
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">
@@ -120,11 +120,11 @@ const TeacherStaffDetail:FC<TeacherStaffDetailProp> = ({staff,staffId,currentDat
     </main>
     <section className="flex flex-col gap-6 mt-2">
       <header className="flex items-center gap-3">
-      <CustomSelect options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("month", e.target.value)} />
-      <CustomSelect options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
+      <CustomSelect value={filterOptions?.month} options={attendanceAvailableFilterDates} label="Date:" onChange={(e) => handleFilterOptions("month", e.target.value)} />
+      <CustomSelect value={filterOptions?.log} options={teacherLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
       </header>
       <main>
-        <TeacherStaffDetailTable tableData={detailTableData || []} />
+        <TeacherStaffDetailTable isLoading={loading} tableData={detailTableData || []} />
       </main>
     </section>
   </div>

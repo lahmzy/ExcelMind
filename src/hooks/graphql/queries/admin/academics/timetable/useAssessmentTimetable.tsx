@@ -9,6 +9,10 @@ export interface ResponseData {
     classId: string;
     className: string;
     subjects: {
+      assessmentEndDate: string;
+      assessmentStartDate: string;
+      assessmentType: string;
+      assessmentTypeId: string;
       date: string;
       endTime: string;
       formattedDate: string;
@@ -26,14 +30,14 @@ export interface ResponseData {
   };
 }
 
-interface Response {
+export interface AssessmentTimetableResponse {
   data: { items: ResponseData[] };
   message: string;
   status: string;
 }
 
 interface QueryResponse {
-  admin_getAssessmentTimetable: Response;
+  admin_getAssessmentTimetable: AssessmentTimetableResponse;
 }
 
 export const GET_ASSESSMENT_TIMETABLE = gql`
@@ -82,6 +86,7 @@ const useAssessmentTimetable = (filter: {
     variables: {
       filter: filter,
     },
+    fetchPolicy: "network-only",
   });
   return {
     data: data?.admin_getAssessmentTimetable?.data?.items,

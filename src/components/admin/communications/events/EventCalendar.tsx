@@ -15,14 +15,15 @@ function DayContent({ date, events }: DayProps) {
     return events?.map((event) => moment(event.date).format("YYYY-MM-DD"));
   }, [events?.length]);
 
+  const colors = ["#49D3FF", "#23DDB0", "#EB421D", "#F545E4", "#6E26E3", "#24B7C9"];
+  const randomColor = useMemo(() => colors[Math.floor(Math.random() * colors.length)], [date]);
   return (
     <div
       className={cn(
-        eventDays?.includes(moment(date).format("YYYY-MM-DD"))
-          ? "bg-primary-teal-300 text-white !rounded-full"
-          : "bg-transparent text-black",
+        eventDays?.includes(moment(date).format("YYYY-MM-DD")) ? `text-white !rounded-full` : "bg-transparent text-black",
         "w-full h-full flex justify-center items-center rounded",
       )}
+      style={eventDays?.includes(moment(date).format("YYYY-MM-DD")) ? { backgroundColor: randomColor } : undefined}
     >
       {new Date(date).getDate()}
     </div>

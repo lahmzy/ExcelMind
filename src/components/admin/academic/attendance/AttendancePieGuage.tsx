@@ -10,9 +10,10 @@ import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 interface pieGuageProps {
   attendee?: "Teachers" | "Students";
   dateRange: string
+  classLevelId: string
 }
 
-const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
+const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange,classLevelId}) => {
 
    const { term: termId, setTerm } = useTermSession();
    const { academicYear } = useCurrentAcademicSession(); 
@@ -22,6 +23,7 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
   
   const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
     academicSessionId: academicYear?.id,
+    classLevelId:classLevelId ?? undefined,
     termId: termId.termId,
     dateRange:{
       startDate:dateRange,
@@ -43,11 +45,11 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
       amount: attendee === "Students" ? attendanceSummary?.overallSummary?.totalPresent || 0 : 0,
       bgColor: "green",
     },
-    {
-      status: "Late",
-      amount: attendee === "Students" ? attendanceSummary?.overallSummary?.totalLate || 0 : 0,
-      bgColor: "yellow",
-    },
+    // {
+    //   status: "Late",
+    //   amount: attendee === "Students" ? attendanceSummary?.overallSummary?.totalLate || 0 : 0,
+    //   bgColor: "yellow",
+    // },
     { status: "Absent", amount: attendee === "Students" ? (attendanceSummary?.overallSummary?.totalAbsent || 0 ): 0, bgColor: "red" },
   ];
 
@@ -58,7 +60,8 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
   const totalStudents = totalPresent + totalLate + totalAbsent
 
   return (
-    <section className="border border-grey-100 bg-background rounded-[10px] p-6 max-h-[460px] mt-[25px]">
+    <>
+     {loading ?  <p className="min-h-[200px] flex flex-col justify-center items-center">Loading... School Attendance Summary</p> : <section className="border border-grey-100 bg-background rounded-[10px] p-6 max-h-[460px] mt-[25px]">
       {!attendanceSummary?.data.length ? (
         <main className="flex flex-col items-center justify-center min-h-[102px] min-w-[396px]">
           <div className="flex flex-col gap-2 items-center">
@@ -123,7 +126,8 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange}) => {
           </footer>
         </div>
       )}
-    </section>
+    </section>}
+    </>
   );
 };
 
