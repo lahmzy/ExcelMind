@@ -46,14 +46,19 @@ export const TEACHER_RESET_PASSWORD_REQUEST = gql`
 `;
 
 export const UPDATE_TEACHER_PASSWORD = gql`
- mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
-  updatePassword(updatePasswordInput: $updatePasswordInput) {
+  mutation UpdatePassword($updatePasswordInput: UpdatePasswordInput!) {
+    updatePassword(updatePasswordInput: $updatePasswordInput) {
+      message
+      status
+    }
+  }
+`;
+
+export const RESEND_ORG_USER_VERIFICATION_OTP = gql`
+ mutation ResendOrgUserVerificationOtp($resendOtpInput: OTPRequestInput!) {
+  resendOrgUserVerificationOtp(resendOtpInput: $resendOtpInput) {
     message
     status
   }
 }
 `;
-
-
-
-

@@ -54,7 +54,7 @@ const ParentVerifyOtpForm = () => {
     
       const [resend, { loading: resendLoading }] = useMutation(RESEND_ORG_USER_VERIFICATION_OTP, {
         onCompleted: (data) => {
-          toast.success(data?.resendOrgOwnerVerificationOtp?.message);
+          toast.success(data?.resendOrgUserVerificationOtp?.message);
         },
         onError: (error) => {
           toast.error(error.message);
