@@ -27,7 +27,7 @@ interface ClassLevelType {
     text: string;
   }
 
-  interface StudentAssignmentQuestionType {
+  export interface StudentAssignmentQuestionType {
     id: string;
     mediaType?: string;
     mediaUrl?: string;
@@ -44,7 +44,7 @@ interface ClassLevelType {
     termPlacementPosition: number;
   }
 
-interface StudentAssignmentType {
+export interface StudentAssignmentType {
   applicableClasses: ClassLevelType[];
   author: SimpleUserType;
   dueDate?: string;

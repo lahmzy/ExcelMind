@@ -118,9 +118,9 @@ const Attendances = () => {
               <div className="flex flex-col items-center gap-3 mt-4">
                 <PieGuage present={present} absent={absent} late={late} total={total} />
                 <div className="grid grid-cols-3 gap-7">
-                  <StatusRateIndicator rate={(present/total)*100} status="Present" />
-                  <StatusRateIndicator rate={(late/total) * 100} status="Late" />
-                  <StatusRateIndicator rate={(absent/total) *100} status="Absent" />
+                  <StatusRateIndicator rate={Math.round((present/total)*100)} status="Present" />
+                  <StatusRateIndicator rate={Math.round((late/total) * 100)} status="Late" />
+                  <StatusRateIndicator rate={Math.round((absent/total) *100)} status="Absent" />
                 </div>
               </div>
             </main>

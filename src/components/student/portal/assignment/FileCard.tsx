@@ -4,16 +4,20 @@ import { FC, useCallback, useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import {Check} from "lucide-react"
+import { useQuizStore } from "@/store/quiz-store";
 
 interface FileCardProp {
+  id:string
   title: string;
   objective?: string;
   question: string;
   onFinish: () => void;
 }
 
-const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish }) => {
+const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish,id }) => {
   const [file, setFile] = useState<File | null>(null);
+  const { upsertSubmission } = useQuizStore();
+
   const onDrop = useCallback((acceptedFiles: File[], fileRejections: FileRejection[]) => {
     if (fileRejections.length > 0) {
       toast.error(`Unsupported file type: ${fileRejections[0].file.name}`);
@@ -35,6 +39,19 @@ const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish }) =>
       "application/pdf": [".pdf"],
     },
   });
+
+  const handleSubmit = () => {
+    if (!file) return;
+    // TODO: replace with real upload logic and URL
+    const fileUrl = file.name;
+    upsertSubmission({
+      questionId: id,
+      questionType: "file",
+      answerFileUrl: fileUrl,
+    });
+    onFinish();
+  };
+
 
   return (
     <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4">
@@ -73,7 +90,7 @@ const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish }) =>
       </main>
       <footer className="mt-[59px]">
         <Button
-          onClick={onFinish}
+          onClick={handleSubmit}
           disabled={!file}
           className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
         >

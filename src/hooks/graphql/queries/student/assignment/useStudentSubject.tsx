@@ -67,7 +67,7 @@ const STUDENT_GET_SUBJECTS = gql`
 `;
 
 interface Options {
-  classLevelId: string
+  classLevelId?: string
 }
 
 const useStudentSubject = ({classLevelId}:Options) => {

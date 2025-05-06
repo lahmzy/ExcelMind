@@ -44,7 +44,7 @@ const COLORS = data.map((item) => item.color);
     </ResponsiveContainer>
 
     <div className="absolute text-center px-1">
-      <p className="font-bold text-em-black text-[17.52px]">{`${(present/total) * 100}%`}</p>
+      <p className="font-bold text-em-black text-[17.52px]">{`${Math.round((present/total) * 100)}%`}</p>
     <p className="text-em-black text-[10.51px] font-normal">Attendance</p>
     </div>
   </div>
