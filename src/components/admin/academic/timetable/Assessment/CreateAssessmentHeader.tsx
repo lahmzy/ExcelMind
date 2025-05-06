@@ -27,7 +27,7 @@ const CreateAssessmentHeader = ({ formId }: { formId: string }) => {
   const [editTimetable, { loading }] = useMutation(UPDATE_ASSESSMENT_TIMETABLE, {
     onCompleted: (data) => {
       if (data?.admin_updateAssessmentTimetable.status === "success") {
-        toast.success(data?.admin_updateAssessmentTimetable?.message);
+        toast.success("Assessment Timetable updated successfully");
         return;
       }
       toast.error(data?.admin_updateAssessmentTimetable?.message);
@@ -48,11 +48,18 @@ const CreateAssessmentHeader = ({ formId }: { formId: string }) => {
   });
 
   function submit(e: React.MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    const payload = assessmentTimetable
+      ?.flatMap((item) => item.timetable.subjects.flatMap((sub) => sub.timetableId))
+      .map((item) => ({
+        id: item,
+        status: "SUBMITTED",
+      }));
+
     editTimetable({
       variables: {
-        timetableId: assessmentTimetable?.[0].timetable.subjects?.[0].timetableId,
         updates: {
-          status: "SUBMITTED",
+          data: payload,
         },
       },
     });
@@ -75,12 +82,12 @@ const CreateAssessmentHeader = ({ formId }: { formId: string }) => {
         <Button
           onClick={() => router.push("create-assessment-timetable/preview?id=" + structureId)}
           className="bg-white border border-grey-200 py-2.5 px-4 text-sm font-medium text-[#094989]"
-          disabled={loading}
+          disabled={loading || isTimetableFetching}
         >
           Preview timetable
         </Button>
         <Button
-          disabled={loading}
+          disabled={loading || isTimetableFetching}
           type="button"
           onClick={submit}
           className="bg-custom-blue text-white py-2.5 px-4 font-medium text-sm"

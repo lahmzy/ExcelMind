@@ -17,8 +17,6 @@ function DayContent({ date, events }: DayProps) {
 
   const colors = ["#49D3FF", "#23DDB0", "#EB421D", "#F545E4", "#6E26E3", "#24B7C9"];
   const randomColor = useMemo(() => colors[Math.floor(Math.random() * colors.length)], [date]);
-
-  console.log({ eventDays, events });
   return (
     <div
       className={cn(

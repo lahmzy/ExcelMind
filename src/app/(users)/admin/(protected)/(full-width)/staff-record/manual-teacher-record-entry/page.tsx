@@ -131,14 +131,14 @@ const Page = () => {
                         <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher.email || ""} Classes</TableCell>
                         <TableCell className="py-4">
                           <div>
-                            <p className="flex items-center gap-1">
+                            <p className="flex flex-wrap items-center gap-1">
                               {teacher?.subjects?.map((title, index) => (
                                 <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
                                   {title || ""}
                                 </span>
                               ))}
                             </p>
-                            <p className="flex items-center gap-1">
+                            <p className="flex flex-wrap items-center gap-1">
                               {teacher?.assignedClasses?.map((arms, index) => (
                                 <span key={index} className="font-medium inline-block text-xs text-grey-500">
                                   {arms?.className || ""}

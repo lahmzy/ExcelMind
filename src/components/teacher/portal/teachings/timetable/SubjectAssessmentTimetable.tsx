@@ -1,11 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import useTeacherAssessmentStructure from "@/hooks/graphql/queries/teacher/useTeacherAssessmentStructure";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import useTeacherSubjectAssessmentTimetable from "@/hooks/graphql/queries/teacher/useTeacherSubjectAssessmentTimetable";
 import { useSubjectTeacherSubjectsStore } from "@/store/subject-teacher-subjects-store";
-import { ArrowLeft2, ArrowRight2, Calendar } from "iconsax-react";
 import moment from "moment";
 import { useState } from "react";
 import AssessmentCard from "../../class/timetable/assessments/AssessmentCard";
@@ -22,8 +20,6 @@ const SubjectAssessmentTimetable = ({ assessmentTypeId }: { assessmentTypeId: st
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
   // use structure that matches assessmentTypeId
-
-  console.log(assessmentStructure?.filter((item) => item.assessmentStructure.id === assessmentTypeId));
   const startDate = assessmentStructure?.[0]?.startDate || new Date().toString();
   const endDate = assessmentStructure?.[0]?.endDate || new Date().toString();
 
@@ -78,9 +74,10 @@ const SubjectAssessmentTimetable = ({ assessmentTypeId }: { assessmentTypeId: st
   }
 
   console.log(timetable.flatMap((item) => item.classId));
+
   const subjects = timetable?.[0]?.timetable?.subjects;
 
-  console.log({ subjects, assessmentStructure });
+  console.log({ subjects, timetable, assessmentStructure });
 
   return (
     <div>
@@ -96,7 +93,7 @@ const SubjectAssessmentTimetable = ({ assessmentTypeId }: { assessmentTypeId: st
               <Skeleton key={index} className="w-full h-20" />
             ))}
           </div>
-        ) : data && data.items.length > 0 ? (
+        ) : timetable && timetable.length > 0 ? (
           <ScrollArea>
             <div className="">
               <p className="text-sm font-bold text-black mb-4">

@@ -140,7 +140,7 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
       {showNotification && (
         <div className="relative flex my-8 items-center justify-between px-6 rounded-[4px] h-10 bg-[#CCF2E3]">
           <p className="text-base text-black font-normal">
-            You have successfully takens teachers attendance for today.{" "}
+            You have successfully taken teachers attendance for today.{" "}
             <span className="font-medium">Last Saved at {attendanceTaken?.lastTimeTaken}</span>
           </p>
           <CloseCircle className="cursor-pointer" onClick={() => setShowNotification(false)} size={16} color="#1F2D3B" />
@@ -255,14 +255,14 @@ const TeachersTab: FC<TeachersTabProps> = ({ currentDate }) => {
                       <TableCell className="text-sm font-medium text-grey-500 py-4">{teacher.email || ""}</TableCell>
                       <TableCell className="py-4">
                         <div>
-                          <p className="flex items-center gap-1">
+                          <p className="flex flex-wrap items-center gap-1">
                             {teacher?.subjects?.map((title, index) => (
                               <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
                                 {title || ""}
                               </span>
                             ))}
                           </p>
-                          <p className="flex items-center gap-1">
+                          <p className="flex flex-wrap items-center gap-1">
                             {teacher?.assignedClasses?.map((arms, index) => (
                               <span key={index} className="font-medium inline-block text-xs text-grey-500">
                                 {arms?.className || ""}

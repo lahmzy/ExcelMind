@@ -76,9 +76,9 @@ const ClassTimeTable = () => {
   }
 
   const currentDay = showMore
-    ? data?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]?.days
+    ? data?.filter((item) => item.classLevelId === myClasses[currentClassIndex]?.value)?.[0]?.days
     : data
-        ?.filter((item) => item.classLevelId === myClasses[currentClassIndex].value)?.[0]
+        ?.filter((item) => item.classLevelId === myClasses[currentClassIndex]?.value)?.[0]
         ?.days.filter((item) => item.day.toLowerCase() === moment().format("dddd").toLowerCase());
 
   const timePeriods = currentDay?.[0]?.periods?.map((item) => ({ title: item.startTime, value: item.id }));

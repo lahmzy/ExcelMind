@@ -38,7 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogOverlay,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
 } from "../ui/alert-dialog";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), {
@@ -192,7 +192,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         query: GET_ANNOUNCEMENT,
         variables: {
           filters: {
-            classIds: [],
+            isPublished: true,
           },
         },
       },

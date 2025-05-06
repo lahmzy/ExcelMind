@@ -47,7 +47,6 @@ const ClassTimetable = () => {
   useEffect(() => {
     if (selectedClass) {
       const options = classesWithArms.filter((item) => item.classId === selectedClass) || [];
-      console.log({ running: classesWithArms });
       setClassArmOptions(
         options.map((option) => ({
           label: option.formattedArmTitle,

@@ -68,7 +68,7 @@ const OverviewTimetable = () => {
             <ArrowCircleLeft size="16" color="#8999A9" />
           </Button>
         </div>
-        <div className="flex-1 space-y-4 border-x p-2 border-grey-300 max-w-[774px] [@media(width>=1400px)]:max-w-[884px]">
+        <div className="flex flex-1 gap-4 border-x p-2 border-grey-300 max-w-[774px] [@media(width>=1400px)]:max-w-[884px]">
           {isLoading ? (
             <div className="grid grid-cols-4 gap-4">
               {[...Array(4)].fill(1).map((_, index) => (
@@ -77,7 +77,7 @@ const OverviewTimetable = () => {
             </div>
           ) : (
             dailyTimetable?.map((item, index) => (
-              <div className="flex gap-4 items-center" key={item.day}>
+              <div className="flex gap-4 items-center" key={item.day + index}>
                 <div className="flex flex-1 gap-4 overflow-x-hidden max-w-[604px] xl:max-w-[664px] [@media(width>=1400px)]:max-w-full">
                   <ClassInfo key={index} {...item} />
                 </div>
@@ -164,7 +164,7 @@ function ClassInfo({ className, subjectName, startTime, endTime, classId, period
         </Tooltip>
       </TooltipProvider>
       <div className="flex">
-        {/* <p>Grade 2B</p> */}
+        <p>{className}</p>
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger>
