@@ -3,22 +3,27 @@
 import DatePicker from "@/components/form/DatePicker";
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
-import RecipientSelector from "@/components/teacher/portal/announcement/RecipientSelector";
+import { Button } from "@/components/ui/button";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dispatch, SetStateAction } from "react";
-import { FormProvider, useFormContext } from "react-hook-form";
+import { Form, useFormContext } from "react-hook-form";
+import AssignmentAssignees from "./AssignmentAssignees";
 import { AssignmentFormType } from "./AssignmentMain";
 
-const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetStateAction<number>> }) => {
+const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
 
   async function submit(val: AssignmentFormType) {
     console.log(val);
   }
+  const selectedUsers = form.watch("assigneeIds") || [];
+
+  console.log(selectedUsers);
+
   return (
     <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
       <div className="">
-        <FormProvider {...form}>
+        <Form {...form}>
           <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
             <div className="space-y-4">
               {/* <div className="space-y-2">
@@ -68,18 +73,19 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                 render={() => (
                   <FormItem>
                     <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
-                    <RecipientSelector disableParent={true} />
+                    {/* <RecipientSelector disableParent={true} /> */}
+                    <AssignmentAssignees />
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {/* {selectedUsers.length > 0 && (
+              {selectedUsers && selectedUsers.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
                   {selectedUsers?.map((user) => {
                     function removeFromList() {
                       const list = [...selectedUsers];
                       const filtered = list.filter((usr) => usr.id !== user.id);
-                      form.setValue("targetUserIds", filtered);
+                      form.setValue("assigneeIds", filtered);
                     }
                     return (
                       <div
@@ -94,7 +100,7 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                     );
                   })}
                 </div>
-              )} */}
+              )}
 
               <InputField
                 control={form.control}
@@ -105,57 +111,19 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                 otherProps={{ min: 0, max: 100 }}
               />
 
-              {/* <div className="flex gap-2">
-                <FormField
-                  control={form.control}
-                  name="mode"
-                  render={({ field }) => (
-                    <FormControl>
-                      <div className="p-2 flex items-center gap-2 rounded-md bg-[#F2F5F8]">
-                        <p className="text-sm text-[#302F37]">Show answers immediately after selection</p>
-
-                        <Switch
-                          checked={field.value === "OPEN"}
-                          onCheckedChange={(val) => field.onChange(val ? "OPEN" : "CLOSED")}
-                          className="data-[state=checked]:bg-success-green"
-                        />
-                      </div>
-                    </FormControl>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="mode"
-                  render={({ field }) => (
-                    <FormControl>
-                      <div className="p-2 flex items-center gap-2 rounded-md bg-[#F2F5F8]">
-                        <p className="text-sm text-[#302F37]">Show answers only after grading</p>
-
-                        <Switch
-                          checked={field.value === "CLOSED"}
-                          onCheckedChange={(val) => field.onChange(val ? "CLOSED" : "OPEN")}
-                          className="data-[state=checked]:bg-success-green"
-                        />
-                      </div>
-                    </FormControl>
-                  )}
-                />
-              </div> */}
-
               <div className="flex items-center justify-end gap-[10px]">
                 <FormButton
                   //   isLoading={loading}
                   type="button"
                   className=" px-[44.5px] w-fit py-2.5 h-auto bg-button font-medium text-sm text-white"
-                  onClick={() => setCurrentStep(2)}
+                  onClick={() => setCurrentStep("2")}
                 >
                   Next
                 </FormButton>
               </div>
             </div>
           </form>
-        </FormProvider>
+        </Form>
       </div>
     </main>
   );

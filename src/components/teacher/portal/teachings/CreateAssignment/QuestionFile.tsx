@@ -6,7 +6,9 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogFooter,
+  AlertDialogHeader,
   AlertDialogOverlay,
+  AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -54,6 +56,9 @@ const QuestionFile = ({ form }: Props) => {
       </AlertDialogTrigger>
       <AlertDialogOverlay className="bg-[#0000]/40">
         <AlertDialogContent className=" lg:w-full max-w-[700px]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="sr-only">Add Media</AlertDialogTitle>
+          </AlertDialogHeader>
           <FileUpload
             control={form.control}
             name="medialFile"

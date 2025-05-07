@@ -8,30 +8,39 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, CloseCircle, Note, TaskSquare, Trash } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
-import { useState } from "react";
+import { v4 as uuidv4 } from "uuid";
+
+import React, { useState } from "react";
 import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { AssignmentFormType } from "./AssignmentMain";
 import QuestionFile from "./QuestionFile";
 
 const QuestionForm = z.object({
+  correctAnswer: z
+    .object({
+      id: z.string(),
+      text: z.string(),
+    })
+    .nullish(),
   mediaType: z.enum(["AUDIO", "DOCUMENT", "IMAGE", "VIDEO"]).optional(),
   mediaUrl: z.string().optional(),
   medialFile: z.instanceof(File).nullish(),
   question: z.string().min(1, "Question is required"),
   questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
-  options: z.array(
-    z.object({
-      id: z.string(),
-      text: z.string(),
-      isCorrect: z.boolean().optional(),
-    }),
-  ),
+  options: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string(),
+      }),
+    )
+    .nullish(),
 });
 
 export type QuestionFormType = z.infer<typeof QuestionForm>;
 
-const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<number>> }) => {
+const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
 
   const { fields: mainFields, append: addToQuestionsList } = useFieldArray({
@@ -45,13 +54,12 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
 
   const questionForm = useForm<QuestionFormType>({
     defaultValues: {
+      correctAnswer: {
+        id: "",
+        text: "",
+      },
       question: "",
-      options: [
-        { id: "1", text: "", isCorrect: false },
-        { id: "2", text: "", isCorrect: false },
-        { id: "3", text: "", isCorrect: false },
-        { id: "4", text: "", isCorrect: false },
-      ],
+      options: [{ id: uuidv4(), text: "" }],
       questionType: "MULTIPLE_CHOICE",
     },
     resolver: zodResolver(QuestionForm),
@@ -65,13 +73,17 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
     name: "options",
   });
 
+  const questionSelector = questionForm.watch("questionType");
+
+  console.log(questionForm.getValues(), { mainFields });
+
   return (
     <div className="flex gap-4">
       <main className={`p-6 px-[29px] bg-background rounded-lg w-full`}>
         <div className="">
           <div className="">
             <Form {...questionForm}>
-              <form className="space-y-4">
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
                   <div className="flex gap-2">
@@ -97,15 +109,12 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                           );
                         }}
                         className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${
-                          questionForm.getValues("questionType") !== item.type
+                          questionSelector !== item.type
                             ? "bg-white text-[#566676] border-[#CDDBEA] shadow-sm" // Inactive style (using gray as per image)
                             : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opacity
                         }`}
                       >
-                        <item.icon
-                          size={16}
-                          color={questionForm.getValues("questionType") === item.type ? "#F48C06" : "#CDDBEA"}
-                        />
+                        <item.icon size={16} color={questionSelector === item.type ? "#F48C06" : "#CDDBEA"} />
                         {item.label}
                       </button>
                     ))}
@@ -153,51 +162,69 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                     label="Assessment question"
                     placeholder="E.g. List 3 characteristics of living things"
                   />
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-6">
-                    {fields.map((field, index) => (
-                      <div className="flex items-center" key={field.id}>
-                        <div className="flex flex-col gap-2 ">
-                          <InputField
-                            control={questionForm.control}
-                            name={`options.${index}.text`}
-                            label={`Option ${index + 1}`}
-                            placeholder="E.g. Option"
-                          />
-                          <Label className="flex text-xs text-[#000] gap-2 items-center">
-                            <Input type="radio" className="size-3" name="correctAnswer" id={`option${index + 1}`} />
-                            <span className="">Mark as correct answer</span>
-                          </Label>
+                  {questionSelector === "MULTIPLE_CHOICE" && (
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+                      {fields.map((field, index) => (
+                        <div className="flex items-center" key={field.id}>
+                          <div className="flex flex-col gap-2 ">
+                            <InputField
+                              control={questionForm.control}
+                              name={`options.${index}.text`}
+                              label={`Option ${index + 1}`}
+                              placeholder="E.g. Option"
+                            />
+                            <Label className="flex text-xs text-[#000] gap-2 items-center">
+                              <Input
+                                type="radio"
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    console.log("called");
+                                    questionForm.setValue(`correctAnswer`, {
+                                      id: field.id,
+                                      text: questionForm.watch(`options.${index}.text`),
+                                    });
+                                  }
+                                }}
+                                // checked={questionForm.watch(`options.${index}.id`) === questionForm.watch("correctAnswer")?.id}
+                                className="size-3"
+                                name="correctAnswer"
+                                id={`option${index + 1}`}
+                              />
+                              <span className="">Mark as correct answer</span>
+                            </Label>
+                          </div>
+                          {fields.length > 1 && (
+                            <Trash
+                              size={16}
+                              color="#F48C06"
+                              className="cursor-pointer"
+                              onClick={() => {
+                                remove(index);
+                              }}
+                            />
+                          )}
                         </div>
-                        {fields.length > 1 && (
-                          <Trash
-                            size={16}
-                            color="#F48C06"
-                            className="cursor-pointer"
-                            onClick={() => {
-                              remove(index);
-                            }}
-                          />
-                        )}
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {questionSelector === "MULTIPLE_CHOICE" && (
+                  <div className="mt-6">
+                    <Button
+                      type="button"
+                      className="p-0 text-primary-blue-300 h-auto"
+                      variant="link"
+                      onClick={() =>
+                        append({
+                          id: uuidv4(),
+                          text: "",
+                        })
+                      }
+                    >
+                      <Add size={16} color="#094989" /> Add more options
+                    </Button>
                   </div>
-                </div>
-                <div className="mt-6">
-                  <Button
-                    type="button"
-                    className="p-0 text-primary-blue-300 h-auto"
-                    variant="link"
-                    onClick={() =>
-                      append({
-                        id: String(fields.length + 1),
-                        text: "",
-                        isCorrect: false,
-                      })
-                    }
-                  >
-                    <Add size={16} color="#094989" /> Add more options
-                  </Button>
-                </div>
+                )}
                 <div className="flex justify-end">
                   <Button
                     type="button"
@@ -205,27 +232,22 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                       // append to main form
                       addToQuestionsList({
                         name: questionForm.getValues("question"),
-                        options: questionForm.getValues("options"),
+                        ...(questionForm.getValues("options") && { options: questionForm.getValues("options") }),
                         orderIndex: mainFields.length,
                         questionType: questionForm.getValues("questionType"),
                         ...(questionForm.getValues("mediaUrl") && { medialUrl: questionForm.getValues("mediaUrl") }),
                         ...(questionForm.getValues("mediaType") && { mediaType: questionForm.getValues("mediaType") }),
-                        correctAnswer: {
-                          text: questionForm.getValues("options").find((option) => option.isCorrect)?.text || "",
-                          id: mainFields.length.toString(),
-                        },
+                        ...(questionForm.getValues("correctAnswer") && {
+                          correctAnswer: questionForm.getValues("correctAnswer"),
+                        }),
                       });
                       questionForm.reset({
                         question: "",
                         medialFile: null,
                         mediaType: undefined,
                         mediaUrl: "",
-                        options: [
-                          { id: "1", text: "", isCorrect: false },
-                          { id: "2", text: "", isCorrect: false },
-                          { id: "3", text: "", isCorrect: false },
-                          { id: "4", text: "", isCorrect: false },
-                        ],
+                        options: [{ id: uuidv4(), text: "" }],
+                        questionType: "MULTIPLE_CHOICE",
                       });
                     }}
                     className="text-primary-blue-300 h-auto py-2.5 px-4 border-[0.5px] border-primary-blue-300 rounded-[5px] bg-transparent"
@@ -233,7 +255,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                     <Add size={16} color="#094989" /> Add question
                   </Button>
                 </div>
-              </form>
+              </div>
             </Form>
           </div>
         </div>
@@ -271,28 +293,59 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
         <div>
           {mainFields?.length > 0 ? (
             mainFields?.map((item, index) => (
-              <div key={index} className="flex gap-3 border-t py-4 border-grey-200">
-                <p>{`${index + 1}.`}</p>
-                <div>
-                  <p className="font-medium text-base text-black mb-3">{item.name}</p>
-                  <ol className="list-inside space-y-2 mb-4" style={{ listStyle: "" }} type="A">
-                    {item?.options?.map((option, i) => (
-                      <li className="text-sm text-black" key={i}>
-                        {option.text}
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="flex justify-between">
-                    <p className="flex gap-1">
-                      <span className="text-sm text-grey-500">Correct answer:</span>
-                      <span className="font-semibold text-sm text-black">
-                        {questionForm.getValues("options").find((option) => option.isCorrect)?.text || ""}
-                      </span>
-                    </p>
-                    <p>{Math.round(totalPoints / mainFields.length)} points</p>
+              <React.Fragment key={index}>
+                {item.medialUrl ? (
+                  item.mediaType === "IMAGE" ? (
+                    <div className="relative">
+                      <Image
+                        src={item.medialUrl}
+                        width={238}
+                        height={146}
+                        className="rounded-lg w-[238px] h-[146px] object-contain"
+                        alt="question preview image"
+                      />
+                      <Button
+                        onClick={() => {
+                          form.setValue(`questions.${index}.mediaType`, undefined);
+                          form.setValue(`questions.${index}.medialUrl`, "");
+                        }}
+                        className="p-0 h-0 shadow-none outline-none absolute top-2 right-2"
+                      >
+                        <CloseCircle size={16} color="#000" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex">
+                      <p className="max-w-[238px] line-clamp-1">{questionMedia}</p>
+                      <Button className="p-0 h-0 shadow-none outline-none">
+                        <CloseCircle size={16} color="#000" />
+                      </Button>
+                    </div>
+                  )
+                ) : null}
+                <div key={index} className="flex gap-3 border-t py-4 border-grey-200">
+                  <p>{`${index + 1}.`}</p>
+                  <div className="flex-1">
+                    <p className="font-medium text-base text-black mb-3">{item.name}</p>
+                    <ol className="list-inside space-y-2 mb-4" style={{ listStyle: "" }} type="A">
+                      {item?.options?.map((option, i) => (
+                        <li className="text-sm text-black" key={i}>
+                          {option.text}
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="flex w-full gap-4 justify-between items-center">
+                      {item.questionType === "MULTIPLE_CHOICE" && (
+                        <p className="flex gap-1">
+                          <span className="text-sm text-grey-500">Correct answer:</span>
+                          <span className="font-semibold text-sm text-black">{item?.correctAnswer?.text || ""}</span>
+                        </p>
+                      )}
+                      <p>{Math.round(Number(totalPoints) / mainFields.length)} points</p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </React.Fragment>
             ))
           ) : (
             <div className="h-[182px] grid place-items-center">
