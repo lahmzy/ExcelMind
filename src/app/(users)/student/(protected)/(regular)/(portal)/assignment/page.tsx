@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecordCircle,Record } from "iconsax-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
 import useStudentSubject from "@/hooks/graphql/queries/student/assignment/useStudentSubject";
-import useGetCurrentUser from "@/hooks/graphql/queries/student/useGetCurrentUser";
 import useStudentGetAssignments from "@/hooks/graphql/queries/student/assignment/useStudentGetAssignments";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -29,10 +29,17 @@ const Page = () => {
 
   const [newAssignment, setNewAssignment] = useState(true);
 
-  const {data:studentInfo} = useGetCurrentUser()
+  const {user} = useCurrentUser()
 
-  const {data,loading} = useStudentSubject({classLevelId:studentInfo?.classLevelId})
+  const {data:studentSubject,loading} = useStudentSubject({classLevelId:user?.classLevelId})
   // const {data:assignments} = useStudentGetAssignments()
+
+  console.log(studentSubject)
+
+  // useEffect(()=>{
+  // if(studentInfo)
+  //   set
+  // },[studentInfo])
 
   return (
     <section>

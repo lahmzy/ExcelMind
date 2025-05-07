@@ -16,14 +16,14 @@ const Page = () => {
 const [currentIdx, setCurrentIdx] = useState(0);
 const [completed,setCompleted] = useState(false);
 
-const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file" | "">("mcq")
+const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file">("mcq")
 
 
 const totalQuestions = questionsWithSolutions.length;
 const question = questionsWithSolutions[currentIdx]
 
 
-const answers = useQuizStore((s) => s.answers);
+const answers = useQuizStore((s) => s.results);
 const allAnswered = answers.length >= totalQuestions;
 
 
@@ -33,7 +33,7 @@ const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1
 
 const handleFinish = () => {
   setCompleted(true)
-  console.log("Final answers:", useQuizStore.getState().answers);
+  console.log("Final answers:", useQuizStore.getState().results);
 
 }
 
@@ -45,7 +45,7 @@ const handleFinish = () => {
       <main className="w-full mt-7">
       <QuestionCard
           id={question.id}
-          questionTitle={question.title}
+          questionTitle={question.name}
           options={question.options}
           solution={true}
           currentIndex={currentIdx}
@@ -54,6 +54,7 @@ const handleFinish = () => {
           onNext={handleNext}
           onFinish={handleFinish}
           completed={completed}
+          questionType={questionType}
         />
         
       </main>

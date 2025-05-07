@@ -56,7 +56,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
   };
 
   return (
-    <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4 relative">
+    <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
       <h2 className="font-medium text-base text-foreground">{questionTitle}</h2>
 
       <main className="flex flex-col gap-[15px]">
