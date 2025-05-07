@@ -13,7 +13,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const segments = pathname.split("/").filter(Boolean);
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className="min-h-screen flex flex-col relative bg-[#F2F5F8]">
       <AltStudentHeader />
       <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 w-full">
         {/* Desktop Cancel Button */}

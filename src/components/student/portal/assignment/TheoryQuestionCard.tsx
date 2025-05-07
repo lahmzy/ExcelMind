@@ -49,7 +49,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
   };
 
   return (
-    <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4">
+    <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
     <h2>{questionTitle}</h2>
     <main className="flex flex-col gap-[15px]">
      <textarea disabled={solution} value={answerText} onChange={(e) => setAnswerText(e.target.value)} placeholder='Type out your answer' className='w-full px-5 pt-[22px] text-[#0E3147] font-medium text-sm min-h-[371px] rounded-[25px] bg-[#F2F5F8] placeholder:text-grey-400 placeholder:text-xs placeholder:italic '/>

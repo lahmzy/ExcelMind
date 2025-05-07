@@ -1,4 +1,5 @@
-import { gql,useQuery } from "@apollo/client";
+import { gql, useQuery } from "@apollo/client";
+import { useEffect, useState } from "react";
 import { ClassNameEnum } from "../../admin/academics/attendance/useAdminGetTeacherClassAttendanceSummary";
 
 interface ClassLevel {
@@ -67,27 +68,28 @@ const STUDENT_GET_SUBJECTS = gql`
 `;
 
 interface Options {
-  classLevelId?: string
+  classLevelId?: string;
 }
 
-const useStudentSubject = ({classLevelId}:Options) => {
-  const { data, loading, error, refetch } = useQuery<StudentGetSubjectResponse>(STUDENT_GET_SUBJECTS, {
-        variables: {
-          filters: {
-            classLevelId:classLevelId,
-          },
-        },
-        skip:!classLevelId,
-      });
+const useStudentSubject = ({ classLevelId }: Options) => {
+ 
 
-      return {
-        loading,
-        refetch,
-        error,
-        data: data?.student_getSubjects?.data ?? [] ,
-        message: data?.student_getSubjects.message,
-        status: data?.student_getSubjects.status,
-      };
+
+  const { data, loading, error, refetch } = useQuery<StudentGetSubjectResponse>(STUDENT_GET_SUBJECTS, {
+    variables: {
+      classLevelId
+    },
+    skip: !classLevelId,
+  });
+
+  return {
+    loading,
+    refetch,
+    error,
+    data: data?.student_getSubjects?.data ?? ["abc"],
+    message: data?.student_getSubjects.message,
+    status: data?.student_getSubjects.status,
+  };
 };
 
 export default useStudentSubject;
