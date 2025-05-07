@@ -69,6 +69,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                   </div>
                 ) : (
                   <div className="flex gap-4 flex-wrap">
+                    {/* Select all */}
                     <FormField
                       control={form.control}
                       name="classLevelIds"
@@ -107,6 +108,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
                         );
                       }}
                     />
+                    {/* Select Specific */}
                     {classes.map((item) => (
                       <FormField
                         key={item.value}
@@ -148,6 +150,7 @@ const Selections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateActio
               </FormItem>
             )}
           />
+          {/* student list */}
           <div className="space-y-4  overflow-y-scroll">
             {isStudentsLoading || isAdminStudentsLoading ? (
               <div className="space-y-4">

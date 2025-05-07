@@ -3,75 +3,41 @@
 import DatePicker from "@/components/form/DatePicker";
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
-import RecipientSelector from "@/components/teacher/portal/announcement/RecipientSelector";
 import { Button } from "@/components/ui/button";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Switch } from "@/components/ui/switch";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dispatch, SetStateAction } from "react";
-import { FormProvider, useForm } from "react-hook-form";
-import { z } from "zod";
+import { Form, useFormContext } from "react-hook-form";
+import AssignmentAssignees from "./AssignmentAssignees";
+import { AssignmentFormType } from "./AssignmentMain";
 
-const FormSchema = z.object({
-  assignmentName: z.string(),
-  dueDate: z.union([z.date().transform((val) => new Date(val).toISOString()), z.string()]),
-  targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
-  classLevelIds: z.array(z.string()),
-  totalPoints: z
-    .number()
-    .or(z.string().transform((val) => parseFloat(val)))
-    .refine((val) => !isNaN(val), "'Total Points' must be a valid number"),
-  showAnswersImmediately: z.boolean(),
-  showAnswersOnlyAfterGrading: z.boolean(),
-});
+const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetStateAction<string>> }) => {
+  const form = useFormContext<AssignmentFormType>();
 
-export type FormType = z.infer<typeof FormSchema>;
-
-const CreateAssignmentStepOne = ({
-  setQuestionType,
-  questionType,
-  setCurrentStep,
-}: {
-  setQuestionType: Dispatch<SetStateAction<"mcq" | "shortAnswer">>;
-  questionType: "mcq" | "shortAnswer";
-  setCurrentStep: Dispatch<SetStateAction<number>>;
-}) => {
-  const form = useForm<FormType>({
-    defaultValues: {
-      assignmentName: "",
-      dueDate: "",
-      targetUserIds: [],
-      classLevelIds: [],
-      totalPoints: 0,
-      showAnswersImmediately: false,
-      showAnswersOnlyAfterGrading: false,
-    },
-    resolver: zodResolver(FormSchema),
-  });
-
-  async function submit(val: FormType) {
+  async function submit(val: AssignmentFormType) {
     console.log(val);
   }
+  const selectedUsers = form.watch("assigneeIds") || [];
 
-  const selectedUsers = form.watch("targetUserIds");
+  console.log(selectedUsers);
+
   return (
-    <main className={`p-4 bg-background rounded-lg`}>
+    <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
       <div className="">
-        <FormProvider {...form}>
+        <Form {...form}>
           <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
             <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
+              {/* <div className="space-y-2">
+                <label className="mb-3 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
                 <div className="flex gap-2">
                   {[
                     {
-                      type: "shortAnswer",
-                      icon: "📄",
+                      type: "SHORT_ANSWER",
+                      icon: Note,
                       label: "Short answer",
                     },
                     {
-                      type: "mcq",
-                      icon: "🎛️",
+                      type: "MULTIPLE_CHOICE",
+                      icon: TaskSquare,
                       label: "MCQ",
                     },
                   ].map((item) => (
@@ -79,27 +45,22 @@ const CreateAssignmentStepOne = ({
                       key={item.type}
                       type="button"
                       onClick={() => {
-                        setQuestionType(item.type as "mcq" | "shortAnswer");
+                        form.setValue("assessmentType", item.type as "ESSAY" | "MIXED" | "MULTIPLE_CHOICE" | "SHORT_ANSWER");
                       }}
                       className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${
-                        questionType !== item.type
+                        assessmentType !== item.type
                           ? "bg-white text-[#566676] border-[#CDDBEA] shadow-sm" // Inactive style (using gray as per image)
                           : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opacity
                       }`}
                     >
-                      <span>{item.icon}</span>
+                      <item.icon size={16} color={assessmentType === item.type ? "#F48C06" : "#CDDBEA"} />
                       {item.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              </div> */}
 
-              <InputField
-                control={form.control}
-                name="assignmentName"
-                label="Assignment Name"
-                placeholder="Enter assignment name"
-              />
+              <InputField control={form.control} name="name" label="Assignment Name" placeholder="Enter assignment name" />
 
               <div className="flex flex-col gap-2">
                 <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>
@@ -108,22 +69,23 @@ const CreateAssignmentStepOne = ({
 
               <FormField
                 control={form.control}
-                name="targetUserIds"
+                name="classLevelIds"
                 render={() => (
                   <FormItem>
                     <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
-                    <RecipientSelector disableParent={true} />
+                    {/* <RecipientSelector disableParent={true} /> */}
+                    <AssignmentAssignees />
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {selectedUsers.length > 0 && (
+              {selectedUsers && selectedUsers.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
                   {selectedUsers?.map((user) => {
                     function removeFromList() {
                       const list = [...selectedUsers];
                       const filtered = list.filter((usr) => usr.id !== user.id);
-                      form.setValue("targetUserIds", filtered);
+                      form.setValue("assigneeIds", filtered);
                     }
                     return (
                       <div
@@ -142,66 +104,26 @@ const CreateAssignmentStepOne = ({
 
               <InputField
                 control={form.control}
-                name="totalPoints"
+                name="points"
                 label="Total Points"
                 placeholder="100"
                 type="number"
                 otherProps={{ min: 0, max: 100 }}
               />
 
-              <div className="flex gap-2">
-                <FormField
-                  control={form.control}
-                  name="showAnswersImmediately"
-                  render={({ field }) => (
-                    <FormControl>
-                      <div className="p-2 flex items-center gap-2 rounded-md bg-[#F2F5F8]">
-                        <p className="text-sm text-[#302F37]">Show answers immediately after selection</p>
-
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="data-[state=checked]:bg-success-green"
-                        />
-                      </div>
-                    </FormControl>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="showAnswersOnlyAfterGrading"
-                  render={({ field }) => (
-                    <FormControl>
-                      <div className="p-2 flex items-center gap-2 rounded-md bg-[#F2F5F8]">
-                        <p className="text-sm text-[#302F37]">Show answers only after grading</p>
-
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="data-[state=checked]:bg-success-green"
-                        />
-                      </div>
-                    </FormControl>
-                  )}
-                />
-              </div>
-
               <div className="flex items-center justify-end gap-[10px]">
-                <div className="w-[100px] text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
-                  <FormButton
-                    //   isLoading={loading}
-                    type="submit"
-                    className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
-                    onClick={() => setCurrentStep(2)}
-                  >
-                    Next
-                  </FormButton>
-                </div>
+                <FormButton
+                  //   isLoading={loading}
+                  type="button"
+                  className=" px-[44.5px] w-fit py-2.5 h-auto bg-button font-medium text-sm text-white"
+                  onClick={() => setCurrentStep("2")}
+                >
+                  Next
+                </FormButton>
               </div>
             </div>
           </form>
-        </FormProvider>
+        </Form>
       </div>
     </main>
   );
