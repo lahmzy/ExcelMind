@@ -12,6 +12,7 @@ import { TableColumn } from "react-data-table-component";
 import ApproveResult from "./ApproveResult";
 import DisapproveResult from "./DisapproveResult";
 
+
 type TableData = {
   mathematics: string;
   english: string;
@@ -142,7 +143,7 @@ const ClassStudentsResult = () => {
             />
           </div>
           <Button
-            onClick={() => downloadAsCSV(tableData, column.slice(1), "studentResults")}
+            onClick={() => downloadAsCSV(tableData, column.slice(1), "studentClassResults")}
             className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center"
           >
             <ImportCurve size="16" color="#094989" />

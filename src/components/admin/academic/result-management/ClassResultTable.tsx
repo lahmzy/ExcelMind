@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { TableColumn } from "react-data-table-component";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 const classList = [
   { label: "All", value: "all" },
@@ -23,6 +24,14 @@ const classList = [
 const termsList = [
   { label: "Term 1", value: "term-1" },
   { label: "Term 2", value: "term-2" },
+];
+
+export const resultStatusOptions = [
+  { label: "All", value: "ALL" },
+  { label: "Approved", value: "APPROVED" },
+  { label: "Pending Review", value: "PENDING_REVIEW" },
+  { label: "Pending Approval", value: "PENDING_APPROVAL"},
+  { label: "No submission", value: "NO_SUBMISSION" },
 ];
 
 const data = [
@@ -140,14 +149,20 @@ const tableData = [
 ];
 const ClassResultTable = () => {
   const [value, setValue] = useState("j-1");
+
+  const {classesWithArms} = useClassWithArms()
+
+  const transformedArms = classesWithArms?.map((item) => ({
+    value: item.armId,
+    label: `${item.armTitle}`,
+  }));
   return (
     <div>
       <div className="flex gap-4 items-center mb-4">
         <CustomRadio value={value} setValue={setValue} data={data} />
         <div className="flex gap-4">
-          <CustomSelect label="Class: " options={classList} />
-          <CustomSelect label="Result Status: " options={termsList} labelClassName="min-w-20" />
-          <CustomSelect label="Term: " options={termsList} />
+          <CustomSelect label="Class: " options={[{label:"All",value:"all"},...transformedArms]} />
+          <CustomSelect label="Result Status: " options={resultStatusOptions}/>
         </div>
       </div>
       <div>

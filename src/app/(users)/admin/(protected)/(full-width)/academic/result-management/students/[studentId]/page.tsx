@@ -7,7 +7,9 @@ import StudentResult from "@/components/admin/academic/result-management/student
 import SubjectPerformance from "@/components/admin/academic/result-management/student/SubjectPerformance";
 import React from "react";
 
+
 const Student = () => {
+
   return (
     <section className="max-w-[90%] mx-auto space-y-8">
       <div className="">
