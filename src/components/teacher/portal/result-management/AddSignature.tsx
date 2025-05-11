@@ -11,9 +11,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import SignatureUpload from "./SignatureUpload";
+import SignatureInput from "./SignatureInput";
 
 const FormSchema = z.object({
-  file: typeof window === "undefined" ? z.any().nullish() : z.instanceof(FileList).nullish(),
+  file: z.any().nullish()
 });
 
 export type FormType = z.infer<typeof FormSchema>;
@@ -106,12 +107,12 @@ const AddSignature = () => {
     {
       id: "input",
       label: "Input",
-      component: <SignatureUpload setFileInfo={setFileInfo} form={form} fileInfo={fileInfo} handleFiles={handleFiles} />,
+      component: <SignatureInput />,
     },
     {
       id: "upload",
       label: "Upload",
-      component: <SignatureUpload setFileInfo={setFileInfo} form={form} fileInfo={fileInfo} handleFiles={handleFiles} />,
+      component: <SignatureUpload />,
     },
   ];
   return (
