@@ -1,6 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 
-export default function SignatureInput() {
+interface SignatureInputProps {
+  handleClose: () => void;
+}
+
+export default function SignatureInput({handleClose}: SignatureInputProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [color, setColor] = useState("#000000");
@@ -211,7 +216,8 @@ export default function SignatureInput() {
         </button>
       </div>
       
-      <div className="flex items-center justify-between w-full mb-6">
+      
+      <div className="flex items-center justify-between w-full ">
         <div className="flex items-center">
           <span className="mr-3 text-sm">Save for use later</span>
           <div 
@@ -224,19 +230,20 @@ export default function SignatureInput() {
       </div>
       
       <div className="flex justify-end space-x-2 w-full">
-        <button 
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+        <button
+          onClick={handleClose}
+          className="px-4 py-2 border border-gray-300 rounded-[5px] text-primary-blue-300 hover:bg-gray-50"
           type="button"
         >
           Cancel
         </button>
-        <button 
+        <Button 
           onClick={handleUseSignature}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className="px-4 py-[10px] bg-primary-blue-300 font-medium text-white rounded-[5px]"
           type="button"
         >
           Use Signature
-        </button>
+        </Button>
       </div>
     </div>
   );
