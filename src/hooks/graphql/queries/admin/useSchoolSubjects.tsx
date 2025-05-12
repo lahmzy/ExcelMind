@@ -67,6 +67,7 @@ export const useSchoolSubjects = () => {
     fetchPolicy: "network-only",
   });
 
+  console.log(data?.admin_getAssessmentSetup.data?.compulsorySubjects);
   return {
     data: data?.admin_getAssessmentSetup.data?.compulsorySubjects || [],
     message: data?.admin_getAssessmentSetup.message,
