@@ -117,7 +117,6 @@ interface AttendanceConfigurationFormProp {
 const AttendanceConfigurationForm: FC<AttendanceConfigurationFormProp> = ({ onSubmit }) => {
   const { data: attendanceConfigData, loading } = useAdminGetStaffAttendanceConfig();
 
-  console.log(attendanceConfigData);
 
   const form = useForm<FormType>({
     defaultValues: {
