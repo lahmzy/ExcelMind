@@ -50,7 +50,7 @@ const SubjectPerformance = () => {
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
         <CardTitle className="text-center font-bold text-base tracking-[0%] text-black mb-4">
-          Subjects performance summary
+          Subjects performance summary 
         </CardTitle>
         <Separator />
       </CardHeader>

@@ -7,10 +7,11 @@ import { Separator } from "@/components/ui/separator";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
 
 const chartData = [
-  { month: "January", desktop: 186, color: "#4BB543" },
-  { month: "February", desktop: 305, color: "#298ECE" },
-  { month: "March", desktop: 237, color: "#F29E0D" },
-  { month: "April", desktop: 173, color: "#EB6449" },
+  { grade: "Grade A", desktop: 18, color: "#4BB543" },
+  { grade: "Grade B", desktop: 14, color: "#298ECE" },
+  { grade: "Grade C", desktop: 4, color: "#F29E0D" },
+  { grade: "Grade D", desktop: 3, color: "#EB6449" },
+  { grade: "Grade F", desktop: 7, color: "#DB4A35" },
 ];
 
 const chartConfig = {
@@ -31,8 +32,27 @@ function SubjectChart() {
         }}
       >
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
-        <YAxis tickLine={false} />
+        <XAxis
+          label={{
+            value: "Grades",
+            position: "Bottom", // you can also do 'insideBottom', 'insideBottomRight', etc.
+            offset: 0, // tweak as needed to move it up/down
+          }}
+          dataKey="month"
+          tickLine={false}
+          tickMargin={10}
+          axisLine={false}
+        />
+        <YAxis
+          label={{
+            value: "Subjects",
+            angle: -90,
+            position: "insideLeft",
+            offset: 20,
+          }}
+          tickLine={false}
+          domain={[0, 20]}
+        />
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
         <Bar dataKey="desktop" fill="#8884d8" radius={[100, 100, 0, 0]}>
           {chartData.map((entry, index) => (
@@ -54,18 +74,30 @@ const SubjectPerformance = () => {
         </CardTitle>
         <Separator />
       </CardHeader>
-      <CardContent className="">
-        <div className="flex flex-col gap-6 items-center">
-          <div className="flex-1">
+      <CardContent className="flex flex-col h-full w-full px-0">
+        <div className="gap-6 w-full">
+          <div className="">
             <SubjectChart />
           </div>
-          <div className="space-y-3">
+          <div className="grid grid-cols-2 px-6 mt-8">
             {chartData.map((item, i) => (
               <div className="flex items-center gap-[9px] py-1" key={i}>
                 <div className="size-2" style={{ background: item.color }}></div>
-                <p className="text-xs tracking-[0%] font-medium text-black">
+                {item.grade === "Grade A" && <p className="text-xs tracking-[0%] font-medium text-black">
                   Grade A <span className="font-normal">(70% - 100%)</span>
-                </p>
+                </p>}
+                {item.grade === "Grade B" && <p className="text-xs tracking-[0%] font-medium text-black">
+                  Grade B <span className="font-normal">(60% - 69%)</span>
+                </p>}
+                {item.grade === "Grade C" && <p className="text-xs tracking-[0%] font-medium text-black">
+                  Grade B <span className="font-normal">(50% - 59%)</span>
+                </p>}
+                {item.grade === "Grade D" && <p className="text-xs tracking-[0%] font-medium text-black">
+                  Grade B <span className="font-normal">(40% - 49%)</span>
+                </p>}
+                {item.grade === "Grade F" && <p className="text-xs tracking-[0%] font-medium text-black">
+                  Grade B <span className="font-normal">(0% - 39%)</span>
+                </p>}
               </div>
             ))}
           </div>

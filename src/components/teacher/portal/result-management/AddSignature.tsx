@@ -122,6 +122,7 @@ const AddSignature = () => {
           <span className="text-primary-blue-300 font-medium">Add a Signature Btn</span>
         </Badge>
       </DialogTrigger>
+      <DialogTitle>{""}</DialogTitle>
       <Modal
         contentProps={{
           className: "w-full lg:max-w-[1111px]",
