@@ -70,19 +70,11 @@ interface StudentGetAssignmentsResponse {
 
 
 const STUDENT_GET_ASSIGNMENTS = gql`
- query Student_getSubjects($subjectId: String!) {
+ query Student_getAssignments($subjectId: String!) {
   student_getAssignments(subjectId: $subjectId) {
-    message
     status
+    message
     data {
-      applicableClasses {
-        className
-        id
-        classArms {
-          classArmName
-          id
-        }
-      }
       author {
         avatarUrl
         email
@@ -93,44 +85,47 @@ const STUDENT_GET_ASSIGNMENTS = gql`
       dueDate
       id
       mode
+      applicableClasses {
+        className
+        id
+        classArms {
+          id
+          classArmName
+        }
+      }
+      points
+      term {
+        id
+        name
+        startDate
+        termPlacementPosition
+        endDate
+      }
       name
       notificationChannels
-      points
+      subject {
+        code
+        description
+        id
+        isCompulsory
+        passMark
+        subjectName
+        applicableClasses {
+          className
+          classArmName
+        }
+      }
       questions {
         id
         mediaType
         mediaUrl
-        name
-        orderIndex
         questionType
         options {
           id
           text
         }
-      }
-      subject {
-        id
-        code
-        applicableClasses {
-          classArmName
-          className
-        }
-        description
-        isCompulsory
-        passMark
-        subjectName
-        teachers {
-          admissionNumber
-          fullName
-          firstName
-          isHRComplete
-          lastName
-          phoneNumber
-          state
-        }
-      }
-      term {
-        
+        name
+        orderIndex
       }
     }
   }
