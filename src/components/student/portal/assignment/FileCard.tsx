@@ -5,6 +5,7 @@ import { FileRejection, useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import {Check} from "lucide-react"
 import { useQuizStore } from "@/store/quiz-store";
+import useFileUpload from "@/hooks/useFileUpload";
 
 interface FileCardProp {
   id:string
@@ -17,6 +18,7 @@ interface FileCardProp {
 const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish,id }) => {
   const [file, setFile] = useState<File | null>(null);
   const { upsertSubmission } = useQuizStore();
+  const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
 
   const onDrop = useCallback((acceptedFiles: File[], fileRejections: FileRejection[]) => {
     if (fileRejections.length > 0) {
@@ -40,14 +42,20 @@ const FileCard: FC<FileCardProp> = ({ title, objective, question, onFinish,id })
     },
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!file) return;
+
+    let fileUploadUrl = "";
+    if (file && typeof file === "object" && "size" in file) {
+      fileUploadUrl = (await initiateFileUpload(file)) || "";
+    }
+
     // TODO: replace with real upload logic and URL
     const fileUrl = file.name;
     upsertSubmission({
       questionId: id,
       questionType: "file",
-      answerFileUrl: fileUrl,
+      answerFileUrl: fileUploadUrl,
     });
     onFinish();
   };

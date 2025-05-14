@@ -2,10 +2,55 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ExportSquare, Trash } from "iconsax-react";
 import { Search } from "lucide-react";
-import React from "react";
+import React, { FC } from "react";
 import { sortBy } from "../class/classData";
+import { ResultsTabStudent } from "./ResultsTabTable";
+import useDocumentDownload from "@/hooks/useDocumentDownload";
 
-const ResultsTabTop = () => {
+
+interface ResultsTabTopProp {
+  data:ResultsTabStudent[];
+}
+
+const ResultsTabTop:FC<ResultsTabTopProp> = ({data}) => {
+
+  const columns:{
+    name: string
+    selector: (row: ResultsTabStudent) => string | number
+  }[] = [
+    {
+      name: 'Student Name',
+      selector: row => row.name,           // only pick the name
+    },
+    {
+      name: 'Subjects Taken',
+      selector: row => row.subjectTaken,
+    },
+    {
+      name: 'Overall Score',
+      selector: row => row.overallScore,
+    },
+    {
+      name: 'Grade',
+      selector: row => row.grade,
+    },
+    {
+      name: 'Position',
+      selector: row => row.position,
+    },
+    {
+      name: 'Remarks',
+      selector: row => row.remarks,
+    },
+    {
+      name: 'Status',
+      selector: row => row.status,
+    },
+   
+  ]
+
+  const {downloadAsCSV} = useDocumentDownload()
+
   return (
     <div className="flex justify-between items-center my-4">
       <div className="flex gap-4 items-center">
@@ -31,7 +76,7 @@ const ResultsTabTop = () => {
             ))}
           </SelectContent>
         </Select>
-        <Button className="h-[39px] inline-flex gap-2 rounded-sm px-2 border border-grey-300 bg-background text-xs text-em-black font-medium">
+        <Button onClick={() => downloadAsCSV(data, columns, 'Teacher-Class-Results') } className="h-[39px] inline-flex gap-2 rounded-sm px-2 border border-grey-300 bg-background text-xs text-em-black font-medium">
           <ExportSquare size={16} color="#8999A9" />
           <span>Export</span>
         </Button>

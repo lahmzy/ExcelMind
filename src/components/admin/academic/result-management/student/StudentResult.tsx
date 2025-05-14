@@ -11,6 +11,7 @@ import StudentResultStats from "./StudentResultStats";
 import StudentAttributes from "./StudentAttributes";
 import Remarks from "./Remarks";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
+import NoResultsYet from "./NoResultsYet";
 
 type TableData = {
   subject: string;
@@ -134,6 +135,8 @@ const column: TableColumn<TableData>[] = [
 const StudentResult = () => {
   const { downloadAsCSV } = useDocumentDownload();
 
+  const headers = ["Subject", "CA(40)", "Exam(60)", "Total(100)", "Grade", "Class Position", "Remark", "Class Average"];
+
   return (
     <div>
       <h3 className="mb-6 font-bold text-lg tracking-[0%] text-black">Subject Result</h3>
@@ -158,7 +161,7 @@ const StudentResult = () => {
         </div>
       </div>
       <div className="">
-        <Table columns={column} data={tableData} customStyles={customStyles} />
+        {tableData?.length ? <Table columns={column} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />}
         <div className="border border-t-0 rounded-b-[10px]">
           <StudentResultStats />
         </div>

@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { PenAdd } from "iconsax-react";
 import React from "react";
+import AddSignature from "@/components/teacher/portal/result-management/AddSignature";
 
 const AddRemark = () => {
   return (
@@ -14,10 +15,7 @@ const AddRemark = () => {
         <div>
           <label className="text-grey-500 text-xs font-medium">Add a signature</label>
           <div className="border h-[68px] max-w-[677px] flex flex-col rounded-[5px] border-grey-300 px-2 py-[14px]">
-            <Badge className="flex cursor-pointer items-center hover:bg-accent gap-1 self-end bg-[#F2F5F8] rounded-[5px] px-4 py-[10px]">
-              <PenAdd color="#094989" size={16} />
-              <span className="text-primary-blue-300 font-medium">Add a Signature</span>
-            </Badge>
+           <AddSignature />
           </div>
         </div>
       </main>

@@ -3,11 +3,32 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import { FC } from "react";
 import { resultsData } from "./data";
 const headers = ["Student Name", "Subjects Taken", "Overall Score", "Grade", "Positions", "Remarks", "Status", ""];
+import { StaticImageData } from "next/image";
 
-const ResultsTabTable = () => {
+
+export interface ResultsTabStudent{
+    id: number;
+    image: string | StaticImageData ;
+    name: string;
+    subText: string; // admission number
+    email: string;
+    phone: string;
+    subjectTaken: number;
+    overallScore: string;
+    grade: string;
+    position: string;
+    remarks: string;
+    status: string;
+}
+
+export interface ResultsTabTableProp {
+  data:ResultsTabStudent[];
+}
+
+const ResultsTabTable: FC<ResultsTabTableProp> = ({data}) => {
   return (
     <Table className="rounded-lg">
       <TableHeader className="bg-grey-100">
@@ -33,7 +54,7 @@ const ResultsTabTable = () => {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {resultsData.map((student, index) => (
+        {data.map((student, index) => (
           <TableRow key={index} className="items-center border-b-grey-300">
             <TableCell className="flex items-center gap-2 py-4">
               <input type="checkbox" className="inline-block w-5 h-5 rounded-sm border border-gray-300" id={student.subText} />
@@ -68,10 +89,10 @@ const ResultsTabTable = () => {
             <TableCell className="text-[#094989] font-bold">
               <Link
                 href={`/teacher/results-management/${student.id}`}
-                className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-200 py-[10px] px-4 rounded-[5px] bg-white"
+                className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-300 py-[10px] px-4 rounded-[5px]"
               >
                 <span>View result</span>
-                <ArrowRight2 size={16} color="#107FEF" fontWeight={700} fontSize="500px" />
+                <ArrowRight2 size={16} color="#094989" fontWeight={700} fontSize="500px" />
               </Link>
             </TableCell>
           </TableRow>
