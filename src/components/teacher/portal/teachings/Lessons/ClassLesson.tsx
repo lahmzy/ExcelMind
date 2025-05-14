@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { ArrowDown2, ArrowUp, ArrowUp2, Book, Clock, More, Note, Video } from "iconsax-react";
 import { Plus } from "lucide-react";
 import React, { useState } from "react";
@@ -250,6 +251,7 @@ function Lesson({ startDate, endDate, lesson, data }: (typeof values)[0]) {
 
 function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][0]) {
   const [showContent, setShowContent] = useState(false);
+  const { setIsLiveClass } = useLiveClassStore();
   return (
     <div className="border-t-[0.5px] border-grey-300 p-4">
       <div className="flex gap-4 mb-4">
@@ -267,7 +269,12 @@ function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][
           <Button className="text-white bg-white py-2 border-[0.5px] border-primary-blue-300 text-primary-blue-300">
             <Plus color="#094989" /> Add Contact
           </Button>
-          <Button className="text-white py-2 bg-primary-blue-300">
+          <Button
+            className="text-white py-2 bg-primary-blue-300"
+            onClick={() => {
+              setIsLiveClass(true);
+            }}
+          >
             <Video className="" color="white" />
             Start Class
           </Button>

@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecordCircle,Record } from "iconsax-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
+import useStudentSubject from "@/hooks/graphql/queries/student/assignment/useStudentSubject";
+import useStudentGetAssignments from "@/hooks/graphql/queries/student/assignment/useStudentGetAssignments";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -25,6 +28,18 @@ const Page = () => {
   const [value, setValue] = useState("all");
 
   const [newAssignment, setNewAssignment] = useState(true);
+
+  const {user} = useCurrentUser()
+
+  const {data:studentSubject,loading} = useStudentSubject({classLevelId:user?.classLevelId})
+  // const {data:assignments} = useStudentGetAssignments()
+
+  console.log(studentSubject)
+
+  // useEffect(()=>{
+  // if(studentInfo)
+  //   set
+  // },[studentInfo])
 
   return (
     <section>
@@ -81,7 +96,7 @@ const Page = () => {
                   <TabsTrigger
                     key={tab.id}
                     value={tab.id}
-                    onClick={() => setValue(tab.id)}
+                    onClick={() => setCurrentSubject(tab.id)}
                     className=" data-[state=active]:border-[#094989] data-[state=active]:shadow-none py-2 my-0
              data-[state=active]:text-[#094989] hover:brightness-110 font-medium border border-grey-200 rounded-full text-grey-400 text-sm transition-colors"
                   >

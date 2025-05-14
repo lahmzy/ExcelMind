@@ -1,7 +1,7 @@
 import client from "@/lib/apollo-client";
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { INITIATE_FILE_UPLOAD, useFileUploadInit } from "./graphql/queries/admin/useFileUploadInit";
+import { INITIATE_FILE_UPLOAD } from "./graphql/queries/admin/useFileUploadInit";
 
 const useFileUpload = () => {
   const [loading, setLoading] = useState(false);

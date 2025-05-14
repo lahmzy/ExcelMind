@@ -11,113 +11,157 @@ import React from "react";
 import { TableColumn } from "react-data-table-component";
 import ApproveResult from "./ApproveResult";
 import DisapproveResult from "./DisapproveResult";
+import NoResultsYet from "./student/NoResultsYet";
+import useAdminAuthStore from "@/store/admin-auth-store";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { toCamelCase } from "@/lib/utils";
 
-type TableData = {
-  mathematics: string;
-  english: string;
-  socialStudies: string;
-  totalScore: string;
-  grade: string;
-  position: string;
-  remark: string;
-  studentName: string;
-  profileImage: string;
-};
 
-const tableData: TableData[] = [
-  {
-    mathematics: "20/25",
-    english: "20/25",
-    socialStudies: "20/25",
-    grade: "A+",
-    profileImage: "/images/user.png",
-    position: "1 of 30",
-    remark: "Excellent",
-    studentName: "Jakub Jacobson",
-    totalScore: "75/100",
-  },
-  {
-    mathematics: "20/25",
-    english: "20/25",
-    socialStudies: "20/25",
-    grade: "A+",
-    profileImage: "/images/user.png",
-    position: "1 of 30",
-    remark: "Excellent",
-    studentName: "Jakub Jacobson",
-    totalScore: "75/100",
-  },
-  {
-    mathematics: "20/25",
-    english: "20/25",
-    socialStudies: "20/25",
-    grade: "A+",
-    profileImage: "/images/user.png",
-    position: "1 of 30",
-    remark: "Excellent",
-    studentName: "Jakub Jacobson",
-    totalScore: "75/100",
-  },
-];
-
-const column: TableColumn<TableData>[] = [
-  {
-    name: "",
-    cell: (cell: TableData, i) => <More size={16} color="#107FEF" />,
-    width: "50px",
-    grow: 0,
-  },
-  {
-    name: "Student",
-    selector: (cell: TableData) => cell.studentName,
-    cell: (cell: TableData, i) => (
-      <div className="flex items-center gap-[5px]">
-        <Image src={cell.profileImage} alt="profile" width={44} height={44} className="size-[44px] rounded-full" />
-        <p className="font-medium text-base text-black leading-[21.6px]">{cell.studentName}</p>
-      </div>
-    ),
-  },
-  {
-    name: "Overall score",
-    selector: (cell: TableData) => cell.totalScore,
-  },
-  {
-    name: "Grade",
-    selector: (cell: TableData) => cell.grade,
-    grow: 0,
-  },
-  {
-    name: "Remark",
-    selector: (cell: TableData) => cell.remark,
-    cell: (cell: TableData) => (
-      <Badge className="rounded-[5px] bg-primary-light-blue-100 text-primary-light-blue-300 hover:bg-primary-light-blue-100 text-xs font-medium">
-        {cell.remark}
-      </Badge>
-    ),
-  },
-  {
-    name: "Class position",
-    selector: (cell: TableData) => cell.position,
-  },
-  {
-    name: "Mathematics",
-    selector: (cell: TableData) => cell.mathematics,
-    center: true,
-  },
-  {
-    name: "English",
-    selector: (cell: TableData) => cell.english,
-    center: true,
-  },
-  {
-    name: "Social Studies",
-    selector: (cell: TableData) => cell.socialStudies,
-    center: true,
-  },
-];
 
 const ClassStudentsResult = () => {
+
+  const {data: schoolSubjects} = useSchoolSubjects();
+
+   const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
+
+  type BaseRow = {
+    totalScore: string;
+    grade: string;
+    position: string;
+    remark: string;
+    studentName: string;
+    profileImage: string;
+  };
+
+  type TableData = BaseRow & Record<string, string>;
+  
+  const tableData: TableData[] = [
+    {
+      mathematics: "20/25",
+      englishLanguage: "20/25",
+      socialStudies: "20/25",
+      physics: "18/25",
+      chemistry: "18/25",
+      biology: "18/25",
+      frenchLanguage: "18/25",
+      basicScience: "18/25",
+      ict: "18/25",
+      grade: "A+",
+      profileImage: "/images/user.png",
+      position: "1 of 30",
+      remark: "Excellent",
+      studentName: "Jakub Jacobson",
+      totalScore: "75/100",
+    },
+    {
+      mathematics: "20/25",
+      englishLanguage: "20/25",
+      socialStudies: "20/25",
+      physics: "18/25",
+      chemistry: "18/25",
+      biology: "18/25",
+      frenchLanguage: "18/25",
+      basicScience: "18/25",
+      ict: "18/25",
+      grade: "A+",
+      profileImage: "/images/user.png",
+      position: "1 of 30",
+      remark: "Excellent",
+      studentName: "Jakub Jacobson",
+      totalScore: "75/100",
+    },
+    {
+      mathematics: "20/25",
+      englishLanguage: "20/25",
+      socialStudies: "20/25",
+      physics: "18/25",
+      chemistry: "18/25",
+      biology: "18/25",
+      frenchLanguage: "18/25",
+      basicScience: "18/25",
+      ict: "18/25",
+      grade: "A+",
+      profileImage: "/images/user.png",
+      position: "1 of 30",
+      remark: "Excellent",
+      studentName: "Jakub Jacobson",
+      totalScore: "75/100",
+    },
+  ];
+  
+  const fixedCols: TableColumn<TableData>[] = [
+    {
+      name: "",
+      cell: (cell: TableData, i) => <More size={16} color="#107FEF" />,
+      width: "50px",
+      grow: 0,
+    },
+    {
+      name: "Student",
+      selector: (cell: TableData) => cell.studentName,
+      cell: (cell: TableData, i) => (
+        <div className="flex items-center gap-[5px] min-w-[150px]">
+          <Image src={cell.profileImage} alt="profile" width={44} height={44} className="size-[44px] rounded-full" />
+          <p className="font-medium text-base text-black leading-[21.6px]">{cell.studentName}</p>
+        </div>
+      ),
+    },
+    {
+      name: "Overall score",
+      selector: (cell: TableData) => cell.totalScore,
+      center: true,
+    },
+    {
+      name: "Grade",
+      selector: (cell: TableData) => cell.grade,
+      grow: 0,
+    },
+    {
+      name: "Remark",
+      selector: (cell: TableData) => cell.remark,
+      center: true,
+      cell: (cell: TableData) => (
+        <Badge className="rounded-[5px] bg-primary-light-blue-100 text-primary-light-blue-300 hover:bg-primary-light-blue-100 text-xs font-medium">
+          {cell.remark}
+        </Badge>
+      ),
+    },
+    {
+      name: "Class position",
+      selector: (cell: TableData) => cell.position,
+      center: true,
+    },
+    // {
+    //   name: "Mathematics",
+    //   selector: (cell: TableData) => cell.mathematics,
+    //   center: true,
+    // },
+    // {
+    //   name: "English",
+    //   selector: (cell: TableData) => cell.english,
+    //   center: true,
+    // },
+    // {
+    //   name: "Social Studies",
+    //   selector: (cell: TableData) => cell.socialStudies,
+    //   center: true,
+    // },
+  ];
+
+  const subjectCols: TableColumn<TableData>[] = subjectNames.map((name) => {
+    const camelName = toCamelCase(name);
+    return {
+      name,
+      selector: (r: TableData) => r[camelName],
+      center: true,
+    };
+  });
+  
+
+  const columns = [...fixedCols, ...subjectCols];
+ 
   const { downloadAsCSV } = useDocumentDownload();
+  const headers = ["Student", "Overall score", "Grade", "Remark", "Class position"];
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -142,7 +186,7 @@ const ClassStudentsResult = () => {
             />
           </div>
           <Button
-            onClick={() => downloadAsCSV(tableData, column.slice(1), "studentResults")}
+            onClick={() => downloadAsCSV(tableData, columns.slice(1), "studentClassResults")}
             className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center"
           >
             <ImportCurve size="16" color="#094989" />
@@ -151,7 +195,9 @@ const ClassStudentsResult = () => {
         </div>
       </div>
       <div className="two-theme-table">
-        <Table columns={column} data={tableData} customStyles={customStyles} />
+        {tableData?.length ? 
+          <Table columns={columns} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />
+        }
       </div>
     </div>
   );

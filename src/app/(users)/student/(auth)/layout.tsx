@@ -20,11 +20,11 @@ const layout = ({ children }: PropsWithChildren) => {
             height={735}
           />
           <div className="xl:flex flex-col gap-2 absolute bottom-10 px-12 hidden">
-            <p className="max-w-[629px] leading-8 text-white/80 font-medium text-lg">
+            {/* <p className="max-w-[629px] leading-8 text-white/80 font-medium text-lg">
               In at sed vel vel mattis dolor ipsum neque. Volutpat at est purus lectus nisl pretium. Egestas amet amet felis nulla
               phasellus faucibus vel ante.
             </p>
-            <span className="inline-block text-primary-blue-300 font-bold text-lg"> - Michael Mololuwa</span>
+            <span className="inline-block text-primary-blue-300 font-bold text-lg"> - Michael Mololuwa</span> */}
           </div>
         </div>
       </div>

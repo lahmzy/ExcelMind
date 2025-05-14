@@ -1,6 +1,7 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import React from "react";
 import StudentResultItem from "./StudentResultItem";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 
 const data = [
   {
@@ -46,16 +47,22 @@ const data = [
 ];
 
 const StudentResults = () => {
+
+  const { classesWithArms} = useClassWithArms();
+
+  const transformedArms = classesWithArms?.map((item) => ({
+    value: item.armId,
+    label: `${item.armTitle}`,
+  }));
+
   return (
     <div className="px-12 py-[39px] space-y-8">
       <div className="w-fit">
         <CustomSelect
           label="Class"
           options={[
-            {
-              label: "All",
-              value: "all",
-            },
+            { label: "All", value: "all" },
+            ...transformedArms, 
           ]}
         />
       </div>

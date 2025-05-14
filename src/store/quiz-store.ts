@@ -1,66 +1,68 @@
-import {create} from "zustand";
-import { persist,createJSONStorage } from "zustand/middleware";
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+
 import { questionsWithSolutions } from "@/components/student/portal/assignment/assignmentData";
 
+// Supported question types
+export type QuestionType = "mcq" | "essay" | "file";
 
 
-// Answer shape
-interface QuizAnswer {
-  questionId: number;
-  option: string;
+export interface QuizSubmissionEntry {
+  questionId: string;
+  questionType: QuestionType;
+  // only one of these will be set depending on questionType
+  answerId?: string;       // for MCQ
+  answerText?: string;     // for essay
+  answerFileUrl?: string;  // for file upload
 }
 
-// Result shape from server
+// Result shape from server (graded)
 export interface QuizResult {
-  questionId: number;
+  questionId: string;
   selected: string;
   correct: string;
 }
 
-// Store interface without showSolution
 interface QuizState {
-  // persisted answers
-  answers: QuizAnswer[];
-  
+  // persisted submission entries
+  submissions: QuizSubmissionEntry[];
+
   // persisted results
   results: QuizResult[];
 
   // actions
-  setAnswer: (questionId: number, option: string) => void;
+  upsertSubmission: (entry: QuizSubmissionEntry) => void;
   setResults: (results: QuizResult[]) => void;
   resetQuiz: () => void;
 }
 
-// Create store with persistence
 export const useQuizStore = create<QuizState>()(
   persist(
     (set) => ({
-      answers: [],
-      results: [
-        { questionId: 1, selected: "a", correct: "a" },
-        { questionId: 2, selected: "a", correct: "a" },
-        { questionId: 3, selected: "a", correct: "c" },
-      ],
+      submissions: [],
+      results: [],
 
-      setAnswer: (questionId, option) =>
+      upsertSubmission: (entry) =>
         set((state) => {
-          const exists = state.answers.find(a => a.questionId === questionId);
-          const updated = exists
-            ? state.answers.map(a =>
-                a.questionId === questionId ? { ...a, option } : a
+          const exists = state.submissions.find(
+            (e) => e.questionId === entry.questionId
+          );
+          const updatedSubs = exists
+            ? state.submissions.map((e) =>
+                e.questionId === entry.questionId ? { ...e, ...entry } : e
               )
-            : [...state.answers, { questionId, option }];
-          return { answers: updated };
+            : [...state.submissions, entry];
+          return { submissions: updatedSubs };
         }),
 
       setResults: (results) => set({ results }),
 
-      resetQuiz: () => set({ answers: [], results: [] }),
+      resetQuiz: () => set({ submissions: [], results: [] }),
     }),
     {
-      name: "quiz-storage", // localStorage key
+      name: "quiz-storage",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ answers: state.answers, results: state.results }),
+      partialize: (state) => ({ submissions: state.submissions, results: state.results }),
     }
   )
 );

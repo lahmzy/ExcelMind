@@ -9,10 +9,12 @@ import StudentResultStats from "@/components/admin/academic/result-management/te
 import SubjectPerformance from "@/components/admin/academic/result-management/teacher/SubjectPerformance";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import useTermSession from "@/store/attendance-store";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 
 type BreadcrumbItem = {
   label: string;
@@ -38,6 +40,18 @@ const Page = () => {
 
   const pathname = usePathname();
   const breadcrumbs = generateBreadcrumbs(pathname);
+
+  const { setTerm, term } = useTermSession();
+
+  const { terms: schoolTerm } = useTeacherTerms();
+
+
+  console.log(schoolTerm)
+  useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+    }
+  }, [schoolTerm, setTerm]);
 
   return (
     <section className="flex flex-col gap-[30px]">
@@ -70,13 +84,24 @@ const Page = () => {
             </div>
 
             <div className="w-fit">
-              <Select>
-                <SelectTrigger className="px-4 py-[10px] text-xs tracking-[0%] text-black font-medium border-[0.5px] border-grey-300 h-auto bg-grey-100">
-                  <SelectValue placeholder="Class - Term" />
+              <Select
+                onValueChange={(value) => {
+                  const selectedTerm = schoolTerm.find((term) => term.id === value);
+                  if (selectedTerm) {
+                    setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
+                  }
+                }}
+                defaultValue={term.termId}
+              >
+                <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
+                  <SelectValue className="text-em-black font-medium text-xs" placeholder="Select a term" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="2025/2026 Term 1">2025/2026 - Term 1</SelectItem>
-                  <SelectItem value="2025/2026 Term 2">2025/2026 - Term 2</SelectItem>
+                <SelectContent className="bg-grey-100">
+                  {schoolTerm?.map((item, index) => (
+                    <SelectItem className="text-em-black font-medium text-xs" key={index} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

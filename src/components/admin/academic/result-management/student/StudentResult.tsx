@@ -10,6 +10,8 @@ import { TableColumn } from "react-data-table-component";
 import StudentResultStats from "./StudentResultStats";
 import StudentAttributes from "./StudentAttributes";
 import Remarks from "./Remarks";
+import useDocumentDownload from "@/hooks/useDocumentDownload";
+import NoResultsYet from "./NoResultsYet";
 
 type TableData = {
   subject: string;
@@ -112,7 +114,6 @@ const column: TableColumn<TableData>[] = [
   {
     name: "Class Position",
     selector: (cell: TableData) => cell.classPosition,
-    center: true,
   },
   {
     name: "Remark",
@@ -124,16 +125,18 @@ const column: TableColumn<TableData>[] = [
         {cell.remark}
       </Badge>
     ),
-    center: true,
   },
   {
     name: "Class Average",
     selector: (cell: TableData) => cell.classAverage,
-    center: true,
   },
 ];
 
 const StudentResult = () => {
+  const { downloadAsCSV } = useDocumentDownload();
+
+  const headers = ["Subject", "CA(40)", "Exam(60)", "Total(100)", "Grade", "Class Position", "Remark", "Class Average"];
+
   return (
     <div>
       <h3 className="mb-6 font-bold text-lg tracking-[0%] text-black">Subject Result</h3>
@@ -151,14 +154,14 @@ const StudentResult = () => {
               className="ml-2 w-full bg-transparent text-gray-600 placeholder-gray-400 focus:outline-none"
             />
           </div>
-          <Button className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
+          <Button onClick={() => downloadAsCSV(tableData, column, "studentResults")} className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
             <ImportCurve size="16" color="#094989" />
             Download term report card
           </Button>
         </div>
       </div>
       <div className="">
-        <Table columns={column} data={tableData} customStyles={customStyles} />
+        {tableData?.length ? <Table columns={column} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />}
         <div className="border border-t-0 rounded-b-[10px]">
           <StudentResultStats />
         </div>

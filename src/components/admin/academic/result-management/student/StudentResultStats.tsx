@@ -100,9 +100,9 @@ const StudentResultStats = () => {
         <Table data={firstTable} />
         <Table data={secondTable} />
       </div>
-      <Badge className="flex gap-1 hover:bg-accent cursor-pointer border px-4 py-[10px] ml-auto items-center bg-background mr-4 border-grey-200 w-[171px] rounded-[5px]">
+      <Badge onClick={()=> setOpenVerdictPopOver(true)} className="flex gap-1 hover:bg-accent cursor-pointer border px-4 py-[10px] ml-auto items-center bg-background mr-4 border-grey-200 w-[171px] rounded-[5px]">
         <Edit2 size={16} color="#094989" />
-        <span onClick={()=> setOpenVerdictPopOver(true)} className="text-primary-blue-300 font-medium text-xs">Change Class Verdict</span>
+        <span className="text-primary-blue-300 font-medium text-xs">Change Class Verdict</span>
       </Badge>
       <ControlledModal
         open={openVerdictPopOver}
