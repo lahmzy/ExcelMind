@@ -5,6 +5,7 @@ import { getCookie } from "cookies-next";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 
+
 const httpLink = createHttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
   credentials: "include",
