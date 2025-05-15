@@ -51,6 +51,9 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
   const totalPoints = form.watch("points");
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
+//  const assigneeIds = form.watch("assigneeIds") || [];
+ const classLevelIds = form.watch("classLevelIds") || [];
+  
 
   const questionForm = useForm<QuestionFormType>({
     defaultValues: {
@@ -75,7 +78,8 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
 
   const questionSelector = questionForm.watch("questionType");
 
-  console.log(questionForm.getValues(), { mainFields });
+  // console.log(assessmentName,dueDate,totalPoints,assigneeIds,classLevelIds)
+  // console.log(questionForm.getValues(), { mainFields });
 
   return (
     <div className="flex gap-4">

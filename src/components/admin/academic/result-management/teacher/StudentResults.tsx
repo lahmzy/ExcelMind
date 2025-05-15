@@ -1,7 +1,9 @@
 import Table from "@/components/datatable/Table";
 import { Badge } from "@/components/ui/badge";
-import React from "react";
+import { AssessmentSubjectResult } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import React, { FC } from "react";
 import { TableColumn } from "react-data-table-component";
+import { mockAssessmentSubjectResults, transformSubjectResults } from "./teacherData";
 
 type TableData = {
   subject: string;
@@ -12,9 +14,14 @@ type TableData = {
   classPosition: string;
   remark: string;
   classAverage: string;
+  subjectId:string
 };
 
 const column: TableColumn<TableData>[] = [
+  {
+    name: "CA(40)",
+    selector: (cell: TableData) => cell.CA,
+  },
   {
     name: "Subject",
     selector: (cell: TableData) => cell.subject,
@@ -62,68 +69,6 @@ const column: TableColumn<TableData>[] = [
   },
 ];
 
-const tableData: TableData[] = [
-  {
-    subject: "English Language",
-    CA: "20",
-    exam: "50",
-    total: "70",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Mathematics",
-    CA: "30",
-    exam: "60",
-    total: "70",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Economics",
-    CA: "40",
-    exam: "45",
-    total: "85",
-    grade: "A",
-    classPosition: "4th",
-    remark: "Good",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Geography",
-    CA: "40",
-    exam: "45",
-    total: "85",
-    grade: "A",
-    classPosition: "2nd",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Physics",
-    CA: "10",
-    exam: "25",
-    total: "30",
-    grade: "F",
-    classPosition: "36th",
-    remark: "Fail",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Accounting",
-    CA: "10",
-    exam: "30",
-    total: "40",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-];
 
 const customStyles = {
   table: {
@@ -156,10 +101,14 @@ const customStyles = {
   },
 };
 
-const StudentResults = () => {
+interface StudentResultsProp {
+  assessmentSubjectResult?:AssessmentSubjectResult[]
+}
+
+const StudentResults:FC<StudentResultsProp> = ({assessmentSubjectResult}) => {
   return (
     <div className="two-theme-table">
-      <Table columns={column} data={tableData} customStyles={customStyles} />
+      <Table columns={column} data={transformSubjectResults(mockAssessmentSubjectResults)} customStyles={customStyles} />
     </div>
   );
 };

@@ -50,19 +50,24 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   const classLevelIds = form.watch("classLevelIds");
   const users = form.watch("assigneeIds");
 
+  console.log(classLevelIds, "classLevelIds");
   // admin
   const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
-  const combinedClasses = [...teacherClasses, ...classLevels];
-
+ 
   const classes = useMemo(() => {
+
+    const combinedClasses = [...teacherClasses, ...classLevels];
+
     return combinedClasses?.map((item) => ({
       label: item.className,
       value: item.id,
     }));
-  }, [classLevels?.length, teacherClasses?.length]);
+  }, [ classLevels, teacherClasses]);
+
+
 
   const students = [...admin_students, ...data];
 

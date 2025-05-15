@@ -9,6 +9,7 @@ import { Dispatch, SetStateAction } from "react";
 import { Form, useFormContext } from "react-hook-form";
 import AssignmentAssignees from "./AssignmentAssignees";
 import { AssignmentFormType } from "./AssignmentMain";
+import RecipientSelector from "../../announcement/RecipientSelector";
 
 const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
@@ -73,7 +74,6 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                 render={() => (
                   <FormItem>
                     <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
-                    {/* <RecipientSelector disableParent={true} /> */}
                     <AssignmentAssignees />
                     <FormMessage />
                   </FormItem>

@@ -62,6 +62,7 @@ const tabHeader = [
 const ClassInfo = () => {
   const params = useParams();
   const classId = params.classId as string;
+  const subjectId = params.subjectId as string;
   const [activeKey, setActiveKey] = useQueryState("tab", { defaultValue: tabHeader[0].value });
 
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
@@ -150,7 +151,7 @@ const ClassInfo = () => {
             )}
             <div className="flex gap-4">
               {activeKey === "assignments" && (
-                <Link href={`/teacher/teachings/${classId}/create-assignment`}>
+                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-assignment`}>
                   <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
                     <Add size={20} color="#FFF" />
                     <span>Create New Assignment</span>

@@ -15,6 +15,9 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
+import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
+import { mockAssessmentResultStats, mockAssessmentResultSummary } from "@/components/admin/academic/result-management/teacher/teacherData";
 
 type BreadcrumbItem = {
   label: string;
@@ -40,13 +43,18 @@ const Page = () => {
 
   const pathname = usePathname();
   const breadcrumbs = generateBreadcrumbs(pathname);
+  const {classesWithArms} = useTeacherClassWithArms()
+
+  const teacherClass = classesWithArms?.[0];
+  
 
   const { setTerm, term } = useTermSession();
 
   const { terms: schoolTerm } = useTeacherTerms();
 
+  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:"1",classLevelId:teacherClass?.classId || ""})
 
-  console.log(schoolTerm)
+
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
@@ -56,7 +64,7 @@ const Page = () => {
   return (
     <section className="flex flex-col gap-[30px]">
       <header className="flex flex-col gap-1 justify-between">
-        <h1 className="text-2xl font-bold text-em-black">Result Management - Grade 2B</h1>
+        <h1 className="text-2xl font-bold text-em-black">Result Management - {classesWithArms[0]?.armTitle || ""} </h1>
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -111,15 +119,15 @@ const Page = () => {
 
       <main className="flex gap-6 flex-col">
         <div className="grid grid-cols-3 gap-6">
-          <BasicInfo />
+          <BasicInfo studentInfo={studentResult?.student} />
           <StudentProfile />
           <SubjectPerformance />
         </div>
 
         <div className="">
-          <StudentResultStats />
+          <StudentResultStats assessmentResultSummary={mockAssessmentResultSummary} assessmentResultStats={mockAssessmentResultStats} attendanceSummary={studentResult?.attendanceSummary} />
         </div>
-        <StudentResults />
+        <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
 
         <div>
           <StudentAttributes />
