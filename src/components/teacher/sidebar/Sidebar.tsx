@@ -195,8 +195,16 @@ const DashboardSidebar = () => {
 
 function LiveClassSidebar() {
   const pathname = usePathname();
-  const { isLiveClass, selectedAction, setSelectedAction } = useLiveClassStore();
+  const { isLiveClass, selectedAction, setSelectedAction, toggleScreenShare, toggleVideo, muteAll, initializeWhiteboard } =
+    useLiveClassStore();
   // get live-class state
+
+  const joinRoomParams = {
+    uuid: "805a80502de911f09949d1b0d0c623f5",
+    uid: "user uid",
+    roomToken:
+      "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ2OTE0NDg3MDg1MDAmcm9sZT0wJnNpZz1iOTBlOWYzN2Y1YTU3ZGZlMzBlY2UxNDU0OTIyMDU2MDBjNjQ1Y2FkNzE3YTNmNjdmMDA5NTI5ZmVjZDg1YjM2JnV1aWQ9ODA1YTgwNTAyZGU5MTFmMDk5NDlkMWIwZDBjNjIzZjU",
+  };
 
   const navItems = [
     {
@@ -219,6 +227,7 @@ function LiveClassSidebar() {
       title: "Share Screen",
       icon: Share,
       action: "share-screen",
+      fn: toggleScreenShare,
     },
     {
       title: "Quiz",
@@ -229,11 +238,13 @@ function LiveClassSidebar() {
       title: "Mute All",
       icon: MicrophoneSlash,
       action: "mute-all",
+      fn: muteAll,
     },
     {
       title: "Start Video",
       icon: VideoSlash,
       action: "start-video",
+      fn: toggleVideo,
     },
     {
       title: "Record",
@@ -295,7 +306,12 @@ function LiveClassSidebar() {
                       <SidebarMenuButton
                         className="text-grey-500 font-medium flex rounded-lg data-[active=true]:bg-primary-blue-300 data-[active=true]:text-white"
                         isActive={isActive}
-                        onClick={() => setSelectedAction(item.action || "live-class")}
+                        onClick={() => {
+                          setSelectedAction(item.action || "live-class");
+                          if (item.fn) {
+                            item.fn();
+                          }
+                        }}
                       >
                         {item.icon && <item.icon size={24} color={isActive ? "#fff" : "#566676"} />}
                         <span className="text-sm">{item.title}</span>

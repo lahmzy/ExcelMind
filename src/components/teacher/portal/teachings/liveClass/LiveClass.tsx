@@ -1,60 +1,568 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Calendar2, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
-import React from "react";
+import useUserInfo from "@/hooks/useUserInfo";
+import { useLiveClassStore } from "@/store/teacher-live-class-store";
+import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
+import AgoraRTM from "agora-rtm-sdk";
+import { Calendar2, Microphone, MicrophoneSlash, User, Video, VideoSlash } from "iconsax-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
 import VideoClass from "./VideoClass";
 
-const LiveClass = () => {
+export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+const { RTM } = AgoraRTM;
+interface VideoRoomProps {
+  channelName: string;
+  uid: string;
+  userName: string;
+  onLeave: () => void;
+}
+
+const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   // preview
-  const live = true;
+
+  const [isJoining, setIsJoining] = useState(false);
+  const [participantCount, setParticipantCount] = useState(0);
+
+  const user = useUserInfo();
+  const uid = user?.userId || "";
+  const msChannelName = "Chat_room";
+
+  const videoRef = useRef<HTMLDivElement>(null);
+
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
-  if (live) {
+  const {
+    isVirtualClass,
+    setIsVirtualClass,
+    localTracks,
+    setLocalTracks,
+    localUser,
+    setLocalUser,
+    isJoiningMeeting,
+    setIsJoiningMeeting,
+    setRemoteUsers,
+    remoteUsers,
+    localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
+    setLocalUserControls,
+    toggleAudio,
+    toggleVideo,
+    leave,
+    setRTMClient,
+    RTMClient,
+    setMessagingChannelName,
+  } = useLiveClassStore();
+
+  const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
+  const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
+
+  const rtcToken =
+    "007eJxTYIiSP25xUOuD/ldlGW5WE7mTxpGn91nPeDljbvLqLytN/r5QYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81f/pLM6MhkJFhW/Q/BkYoBPFZGTyz80vyGRgAR38gQw==";
+  const rtmToken =
+    "007eJxSYHAKVjkUoPOwTtKWlXe2y1O+MNXZIgXJ+V4nM1UvGTIunqjAkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmqe9kszQ8GDkcFwQx8rEwMjAwiD+CxgkpPBOSOxJL4oPz9XgSEpzdw42cQozTQxLdEk1TLJ0tzSxDA12TLVNDElMS3VAKQVopmwWkAAAAD//3xwMK8=";
+
+  // Display notification messages
+  const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
+    if (type === "success") {
+      toast.success(title, { description: message });
+    } else if (type === "error") {
+      toast.error(title, { description: message });
+    } else {
+      toast(title, { description: message });
+    }
+  };
+
+  // Initialize Agora RTC client
+  const initializeRTC = async (appId: string) => {
+    try {
+      if (!appId) {
+        throw new Error("Agora App ID is not provided");
+      }
+
+      // TODO: Replace with your token server implementation
+      const token = rtcToken;
+
+      await client.join(appId, "Ikoto", token, uid);
+
+      const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+      const videoTrack = await AgoraRTC.createCameraVideoTrack();
+
+      // Don't publish tracks yet - wait until student joins the class
+      setLocalTracks({
+        videoTrack,
+        audioTrack,
+        screenTrack: null,
+      });
+
+      setLocalUser({
+        uid: uid.toString(),
+        audioTrack,
+        videoTrack,
+        hasAudio: audioTrack.enabled,
+        hasVideo: videoTrack.enabled,
+        isLocal: true,
+      });
+
+      return { audioTrack, videoTrack };
+    } catch (error: any) {
+      console.error("Error initializing RTC:", error);
+      showNotification("Connection Error", error?.message || "Failed to initialize RTC", "error");
+      throw error;
+    }
+  };
+
+  // Initialize Agora RTM client
+  const initializeRTM = async (appId: string) => {
+    try {
+      // TODO: Replace with your token server implementation
+      const token = rtmToken;
+
+      const rtmClient = new RTM(appId, userId);
+      setRTMClient(rtmClient);
+
+      // Set up RTM event listeners
+      rtmClient.addEventListener("message", (event) => {
+        console.log("Message received:", event);
+
+        try {
+          const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
+          const parsedMessage = JSON.parse(messageStr);
+          const messageData = JSON.parse(parsedMessage.text);
+
+          // Handle control messages
+          if (parsedMessage.messageType === "ACTION" && messageData.type === "control") {
+            if (messageData.action === "classStarted") {
+              // setClassStarted(true);
+              showNotification("Class Started", `${messageData.teacherName || "Teacher"} has started the class`, "success");
+            } else if (messageData.action === "classEnded") {
+              showNotification("Class Ended", "The teacher has ended the class", "info");
+              setTimeout(() => {
+                leave();
+                window.location.href = "/student/dashboard";
+              }, 3000);
+            }
+          }
+        } catch (error) {
+          console.error("Error parsing message:", error);
+        }
+      });
+
+      rtmClient.addEventListener("presence", (event) => {
+        console.log("PRESENCE EVENT,", event);
+        if (event.eventType === "SNAPSHOT") {
+          // Initial snapshot of all users in the room
+          const initialUsers = [
+            {
+              uid: uid,
+              name: user?.firstName || "You",
+              hasAudio: isAudioEnabled,
+              hasVideo: isVideoEnabled,
+              isLocal: true,
+            },
+          ];
+          setLocalUser(initialUsers[0]);
+          showNotification("Connected", "You have joined the waiting room", "success");
+        } else if (event.eventType === "REMOTE_JOIN") {
+          // Add new user to the room
+          console.log("REMOTE PRESENCE EVENT,", event);
+
+          // setRemoteUsers([
+          //   ...remoteUsers,
+          //   {
+          //     uid: event.publisher,
+          //     name: event.publisher.includes("teacher") ? "Teacher" : `User ${event.publisher}`,
+          //     hasAudio: false,
+          //     hasVideo: false,
+          //     // isLocal: false,
+          //   },
+          // ]);
+
+          if (event.publisher.includes("teacher")) {
+            showNotification("Teacher Joined", "The teacher has joined the class", "success");
+          } else {
+            showNotification("Student Joined", `${event.publisher} has joined the waiting room`, "info");
+          }
+        } else if (event.eventType === "REMOTE_LEAVE") {
+          // Remove user from the room
+          // setRemoteUsers(remoteUsers.filter((u) => u.uid !== event.publisher));
+
+          if (event.publisher.includes("teacher")) {
+            showNotification("Teacher Left", "The teacher has left the class", "info");
+          } else {
+            showNotification("Student Left", `${event.publisher} has left the waiting room`, "info");
+          }
+        }
+      });
+
+      rtmClient.addEventListener("status", (event) => {
+        console.log("RTM status changed:", event);
+      });
+
+      await rtmClient.login({ token });
+      await rtmClient.subscribe(msChannelName);
+      setMessagingChannelName(msChannelName);
+
+      return rtmClient;
+    } catch (error: any) {
+      console.error("Error initializing RTM:", error);
+      showNotification("Chat Error", error?.message || "Failed to initialize RTM", "error");
+      throw error;
+    }
+  };
+
+  console.log({ clientRemoteUsers: client.remoteUsers });
+
+  // Update handleUserPublished to only update media status
+  const handleUserPublished = useCallback(
+    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
+      console.log("THIS IS USER PUBLISHED,", user, remoteUsers);
+      try {
+        const result = await client.subscribe(user, mediaType);
+        console.log({ result });
+
+        const updatedUsers = remoteUsers.map((u) =>
+          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
+        );
+
+        // If user doesn't exist in the array, add them
+        if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          updatedUsers.push({
+            uid: user.uid,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            hasAudio: mediaType === "audio",
+            hasVideo: mediaType === "video",
+            videoTrack: user.videoTrack,
+            audioTrack: user.audioTrack,
+          });
+        }
+
+        setRemoteUsers(updatedUsers);
+
+        if (String(user.uid).includes("teacher")) {
+          showNotification("Teacher Connected", "Teacher media is now available", "success");
+        }
+      } catch (error) {
+        console.error("Error subscribing to user:", error);
+      }
+    },
+    [client, remoteUsers, setRemoteUsers],
+  );
+
+  // Update handleUserUnpublished to only update media status
+  const handleUserUnpublished = useCallback(
+    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
+      try {
+        const result = await client.subscribe(user, mediaType);
+        console.log({ result });
+
+        const updatedUsers = remoteUsers.map((u) =>
+          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
+        );
+
+        // If user doesn't exist in the array, add them
+        if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          updatedUsers.push({
+            uid: user.uid,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            hasAudio: mediaType === "audio",
+            hasVideo: mediaType === "video",
+            videoTrack: user.videoTrack,
+            audioTrack: user.audioTrack,
+          });
+        }
+
+        setRemoteUsers(updatedUsers);
+
+        if (String(user.uid).includes("teacher")) {
+          showNotification("Teacher Connected", "Teacher media is now available", "success");
+        }
+      } catch (error) {
+        console.error("Error subscribing to user:", error);
+      }
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+
+  // Remove handleUserLeft since we handle user removal in RTM presence events
+  const handleUserLeft = useCallback((user: IAgoraRTCRemoteUser) => {
+    console.log("User left:", user.uid);
+  }, []);
+
+  const handleUserJoined = useCallback(
+    (user: IAgoraRTCRemoteUser) => {
+      console.log("USER JOINED CHAT:", user);
+      if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        const newJoining = {
+          uid: user.uid,
+          name: "test user",
+          hasAudio: isAudioEnabled,
+          hasVideo: isVideoEnabled,
+          isLocal: false,
+          videoTrack: user.videoTrack,
+          audioTrack: user.audioTrack,
+        };
+        setRemoteUsers([...remoteUsers, newJoining]);
+        // setParticipantCount((prev) => prev + 1);
+      }
+      showNotification("User Joined", `User ${user.uid} joined the class`, "success");
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+  // Add local user to usersInRoom when tracks are initialized
+  useEffect(() => {
+    if (localTracks.audioTrack && localTracks.videoTrack) {
+      setLocalUser({
+        uid: uid,
+        name: user?.firstName || "You",
+        hasAudio: isAudioEnabled,
+        hasVideo: isVideoEnabled,
+        isLocal: true,
+      });
+      // setUsersInRoom((prevUsers) => {
+      //   const localUserExists = prevUsers.some((u) => u.isLocal);
+      //   if (!localUserExists) {
+      //     return [
+      //       ...prevUsers,
+      //       {
+      //         uid: uid,
+      //         name: user?.firstName || "You",
+      //         hasAudio: isAudioEnabled,
+      //         hasVideo: isVideoEnabled,
+      //         isLocal: true,
+      //       },
+      //     ];
+      //   }
+      //   return prevUsers;
+      // });
+    }
+  }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
+
+  // Update local user status when audio/video is toggled
+  useEffect(() => {
+    setLocalUser({ ...localUser, hasAudio: isAudioEnabled, hasVideo: isVideoEnabled });
+    // setRemoteUsers(remoteUsers.map((u) => (u.isLocal ? { ...u, hasAudio: isAudioEnabled, hasVideo: isVideoEnabled } : u)));
+  }, [isAudioEnabled, isVideoEnabled]);
+
+  // Join the class
+  const joinClass = async () => {
+    try {
+      setIsJoining(true);
+
+      if (!localTracks.audioTrack || !localTracks.videoTrack) {
+        throw new Error("Local tracks not initialized");
+      }
+
+      // Publish tracks based on current settings
+      const tracksToPublish = [];
+
+      if (isAudioEnabled && localTracks.audioTrack) {
+        tracksToPublish.push(localTracks.audioTrack);
+      }
+
+      if (isVideoEnabled && localTracks.videoTrack) {
+        tracksToPublish.push(localTracks.videoTrack);
+      }
+
+      if (tracksToPublish.length > 0) {
+        await client.publish(tracksToPublish);
+      }
+
+      // Notify that student has joined
+      if (RTMClient) {
+        await RTMClient.publish(
+          msChannelName,
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "studentJoined",
+              studentName: user?.firstName || "Student",
+              studentId: uid,
+            }),
+            messageType: "ACTION",
+          }),
+        );
+      }
+
+      setIsVirtualClass(true);
+      showNotification("Joined Class", "You have successfully joined the class", "success");
+    } catch (error: any) {
+      console.error("Error joining class:", error);
+      showNotification("Join Error", error?.message || "Failed to join class", "error");
+    } finally {
+      setIsJoining(false);
+    }
+  };
+
+  // Initialize Agora clients on component mount
+  useEffect(() => {
+    let mounted = true;
+
+    const init = async () => {
+      try {
+        if (!appId) {
+          showNotification("Configuration Error", "Agora App ID is not provided", "error");
+          return;
+        }
+
+        setIsJoiningMeeting(true);
+        // Set up event listeners
+        client.on("user-published", handleUserPublished);
+        client.on("user-unpublished", handleUserUnpublished);
+        client.on("user-joined", handleUserJoined);
+
+        // Initialize RTC and RTM clients
+        if (mounted) {
+          await initializeRTC(appId);
+          await initializeRTM(appId);
+          setIsJoiningMeeting(false);
+        }
+      } catch (error: any) {
+        console.error("Error initializing:", error);
+        if (mounted) {
+          showNotification("Connection Error", error?.message || "Failed to initialize", "error");
+          setIsJoiningMeeting(false);
+        }
+      }
+    };
+
+    init();
+
+    // Clean up on unmount
+    return () => {
+      mounted = false;
+      console.log("Cleaning up Agora resources...");
+
+      // Remove event listeners
+      client.off("user-published", handleUserPublished);
+      client.off("user-unpublished", handleUserUnpublished);
+      client.off("user-joined", handleUserJoined);
+
+      // Leave channel and clean up tracks
+      const cleanup = async () => {
+        try {
+          if (localTracks.audioTrack) {
+            await client.unpublish(localTracks.audioTrack);
+            localTracks.audioTrack.close();
+          }
+
+          if (localTracks.videoTrack) {
+            await client.unpublish(localTracks.videoTrack);
+            localTracks.videoTrack.close();
+          }
+
+          await client.leave();
+
+          if (RTMClient) {
+            await RTMClient.unsubscribe(msChannelName);
+            await RTMClient.logout();
+          }
+
+          console.log("Left Agora channel and cleaned up resources");
+        } catch (error) {
+          console.error("Error during cleanup:", error);
+        }
+      };
+
+      cleanup();
+    };
+  }, [appId]);
+
+  // Play local video track when available
+  useEffect(() => {
+    if (localTracks.videoTrack && videoRef.current) {
+      localTracks.videoTrack.play(videoRef.current);
+      return () => {
+        if (localTracks.videoTrack) {
+          localTracks.videoTrack.stop();
+        }
+      };
+    }
+  }, [localTracks.videoTrack]);
+
+  function startClass() {
+    joinClass();
+  }
+
+  if (isVirtualClass) {
     return <VideoClass />;
   }
   return (
     <div className="flex w-full gap-6">
-      <div className="rounded-lg min-h-[75vh] bg-[#000] w-full flex flex-col basis-9/12">
-        <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
-          <p className="font-bold text-center text-[32px]">Camera is off</p>
-          <div className="flex gap-2.5">
-            <Button className="border-white border h-auto bg-transparent" onClick={() => setRescheduleClass(true)}>
-              <Calendar2 size={16} color="white" /> Reschedule Class
-            </Button>
-            <Button className="border border-white h-auto bg-white text-primary-blue-300">
-              <Video size={16} color="#094989" /> Start Class
-            </Button>
+      <div className="rounded-lg min-h-[65vh] bg-[#000]/40 relative  w-full flex flex-col basis-9/12" ref={videoRef}>
+        <div className="absolute flex flex-col z-40 inset-0 border border-green-500">
+          <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
+            <p className="font-bold text-center text-[32px]">Camera is {isVideoEnabled ? "on" : "off"}</p>
+            <div className="flex gap-2.5">
+              <Button className="border-white border h-auto bg-transparent" onClick={() => setRescheduleClass(true)}>
+                <Calendar2 size={16} color="white" /> Reschedule Class
+              </Button>
+              <Button className="border border-white h-auto bg-white text-primary-blue-300" onClick={startClass}>
+                <Video size={16} color="#094989" /> Start Class
+              </Button>
+            </div>
+            {/* <Button onClick={sendTestMessage}>Test message</Button> */}
+            <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
+              <div className="space-y-0.5 gap-3 items-center">
+                <p className="font-medium text-sm">Mark Attendance</p>
+                <p className="font-medium text-[10px] tracking-[0%] ">
+                  Track and manage student participation seamlessly in your virtual classroom.
+                </p>
+              </div>
+              <Switch className="data-[state=checked]:bg-success-green" />
+            </div>
+            <div className="flex gap-6">
+              <div className="basis-1/2">
+                <p className="font-medium text-[10px] text-white mb-2">Start Time</p>
+                <Input type="time" className="bg-black text-white rounded-lg" />
+              </div>
+              <div className="basis-1/2">
+                <p className="font-medium text-[10px] text-white mb-2">End Time</p>
+                <Input type="time" className="bg-black text-white rounded-lg" />
+              </div>
+            </div>
           </div>
-          <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
-            <div className="space-y-0.5 gap-3 items-center">
-              <p className="font-medium text-sm">Mark Attendance</p>
-              <p className="font-medium text-[10px] tracking-[0%] ">
-                Track and manage student participation seamlessly in your virtual classroom.
-              </p>
-            </div>
-            <Switch className="data-[state=checked]:bg-success-green" />
-          </div>
-          <div className="flex gap-6">
-            <div className="basis-1/2">
-              <p className="font-medium text-[10px] text-white mb-2">Start Time</p>
-              <Input type="time" className="bg-black text-white rounded-lg" />
-            </div>
-            <div className="basis-1/2">
-              <p className="font-medium text-[10px] text-white mb-2">End Time</p>
-              <Input type="time" className="bg-black text-white rounded-lg" />
-            </div>
+
+          {/* button controls */}
+          <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
+            <Button onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+              {isAudioEnabled ? <MicrophoneSlash size={24} color="white" /> : <Microphone size={24} color="white" />}
+            </Button>
+            <Button onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+              {isVideoEnabled ? <VideoSlash size={24} color="white" /> : <Video size={24} color="white" />}
+            </Button>
           </div>
         </div>
+      </div>
+      <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
+        <h3 className="text-white text-lg font-semibold mb-4">Users in Waiting Room</h3>
+        <div className="space-y-4">
+          {[localUser, ...remoteUsers].map((user) => (
+            <div key={user?.uid} className="flex items-center gap-3 text-white">
+              <div className="relative">
+                <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
+                  <User size={20} color="white" />
+                </div>
+                <div className="absolute -bottom-1 -right-1">
+                  {user?.hasAudio ? (
+                    <div className="w-4 h-4 rounded-full bg-green-500 flex items-center justify-center">
+                      <Microphone size={12} color="white" />
+                    </div>
+                  ) : (
+                    <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center">
+                      <MicrophoneSlash size={12} color="white" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-medium">{`user ${user?.uid}`}</span>
+                <span className="text-sm text-gray-400">{user?.hasVideo ? "Camera on" : "Camera off"}</span>
+              </div>
+            </div>
+          ))}
 
-        {/* button controls */}
-        <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
-          <Button className="p-3 size-12 rounded-full border-[0.5px] border-white">
-            <MicrophoneSlash size={24} color="white" />
-          </Button>
-          <Button className="p-3 size-12 rounded-full border-[0.5px] border-white">
-            <VideoSlash size={24} color="white" />
-          </Button>
+          {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
         </div>
       </div>
       {rescheduleClass && (

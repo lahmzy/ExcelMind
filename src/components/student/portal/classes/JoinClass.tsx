@@ -4,9 +4,11 @@ import { Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogT
 import { Clock } from "iconsax-react";
 import { X } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 const JoinClass = () => {
+  const router = useRouter();
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -46,7 +48,10 @@ const JoinClass = () => {
                 </Badge>
               </div>
               <p className="mb-6">Others are currently in the class</p>
-              <Button className="sm:w-[254px] bg-success-green text-white mx-auto mt-[7.7px] rounded-[26px] py-4 px-[10.4px] font-bold">
+              <Button
+                onClick={() => router.push("classes/live")}
+                className="sm:w-[254px] bg-success-green text-white mx-auto mt-[7.7px] rounded-[26px] py-4 px-[10.4px] font-bold"
+              >
                 Join Class
               </Button>
             </div>

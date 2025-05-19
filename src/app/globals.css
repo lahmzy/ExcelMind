@@ -40,8 +40,11 @@
 
 body {
   font-family: var(--font-satoshi);
+  overflow: auto !important;
 }
-
+p {
+  margin-bottom: 0;
+}
 .default-scroll::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -212,6 +215,13 @@ body {
 .ql-blank {
   min-height: 100px;
   height: 100%;
-  
+
   width: 100%;
+}
+
+.fcr-w-screen {
+  width: 100% !important;
+}
+.fcr-h-screen {
+  height: 100% !important;
 }

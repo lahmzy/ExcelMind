@@ -96,6 +96,7 @@ const daysClasses = [
     endTime: "07:00 PM",
   },
 ];
+
 const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
@@ -207,7 +208,7 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
             </span>
           </Badge>
         </div>
-        {status === "active" && !subject.subjectName && <JoinClass />}
+        {status === "active" && !subject?.subjectName && <JoinClass />}
       </CardContent>
     </Card>
   );
