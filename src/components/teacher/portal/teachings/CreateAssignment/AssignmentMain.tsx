@@ -20,15 +20,15 @@ import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
-  assigneeIds: z
-    .array(
-      z.object({
-        id: z.string(),
-        fullName: z.string(),
-        // classLevel: z.object({ className: z.string(), classArmName: z.string() }).nullish(),
-      }),
-    )
-    .optional(),
+  // assigneeIds: z
+  //   .array(
+  //     z.object({
+  //       id: z.string(),
+  //       fullName: z.string(),
+  //       // classLevel: z.object({ className: z.string(), classArmName: z.string() }).nullish(),
+  //     }),
+  //   )
+  //   .optional(),
   classLevelIds: z.array(z.string()).optional(),
   dueDate: z
     .date()

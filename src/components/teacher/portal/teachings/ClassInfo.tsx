@@ -14,6 +14,8 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useState } from "react";
+import Grades from "./grades/Grades";
+import { gradeCards } from "./grades/gradesData";
 
 type BreadcrumbItem = {
   label: string;
@@ -22,10 +24,6 @@ type BreadcrumbItem = {
 };
 
 const tabHeader = [
-  {
-    label: "Subjects",
-    value: "subjects",
-  },
   {
     label: "Lessons",
     value: "lessons",
@@ -99,10 +97,6 @@ const ClassInfo = () => {
     .find((item) => item.id === classId);
   const tabContent = [
     {
-      key: "subjects",
-      content: <></>,
-    },
-    {
       key: "lessons",
       content: <Lesson />,
     },
@@ -132,12 +126,12 @@ const ClassInfo = () => {
     },
     {
       key: "grades",
-      content: <></>,
+      content: <Grades gradeCards={gradeCards} teacherName="Peter James" classTeacherFor="Grade 2B" avatarUrl="" />,
     },
   ];
 
-  // const [activeKey, setActiveKey] = useState(tabHeader[0].value);
-  // if classes is initializing show pre-class Video
+ 
+ 
 
   return (
     <div className="flex flex-col gap-6">
@@ -183,7 +177,8 @@ const ClassInfo = () => {
         <div className="w-full">
           <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
-        {!viewSubmissions && activeKey !== "timetable" && (
+
+        {!viewSubmissions && !["timetable", "grades"].includes(activeKey) && (
           <div className="space-y-4 w-full lg:w-fit">
             <div className="border">
               <Events />

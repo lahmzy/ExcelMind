@@ -18,6 +18,9 @@ import React, { useEffect } from "react";
 import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import { mockAssessmentResultStats, mockAssessmentResultSummary } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { generateStudentResultPDF } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { toast } from "sonner";
+import { useRef } from "react";
 
 type BreadcrumbItem = {
   label: string;
@@ -40,7 +43,8 @@ const Page = () => {
       };
     });
   };
-
+ 
+  const resultContainerRef = useRef(null);
   const pathname = usePathname();
   const breadcrumbs = generateBreadcrumbs(pathname);
   const {classesWithArms} = useTeacherClassWithArms()
@@ -60,6 +64,23 @@ const Page = () => {
       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
     }
   }, [schoolTerm, setTerm]);
+
+
+  const handleDownloadResult = async () => {
+    const studentInfo = {
+      name: studentResult?.student?.lastName || "Joshua Adamson",
+      studentId: studentResult?.student?.id || "ANS/2019/098",
+      className: `${teacherClass?.armTitle || "JSS2"} - ${teacherClass?.armTitle || "Gold"}`,
+      session: "2024/2025"
+    };
+    
+    const success = await generateStudentResultPDF(studentInfo, term.termLabel);
+    
+    if (!success) {
+ 
+      toast.error("Failed to generate PDF");
+    }
+  };
 
   return (
     <section className="flex flex-col gap-[30px]">
@@ -86,7 +107,7 @@ const Page = () => {
 
           <div className="flex items-center gap-2">
             <div className="w-fit">
-              <Button className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
+              <Button onClick={handleDownloadResult} className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
                 Download result
               </Button>
             </div>
@@ -117,10 +138,10 @@ const Page = () => {
         </div>
       </header>
 
-      <main className="flex gap-6 flex-col">
+      <main id="student-result-container" ref={resultContainerRef} className="flex gap-6 flex-col overflow-hidden">
         <div className="grid grid-cols-3 gap-6">
           <BasicInfo studentInfo={studentResult?.student} />
-          <StudentProfile />
+          <StudentProfile resultStatus={studentResult?.status || ""} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={Math.round(studentResult?.attendanceSummary?.noOfTimePresent || 0) / (studentResult?.attendanceSummary?.noOfTimeSchoolOpened || 0 )} />
           <SubjectPerformance />
         </div>
 

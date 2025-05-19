@@ -7,6 +7,7 @@ import TeachingSubjectCard, { TeachingSubjectCardProps } from "@/components/teac
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useParams } from "next/navigation";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { usePathname } from "next/navigation";
 
 const teachingSubjects: TeachingSubjectCardProps[] = [
   {
@@ -35,6 +36,7 @@ const Page = () => {
   const { classArms } = useTeacherAssignedClass();
   const params = useParams<{ classId: string }>();
   const classId = params.classId;
+  const pathname = usePathname();
 
   const myTeachingClasses = classArms?.flatMap((item) =>
     item.classArms.flatMap((arm) => ({ name: `${item.className}-${arm.classArmName}`, id: arm.id })),
@@ -60,13 +62,13 @@ const Page = () => {
           </main>
         </div>
 
-        <div className="space-y-4 w-full lg:w-fit">
+        {/* <div className="space-y-4 w-full lg:w-fit">
           <div className="border">
             <Events />
           </div>
           <DailyEvent />
           <Messages />
-        </div>
+        </div> */}
       </div>
     </div>
   );
