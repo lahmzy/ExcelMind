@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface AssessmentEntry {
+export interface AssessmentEntry {
   possibleTotalScore: number;
   score: number;
   type: string;
@@ -18,7 +18,7 @@ export interface AssessmentSubjectResult {
   assessments: AssessmentEntry[];
 }
 
-interface StudentUserType {
+export interface StudentUserType {
   id: string;
   email: string;
   firstName?: string;
@@ -34,27 +34,28 @@ enum AssessmentResultStatus {
   REJECTED = "REJECTED",
 }
 
-enum AssessmentResultClassVerdict {
+export enum AssessmentResultClassVerdict {
   CONDITIONAL_PASS = "CONDITIONAL_PASS",
   FAIL = "FAIL",
   PASS = "PASS",
 }
 
-interface AssessmentResultSummary {
+export interface AssessmentResultSummary {
   classVerdict: AssessmentResultClassVerdict;
   compulsorySubjectsPassed: number;
   grade: string;
-  totalCompulsorySubjects: number;
+  totalCompulsorySubjects: number
+  overallPercentage: number;
 }
 
-interface AssessmentResultStats {
+export interface AssessmentResultStats {
   totalMarksObtainable: number;
   totalMarksObtained: number;
   totalSubjectsTaken: number;
   totalTermResultSoFar: number;
 }
 
-interface AssessmentResultAttendanceSummary {
+export interface AssessmentResultAttendanceSummary {
   noOfTimeAbsent: number;
   noOfTimePresent: number;
   noOfTimeSchoolOpened: number;
@@ -161,7 +162,7 @@ const useTeacherGetStudentResult = ({ classLevelId, termId, studentId }: Options
     loading,
     refetch,
     error,
-    data: data?.teacher_getStudentResult ?? [],
+    data: data?.teacher_getStudentResult?.data ,
     message: data?.teacher_getStudentResult.message,
     status: data?.teacher_getStudentResult.status,
   };

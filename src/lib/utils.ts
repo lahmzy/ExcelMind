@@ -361,3 +361,4 @@ export function toCamelCase(str: string) {
     )
     .replace(/\s+/g, '');
 }
+

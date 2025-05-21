@@ -6,37 +6,47 @@ import Messages from "@/components/teacher/portal/dashboard/Messages";
 import TeachingSubjectCard, { TeachingSubjectCardProps } from "@/components/teacher/portal/teachings/TeachingSubjectCard";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useParams } from "next/navigation";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { usePathname } from "next/navigation";
 
 const teachingSubjects: TeachingSubjectCardProps[] = [
   {
-    subject: "Mathematics",
+    subjectName: "Mathematics",
     studentEnrolled: "28/28", // or "28 of 28" – whatever format you prefer
     assignment: "2",
     quiz: "5",
     test: "6",
     index: 0,
+    subjectId:"0583de64-391f-40a9-b619-236ace6449cd"
+
   },
   {
-    subject: "Further Mathematics",
+    subjectName: "Further Mathematics",
     studentEnrolled: "10/28",
     assignment: "2",
     quiz: "6",
     test: "6",
     index: 1,
+    subjectId:"0583de64-391f-40a9-b619-236ace6449cd"
   },
-  // add more subjects here...
+  
 ];
 
 const Page = () => {
   const { classArms } = useTeacherAssignedClass();
   const params = useParams<{ classId: string }>();
   const classId = params.classId;
+  const pathname = usePathname();
 
   const myTeachingClasses = classArms?.flatMap((item) =>
     item.classArms.flatMap((arm) => ({ name: `${item.className}-${arm.classArmName}`, id: arm.id })),
   );
 
   const myClassName = myTeachingClasses.find((item) => item.id === classId)?.name || "";
+  
+   const {data: schoolSubjects} = useSchoolSubjects();
+  
+   const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
 
   return (
     <div>
@@ -52,13 +62,13 @@ const Page = () => {
           </main>
         </div>
 
-        <div className="space-y-4 w-full lg:w-fit">
+        {/* <div className="space-y-4 w-full lg:w-fit">
           <div className="border">
             <Events />
           </div>
           <DailyEvent />
           <Messages />
-        </div>
+        </div> */}
       </div>
     </div>
   );
