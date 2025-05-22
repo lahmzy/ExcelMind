@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { capitalizeFirstLetter } from "@/lib/utils";
+import { capitalizeFirstLetter, getOrdinalSuffix } from "@/lib/utils";
 import { FC } from "react";
 import PositionTrophy from "../PositionTrophy";
 
@@ -12,9 +12,12 @@ interface StudentProfileProps {
   resultStatus: string;
   attendanceRate: number;
   grade: string;
+  totalStudentsInClass:number
+  classPosition: number
 }
 
-const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate, grade, resultStatus }) => {
+const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate, grade, resultStatus, totalStudentsInClass,classPosition }) => {
+
   return (
     <Card className="border border-grey-200 rounded-[10px]">
       <CardHeader>
@@ -39,15 +42,15 @@ const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate,
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Result Status</p>
             <div>
               <Badge
-                className={`py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%] ${
+                className={`py-1 px-0 rounded-[5px] font-medium text-base tracking-[0%] bg-transparent ${
                   resultStatus === "APPROVED"
-                    ? "bg-[#4BB54333] text-[#4BB543]"
+                    ? " text-[#4BB543]"
                     : resultStatus === "PENDING"
-                      ? "bg-warning-yellow text-black"
+                      ? " text-warning-yellow"
                       : resultStatus === "NOT_SUBMITTED"
-                        ? "bg-gray-200 text-gray-600"
+                        ? "text-warning-yellow"
                         : resultStatus === "REJECTED"
-                          ? "bg-error-red text-white"
+                          ? "text-error-red"
                           : ""
                 }`}
               >
@@ -60,7 +63,7 @@ const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate,
         <div className="flex gap-6 items-start flex-col">
           <div className="space-y-3">
             <p className="font-medium text-sm tracking-[0%] text-black">Leaderboard position in Class</p>
-            <p className="font-medium text-black tracking-[0%]">5th position out of 30 students</p>
+            <p className="font-medium text-black tracking-[0%]">{getOrdinalSuffix(classPosition)} position out of {totalStudentsInClass} students</p>
           </div>
           <div className="w-full flex justify-center">
             <PositionTrophy position="2nd" />

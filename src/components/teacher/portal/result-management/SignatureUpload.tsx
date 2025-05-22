@@ -4,14 +4,18 @@ import { Check } from "lucide-react";
 import { FC, useCallback, useState } from "react";
 import { FileRejection, useDropzone } from "react-dropzone";
 import { toast } from "sonner";
+import useFileUpload from "@/hooks/useFileUpload";
 
 interface SignatureUploadProps {
   handleClose: () => void;
+  handleUseSignature:(signature:string) => void
 }
 
-const SignatureUpload:FC<SignatureUploadProps> = ({handleClose}) => {
+const SignatureUpload:FC<SignatureUploadProps> = ({handleClose,handleUseSignature}) => {
   const [file, setFile] = useState<File | null>(null);
   const [saveForLater, setSaveForLater] = useState(false);
+
+  const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
 
   const onDrop = useCallback((acceptedFiles: File[], fileRejections: FileRejection[]) => {
     if (fileRejections.length > 0) {
@@ -38,8 +42,15 @@ const SignatureUpload:FC<SignatureUploadProps> = ({handleClose}) => {
   };
   
 
-  const handleUseSignature = () => {
+  const handleSignatureUpload = async () => {
     if (!file) return;
+
+    let fileUploadUrl = "";
+    if (file && typeof file === "object" && "size" in file) {
+      fileUploadUrl = (await initiateFileUpload(file)) || "";
+
+      handleUseSignature(fileUploadUrl)
+    }
 
     console.log("Using signature:", file);
   };
@@ -99,7 +110,7 @@ const SignatureUpload:FC<SignatureUploadProps> = ({handleClose}) => {
           Cancel
         </button>
         <Button 
-          onClick={handleUseSignature}
+          onClick={handleSignatureUpload}
           className="px-4 py-[10px] bg-primary-blue-300 font-medium text-white rounded-[5px]"
           type="button"
         >

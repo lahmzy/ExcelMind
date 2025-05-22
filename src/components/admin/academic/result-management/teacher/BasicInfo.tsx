@@ -5,12 +5,44 @@ import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
 import React,{FC} from "react";
 import { StudentUserType } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import moment from "moment";
 
 interface BasicInfoProps {
   studentInfo?: StudentUserType;
+  age?: number
+  club?: string
+  dateOfBirth?:string
+  gender?:string
+  house?: string
+  heightWeight?:string 
+  classLevelName?: string
+  sessionName?:string
 }
 
-const BasicInfo:FC<BasicInfoProps> = ({studentInfo}) => {
+const BasicInfo:FC<BasicInfoProps> = ({studentInfo,age,club,dateOfBirth,gender,house,heightWeight,classLevelName,sessionName}) => {
+
+  const getDefinitionData = (index: number): string => {
+    switch (index) {
+      case 0:
+        return classLevelName || "NA";
+      case 1:
+        return sessionName || "NA";
+      case 2:
+        return gender || "NA";
+      case 3:
+        return dateOfBirth ? moment(dateOfBirth).format("Do MMM YYYY") : "NA";
+      case 4:
+        return age?.toString() || "NA";
+      case 5: 
+        return club || "NA";
+      case 6: 
+        return house || "NA";
+      case 7:
+        return heightWeight || "NA";
+      default:
+        return "NA";
+    }
+  };
   return (
     <>
       <Card className="border border-grey-200 rounded-[10px]">
@@ -28,7 +60,7 @@ const BasicInfo:FC<BasicInfoProps> = ({studentInfo}) => {
           </div>
           <div className="flex flex-col gap-4">
             {basicInfoResultMgt.map((item, index) => (
-              <BasicProfileDetailOverviewCard key={index} definitionTerm={item.label} definitionData={item.value} />
+              <BasicProfileDetailOverviewCard key={index} definitionTerm={item.label} definitionData={getDefinitionData(index)} />
             ))}
           </div>
         </CardContent>
