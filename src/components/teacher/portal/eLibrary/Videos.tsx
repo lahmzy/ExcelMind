@@ -11,10 +11,7 @@ import {
     AlertDialogTitle,
   } from "@/components/ui/alert-dialog";
   import { Button } from "@/components/ui/button";
-  import { Checkbox } from "@/components/ui/checkbox";
-  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
   import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-  import { Check, ExternalLink, Trash, Trash2, Play, FileText } from "lucide-react";
   import React, { useEffect, useRef, useState } from "react";
 import { LinksTabContent } from "./LinksTabContent";
 import { VideosTabContent } from "./VideosTabContent";
