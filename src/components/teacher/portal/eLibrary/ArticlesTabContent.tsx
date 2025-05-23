@@ -5,7 +5,7 @@ import { Check, Trash } from "iconsax-react";
 import { ExternalLink, FileText, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { ArticleContent } from "./ArticleModal";
+import ArticlesViewModal from "./ArticlesViewModal";
 
 interface Video {
   id: string;
@@ -108,7 +108,7 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
         </div>
       )}
 
-      <ControlledModal open={openModal} handleOpen={(state) => setOpenModal(false)} content={<ArticleContent />} />
+      <ArticlesViewModal open={openModal} handleOpen={() => setOpenModal(false)} />
     </>
   );
 };

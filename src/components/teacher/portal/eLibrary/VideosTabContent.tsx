@@ -4,8 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Check, Trash } from "iconsax-react";
 import { ExternalLink, FileText, Play, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { VideoPreviewContent } from "./videoModal";
 import { useState } from "react";
+import VideoViewModal from "./VideoViewModal";
 
 interface Video {
   id: string;
@@ -58,7 +58,11 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
 
       <div className="space-y-4">
         {data.map((item) => (
-          <div key={item.id} className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer" onClick={() => setOpenVideoModal(true)}>
+          <div
+            key={item.id}
+            className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer"
+            onClick={() => setOpenVideoModal(true)}
+          >
             {isSelectionMode && (
               <Checkbox
                 checked={selectedVideos.has(item.id)}
@@ -113,11 +117,8 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
         </div>
       )}
 
-      <ControlledModal
-        open={openVideoModal}
-          handleOpen={(state) => setOpenVideoModal(false)}
-        content={<VideoPreviewContent />}
-      />
+      <VideoViewModal open={openVideoModal} handleOpen={() => setOpenVideoModal(false)} />
+
     </>
   );
 };

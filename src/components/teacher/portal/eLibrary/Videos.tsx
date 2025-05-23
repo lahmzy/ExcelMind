@@ -180,7 +180,7 @@ import { ArticlesTabContent } from "./ArticlesTabContent";
     };
   
     return (
-      <div ref={containerRef} className="w-full bg-white p-5 rounded-[16px] h-fit">
+      <div ref={containerRef} className="w-full bg-white p-5 rounded-[16px] ">
         <Tabs defaultValue="links" className="w-full" onValueChange={handleTabChange}>
           <TabsList className="grid max-w-fit rounded-full grid-cols-3 border bg-white space-x-1">
             {tabs?.map((tab) => (

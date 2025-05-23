@@ -4,7 +4,6 @@ import ControlledModal from "@/components/modal/ControlledModal";
 // app/components/ELibrary.tsx
 import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/UploadMaterialModal";
 import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
-import { VideoPreviewContent } from "@/components/teacher/portal/eLibrary/videoModal";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
