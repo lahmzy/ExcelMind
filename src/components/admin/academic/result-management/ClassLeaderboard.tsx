@@ -4,58 +4,91 @@ import Table from "@/components/datatable/Table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Rank } from "iconsax-react";
 import Image from "next/image";
-import React from "react";
+import React, { FC } from "react";
 import { TableColumn } from "react-data-table-component";
+import { AssessmentResultSummary, ClassLevelResult } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import { StudentUserType } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import { AssessmentResultStatus } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import jacob from "../../../../../public/images/jacobJones.png"
+import { leaderBoardmockData } from "./teacher/teacherData";
+import { getOrdinalSuffix } from "@/lib/utils";
 
-interface Props {
-  position: number;
-  studentName: string;
-  totalScore: string;
-  image: string;
+function transformLeaderboard(
+  classLeaderBoard: ClassLevelResult[]
+): TableData[] {
+  return classLeaderBoard.map((entry) => ({
+    id: entry.id,
+    classPosition: entry.classPosition,
+    overallScore: entry.overallScore,
+    student: entry.student,
+    totalSubjectsTaken: entry.totalSubjectsTaken,
+  }));
 }
 
-const tableData = [
-  {
-    position: "1st",
-    studentName: "Dennis Bergkamp",
-    totalScore: "87",
-    image: "/images/user.png",
-  },
-];
-type TableType = (typeof tableData)[0];
+type TableData = {
+  id: string;
+  classPosition: number;
+  overallScore: number;
+  // resultSummary?: AssessmentResultSummary;
+  // status: AssessmentResultStatus;
+  student: StudentUserType;
+  totalSubjectsTaken?: number;
+};
 
-const columns: TableColumn<TableType>[] = [
+const tableData = [
+  
+];
+
+
+
+const columns: TableColumn<TableData>[] = [
   {
     name: "Student",
-    selector: (row: TableType) => row.studentName,
-    cell: (row: TableType) => (
+    selector: (row: TableData) => row.id,
+    cell: (row: TableData) => (
       <div className="flex items-center gap-3">
-        <Image src={row.image} alt="profile" width={32} height={32} className="size-8 rounded-full object-cover object-top" />
-        <p className="font-bold text-sm tracking-[0%] text-black leading-[18.9px]">{row.studentName}</p>
+        <Image src={row.student?.avatarUrl || jacob} alt="profile" width={32} height={32} className="size-8 rounded-full object-cover object-top" />
+        <p className="font-bold text-sm tracking-[0%] leading-[18.9px]">{`${row.student?.firstName||""} ${row.student?.lastName||""}`}</p>
       </div>
     ),
   },
   {
     name: "Overall Score",
-    selector: (row: TableType) => row.totalScore,
+    selector: (row: TableData) => row.overallScore,
     center: true,
-    cell: (row: TableType) => <p className="text-center w-full">{row.totalScore}%</p>,
+    cell: (row: TableData) => <p className="text-center w-full">{row.overallScore}%</p>,
   },
   {
     name: "Position in class",
-    selector: (row: TableType) => row.position,
+    selector: (row: TableData) => row.classPosition,
     center: true,
-    cell: (row: TableType) => (
+    cell: (row: TableData) => (
       <div className="flex gap-[5px]">
         <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
-        <span className="font-bold text-sm text-black">{row.position}</span>
+        <span className="font-bold text-sm ">{getOrdinalSuffix(row.classPosition)}</span>
         <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
       </div>
     ),
   },
 ];
 
-const ClassLeaderboard = ({ parentClass }: { parentClass?: string }) => {
+interface ClassLeaderboard {
+ parentClass?: string
+ studentId:string 
+ classLeaderBoard: ClassLevelResult []
+}
+
+
+const ClassLeaderboard:FC<ClassLeaderboard> = ({ parentClass,studentId,classLeaderBoard }) => {
+
+const highlightStyle = {
+  when: (row: TableData) => row.id === studentId,
+  style: {
+    backgroundColor: "#354BA7",
+    color:"#ffffff"
+  },
+};
+
   return (
     <Card className={`max-w-[604px] border-none rounded-[20px] ${parentClass}`}>
       <CardHeader>
@@ -66,7 +99,7 @@ const ClassLeaderboard = ({ parentClass }: { parentClass?: string }) => {
       </CardHeader>
       <CardContent className="p-0">
         <div>
-          <Table columns={columns} data={[...tableData, ...tableData]} customStyles={customStyles} />
+          <Table columns={columns} data={ classLeaderBoard?.length ? transformLeaderboard(classLeaderBoard) :  leaderBoardmockData} customStyles={customStyles} conditionalRowStyles={[highlightStyle]} />
         </div>
       </CardContent>
     </Card>
@@ -84,7 +117,7 @@ const customStyles = {
     style: {
       paddingLeft: "24px",
       paddingRight: "24px",
-      color: "#5A5A5A",
+      color: "#000000",
     },
     draggingStyle: {
       cursor: "move",

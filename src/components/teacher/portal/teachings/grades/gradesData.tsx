@@ -1,3 +1,5 @@
+import { StaticImageData } from "next/image";
+
 export interface GradeCard {
   id: string;
   grade: string;
@@ -33,3 +35,96 @@ export const gradeCards: GradeCard[] = [
     overallScore: 10,
   },
 ];
+
+
+
+type TableContent = {
+  id: string;
+  studentName: string;
+  assignmentAverage: number;
+  testAverage: number;
+  quizAverage: number;
+  examScores: number;
+  avatarUrl: string | StaticImageData; // Can be a URL string or a StaticImageData object
+  admissionNumber: string;
+  overallScore: number;
+  overallGrade: string;
+  remark: string;
+  status: string;
+};
+
+export const studentGradeData: TableContent[] = [
+  {
+    id: '1018874471', // Example ID, can be generated
+    studentName: 'Jacob Jones',
+    assignmentAverage: 98,
+    testAverage: 88, // Assuming the "Test Avg (%)" column
+    quizAverage: 92,
+    examScores: 92, // Assuming "Exam Score"
+    avatarUrl: '', // Placeholder avatar URL
+    admissionNumber: 'ADM1018874471', // Example admission number
+    overallScore: 93,
+    overallGrade: 'A+',
+    remark: 'Great Work',
+    status: 'Excellent',
+  },
+  {
+    id: '1018873028', // Example ID
+    studentName: 'Arlene McCoy',
+    assignmentAverage: 93,
+    testAverage: 92, // Assuming the "Test Avg (%)" column
+    quizAverage: 88,
+    examScores: 92, // Assuming "Exam Score"
+    avatarUrl: '', // Placeholder avatar URL
+    admissionNumber: 'ADM1018873028', // Example admission number
+    overallScore: 91, // The image shows 91%
+    overallGrade: 'A+',
+    remark: 'Good effort',
+    status: 'Excellent',
+  },
+  {
+    id: '1018874853', // Example ID
+    studentName: 'Ronald Richards',
+    assignmentAverage: 92,
+    testAverage: 88, 
+    quizAverage: 95,
+    examScores: 93, // Assuming "Exam Score"
+    avatarUrl: '', // Placeholder avatar URL
+    admissionNumber: 'ADM1018874853',
+    overallScore: 93,
+    overallGrade: 'A+',
+    remark: 'Welcome',
+    status: 'Excellent',
+  },
+  {
+    id: '1018873510', // Example ID
+    studentName: 'Kathryn Murphy',
+    assignmentAverage: 70,
+    testAverage: 55, // Assuming the "Test Avg (%)" column
+    quizAverage: 50,
+    examScores: 51, // Assuming "Exam Score"
+    avatarUrl: '', // Placeholder avatar URL
+    admissionNumber: 'ADM1018873510', // Example admission number
+    overallScore: 54,
+    overallGrade: 'C',
+    remark: 'Welcome',
+    status: 'Average',
+  },
+  {
+    id: '1018873781', // Example ID
+    studentName: 'Floyd Miles',
+    assignmentAverage: 70,
+    testAverage: 77, 
+    quizAverage: 55,
+    examScores: 77, 
+    avatarUrl: '', 
+    admissionNumber: 'ADM1018873781', 
+    overallScore: 73,
+    overallGrade: 'C',
+    remark: 'Needs Improvement',
+    status: 'Poor',
+  },
+
+];
+
+

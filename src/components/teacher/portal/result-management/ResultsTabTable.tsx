@@ -5,8 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { FC } from "react";
 import { resultsData } from "./data";
-const headers = ["Student Name", "Subjects Taken", "Overall Score", "Grade", "Positions", "Remarks", "Status", ""];
+import { ClassLevelResult } from "@/hooks/graphql/queries/teacher/useTeacherGetClassLevelResult";
 import { StaticImageData } from "next/image";
+import jones from "../../../../../public/images/jacobJones.png";
+import { capitalize } from "lodash";
+import { capitalizeFirstLetter } from "@/lib/utils";
 
 
 export interface ResultsTabStudent{
@@ -25,10 +28,13 @@ export interface ResultsTabStudent{
 }
 
 export interface ResultsTabTableProp {
-  data:ResultsTabStudent[];
+  data:ClassLevelResult[];
+  isLoading?: boolean;
 }
 
-const ResultsTabTable: FC<ResultsTabTableProp> = ({data}) => {
+const headers = ["Student Name", "Subjects Taken", "Overall Score", "Grade", "Positions", "Remarks", "Status", ""];
+
+const ResultsTabTable: FC<ResultsTabTableProp> = ({data,isLoading}) => {
   return (
     <Table className="rounded-lg">
       <TableHeader className="bg-grey-100">
@@ -57,33 +63,33 @@ const ResultsTabTable: FC<ResultsTabTableProp> = ({data}) => {
         {data.map((student, index) => (
           <TableRow key={index} className="items-center border-b-grey-300">
             <TableCell className="flex items-center gap-2 py-4">
-              <input type="checkbox" className="inline-block w-5 h-5 rounded-sm border border-gray-300" id={student.subText} />
+              <input type="checkbox" className="inline-block w-5 h-5 rounded-sm border border-gray-300" />
               <div className="flex items-center gap-3">
-                <Image src={student.image} alt={student.name} width={44} height={44} className="rounded-full" />
+                <Image src={student?.student?.avatarUrl || jones} alt={"student name"} width={44} height={44} className="rounded-full" />
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={student.subText} className="font-bold text-em-black text-sm">
-                    {student.name}
+                  <label  className="font-bold text-em-black text-sm">
+                    {`${student?.student?.firstName || "Jacob"} ${student?.student?.lastName ||"Jones"}`}
                   </label>
-                  <p className="text-xs font-medium text-em-black">{student.subText}</p>
+                  <p className="text-xs font-medium text-em-black">{student?.student?.admissionNumber || ""}</p>
                 </div>
               </div>
             </TableCell>
-            <TableCell className="py-4">{student.subjectTaken}</TableCell>
-            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.overallScore}</TableCell>
-            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.grade}</TableCell>
-            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student.position}</TableCell>
+            <TableCell className="py-4 text-center">{student?.totalSubjectsTaken || 0}</TableCell>
+            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.overallScore || 0}</TableCell>
+            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.resultSummary?.grade || ""}</TableCell>
+            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.classPosition || 0}</TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">
               <Badge
-                className={`${student.status === "approved" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
+                className={`${student?.resultSummary?.classVerdict === "PASS" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
               >
-                {student.remarks}
+                {capitalizeFirstLetter(student?.resultSummary?.classVerdict || "")}
               </Badge>
             </TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">
               <Badge
-                className={`${student.status === "approved" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
+                className={`${student?.resultSummary?.classVerdict === "FAIL" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
               >
-                {student.status}
+                {"Pending"}
               </Badge>
             </TableCell>
             <TableCell className="text-[#094989] font-bold">

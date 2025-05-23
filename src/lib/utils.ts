@@ -7,6 +7,7 @@ import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import client from "./apollo-client";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
+import { Term } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -362,3 +363,29 @@ export function toCamelCase(str: string) {
     .replace(/\s+/g, '');
 }
 
+export function getOrdinalSuffix(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+export function getNextTermStartDate(terms: Term[]): string {
+  if (!terms || terms.length === 0) {
+    return "End of Academic Session";
+  }
+
+  const currentTermIndex = terms.findIndex(term => term.isActive);
+  
+  if (currentTermIndex === -1 || currentTermIndex === terms.length - 1) {
+    return "End of Academic Session";
+  }
+
+  const nextTerm = terms[currentTermIndex + 1];
+  
+  try {
+    return moment(nextTerm.startDate).format('DD,MMM YYYY');
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return "Invalid date format";
+  }
+}

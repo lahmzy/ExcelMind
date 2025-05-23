@@ -17,10 +17,12 @@ import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
 import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
-import { mockAssessmentResultStats, mockAssessmentResultSummary } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { mockAssessmentResultStats, mockAssessmentResultSummary, } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { generateStudentResultPDF } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { toast } from "sonner";
 import { useRef } from "react";
+import { getNextTermStartDate } from "@/lib/utils";
+import { useParams } from "next/navigation";
 
 type BreadcrumbItem = {
   label: string;
@@ -49,6 +51,8 @@ const Page = () => {
   const breadcrumbs = generateBreadcrumbs(pathname);
   const {classesWithArms} = useTeacherClassWithArms()
 
+  const params = useParams<{studentId:string}>()
+
   const teacherClass = classesWithArms?.[0];
   
 
@@ -56,15 +60,20 @@ const Page = () => {
 
   const { terms: schoolTerm } = useTeacherTerms();
 
-  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:"1",classLevelId:teacherClass?.classId || ""})
+  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.classId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
 
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
-      setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+
+      const currentTerm = schoolTerm.find((term) => term.isActive);     
+      if (currentTerm) {
+      setTerm({ termId: currentTerm?.id, termLabel: currentTerm?.name });
+      }
     }
   }, [schoolTerm, setTerm]);
 
+ 
 
   const handleDownloadResult = async () => {
     const studentInfo = {
@@ -81,6 +90,11 @@ const Page = () => {
       toast.error("Failed to generate PDF");
     }
   };
+
+const present = studentResult?.attendanceSummary?.noOfTimePresent ?? 0;
+const opened = studentResult?.attendanceSummary?.noOfTimeSchoolOpened ?? 0;
+
+const attendanceRate = opened === 0 ? 0 : Math.round(present) / opened;
 
   return (
     <section className="flex flex-col gap-[30px]">
@@ -120,7 +134,7 @@ const Page = () => {
                     setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
                   }
                 }}
-                defaultValue={term.termId}
+                value={term.termId}
               >
                 <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
                   <SelectValue className="text-em-black font-medium text-xs" placeholder="Select a term" />
@@ -140,8 +154,8 @@ const Page = () => {
 
       <main id="student-result-container" ref={resultContainerRef} className="flex gap-6 flex-col overflow-hidden">
         <div className="grid grid-cols-3 gap-6">
-          <BasicInfo studentInfo={studentResult?.student} />
-          <StudentProfile resultStatus={studentResult?.status || ""} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={Math.round(studentResult?.attendanceSummary?.noOfTimePresent || 0) / (studentResult?.attendanceSummary?.noOfTimeSchoolOpened || 0 )} />
+          <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
+          <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
           <SubjectPerformance />
         </div>
 
@@ -164,13 +178,13 @@ const Page = () => {
               <input
                 disabled
                 className="border focus:outline-none h-[30px] rounded-[5px] border-grey-300 px-2 py-[14px]"
-                value="14, Dec  2025"
+                value={getNextTermStartDate(schoolTerm)|| ""}
               />
             </div>
           </main>
         </div>
 
-        <ClassLeaderboard parentClass="w-full max-w-full" />
+        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={studentResult?.id || params?.studentId || ""} parentClass="w-full max-w-full" />
       </main>
     </section>
   );

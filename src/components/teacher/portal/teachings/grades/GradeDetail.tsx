@@ -1,6 +1,7 @@
 import { FC } from "react";
 import GradeDetailAverageScore from "./GradeDetailAverageScore";
 import GradeDetailInfo from "./GradeDetailInfo";
+import GradeDetailTable from "./GradeDetailTable";
 
 interface GradeDetailProps {
   gradeId: string;
@@ -19,6 +20,9 @@ const GradeDetail: FC<GradeDetailProps> = ({ gradeId }) => {
           <GradeDetailInfo status="Pending Task" amount={6} bgColor="red" />
         </div>
       </header>
+      <main>
+        <GradeDetailTable />
+      </main>
     </div>
   );
 };

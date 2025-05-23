@@ -17,57 +17,7 @@ type TableData = {
   subjectId: string;
 };
 
-// Custom PDF-friendly Badge component
-const PDFBadge: FC<{ remark: string }> = ({ remark }) => {
-  const getBadgeStyles = () => {
-    switch (remark) {
-      case "Excellent":
-        return {
-          backgroundColor: "#E6F5EA",
-          color: "#1F8B24",
-        };
-      case "Good":
-        return {
-          backgroundColor: "#E0F5F5",
-          color: "#0E7490",
-        };
-      case "Fair":
-        return {
-          backgroundColor: "#FEF5E7",
-          color: "#92400E",
-        };
-      default:
-        return {
-          backgroundColor: "#FEECEB",
-          color: "#B91C1C",
-        };
-    }
-  };
 
-  const styles = getBadgeStyles();
-
-  return (
-    <div
-      className="pdf-badge-fix"
-      style={{
-        borderRadius: "5px",
-        minWidth: "73px",
-        display: "inline-flex",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "4px 8px",
-        fontSize: "12px",
-        fontWeight: 500,
-        textAlign: "center",
-        ...styles,
-      }}
-    >
-      {remark}
-    </div>
-  );
-};
-
-// Create columns with PDF optimization
 const createColumns = (forPDF = false): TableColumn<TableData>[] => [
   {
     name: "Subject",
@@ -105,9 +55,6 @@ const createColumns = (forPDF = false): TableColumn<TableData>[] => [
     name: "Remark",
     selector: (cell: TableData) => cell.remark,
     cell: (cell: TableData) => (
-      forPDF ? (
-        <PDFBadge remark={cell.remark} />
-      ) : (
         <Badge
           className={`${
             cell.remark === "Excellent"
@@ -119,8 +66,7 @@ const createColumns = (forPDF = false): TableColumn<TableData>[] => [
         >
           {cell.remark}
         </Badge>
-      )
-    ),
+      ),
     center: true,
   },
   {

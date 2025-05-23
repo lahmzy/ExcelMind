@@ -167,6 +167,51 @@ export const mockAssessmentResultSummary: AssessmentResultSummary = {
     },
   ];
 
+export const leaderBoardmockData = [
+  {
+    id: "stu-1",
+    classPosition: 1,
+    overallScore: 92,
+    student: {
+      id: "stu-1",
+      admissionNumber: "ADM001",
+      avatarUrl: "",
+      email: "alice@example.com",
+      firstName: "Alice",
+      lastName: "Johnson",
+    },
+    totalSubjectsTaken: 8,
+  },
+  {
+    id: "stu-2",
+    classPosition: 2,
+    overallScore: 88,
+    student: {
+      id: "stu-2",
+      admissionNumber: "ADM002",
+      avatarUrl: "",
+      email: "bob@example.com",
+      firstName: "Bob",
+      lastName: "Smith",
+    },
+    totalSubjectsTaken: 8,
+  },
+  {
+    id: "stu-3",
+    classPosition: 3,
+    overallScore: 85,
+    student: {
+      id: "stu-3",
+      admissionNumber: "ADM003",
+      avatarUrl: "",
+      email: "carol@example.com",
+      firstName: "Carol",
+      lastName: "Davis",
+    },
+    totalSubjectsTaken: 8,
+  },
+];
+
 
 // 2. Create a new file: src/utils/generatePDF.js
 import jsPDF, { jsPDF as JsPDFType } from 'jspdf';

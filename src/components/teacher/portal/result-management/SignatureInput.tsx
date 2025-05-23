@@ -1,17 +1,21 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import useFileUpload from '@/hooks/useFileUpload';
 
 interface SignatureInputProps {
   handleClose: () => void;
+  handleUseSignature:(signature:string) => void
 }
 
-export default function SignatureInput({handleClose}: SignatureInputProps) {
+export default function SignatureInput({handleClose,handleUseSignature}: SignatureInputProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [color, setColor] = useState("#000000");
   const [font, setFont] = useState("Signature Font");
   const [saveForLater, setSaveForLater] = useState(false);
   const [context, setContext] = useState<CanvasRenderingContext2D | null>(null);
+
+  const {initiateFileUpload} = useFileUpload()
   
   // Initialize canvas and context
   useEffect(() => {
@@ -135,16 +139,37 @@ export default function SignatureInput({handleClose}: SignatureInputProps) {
     return canvas.toDataURL() === blank.toDataURL();
   };
   
-  const handleUseSignature = () => {
-    if (canvasRef.current && !isCanvasEmpty()) {
-      const dataURL = canvasRef.current.toDataURL('image/png');
-      console.log("Signature data URL:", dataURL);
-      // send this data to your backend
-      alert("Signature saved successfully!");
-    } else {
-      alert("Please provide a signature first.");
+  const handleSignatureUpload = async () => {
+  
+  if (canvasRef.current && !isCanvasEmpty()) {
+   
+    const dataURL = canvasRef.current.toDataURL('image/png');
+    console.log("Signature data URL:", dataURL);
+
+    // 3. Convert dataURL → Blob → File
+    const blob = await (await fetch(dataURL)).blob();
+    const file = new File([blob], "signature.png", { type: blob.type });
+
+    try {
+  
+      const fileLocation = await initiateFileUpload(file);
+
+      if (fileLocation) {
+       
+        handleUseSignature(fileLocation);
+        alert("Signature saved successfully!");
+      } else {
+        alert("File upload failed. Please try again.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("An unexpected error occurred during upload.");
     }
-  };
+  } else {
+    alert("Please provide a signature first.");
+  }
+};
+
   
   const handleColorPickerClick = () => {
     const colorPicker = document.getElementById('colorPicker');
@@ -238,7 +263,7 @@ export default function SignatureInput({handleClose}: SignatureInputProps) {
           Cancel
         </button>
         <Button 
-          onClick={handleUseSignature}
+          onClick={handleSignatureUpload}
           className="px-4 py-[10px] bg-primary-blue-300 font-medium text-white rounded-[5px]"
           type="button"
         >
