@@ -1,12 +1,16 @@
 "use client";
 
 import Topics from "@/components/teacher/portal/eLibrary/Topics";
+import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/UploadMaterialModal";
+import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
+import VideoManagerTabs from "@/components/teacher/portal/eLibrary/Videos";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ArrowLeft } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
-import React from "react";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import React, { useState } from "react";
 
 type BreadcrumbItem = {
   label: string;
@@ -15,6 +19,26 @@ type BreadcrumbItem = {
 };
 
 const SubjectPage = () => {
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
+  const router = useRouter()
+
+  const handleUploadClick = () => {
+    setShowUploadModal(true);
+  };
+
+  const handleSubjectTeacherClick = () => {
+    setShowUploadModal(false);
+    setShowNewMaterialModal(true);
+  };
+
+  const handleCloseUploadModal = () => {
+    setShowUploadModal(false);
+  };
+
+  const handleCloseNewMaterialModal = () => {
+    setShowNewMaterialModal(false);
+  };
   const pathname = usePathname();
   const param = useParams();
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
@@ -53,7 +77,10 @@ const SubjectPage = () => {
               </React.Fragment>
             ))}
           </div>
-          <div>
+          <div className="flex items-center gap-5">
+            <div className="border border-black rounded-full p-1 cursor-pointer" onClick={() => router.back()}>
+              <ArrowLeft color="#4B5563" size="20" />
+            </div>
             <h1 className="text-2xl font-bold text-gray-800 capitalize">{param?.subject}</h1>
           </div>
         </div>
@@ -67,7 +94,10 @@ const SubjectPage = () => {
               <SelectItem value={"1"}>2B</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2">
+          <Button
+            className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2"
+            onClick={handleUploadClick}
+          >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fillRule="evenodd"
@@ -79,7 +109,20 @@ const SubjectPage = () => {
           </Button>
         </div>
       </div>
-      <Topics />
+
+      <div className="flex justify-between gap-10">
+        <Topics />
+        <VideoManagerTabs />
+      </div>
+
+      {/* Modals */}
+      <UploadMaterialModal
+        isOpen={showUploadModal}
+        onClose={handleCloseUploadModal}
+        onSubjectTeacherClick={handleSubjectTeacherClick}
+      />
+
+      <UploadNewMaterialModal isOpen={showNewMaterialModal} onClose={() => setShowNewMaterialModal(false)} />
     </div>
   );
 };

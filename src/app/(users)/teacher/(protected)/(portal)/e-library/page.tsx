@@ -1,8 +1,14 @@
+"use client";
+
+import ControlledModal from "@/components/modal/ControlledModal";
 // app/components/ELibrary.tsx
+import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/UploadMaterialModal";
+import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
+import { VideoPreviewContent } from "@/components/teacher/portal/eLibrary/videoModal";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 
 // Define the subject card data structure
 interface SubjectCard {
@@ -26,53 +32,40 @@ const subjects: SubjectCard[] = [
     imageUrl: "/images/mathematics.jpg",
     href: "/teacher/e-library/english",
   },
-  {
-    id: "history",
-    title: "History",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/history",
-  },
-  {
-    id: "literature",
-    title: "Literature",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/literature",
-  },
-  {
-    id: "french",
-    title: "French",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/french",
-  },
-  {
-    id: "business",
-    title: "Business",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/business",
-  },
-  {
-    id: "chemistry",
-    title: "Chemistry",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/chemistry",
-  },
-  {
-    id: "physics",
-    title: "Physics",
-    imageUrl: "/images/mathematics.jpg",
-    href: "/teacher/e-library/physics",
-  },
 ];
 
 const ELibraryPage: React.FC = () => {
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
+
+  const handleUploadClick = () => {
+    setShowUploadModal(true);
+  };
+
+  const handleSubjectTeacherClick = () => {
+    setShowUploadModal(false);
+    setShowNewMaterialModal(true);
+  };
+
+  const handleCloseUploadModal = () => {
+    setShowUploadModal(false);
+  };
+
+  const handleCloseNewMaterialModal = () => {
+    setShowNewMaterialModal(false);
+  };
+
   return (
-    <div className="w-full ">
+    <div className="w-full">
       <div className="flex flex-wrap gap-5 justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">E- Library</h1>
           <p className="text-sm text-gray-600">Get Resources to read and watch for each subject.</p>
         </div>
-        <Button className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2">
+        <Button
+          className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2"
+          onClick={handleUploadClick}
+        >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path
               fillRule="evenodd"
@@ -91,13 +84,24 @@ const ELibraryPage: React.FC = () => {
               <div className="relative overflow-hidden h-40 bg-red-600 rounded-[24px] w-full">
                 <Image src={subject.imageUrl} alt={subject.title} layout="fill" objectFit="cover" className="h-full w-full" />
               </div>
-              <div className="  border-gray-100 mt-5">
+              <div className="border-gray-100 mt-5">
                 <h3 className="text-center font-medium text-gray-800 text-[18px]">{subject.title}</h3>
               </div>
             </div>
           </Link>
         ))}
       </div>
+
+      {/* Modals */}
+      <UploadMaterialModal
+        isOpen={showUploadModal}
+        onClose={handleCloseUploadModal}
+        onSubjectTeacherClick={handleSubjectTeacherClick}
+      />
+
+      <UploadNewMaterialModal isOpen={showNewMaterialModal} onClose={() => setShowNewMaterialModal(false)} />
+
+      
     </div>
   );
 };

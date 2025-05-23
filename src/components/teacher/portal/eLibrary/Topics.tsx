@@ -79,7 +79,8 @@ export default function Topics() {
   
   // Select all topics
   const handleSelectAll = () => {
-    setTopics(topics.map(topic => ({ ...topic, checked: true })));
+    const allSelected = topics.every(topic => topic.checked);
+    setTopics(topics.map(topic => ({ ...topic, checked: !allSelected })));
   };
   
   // Delete selected topic(s)
@@ -114,7 +115,7 @@ export default function Topics() {
   }, [isAddingTopic, newTopicName]);
 
   return (
-    <div className="max-w-[450px] bg-white p-5 rounded-[16px]">
+    <div className="max-w-[450px] w-full bg-white p-5 rounded-[16px] h-fit">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">Topics</h2>
         <button 
@@ -128,20 +129,20 @@ export default function Topics() {
       
       {/* Selection Actions Bar */}
       {hasSelectedTopics && (
-        <div className="bg-blue-700 text-white p-2 rounded-md flex justify-between items-center mb-4">
+        <div className="bg-primary-blue-300 min-h-[59px] text-white p-2 rounded-md flex justify-between items-center mb-4">
           <span>{selectedTopics.length} Selected</span>
-          <div className="flex space-x-2">
+          <div className="flex space-x-3">
             <button 
               onClick={handleSelectAll}
-              className="p-1 hover:bg-blue-800 rounded"
+              className="p-1  rounded border "
             >
-              <Check size={20} />
+              <Check size={18} />
             </button>
             <button 
               onClick={showDeleteModal}
-              className="p-1 hover:bg-blue-800 rounded"
+              className="p-1  rounded border"
             >
-              <Trash size={20} />
+              <Trash size={18} />
             </button>
           </div>
         </div>
