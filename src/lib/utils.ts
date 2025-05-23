@@ -389,3 +389,18 @@ export function getNextTermStartDate(terms: Term[]): string {
     return "Invalid date format";
   }
 }
+
+export function countGrades(gradeArray: string[]): { grade: string; amount: number }[] {
+  const tally: Record<string, number> = {};
+
+  gradeArray.forEach((g) => {
+    // Add Grade if it doesnt start with Grade e.g A becomes Grade A
+    const normalizedGrade = g.startsWith("Grade") ? g : `Grade ${g}`;
+    tally[normalizedGrade] = (tally[normalizedGrade] || 0) + 1;
+  });
+
+  return Object.entries(tally).map(([grade, count]) => ({
+    grade,
+    amount: count,
+  }));
+}

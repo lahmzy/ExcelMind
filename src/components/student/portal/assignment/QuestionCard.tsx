@@ -33,6 +33,8 @@ const QuestionCard: FC<QuestionCardProp> = ({
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 
+  console.log(results)
+
   // Find the existing submission entry for this question
   const submission = submissions.find((s) => s.questionId === id);
 
@@ -55,6 +57,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
     upsertSubmission(entry);
   };
 
+  console.log(solution)
   return (
     <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
       <h2 className="font-medium text-base text-foreground">{questionTitle}</h2>
@@ -65,6 +68,8 @@ const QuestionCard: FC<QuestionCardProp> = ({
           let Icon = Record;
           let iconProps = { size: 18, color: "#AFBDCA" };
 
+          
+
           if (!solution) {
             if (opt.id === selectedOption) {
               ring = "border-[#094989] text-[#094989]";
@@ -73,7 +78,11 @@ const QuestionCard: FC<QuestionCardProp> = ({
             }
           } else {
             const result = results.find((r) => r.questionId === id);
+
+            console.log(result)
             const correct = result?.correct;
+
+            console.log(opt?.id, selectedOption)
             if (opt.id === correct) {
               ring = "border-success-green bg-[#4BB5431A] text-green-700";
               Icon = RecordCircle;
@@ -131,7 +140,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted questionType={questionType} />
+          <AssignmentCompleted solution={solution} questionType={questionType} />
         </div>
       )}
     </div>

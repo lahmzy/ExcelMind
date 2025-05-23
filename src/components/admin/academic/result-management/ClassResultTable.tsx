@@ -159,7 +159,7 @@ const ClassResultTable = () => {
   return (
     <div>
       <div className="flex gap-4 items-center mb-4">
-        <CustomRadio value={value} setValue={setValue} data={data} />
+        {/* <CustomRadio value={value} setValue={setValue} data={data} /> */}
         <div className="flex gap-4">
           <CustomSelect label="Class: " options={[{label:"All",value:"all"},...transformedArms]} />
           <CustomSelect label="Result Status: " options={resultStatusOptions}/>
