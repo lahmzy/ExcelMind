@@ -23,7 +23,7 @@ const Student = () => {
         <StudentResult />
       </div>
       <div className="">
-        <ClassLeaderboard />
+        <ClassLeaderboard classLeaderBoard={[]} studentId=""  />
       </div>
     </section>
   );

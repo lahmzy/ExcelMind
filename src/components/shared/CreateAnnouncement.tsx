@@ -135,7 +135,7 @@ const FormSchema = z.object({
   startTime: z.string().optional(),
   targetUserIds: z.array(z.object({ fullName: z.string(), id: z.string() })),
   title: z.string().nonempty({ message: "Title cannot be empty" }),
-  file: z.union([z.instanceof(File), z.null()]).optional(),
+  file: typeof window === 'undefined' ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
 });
 
 export type FormType = z.infer<typeof FormSchema>;

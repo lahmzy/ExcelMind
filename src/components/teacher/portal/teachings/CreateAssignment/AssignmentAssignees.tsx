@@ -48,7 +48,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   const { classLevels: teacherClasses, isLoading: isTeacherClassLoading } = useTeacherClassLevels();
 
   const classLevelIds = form.watch("classLevelIds");
-  const users = form.watch("assigneeIds");
+  // const users = form.watch("assigneeIds");
 
   console.log(classLevelIds, "classLevelIds");
   // admin
@@ -56,18 +56,14 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
- 
   const classes = useMemo(() => {
-
     const combinedClasses = [...teacherClasses, ...classLevels];
 
     return combinedClasses?.map((item) => ({
       label: item.className,
       value: item.id,
     }));
-  }, [ classLevels, teacherClasses]);
-
-
+  }, [classLevels, teacherClasses]);
 
   const students = [...admin_students, ...data];
 
@@ -100,7 +96,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                 ) : (
                   <div className="flex gap-4 flex-wrap">
                     {/* Select all */}
-                    <FormField
+                    {/* <FormField
                       control={form.control}
                       name="classLevelIds"
                       render={() => {
@@ -138,7 +134,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                           </FormItem>
                         );
                       }}
-                    />
+                    /> */}
                     {/* Select Specific */}
                     {classes.map((item) => (
                       <FormField
@@ -182,7 +178,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
             )}
           />
           {/* student list */}
-          <div className="space-y-4  overflow-y-scroll">
+          {/* <div className="space-y-4  overflow-y-scroll">
             {isStudentsLoading || isAdminStudentsLoading ? (
               <div className="space-y-4">
                 <Skeleton className="w-full h-16" />
@@ -215,11 +211,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                             <p className="font-medium text-black text-sm tracking-[0%] mb-1">{item?.fullName || ""}</p>
                             <p className="font-medium text-xs tracking-[0%] text-grey-500">{item?.classLevel?.className}</p>
                           </div>
-                          {/* {isSelected && (
-                            <div className="ml-auto">
-                              <Image src="/icons/checkbox.svg" alt="check" width={20} height={20} />
-                            </div>
-                          )} */}
+
                           <FormControl>
                             <Checkbox
                               className="size-4 ml-auto bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
@@ -246,7 +238,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
             ) : (
               <p className="text-center text-sm text-black font-medium">No student found</p>
             )}
-          </div>
+          </div> */}
         </div>
       )}
     </div>
