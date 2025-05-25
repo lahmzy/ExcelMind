@@ -85,7 +85,7 @@ const WaitingRoom = () => {
 
       // TODO: Replace with your token server implementation
       const token =
-        "007eJxTYDByZ5tWU3rT6Tn3uZka+x5Pnzu1z/L3nd0Cr9W++x/VuFWswJBsaGZhamRpYWhgbGxiZGiQlJZknJSYamxkbJZibJ5qrtuuldEQyMjwLeYeKyMDBIL4rAye2fkl+QwMAKdFIJo=";
+        "007eJxTYJB4sCX81l7ZywXO2ks/3OFxtLthWxEtfmvTmY1+r2XmTGBVYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81ZxE3yGgIZGT4x6jLzMgAgSA+K4Nndn5JPgMDADtUHe0=";
 
       await client.join(appId, "Ikoto", token, uid);
 
@@ -121,7 +121,7 @@ const WaitingRoom = () => {
     try {
       // TODO: Replace with your token server implementation
       const token =
-        "007eJxSYLgwNfdi+53IY9Mn1bLzPtHMWPWy8MsOl9IYpizuQKGPotEKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmN9q0MhQ8GBmmxhxmYmJgZABhEJ8FTHIyOGcklsQX5efnKjAYm6UZphgnW5qnmJuZJBqZJVkYpFqmJVqamxuaGRgkJoO0QjQTVgsIAAD//75cMik=";
+        "007eJxSYDisU/bRnH/ekS9V3KYJ8dOMWyduZT/dviFS2X+62Q9P7UUKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmtRmGGQ4TmBhm5xUwMTEwMoAwiM8CJjkZnDMSS+KL8vNzFRiMzdIMU4yTLc1TzM1MEo3MkiwMUi3TEi3NzQ3NDAwSk0FaIZoJqwUEAAD//3TyMno=";
 
       const rtmClient = new RTM(appId, "36f1d3c97d764a26b80e9fa9771600ac");
       setRTMClient(rtmClient);

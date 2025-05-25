@@ -1,35 +1,45 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import useUserInfo from "@/hooks/useUserInfo";
-import AgoraChat from "agora-chat";
+import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
+import { Send } from "iconsax-react";
+import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 
-const ChatRoom = () => {
+interface Props {
+  roomId: string;
+  userId: string;
+  authToken: string;
+}
+
+const ChatRoom = ({ roomId, userId, authToken }: Props) => {
   const chatClient = useRef<any | null>(null);
   //   const [userId, setUserId] = useState("");
   const [token, setToken] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   //   const [peerId, setPeerId] = useState("");
-  const [message, setMessage] = useState("");
   const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
+  const [message, setMessage] = useState("");
 
   const user = useUserInfo();
-  const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
+  // const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
   //   const userId = user?.userId || "";
 
-  const roomId = "280690081988609";
+  // const roomId = "280690081988609";
 
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
 
-  const authToken =
-    "007eJxSYEjlatvH+p9tqZuX/dyVRxUlTp46ZatqrDBtxc6k8D2p/VsUGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNm56oZCh4MDII9MqxMDKwMjAyMDKA+AoMSWnmxskmRmmmiWmJJqmWSZbmliaGqcmWqaaJKYlpqQaAAAAA///0UyRo";
+  // const authToken =
+  //   "007eJxSYMgX4ued966h7aJ07lXGprVfmh53GAZNln/hpNK8RCPqNLsCQ7KhmYWpkaWFoYGxsYmRoUFSWpJxUmKqsZGxWYqxear55Br9DAUPRoZogZ9MjAysDIwMjAwgvgJDUpq5cbKJUZppYlqiSaplkqW5pYlharJlqmliSmJaqgEgAAD///xyJJQ=";
 
   // get user temp and app temp from dashboard
   const userTemp =
-    "007eJxTYPDONxZv2Hd9iZ2uMSsDr+qWRXsSxVT3JmquDp+jLrtsTZMCQ7KhmYWpkaWFoYGxsYmRoUFSWpJxUmKqsZGxWYqxeap5yB2VjIZARoalHxJZGRlYGRiBEMRXYUgzskg2MrU00DVKMzfXNTRMM9BNNLE00TUxTExKtrAwSTVPtAAAvNsjRQ==";
+    "007eJxTYDA/sqjK9Jni6ZcOS9cYNhmoy00XXPP48twQjge/K7VY/iYqMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6ea1zrqZzQEMjJEB4gzMTKwMjACIYivwpBmZJFsZGppoGuUZm6ua2iYZqCbaGJpomtimJiUbGFhkmqeaAEA7LUlDQ==";
 
   const appTemp =
-    "007eJxTYOB4UlIdsI55zhbl7V9DHt6f1/pm/UQmpftbpbNzm8/OdUlVYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81T72jktEQyMjwd1cEMyMDKwMjAxMDiM/AAADG8x6R";
+    "007eJxTYGDJq1fd28Ts6v63adEH9RZDB4aXb+ecXCguNoFruUXX7ccKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnm0xz1MxoCGRkcNn1lYmRgZWBkYGIA8RkYACCXHEU=";
 
   console.log("current client", chatClient?.current);
 
@@ -37,61 +47,37 @@ const ChatRoom = () => {
     // Initializes the Web client.
     if (appId) {
       chatClient.current = new AgoraChat.connection({
-        appKey: "711327944#1530375",
+        appKey: process.env.NEXT_PUBLIC_AGORA_CHAT_APP_ID!,
       });
       console.log("current client", chatClient?.current);
 
-      chatClient.current.addEventHandler("handlerId", {
-        onChatroomEvent: function (msg) {
-          switch (msg.operation) {
-            // Occurs when all the chat room members are unmuted.
-            case "unmuteAllMembers":
-              break;
-            // Occurs when all the chat room members are muted.
-            case "muteAllMembers":
-              break;
-            // Occurs when a member is removed from the chat room allow list.
-            case "removeAllowlistMember":
-              break;
-            // Occurs when a member is added to the chat room allow list.
-            case "addUserToAllowlist":
-              break;
-            // Occurs when a member deletes a chat room announcement.
-            case "deleteAnnouncement":
-              break;
-            // Occurs when a member updates a chat room announcement.
-            case "updateAnnouncement":
-              break;
-            // Occurs when a member is removed from the chat room mute list.
-            case "unmuteMember":
-              break;
-            // Occurs when a member is added to the chat room mute list.
-            case "muteMember":
-              break;
-            // Occurs when a chat room admin is removed from the admin list.
-            case "removeAdmin":
-              break;
-            // Occurs when a chat room member is added to the admin list.
-            case "setAdmin":
-              break;
-            // Occurs when the chat room owner is changed.
-            case "changeOwner":
-              break;
-            // Occurs when a chat room member leaves a chat room.
-            case "memberAbsence":
-              break;
-            // Occurs when a user joins a chat room.
-            case "memberPresence":
-              break;
-            // Occurs when custom chat room attributes are set or changed.
-            case "updateChatRoomAttributes":
-              break;
-            // Occurs when custom chat room attributes are removed.
-            case "removeChatRoomAttributes":
-              break;
-            default:
-              break;
-          }
+      chatClient.current.addEventHandler("connection&message", {
+        // Occurs when the app is connected to Agora Chat.
+        onConnected: () => {
+          setIsLoggedIn(true);
+          console.log(`User ${userId} Connect success !`);
+        },
+        // Occurs when the app is disconnected from Agora Chat.
+        onDisconnected: () => {
+          setIsLoggedIn(false);
+          console.log(`User Logout!`);
+        },
+        // Occurs when a text message is received.
+        onTextMessage: (message: any) => {
+          console.log("received text message", { message });
+          console.log(`${message.from}: ${message.msg}`);
+          setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
+        },
+        // Occurs when the token is about to expire.
+        onTokenWillExpire: () => {
+          console.log("Token is about to expire");
+        },
+        // Occurs when the token has expired.
+        onTokenExpired: () => {
+          console.log("Token has expired");
+        },
+        onError: (error: any) => {
+          console.log(`on error: ${error.message}`);
         },
       });
       handleLogin();
@@ -131,7 +117,7 @@ const ChatRoom = () => {
       pageSize: 1000,
       groupId: roomId,
     };
-    chatClient.current.listGroupMembers(options).then((res) => console.log(res));
+    chatClient.current.listGroupMembers(options).then((res: any) => console.log(res));
   };
 
   function updateUserChatInfo() {
@@ -140,7 +126,7 @@ const ChatRoom = () => {
       avatarurl: user?.avatarUrl || "",
       mail: user?.email,
     };
-    chatClient.current.updateUserInfo(options).then((res) => {
+    chatClient.current.updateUserInfo(options).then((res: any) => {
       console.log(res);
     });
   }
@@ -151,7 +137,7 @@ const ChatRoom = () => {
       username: userName, // The username of the muted user
       muteDuration: -1, //permanently
     };
-    chatClient.current.muteChatRoomMember(options).then((res) => console.log(res));
+    chatClient.current.muteChatRoomMember(options).then((res: any) => console.log(res));
   }
 
   function unMuteChatUser(userName: string) {
@@ -159,21 +145,21 @@ const ChatRoom = () => {
       chatRoomId: roomId, // The ID of the chat room
       username: userName, // The username of the muted user
     };
-    chatClient.current.unmuteChatRoomMember(options).then((res) => console.log(res));
+    chatClient.current.unmuteChatRoomMember(options).then((res: any) => console.log(res));
   }
 
   function disableChat() {
     const options = {
       chatRoomId: roomId,
     };
-    chatClient.current.disableSendChatRoomMsg(options).then((res) => console.log(res));
+    chatClient.current.disableSendChatRoomMsg(options).then((res: any) => console.log(res));
   }
 
   function enableChat() {
     const options = {
       chatRoomId: roomId,
     };
-    chatClient.current.enableSendChatRoomMsg(options).then((res) => console.log(res));
+    chatClient.current.enableSendChatRoomMsg(options).then((res: any) => console.log(res));
   }
 
   function disbandChat() {
@@ -181,26 +167,35 @@ const ChatRoom = () => {
       .destroyChatRoom({
         chatRoomId: roomId,
       })
-      .then((res) => console.log(res));
+      .then((res: any) => console.log(res));
   }
 
   const handleSendMessage = async () => {
+    console.log("sending message");
     if (message.trim()) {
       try {
-        const options = {
+        const options: AgoraChatType.CreateMsgType = {
           chatType: "chatRoom", // Sets the chat type as a one-to-one chat.
           type: "txt", // Sets the message type.
           to: roomId, // Sets the recipient which is the chat room.
-          msg: "hello world", // Sets the message content.
+          msg: message, // Sets the message content.
+          from: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`,
         };
         const msg = AgoraChat.message.create(options);
 
         await chatClient.current.send(msg);
         console.log(`Message send to  ${message}`);
-        setLogs((prev) => [...prev, { username: "test user", message }]);
+        setLogs((prev) => [
+          ...prev,
+          { username: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`, message },
+        ]);
         setMessage("");
-      } catch (error) {
+      } catch (error: any) {
         console.log(`Message send failed: ${error.message}`);
+        if (error.message == "not login") {
+          handleLogin();
+          // handleSendMessage();
+        }
       }
     } else {
       console.log("Please enter message content");
@@ -209,43 +204,61 @@ const ChatRoom = () => {
 
   return (
     <>
-      <div
-        style={{
-          width: "500px",
-          display: "flex",
-          gap: "10px",
-          flexDirection: "column",
-        }}
-      >
-        <>
-          <h3>Welcome, {userId}</h3>
-          <button onClick={handleSendMessage}>Logout</button>
-        </>
-
+      <div className="h-[500px] flex flex-col relative">
         <div
-          style={{
-            height: "300px",
-            overflowY: "auto",
-            border: "1px solid #ccc",
-            padding: "10px",
-            textAlign: "left",
+          className="flex-1 overflow-y-auto p-4 space-y-4"
+          ref={(el) => {
+            if (el) {
+              el.scrollTop = el.scrollHeight;
+            }
           }}
         >
-          {logs.map((log, index) => (
-            <div key={index}>
-              <p>{log.username || ""}</p>
-              <p>{log.message}</p>
-            </div>
-          ))}
-          <div>
-            <label>Peer message: </label>
-            <input type="text" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Input message" />
-            <button onClick={handleSendMessage}>Send</button>
+          {logs?.map((log, i) => <Chat key={i} {...log} />)}
+        </div>
+
+        <div className="sticky bottom-0 p-4 bg-white border-t">
+          <div className="flex items-center gap-2.5">
+            <Input
+              className="border-[0.5px] border-custom-blue"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === "Enter") {
+                  handleSendMessage();
+                }
+              }}
+            />
+            <Button
+              onClick={handleSendMessage}
+              size="icon"
+              className="size-8 rounded-full "
+              style={{
+                background: "linear-gradient(101.97deg, #2F327D 49.27%, #427FFF 115.6%)",
+              }}
+            >
+              <Send size={16} color="#FFF" />
+            </Button>
           </div>
         </div>
       </div>
     </>
   );
 };
+
+function Chat({ username, message }: { username: string; message: string }) {
+  return (
+    <div className="flex gap-2">
+      <div className="size-[40.25px] rounded-full min-w-[40.25px]">
+        <Image src="/images/nuel.png" alt="sender placeholder image" width={40.25} height={40.25} />
+      </div>
+      <div className="flex-1">
+        <p className="font-normal text-[8px] text-[#8999A9] mb-1 ">{username} to Meeting group chat</p>
+        <div className="p-2 px-3 flex items-center rounded-[100px] bg-[#F2F5F8]">
+          <p className="text-xs font-normal mb-0 text-[#4E4B66]">{message}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default ChatRoom;

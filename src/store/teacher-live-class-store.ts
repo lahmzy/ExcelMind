@@ -8,12 +8,19 @@ import AgoraRTC, {
   type IMicrophoneAudioTrack,
 } from "agora-rtc-sdk-ng";
 
+import { AgoraChat } from "agora-chat";
 import { toast } from "sonner";
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
   name: string;
 }
 interface StoreData {
+  chatInfo: {
+    userId: string;
+    roomId: string;
+    authToken: string;
+    chatInstance?: typeof AgoraChat;
+  };
   messagingChannelName: string;
   isVirtualClass: boolean;
   isLiveClass: boolean;
@@ -50,7 +57,7 @@ interface StoreData {
 interface StoreAction {
   setIsVirtualClass: (isLiveClass: boolean) => void;
   setIsLiveClass: (isLiveClass: boolean) => void;
-
+  setChatInfo: (chatInfo: StoreData["chatInfo"]) => void;
   setIsJoiningMeeting: (isLiveClass: boolean) => void;
   setSelectedAction: (action: string) => void;
   setLocalTracks: (val: Partial<StoreData["localTracks"]>) => void;
@@ -72,6 +79,11 @@ interface StoreAction {
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    chatInfo: {
+      userId: "",
+      roomId: "",
+      authToken: "",
+    },
     isVirtualClass: false,
     showRightBar: false,
     messagingChannelName: "Chat_room",
@@ -116,6 +128,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     setWhiteboardInstance: (val: any) => set({ whiteboardInstance: val }),
     setRTMClient: (val: any) => set({ RTMClient: val }),
     setShowRightBar: () => set((prev) => ({ showRightBar: !prev.showRightBar })),
+    setChatInfo: (val: Partial<StoreData["chatInfo"]>) => set((prev) => ({ chatInfo: { ...prev.chatInfo, ...val } })),
   };
 
   // Media control methods
@@ -270,7 +283,7 @@ interface ScreenShareState {
 // Helper functions
 const handleStopScreenSharing = async (
   localTracks: StoreData["localTracks"],
-  set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void
+  set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
 ) => {
   if (!localTracks.screenTrack) return;
 
@@ -291,7 +304,7 @@ const handleStopScreenSharing = async (
 const handleStartScreenSharing = async (
   localTracks: StoreData["localTracks"],
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
-  get: () => StoreData & StoreAction
+  get: () => StoreData & StoreAction,
 ) => {
   try {
     if (localTracks.videoTrack) {
@@ -329,7 +342,11 @@ const cleanupTracks = async (localTracks: StoreData["localTracks"]) => {
 };
 
 const resetState = (
-  set: (fn: (state: ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }) => Partial<ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }>) => void
+  set: (
+    fn: (
+      state: ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean },
+    ) => Partial<ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }>,
+  ) => void,
 ) => {
   set((state) => ({
     localTracks: {

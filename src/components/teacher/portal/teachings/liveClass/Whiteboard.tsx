@@ -134,7 +134,7 @@ const Whiteboard = () => {
           </div>
         ))}
       </div>
-      <div className="flex-1 border border-red-500" id="whiteboard"></div>
+      <div className="flex-1 border  min-h-[400px]" id="whiteboard"></div>
     </div>
   );
 };

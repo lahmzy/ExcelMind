@@ -14,12 +14,17 @@ interface RemoteUser extends IAgoraRTCRemoteUser {
   name: string;
 }
 interface StoreData {
+  chatInfo: {
+    userId: string;
+    roomId: string;
+    authToken: string;
+  };
   messagingChannelName: string;
   isVirtualClass: boolean;
   isLiveClass: boolean;
   selectedAction: string;
   isJoiningMeeting: boolean;
-  showRightBar: boolean;
+  showRightBar: string | null;
   localTracks: {
     videoTrack: ICameraVideoTrack | null;
     audioTrack: IMicrophoneAudioTrack | null;
@@ -53,6 +58,7 @@ interface StoreData {
 interface StoreAction {
   setIsVirtualClass: (isVirtualClass: boolean) => void;
   setIsLiveClass: (isLiveClass: boolean) => void;
+  setChatInfo: (chatInfo: StoreData["chatInfo"]) => void;
   setIsJoiningMeeting: (isLiveClass: boolean) => void;
   setSelectedAction: (action: string) => void;
   setLocalTracks: (val: Partial<StoreData["localTracks"]>) => void;
@@ -64,7 +70,7 @@ interface StoreAction {
   setWhiteboardRoom: (val: any) => void;
   setWhiteboardInstance: (val: any) => void;
   setWhiteboard: (val: Partial<StoreData["whiteboard"]>) => void;
-  setShowRightBar: () => void;
+  setShowRightBar: (val?: string) => void;
   setRTMClient: (val: any) => void;
   muteAll: VoidFunction;
   initializeWhiteboard: (roomOptions: any) => void;
@@ -73,8 +79,13 @@ interface StoreAction {
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    chatInfo: {
+      userId: "",
+      roomId: "",
+      authToken: "",
+    },
     isVirtualClass: false,
-    showRightBar: false,
+    showRightBar: null,
     messagingChannelName: "Chat_room",
     RTMClient: null,
     whiteboard: {
@@ -119,7 +130,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     setWhiteboardRoom: (val: any) => set({ whiteboardRoom: val }),
     setWhiteboardInstance: (val: any) => set({ whiteboardInstance: val }),
     setRTMClient: (val: any) => set({ RTMClient: val }),
-    setShowRightBar: () => set((prev) => ({ showRightBar: !prev.showRightBar })),
+    setShowRightBar: (val?: string) => set((prev) => ({ showRightBar: val ? val : null })),
+    setChatInfo: (val: Partial<StoreData["chatInfo"]>) => set((prev) => ({ chatInfo: { ...prev.chatInfo, ...val } })),
   };
 
   // Media control methods
@@ -256,7 +268,7 @@ interface ScreenShareState {
 // Helper functions
 const handleStopScreenSharing = async (
   localTracks: StoreData["localTracks"],
-  set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void
+  set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
 ) => {
   if (!localTracks.screenTrack) return;
 
@@ -277,7 +289,7 @@ const handleStopScreenSharing = async (
 const handleStartScreenSharing = async (
   localTracks: StoreData["localTracks"],
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
-  get: () => StoreData & { toggleScreenShare: VoidFunction }
+  get: () => StoreData & { toggleScreenShare: VoidFunction },
 ) => {
   try {
     if (localTracks.videoTrack) {
@@ -314,7 +326,11 @@ const cleanupTracks = async (localTracks: StoreData["localTracks"]) => {
 };
 
 const resetState = (
-  set: (fn: (state: ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }) => Partial<ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }>) => void
+  set: (
+    fn: (
+      state: ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean },
+    ) => Partial<ScreenShareState & { remoteUsers?: any[]; isLiveClass?: boolean }>,
+  ) => void,
 ) => {
   set((state) => ({
     localTracks: {

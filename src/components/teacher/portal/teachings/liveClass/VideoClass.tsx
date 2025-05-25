@@ -11,29 +11,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { Call, Messages, Microphone, MicrophoneSlash, People, Video, VideoSlash } from "iconsax-react";
 import ChatRoom from "./ChatRoom";
+import { client } from "./LiveClass";
 import Quizzes from "./Quizzes";
 import SideParticipants from "./SideParticipants";
 import VideoComp from "./VideoComp";
 import WhiteboardToolbar from "./WhiteboardTools";
-import { client } from "./LiveClass";
-
-const tabs = [
-  {
-    label: "Chat Room",
-    id: "chatRoom",
-    component: <ChatRoom />,
-  },
-  {
-    label: "Participants",
-    id: "participants",
-    component: <SideParticipants />,
-  },
-  {
-    label: "Quizzes",
-    id: "quizzes",
-    component: <Quizzes />,
-  },
-];
 
 const VideoClass = () => {
   const {
@@ -48,6 +30,30 @@ const VideoClass = () => {
     showRightBar,
     setShowRightBar,
   } = useLiveClassStore();
+  
+  const tabs = [
+    {
+      label: "Chat Room",
+      id: "chatRoom",
+      component: (
+        <ChatRoom
+          userId="bf73c42f5afa4e9b97941ec9e5adafe0"
+          authToken="007eJxSYJh+7eG7nPkfRRS6j8b/3S64XVLGb7WIhJZqz6pLsUXR7hMVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNdx83yFDwYGTgmtrAzMjAysDIwMgA4iswJKWZGyebGKWZJqYlmqRaJlmaW5oYpiZbppompiSmpRoAAgAA//+EByWi"
+          roomId="280690081988609"
+        />
+      ),
+    },
+    {
+      label: "Participants",
+      id: "participants",
+      component: <SideParticipants />,
+    },
+    {
+      label: "Quizzes",
+      id: "quizzes",
+      component: <Quizzes />,
+    },
+  ];
 
   console.log({ clientRemoteUsers: client.remoteUsers });
   return (
