@@ -26,6 +26,7 @@ import {
   Buildings,
   Calendar2,
   Category2,
+  FolderOpen,
   Magicpen,
   MedalStar,
   Messages2,
@@ -82,6 +83,12 @@ const DashboardSidebar = () => {
         { title: "Grade 3B", url: "/teacher/teachings/1" },
         { title: "Grade 5B", url: "/teacher/teachings/1" },
       ],
+    },
+    {
+      title: "E-Library",
+      url: "/teacher/e-library",
+      icon: FolderOpen,
+      isActive: false,
     },
     {
       title: "Attendance",
