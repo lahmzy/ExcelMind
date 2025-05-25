@@ -81,14 +81,19 @@ interface Options{
   
    
    
+    const filters: any = {
+      dateRange,
+      termId,
+      academicSessionId
+    };
+  
+    if (classLevelId && classLevelId !== 'all') {
+      filters.classLevelId = classLevelId;
+    }
+  
     const { data, loading, error, refetch } = useQuery<AdminGetStudentAttendanceSummaryResponse>(ADMIN_GET_STUDENT_SCHOOL_ATTENDANCE_SUMMARY, {
       variables: {
-        filters: {
-          classLevelId:classLevelId,
-          dateRange:dateRange,
-          termId:termId,
-          academicSessionId:academicSessionId
-        },
+        filters
       },
       skip:!termId,
       fetchPolicy: 'no-cache',
