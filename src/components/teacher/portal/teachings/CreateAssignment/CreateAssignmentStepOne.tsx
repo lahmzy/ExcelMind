@@ -17,9 +17,9 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
   async function submit(val: AssignmentFormType) {
     console.log(val);
   }
-  const selectedUsers = form.watch("assigneeIds") || [];
+  // const selectedUsers = form.watch("assigneeIds") || [];
 
-  console.log(selectedUsers);
+  // console.log(selectedUsers);
 
   return (
     <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
@@ -79,7 +79,7 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                   </FormItem>
                 )}
               />
-              {selectedUsers && selectedUsers.length > 0 && (
+              {/* {selectedUsers && selectedUsers.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
                   {selectedUsers?.map((user) => {
                     function removeFromList() {
@@ -100,7 +100,7 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                     );
                   })}
                 </div>
-              )}
+              )} */}
 
               <InputField
                 control={form.control}

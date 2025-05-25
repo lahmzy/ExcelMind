@@ -24,7 +24,7 @@ const Page = () => {
         <ClassStudentsResult />
       </div>
       <div className="">
-        <ClassLeaderboard />
+        <ClassLeaderboard classLeaderBoard={[]} studentId=""  />
       </div>
     </section>
   );
