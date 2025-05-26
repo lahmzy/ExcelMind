@@ -94,7 +94,7 @@ const ResultsTabTable: FC<ResultsTabTableProp> = ({data,isLoading}) => {
             </TableCell>
             <TableCell className="text-[#094989] font-bold">
               <Link
-                href={`/teacher/results-management/${student.id}`}
+                href={`/teacher/results-management/${student.student.id}`}
                 className="ml-auto text-center flex items-center gap-1 text-xs font-bold text-primary-blue-300 py-[10px] px-4 rounded-[5px]"
               >
                 <span>View result</span>

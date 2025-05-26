@@ -60,7 +60,7 @@ const Page = () => {
 
   const { terms: schoolTerm } = useTeacherTerms();
 
-  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.classId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
+  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
 
   useEffect(() => {
@@ -184,7 +184,7 @@ const attendanceRate = opened === 0 ? 0 : Math.round(present) / opened;
           </main>
         </div>
 
-        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={studentResult?.id || params?.studentId || ""} parentClass="w-full max-w-full" />
+        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
       </main>
     </section>
   );
