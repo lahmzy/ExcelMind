@@ -8,6 +8,9 @@ import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeac
 import { useParams } from "next/navigation";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { usePathname } from "next/navigation";
+import useTermSession from "@/store/attendance-store";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { useEffect } from "react";
 
 const teachingSubjects: TeachingSubjectCardProps[] = [
   {
@@ -38,6 +41,10 @@ const Page = () => {
   const classId = params.classId;
   const pathname = usePathname();
 
+  const { setTerm, term } = useTermSession();
+
+  const { terms: schoolTerm } = useTeacherTerms();
+
   const myTeachingClasses = classArms?.flatMap((item) =>
     item.classArms.flatMap((arm) => ({ name: `${item.className}-${arm.classArmName}`, id: arm.id })),
   );
@@ -47,6 +54,20 @@ const Page = () => {
    const {data: schoolSubjects} = useSchoolSubjects();
   
    const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
+
+   useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      console.log(currentTerm)
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+      }
+    }
+
+   
+  }, [schoolTerm, setTerm]);
+
 
   return (
     <div>

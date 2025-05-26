@@ -4,25 +4,20 @@ import Table from "@/components/datatable/Table";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
+import { toCamelCase } from "@/lib/utils";
 import { ImportCurve, More, SearchNormal } from "iconsax-react";
 import Image from "next/image";
-import React from "react";
 import { TableColumn } from "react-data-table-component";
 import ApproveResult from "./ApproveResult";
 import DisapproveResult from "./DisapproveResult";
 import NoResultsYet from "./student/NoResultsYet";
-import useAdminAuthStore from "@/store/admin-auth-store";
-import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
-import { toCamelCase } from "@/lib/utils";
-
-
 
 const ClassStudentsResult = () => {
+  const { data: schoolSubjects } = useSchoolSubjects();
 
-  const {data: schoolSubjects} = useSchoolSubjects();
-
-   const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
+  const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
 
   type BaseRow = {
     totalScore: string;
@@ -34,7 +29,7 @@ const ClassStudentsResult = () => {
   };
 
   type TableData = BaseRow & Record<string, string>;
-  
+
   const tableData: TableData[] = [
     {
       mathematics: "20/25",
@@ -88,7 +83,7 @@ const ClassStudentsResult = () => {
       totalScore: "75/100",
     },
   ];
-  
+
   const fixedCols: TableColumn<TableData>[] = [
     {
       name: "",
@@ -129,6 +124,13 @@ const ClassStudentsResult = () => {
     {
       name: "Class position",
       selector: (cell: TableData) => cell.position,
+      cell: (cell: TableData) => (
+        <div className="flex items-center gap-[5px]">
+          <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
+          <span className="font-bold text-sm ">{1}</span>
+          <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
+        </div>
+      ),
       center: true,
     },
     // {
@@ -156,10 +158,9 @@ const ClassStudentsResult = () => {
       center: true,
     };
   });
-  
 
   const columns = [...fixedCols, ...subjectCols];
- 
+
   const { downloadAsCSV } = useDocumentDownload();
   const headers = ["Student", "Overall score", "Grade", "Remark", "Class position"];
   return (
@@ -195,9 +196,11 @@ const ClassStudentsResult = () => {
         </div>
       </div>
       <div className="two-theme-table">
-        {tableData?.length ? 
-          <Table columns={columns} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />
-        }
+        {tableData?.length ? (
+          <Table columns={columns} data={tableData} customStyles={customStyles} />
+        ) : (
+          <NoResultsYet headers={headers} />
+        )}
       </div>
     </div>
   );

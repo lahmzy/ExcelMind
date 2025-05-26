@@ -74,8 +74,8 @@ const columns: TableColumn<TableData>[] = [
 
 interface ClassLeaderboard {
  parentClass?: string
- studentId:string 
- classLeaderBoard: ClassLevelResult []
+ studentId?:string 
+ classLeaderBoard?: ClassLevelResult []
 }
 
 
