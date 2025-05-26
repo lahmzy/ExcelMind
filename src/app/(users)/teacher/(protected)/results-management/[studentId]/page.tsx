@@ -17,7 +17,6 @@ import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
 import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
-import { mockAssessmentResultStats, mockAssessmentResultSummary, } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { generateStudentResultPDF } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { toast } from "sonner";
 import { useRef } from "react";
@@ -175,7 +174,7 @@ const attendanceRate = opened === 0 ? 0 : Math.round(present) / opened;
         </div>
 
         <div className="">
-          <StudentResultStats assessmentResultSummary={mockAssessmentResultSummary} assessmentResultStats={mockAssessmentResultStats} attendanceSummary={studentResult?.attendanceSummary} />
+          <StudentResultStats assessmentResultSummary={studentResult?.resultSummary} assessmentResultStats={studentResult?.resultStats} attendanceSummary={studentResult?.attendanceSummary} />
         </div>
         <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
 
