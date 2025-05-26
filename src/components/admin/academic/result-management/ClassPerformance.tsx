@@ -4,6 +4,8 @@ import Donut from "@/components/chart/Donut";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
+import { ClassPerformanceSummary } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
+import { FC } from "react";
 
 const chartData = [
   { remark: "Excellent", value: 186, score: "70-100%", totalSubjects: "15", color: "#4BB543" },
@@ -26,7 +28,15 @@ const config = {
   },
 } satisfies ChartConfig;
 
-const ClassPerformance = () => {
+
+
+interface ClassPerformanceProps {
+  classPermanceSummary?: ClassPerformanceSummary
+}
+
+const ClassPerformance:FC<ClassPerformanceProps> = ({classPermanceSummary}) => {
+
+
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>

@@ -5,19 +5,19 @@ import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import useTermSession from "@/store/attendance-store";
 import { ArrowLeft } from "iconsax-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { FC } from "react";
 
-const ResultHeader = ({ title }: { title: string }) => {
+interface ResultHeaderProps {
+  title: string;
+ 
+}
+
+const ResultHeader:FC<ResultHeaderProps> = ({title}) => {
   const router = useRouter();
 
   const { setTerm, term } = useTermSession();
   const { terms: schoolTerm } = useTerms();
 
-  useEffect(() => {
-    if (schoolTerm && schoolTerm.length > 0) {
-      setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
-    }
-  }, [schoolTerm, setTerm]);
 
   return (
     <div className="flex justify-between items-center">

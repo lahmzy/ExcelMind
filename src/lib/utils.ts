@@ -139,6 +139,12 @@ export const capitalizeFirstLetter = (text: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 };
 
+export const humanizeEnum = (value: string): string =>
+  value
+    .split("_")                      // ["NO", "SUBMISSION"]
+    .map((word) => capitalizeFirstLetter(word))
+    .join(" ");   
+
 export function getDateRangeLabels(startDateStr?: string, endDateStr?: string) {
   if (!startDateStr || !endDateStr) return [];
 
