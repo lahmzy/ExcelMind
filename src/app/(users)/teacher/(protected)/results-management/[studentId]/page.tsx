@@ -108,7 +108,7 @@ const Page = () => {
 const present = studentResult?.attendanceSummary?.noOfTimePresent ?? 0;
 const opened = studentResult?.attendanceSummary?.noOfTimeSchoolOpened ?? 0;
 
-const attendanceRate = opened === 0 ? 0 : Math.round(present) / opened;
+const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
 
   return (
     <section className="flex flex-col gap-[30px]">
@@ -174,7 +174,12 @@ const attendanceRate = opened === 0 ? 0 : Math.round(present) / opened;
         </div>
 
         <div className="">
-          <StudentResultStats assessmentResultSummary={studentResult?.resultSummary} assessmentResultStats={studentResult?.resultStats} attendanceSummary={studentResult?.attendanceSummary} />
+          <StudentResultStats 
+            assessmentResultSummary={studentResult?.resultSummary} 
+            assessmentResultStats={studentResult?.resultStats} 
+            attendanceSummary={studentResult?.attendanceSummary}
+            overallScore={studentResult?.overallScore} 
+          />
         </div>
         <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
 

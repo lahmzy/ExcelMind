@@ -66,27 +66,36 @@ const attendanceData = [
 ];
 
 interface AttendanceSummaryProps {
- assessmentResultAttendanceSummary: AssessmentResultAttendanceSummary
+  assessmentResultAttendanceSummary: AssessmentResultAttendanceSummary;
 }
 
-const AttendanceSummary:FC<AttendanceSummaryProps> = ({assessmentResultAttendanceSummary}) => {
-
-  const integratedAttendanceData = attendanceData.map((item,index) => (
-    {
-      title:item?.title,
-      value:index === 0 ? assessmentResultAttendanceSummary?.noOfTimeSchoolOpened : index === 1 ? assessmentResultAttendanceSummary?.noOfTimePresent : assessmentResultAttendanceSummary?.noOfTimeAbsent}
-  ))
+const AttendanceSummary: FC<AttendanceSummaryProps> = ({
+  assessmentResultAttendanceSummary,
+}) => {
+  const integratedAttendanceData = attendanceData.map((item, index) => ({
+    title: item?.title,
+    value:
+      index === 0
+        ? assessmentResultAttendanceSummary?.noOfTimeSchoolOpened
+        : index === 1
+        ? assessmentResultAttendanceSummary?.noOfTimePresent
+        : assessmentResultAttendanceSummary?.noOfTimeAbsent,
+  }));
   return (
     <table className="border rounded-[8px] bg-background w-full">
       <thead>
         <tr className="pt-2">
-          <td className="pl-6 pt-2 pb-1 text-sm font-medium text-em-black">Attendance Summary</td>
+          <td className="pl-6 pt-2 pb-1 text-sm font-medium text-em-black">
+            Attendance Summary
+          </td>
         </tr>
       </thead>
       <tbody className="mt-0 rounded-8px">
         {integratedAttendanceData.map((item, i) => (
           <tr className="" key={i}>
-            <td className="px-6 py-1 border font-medium text-sm text-black leading-[18.9px] tracking-[0%]">{item.title}</td>
+            <td className="px-6 py-1 border font-medium text-sm text-black leading-[18.9px] tracking-[0%]">
+              {item.title}
+            </td>
             <td className="border px-6 py-1 min-w-[160px] font-bold text-sm text-black tracking-[0%] leading-[18.9px]">
               {item.value}
             </td>
@@ -98,16 +107,19 @@ const AttendanceSummary:FC<AttendanceSummaryProps> = ({assessmentResultAttendanc
 };
 
 interface StudentResultStatsProps {
-  assessmentResultSummary?: AssessmentResultSummary
-  assessmentResultStats?: AssessmentResultStats
-  attendanceSummary?: AssessmentResultAttendanceSummary
+  assessmentResultSummary?: AssessmentResultSummary;
+  assessmentResultStats?: AssessmentResultStats;
+  attendanceSummary?: AssessmentResultAttendanceSummary;
+  overallScore?: number;
 }
 
-const StudentResultStats:FC<StudentResultStatsProps> = ({assessmentResultSummary,assessmentResultStats,attendanceSummary}) => {
-
-
-
-//  First Table
+const StudentResultStats: FC<StudentResultStatsProps> = ({
+  assessmentResultSummary,
+  assessmentResultStats,
+  attendanceSummary,
+  overallScore,
+}) => {
+  //  First Table
 
   const fmtNum = (v?: number | null) =>
     v == null ? "0" : String(v);
@@ -140,10 +152,12 @@ const StudentResultStats:FC<StudentResultStatsProps> = ({assessmentResultSummary
 
   // SecondTable
 
-
   const secondTable = useMemo(() => {
-    const fmt = (v?: number | string | null) =>
-      v == null || v === 0 || v === "" ? "NA" : String(v);
+    // Properly distinguish between 0 and null/undefined values
+    const fmt = (v?: number | string | null) => {
+      if (v === null || v === undefined || v === "") return "NA";
+      return String(v); // This will correctly show 0 as "0"
+    };
 
     const formatVerdict = (
       v?: AssessmentResultClassVerdict | null
@@ -164,13 +178,15 @@ const StudentResultStats:FC<StudentResultStatsProps> = ({assessmentResultSummary
       {
         title: "Compulsory subjects pass rate",
         value:
-          assessmentResultSummary?.compulsorySubjectsPassed && assessmentResultSummary?.totalCompulsorySubjects
-            ? `${assessmentResultSummary?.compulsorySubjectsPassed} of ${assessmentResultSummary?.totalCompulsorySubjects}`
+          assessmentResultSummary?.compulsorySubjectsPassed !== undefined && 
+          assessmentResultSummary?.totalCompulsorySubjects !== undefined
+            ? `${assessmentResultSummary.compulsorySubjectsPassed} of ${assessmentResultSummary.totalCompulsorySubjects}`
             : "NA",
       },
       {
         title: "Overall score (%)",
-        value: fmt(assessmentResultSummary?.overallPercentage),
+        // Use the overallScore prop directly
+        value: fmt(overallScore),
       },
       {
         title: "Grade",
@@ -186,16 +202,17 @@ const StudentResultStats:FC<StudentResultStatsProps> = ({assessmentResultSummary
     assessmentResultSummary?.totalCompulsorySubjects,
     assessmentResultSummary?.grade,
     assessmentResultSummary?.classVerdict,
-    assessmentResultSummary?.overallPercentage,
+    overallScore,
   ]);
-
 
   return (
     <div className="pb-4">
       <div className="flex gap-4">
         <Table data={firstTable} />
         <Table data={secondTable} />
-        <AttendanceSummary assessmentResultAttendanceSummary={attendanceSummary || mockAttendanceSummary} />
+        <AttendanceSummary
+          assessmentResultAttendanceSummary={attendanceSummary || mockAttendanceSummary}
+        />
       </div>
     </div>
   );
