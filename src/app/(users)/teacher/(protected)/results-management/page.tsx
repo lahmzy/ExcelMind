@@ -34,11 +34,8 @@ const Page = () => {
       }
     }
 
-<<<<<<< HEAD
     console.log(classesWithArms[0]?.armId,term.termId)
-=======
-    
->>>>>>> 4c1bb85 (worked on created Assignment update, can now choose students ids)
+
   }, [schoolTerm, setTerm]);
 
  

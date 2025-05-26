@@ -87,7 +87,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
       <main className={`p-6 px-[29px] bg-background rounded-lg w-full`}>
         <div className="">
           <div className="">
-            <Form {...questionForm}>--
+            <Form {...questionForm}>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
