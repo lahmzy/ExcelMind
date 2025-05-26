@@ -19,7 +19,7 @@ const Page = () => {
  
 
    const { data: studentPositionList,loading } = useTeacherGetClassLevelResult({
-    classLevelId: classesWithArms[0]?.classId || "",
+    classLevelId: classesWithArms[0]?.armId || "",
     termId: term.termId,
     paginationArgs: { page: 1, pageSize: 10 },
   });
@@ -34,7 +34,7 @@ const Page = () => {
       }
     }
 
-    console.log(classesWithArms[0]?.classId,term.termId)
+    console.log(classesWithArms[0]?.armId,term.termId)
   }, [schoolTerm, setTerm]);
 
  
