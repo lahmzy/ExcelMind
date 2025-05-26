@@ -31,15 +31,24 @@ type BreadcrumbItem = {
 };
 
 const Page = () => {
-  const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
+  const generateBreadcrumbs = (pathname: string, studentName?: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
       .filter((part) => part)
       .filter((item) => item !== "teacher");
+      
     return pathParts.map((part, index) => {
       const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
+      // If this is the student ID part and we have a student name, use it instead
+      let label = part;
+      if (index === pathParts.length - 1 && studentName) {
+        label = studentName;
+      } else {
+        label = part.charAt(0).toUpperCase() + part.slice(1);
+      }
+      
       return {
-        label: part.charAt(0).toUpperCase() + part.slice(1),
+        label,
         path,
         isActive: index === pathParts.length - 1,
       };
@@ -48,7 +57,6 @@ const Page = () => {
  
   const resultContainerRef = useRef(null);
   const pathname = usePathname();
-  const breadcrumbs = generateBreadcrumbs(pathname);
   const {classesWithArms} = useTeacherClassWithArms()
 
   const params = useParams<{studentId:string}>()
@@ -62,6 +70,13 @@ const Page = () => {
 
   const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
+  // Generate the student's full name
+  const studentFullName = studentResult?.student ? 
+    `${studentResult.student.firstName || ''} ${studentResult.student.lastName || ''}`.trim() : 
+    "Student";
+    
+  // Generate breadcrumbs with the student name
+  const breadcrumbs = generateBreadcrumbs(pathname, studentFullName);
 
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
