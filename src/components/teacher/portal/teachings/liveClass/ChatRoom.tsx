@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import useUserInfo from "@/hooks/useUserInfo";
+import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
 import { Send } from "iconsax-react";
 import Image from "next/image";
@@ -15,13 +16,15 @@ interface Props {
 }
 
 const ChatRoom = ({ roomId, userId, authToken }: Props) => {
-  const chatClient = useRef<any | null>(null);
+  // const chatClient = useRef<any | null>(null);
   //   const [userId, setUserId] = useState("");
   const [token, setToken] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   //   const [peerId, setPeerId] = useState("");
   const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
   const [message, setMessage] = useState("");
+
+  const { chatClient, handleSendChatMessage } = useVirtualClass();
 
   const user = useUserInfo();
   // const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
@@ -41,48 +44,48 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
   const appTemp =
     "007eJxTYGDJq1fd28Ts6v63adEH9RZDB4aXb+ecXCguNoFruUXX7ccKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnm0xz1MxoCGRkcNn1lYmRgZWBkYGIA8RkYACCXHEU=";
 
-  console.log("current client", chatClient?.current);
+  console.log("current client", chatClient);
 
-  useEffect(() => {
-    // Initializes the Web client.
-    if (appId) {
-      chatClient.current = new AgoraChat.connection({
-        appKey: process.env.NEXT_PUBLIC_AGORA_CHAT_APP_ID!,
-      });
-      console.log("current client", chatClient?.current);
+  // useEffect(() => {
+  //   // Initializes the Web client.
+  //   if (appId) {
+  //     chatClient? = new AgoraChat.connection({
+  //       appKey: process.env.NEXT_PUBLIC_AGORA_CHAT_APP_ID!,
+  //     });
+  //     console.log("current client", chatClient??);
 
-      chatClient.current.addEventHandler("connection&message", {
-        // Occurs when the app is connected to Agora Chat.
-        onConnected: () => {
-          setIsLoggedIn(true);
-          console.log(`User ${userId} Connect success !`);
-        },
-        // Occurs when the app is disconnected from Agora Chat.
-        onDisconnected: () => {
-          setIsLoggedIn(false);
-          console.log(`User Logout!`);
-        },
-        // Occurs when a text message is received.
-        onTextMessage: (message: any) => {
-          console.log("received text message", { message });
-          console.log(`${message.from}: ${message.msg}`);
-          setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
-        },
-        // Occurs when the token is about to expire.
-        onTokenWillExpire: () => {
-          console.log("Token is about to expire");
-        },
-        // Occurs when the token has expired.
-        onTokenExpired: () => {
-          console.log("Token has expired");
-        },
-        onError: (error: any) => {
-          console.log(`on error: ${error.message}`);
-        },
-      });
-      handleLogin();
-    }
-  }, [userId, appId, token]);
+  //     chatClient?.addEventHandler("connection&message", {
+  //       // Occurs when the app is connected to Agora Chat.
+  //       onConnected: () => {
+  //         setIsLoggedIn(true);
+  //         console.log(`User ${userId} Connect success !`);
+  //       },
+  //       // Occurs when the app is disconnected from Agora Chat.
+  //       onDisconnected: () => {
+  //         setIsLoggedIn(false);
+  //         console.log(`User Logout!`);
+  //       },
+  //       // Occurs when a text message is received.
+  //       onTextMessage: (message: any) => {
+  //         console.log("received text message", { message });
+  //         console.log(`${message.from}: ${message.msg}`);
+  //         setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
+  //       },
+  //       // Occurs when the token is about to expire.
+  //       onTokenWillExpire: () => {
+  //         console.log("Token is about to expire");
+  //       },
+  //       // Occurs when the token has expired.
+  //       onTokenExpired: () => {
+  //         console.log("Token has expired");
+  //       },
+  //       onError: (error: any) => {
+  //         console.log(`on error: ${error.message}`);
+  //       },
+  //     });
+  //     // handleLogin();
+  //   }
+  // }, [userId, appId, token]);
 
   const handleLogin = () => {
     const options = {
@@ -90,14 +93,14 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
       message: "reason",
     };
 
-    chatClient.current.open({
+    chatClient?.open({
       user: userId,
       // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
       accessToken: authToken,
     });
 
     if (userId) {
-      chatClient.current.joinChatRoom(options).then((res: any) => console.log({ login: res }));
+      chatClient?.joinChatRoom(options).then((res: any) => console.log({ login: res }));
       setIsLoggedIn(true);
     } else {
       console.log("Please enter userId and token");
@@ -105,7 +108,7 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
   };
 
   const handleLogout = () => {
-    chatClient.current.close();
+    chatClient?.close();
     setIsLoggedIn(false);
     // setUserId("");
     setToken("");
@@ -117,7 +120,7 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
       pageSize: 1000,
       groupId: roomId,
     };
-    chatClient.current.listGroupMembers(options).then((res: any) => console.log(res));
+    chatClient?.listGroupMembers(options).then((res: any) => console.log(res));
   };
 
   function updateUserChatInfo() {
@@ -126,7 +129,7 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
       avatarurl: user?.avatarUrl || "",
       mail: user?.email,
     };
-    chatClient.current.updateUserInfo(options).then((res: any) => {
+    chatClient?.updateUserInfo(options).then((res: any) => {
       console.log(res);
     });
   }
@@ -137,7 +140,7 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
       username: userName, // The username of the muted user
       muteDuration: -1, //permanently
     };
-    chatClient.current.muteChatRoomMember(options).then((res: any) => console.log(res));
+    chatClient?.muteChatRoomMember(options).then((res: any) => console.log(res));
   }
 
   function unMuteChatUser(userName: string) {
@@ -145,62 +148,54 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
       chatRoomId: roomId, // The ID of the chat room
       username: userName, // The username of the muted user
     };
-    chatClient.current.unmuteChatRoomMember(options).then((res: any) => console.log(res));
+    chatClient?.unmuteChatRoomMember(options).then((res: any) => console.log(res));
   }
 
   function disableChat() {
     const options = {
       chatRoomId: roomId,
     };
-    chatClient.current.disableSendChatRoomMsg(options).then((res: any) => console.log(res));
+    chatClient?.disableSendChatRoomMsg(options).then((res: any) => console.log(res));
   }
 
   function enableChat() {
     const options = {
       chatRoomId: roomId,
     };
-    chatClient.current.enableSendChatRoomMsg(options).then((res: any) => console.log(res));
+    chatClient?.enableSendChatRoomMsg(options).then((res: any) => console.log(res));
   }
 
-  function disbandChat() {
-    chatClient.current
-      .destroyChatRoom({
-        chatRoomId: roomId,
-      })
-      .then((res: any) => console.log(res));
-  }
+  // const handleSendMessage = async () => {
+  //   console.log("sending message");
+  //   if (message.trim()) {
+  //     try {
+  //       const options: AgoraChatType.CreateMsgType = {
+  //         chatType: "chatRoom", // Sets the chat type as a one-to-one chat.
+  //         type: "txt", // Sets the message type.
+  //         to: roomId, // Sets the recipient which is the chat room.
+  //         msg: message, // Sets the message content.
+  //         from: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`,
+  //       };
+  //       const msg = AgoraChat.message.create(options);
 
-  const handleSendMessage = async () => {
-    console.log("sending message");
-    if (message.trim()) {
-      try {
-        const options: AgoraChatType.CreateMsgType = {
-          chatType: "chatRoom", // Sets the chat type as a one-to-one chat.
-          type: "txt", // Sets the message type.
-          to: roomId, // Sets the recipient which is the chat room.
-          msg: message, // Sets the message content.
-          from: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`,
-        };
-        const msg = AgoraChat.message.create(options);
-
-        await chatClient.current.send(msg);
-        console.log(`Message send to  ${message}`);
-        setLogs((prev) => [
-          ...prev,
-          { username: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`, message },
-        ]);
-        setMessage("");
-      } catch (error: any) {
-        console.log(`Message send failed: ${error.message}`);
-        if (error.message == "not login") {
-          handleLogin();
-          // handleSendMessage();
-        }
-      }
-    } else {
-      console.log("Please enter message content");
-    }
-  };
+  //       await chatClient?.send(msg);
+  //       console.log(`Message send to  ${message}`);
+  //       setLogs((prev) => [
+  //         ...prev,
+  //         { username: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`, message },
+  //       ]);
+  //       setMessage("");
+  //     } catch (error: any) {
+  //       console.log(`Message send failed: ${error.message}`);
+  //       if (error.message == "not login") {
+  //         handleLogin();
+  //         // handleSendMessage();
+  //       }
+  //     }
+  //   } else {
+  //     console.log("Please enter message content");
+  //   }
+  // };
 
   return (
     <>
@@ -224,12 +219,12 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={(e) => {
                 if (e.key === "Enter") {
-                  handleSendMessage();
+                  handleSendChatMessage(message);
                 }
               }}
             />
             <Button
-              onClick={handleSendMessage}
+              onClick={() => handleSendChatMessage(message)}
               size="icon"
               className="size-8 rounded-full "
               style={{

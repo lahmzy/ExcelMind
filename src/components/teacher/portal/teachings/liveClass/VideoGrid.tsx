@@ -58,6 +58,8 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
   };
 
   const users = [localUser, ...remoteUsers];
+
+  console.log({ localUser, remoteUsers, selectedAction });
   return (
     <>
       {selectedAction === "whiteboard" ? (

@@ -7,6 +7,18 @@ import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import VideoTile from "./VideoTile";
 
+const whiteboardResults = {
+  uuid: "6d7abbc039b111f09949d1b0d0c623f5",
+  teamUUID: "dd3WUBWNEfCa-0PUNpTmGw",
+  appUUID: "BukuriWkR8YhHA",
+  isRecord: false,
+  isBan: false,
+  createdAt: "2025-05-25T21:44:25.740Z",
+  limit: 0,
+  roomToken:
+    "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ4MjEwMzE3MDc2MDAmcm9sZT0wJnNpZz03MTgzNTFjNmE2MTNjMzJlOTczYWE3YzllZmYyZjkzZmU4YWZiYzQ2MzA2Y2I4NWIyYTQ2Y2M2MWYyMjkwNjc4JnV1aWQ9NmQ3YWJiYzAzOWIxMTFmMDk5NDlkMWIwZDBjNjIzZjU",
+};
+
 const Whiteboard = () => {
   const {
     remoteUsers,
@@ -50,10 +62,9 @@ const Whiteboard = () => {
 
         try {
           const joinRoomParams = {
-            uuid: "53a62850345811f09949d1b0d0c623f5",
+            uuid: whiteboardResults.uuid,
             uid: user?.userId.split("-").join(""),
-            roomToken:
-              "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ3NjIxNTkxMTA1MDAmcm9sZT0wJnNpZz05YTBiOTkzZjIwMzZmYzI4NTZjNjVjNmViMmFhYzNhYmVkOGJmOTc4MjhiZmMyZWEyMDBhMWIwZDM1M2JlYTE4JnV1aWQ9NTNhNjI4NTAzNDU4MTFmMDk5NDlkMWIwZDBjNjIzZjU",
+            roomToken: whiteboardResults.roomToken,
           };
           // const joinRoomParams = {
           //   uuid: "805a80502de911f09949d1b0d0c623f5",
@@ -91,8 +102,8 @@ const Whiteboard = () => {
         }
         // }
       } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : String(error);
-          console.log("Error initializing WhiteWebSDK:", errorMessage);
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.log("Error initializing WhiteWebSDK:", errorMessage);
         console.log("Error initializing WhiteWebSDK:", error);
       }
     };

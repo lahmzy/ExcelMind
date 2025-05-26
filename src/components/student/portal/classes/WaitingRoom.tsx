@@ -32,6 +32,11 @@ interface RemoteUser {
   isLocal: boolean;
 }
 
+const userId = "36f1d3c97d764a26b80e9fa9771600ac";
+const token =
+  "007eJxSYDDXKty3jrWWN+B8kFmkRI7GwWcBRqrZUpur65nt3xWw71NgSDY0szA1srQwNDA2NjEyNEhKSzJOSkw1NjI2SzE2TzVfPM04w2ECE8MFlgeMTAyMDCAM4rOASU4G54zEkvii/PxcBQZjszTDFONkS/MUczOTRCOzJAuDVMu0REtzc0MzA4PEZJBWiGbCagEBAAD//yG+MLo=";
+const rtcToken = "";
+
 const WaitingRoom = () => {
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
   const videoRef = useRef<HTMLDivElement>(null);
@@ -76,23 +81,13 @@ const WaitingRoom = () => {
     }
   };
 
-  // Initialize Agora RTC client
-  const initializeRTC = async (appId: string) => {
+  async function initAudioVideo() {
     try {
       if (!appId) {
-        throw new Error("Agora App ID is not provided");
+        throw new Error("Agora App ID is not defined");
       }
-
-      // TODO: Replace with your token server implementation
-      const token =
-        "007eJxTYJB4sCX81l7ZywXO2ks/3OFxtLthWxEtfmvTmY1+r2XmTGBVYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81ZxE3yGgIZGT4x6jLzMgAgSA+K4Nndn5JPgMDADtUHe0=";
-
-      await client.join(appId, "Ikoto", token, uid);
-
       const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
       const videoTrack = await AgoraRTC.createCameraVideoTrack();
-
-      // Don't publish tracks yet - wait until student joins the class
       setLocalTracks({
         videoTrack,
         audioTrack,
@@ -107,8 +102,39 @@ const WaitingRoom = () => {
         hasVideo: videoTrack.enabled,
         isLocal: true,
       });
+    } catch (error) {
+      showNotification("Error", "Failed to initialize audio/video tracks", "error");
+    }
+  }
+  // Initialize Agora RTC client
+  const initializeRTC = async () => {
+    try {
+      if (!appId) {
+        throw new Error("Agora App ID is not provided");
+      }
 
-      return { audioTrack, videoTrack };
+      // TODO: Replace with your token server implementation
+
+      await client.join(appId, "Ikoto", token, uid);
+
+      if (!localTracks.audioTrack || !localTracks.videoTrack) {
+        throw new Error("Local tracks not initialized");
+      }
+
+      // Publish tracks based on current settings
+      const tracksToPublish = [];
+
+      if (isAudioEnabled && localTracks.audioTrack) {
+        tracksToPublish.push(localTracks.audioTrack);
+      }
+
+      if (isVideoEnabled && localTracks.videoTrack) {
+        tracksToPublish.push(localTracks.videoTrack);
+      }
+
+      if (tracksToPublish.length > 0) {
+        await client.publish(tracksToPublish);
+      }
     } catch (error: any) {
       console.error("Error initializing RTC:", error);
       showNotification("Connection Error", error?.message || "Failed to initialize RTC", "error");
@@ -117,13 +143,11 @@ const WaitingRoom = () => {
   };
 
   // Initialize Agora RTM client
-  const initializeRTM = async (appId: string) => {
+  const initializeRTM = async () => {
     try {
       // TODO: Replace with your token server implementation
-      const token =
-        "007eJxSYDisU/bRnH/ekS9V3KYJ8dOMWyduZT/dviFS2X+62Q9P7UUKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmtRmGGQ4TmBhm5xUwMTEwMoAwiM8CJjkZnDMSS+KL8vNzFRiMzdIMU4yTLc1TzM1MEo3MkiwMUi3TEi3NzQ3NDAwSk0FaIZoJqwUEAAD//3TyMno=";
 
-      const rtmClient = new RTM(appId, "36f1d3c97d764a26b80e9fa9771600ac");
+      const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
 
       // Set up RTM event listeners
@@ -211,11 +235,6 @@ const WaitingRoom = () => {
       rtmClient.addEventListener("status", (event) => {
         console.log("RTM status changed:", event);
       });
-
-      await rtmClient.login({ token });
-      await rtmClient.subscribe(msChannelName);
-
-      return rtmClient;
     } catch (error: any) {
       console.error("Error initializing RTM:", error);
       showNotification("Chat Error", error?.message || "Failed to initialize RTM", "error");
@@ -331,22 +350,6 @@ const WaitingRoom = () => {
         hasVideo: isVideoEnabled,
         isLocal: true,
       });
-      // setUsersInRoom((prevUsers) => {
-      //   const localUserExists = prevUsers.some((u) => u.isLocal);
-      //   if (!localUserExists) {
-      //     return [
-      //       ...prevUsers,
-      //       {
-      //         uid: uid,
-      //         name: user?.firstName || "You",
-      //         hasAudio: isAudioEnabled,
-      //         hasVideo: isVideoEnabled,
-      //         isLocal: true,
-      //       },
-      //     ];
-      //   }
-      //   return prevUsers;
-      // });
     }
   }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
 
@@ -356,54 +359,68 @@ const WaitingRoom = () => {
     // setRemoteUsers(remoteUsers.map((u) => (u.isLocal ? { ...u, hasAudio: isAudioEnabled, hasVideo: isVideoEnabled } : u)));
   }, [isAudioEnabled, isVideoEnabled]);
 
-  // Join the class
-  const joinClass = async () => {
+  // join messaging channel
+  async function joinChannel() {
     try {
-      setIsJoining(true);
+      // TODO: Replace with your token server implementation
 
-      if (!localTracks.audioTrack || !localTracks.videoTrack) {
-        throw new Error("Local tracks not initialized");
-      }
-
-      // Publish tracks based on current settings
-      const tracksToPublish = [];
-
-      if (isAudioEnabled && localTracks.audioTrack) {
-        tracksToPublish.push(localTracks.audioTrack);
-      }
-
-      if (isVideoEnabled && localTracks.videoTrack) {
-        tracksToPublish.push(localTracks.videoTrack);
-      }
-
-      if (tracksToPublish.length > 0) {
-        await client.publish(tracksToPublish);
-      }
-
-      // Notify that student has joined
-      if (RTMClient) {
-        await RTMClient.publish(
-          msChannelName,
-          JSON.stringify({
-            text: JSON.stringify({
-              type: "studentJoined",
-              studentName: user?.firstName || "Student",
-              studentId: uid,
-            }),
-            messageType: "ACTION",
-          }),
-        );
-      }
-
-      setIsVirtualClass(true);
-      showNotification("Joined Class", "You have successfully joined the class", "success");
+      await RTMClient.login({ token });
+      await RTMClient.subscribe(msChannelName);
+      // setMessagingChannelName(msChannelName);
     } catch (error: any) {
-      console.error("Error joining class:", error);
-      showNotification("Join Error", error?.message || "Failed to join class", "error");
-    } finally {
-      setIsJoining(false);
+      console.error("Error joining RTM:", error);
+      showNotification("Chat Error", error?.message || "Failed to join RTM", "error");
     }
-  };
+  }
+
+  // Join the class
+  // const joinClass = async () => {
+  //   try {
+  //     setIsJoining(true);
+
+  //     if (!localTracks.audioTrack || !localTracks.videoTrack) {
+  //       throw new Error("Local tracks not initialized");
+  //     }
+
+  //     // Publish tracks based on current settings
+  //     const tracksToPublish = [];
+
+  //     if (isAudioEnabled && localTracks.audioTrack) {
+  //       tracksToPublish.push(localTracks.audioTrack);
+  //     }
+
+  //     if (isVideoEnabled && localTracks.videoTrack) {
+  //       tracksToPublish.push(localTracks.videoTrack);
+  //     }
+
+  //     if (tracksToPublish.length > 0) {
+  //       await client.publish(tracksToPublish);
+  //     }
+
+  //     // Notify that student has joined
+  //     if (RTMClient) {
+  //       await RTMClient.publish(
+  //         msChannelName,
+  //         JSON.stringify({
+  //           text: JSON.stringify({
+  //             type: "studentJoined",
+  //             studentName: user?.firstName || "Student",
+  //             studentId: uid,
+  //           }),
+  //           messageType: "ACTION",
+  //         }),
+  //       );
+  //     }
+
+  //     setIsVirtualClass(true);
+  //     showNotification("Joined Class", "You have successfully joined the class", "success");
+  //   } catch (error: any) {
+  //     console.error("Error joining class:", error);
+  //     showNotification("Join Error", error?.message || "Failed to join class", "error");
+  //   } finally {
+  //     setIsJoining(false);
+  //   }
+  // };
 
   // Initialize Agora clients on component mount
   useEffect(() => {
@@ -411,7 +428,7 @@ const WaitingRoom = () => {
 
     const init = async () => {
       try {
-        if (!appId) {
+        if (!appId || !client) {
           showNotification("Configuration Error", "Agora App ID is not provided", "error");
           return;
         }
@@ -422,12 +439,9 @@ const WaitingRoom = () => {
         client.on("user-unpublished", handleUserUnpublished);
         client.on("user-joined", handleUserJoined);
 
-        // Initialize RTC and RTM clients
-        if (mounted) {
-          await initializeRTC(appId);
-          await initializeRTM(appId);
-          setIsJoiningMeeting(false);
-        }
+        // Initialize Video/Audio and RTM clients
+        initAudioVideo();
+        initializeRTM();
       } catch (error: any) {
         console.error("Error initializing:", error);
         if (mounted) {
@@ -491,6 +505,36 @@ const WaitingRoom = () => {
     }
   }, [localTracks.videoTrack]);
 
+  async function joinVirtualClass() {
+    try {
+      setIsJoining(true);
+      await initializeRTC();
+      await joinChannel();
+
+      if (RTMClient) {
+        await RTMClient.publish(
+          msChannelName,
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "studentJoined",
+              studentName: user?.firstName || "Student",
+              studentId: uid,
+            }),
+            messageType: "ACTION",
+          }),
+        );
+      }
+
+      setIsVirtualClass(true);
+      showNotification("Joined Class", "You have successfully joined the class", "success");
+    } catch (error: any) {
+      console.error("Error joining virtual class:", error);
+      showNotification("Join Error", error?.message || "Failed to join virtual class", "error");
+      return;
+    } finally {
+      setIsJoining(false);
+    }
+  }
   if (isVirtualClass) {
     return <VirtualClass />;
   }
@@ -501,14 +545,16 @@ const WaitingRoom = () => {
           <div className="absolute flex flex-col z-40 inset-0 border border-green-500">
             {/* button controls */}
             <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
-              <Button onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+              <Button disabled={isJoining} onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
                 {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
               </Button>
-              <Button onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+              <Button disabled={isJoining} onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
                 {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
               </Button>
             </div>
-            <Button onClick={joinClass}>Join</Button>
+            <Button disabled={isJoining} onClick={joinVirtualClass}>
+              Join
+            </Button>
           </div>
         </div>
 
@@ -540,7 +586,6 @@ const WaitingRoom = () => {
                 </div>
               </div>
             ))}
-
             {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
           </div>
         </div>

@@ -64,7 +64,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const rtmToken =
     "007eJxSYFjYVbp2nc7d8iPlpatz1prt89nnVh18+mDtHI9tnMfEvnsoMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6eav0k1zHCYwMRQ/m8VCxMDIwMIg/gsYJKTwTkjsSS+KD8/V4EhKc3cONnEKM00MS3RJNUyydLc0sQwNdky1TQxJTEt1QCkFaKZsFpAAAAA//+qMTfu";
 
-
   // Initialize Agora RTC client
   const initializeRTC = async (appId: string) => {
     try {
@@ -111,7 +110,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       const token = rtmToken;
 
       const rtmClient = new RTM(appId, userId);
-      setRTMClient(rtmClient);
 
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event) => {
@@ -190,6 +188,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       rtmClient.addEventListener("status", (event) => {
         console.log("RTM status changed:", event);
       });
+      
+      setRTMClient(rtmClient);
 
       await rtmClient.login({ token });
       await rtmClient.subscribe(msChannelName);
@@ -311,22 +311,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         hasVideo: isVideoEnabled,
         isLocal: true,
       });
-      // setUsersInRoom((prevUsers) => {
-      //   const localUserExists = prevUsers.some((u) => u.isLocal);
-      //   if (!localUserExists) {
-      //     return [
-      //       ...prevUsers,
-      //       {
-      //         uid: uid,
-      //         name: user?.firstName || "You",
-      //         hasAudio: isAudioEnabled,
-      //         hasVideo: isVideoEnabled,
-      //         isLocal: true,
-      //       },
-      //     ];
-      //   }
-      //   return prevUsers;
-      // });
     }
   }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
 
@@ -356,7 +340,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         tracksToPublish.push(localTracks.videoTrack);
       }
 
-      
       if (tracksToPublish.length > 0) {
         await client.publish(tracksToPublish);
       }
@@ -396,10 +379,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       // join whiteboard here
 
       setIsVirtualClass(true);
-      showNotification("Joined Class", "You have successfully joined the class", "success");
+      // showNotification("Joined Class", "You have successfully joined the class", "success");
     } catch (error: any) {
       console.error("Error joining class:", error);
-      showNotification("Join Error", error?.message || "Failed to join class", "error");
+      // showNotification("Join Error", error?.message || "Failed to join class", "error");
     } finally {
       setIsJoining(false);
     }

@@ -7,12 +7,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLiveClassStore } from "@/store/student-live-class-store";
-import React from "react";
 
 import ChatRoom from "@/components/teacher/portal/teachings/liveClass/ChatRoom";
-import { Call, Messages, Microphone, MicrophoneSlash, People, Video, VideoSlash } from "iconsax-react";
+import { Call, Messages, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import VideoGrid from "./VideoGrid";
 
 const VirtualClass = () => {
