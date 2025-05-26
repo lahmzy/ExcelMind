@@ -1,13 +1,15 @@
+import { ClassResultStats} from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResults";
 import { cn } from "@/lib/utils";
 import { Document, DocumentForward, DocumentText, DocumentUpload } from "iconsax-react";
-import React from "react";
+import React,{FC} from "react";
 
 interface Props {
   title: string;
-  value: string;
+  value: number;
   id: number;
   Icon: React.ReactNode;
 }
+
 function Stat({ title, value, Icon }: Props) {
   function generateColor(title: string) {
     if (title) {
@@ -20,7 +22,7 @@ function Stat({ title, value, Icon }: Props) {
           return "bg-[#F8A60A33]";
         case "no submission":
           return "bg-[#DB4A3533]";
-        case "pending approval":
+        case "awaiting feedback":
           return "border border-warning-yellow";
 
         default:
@@ -44,39 +46,63 @@ const data = [
   {
     id: 1,
     title: "Total Results",
-    value: "248",
+    value: 0,
     Icon: <DocumentText color="#298ECE" size={16} />,
   },
   {
     id: 2,
     title: "Approved",
-    value: "180",
+    value: 0,
     Icon: <DocumentUpload color="#4BB543" size={16} />,
   },
   {
     id: 3,
     title: "Pending Review",
-    value: "45",
+    value: 45,
     Icon: <DocumentForward color="#F8A60A" size={16} />,
   },
   {
     id: 4,
     title: "No Submission",
-    value: "20",
+    value: 0,
     Icon: <Document color="#DB4A35" size={16} />,
   },
   {
     id: 5,
-    title: "Pending Approval",
-    value: "3",
+    title: "Awaiting Feedback",
+    value: 3,
     Icon: <DocumentForward color="#F8A60A" size={16} />,
   },
 ];
-const Stats = () => {
+
+interface StatsProps {
+ summaryStats: ClassResultStats
+}
+
+
+const Stats:FC<StatsProps> = ({summaryStats}) => {
+
+   const getStatValue = (index: number): number => {
+    switch (index) {
+      case 0:
+        return summaryStats?.totalResults || 0;
+      case 1:
+        return summaryStats?.approvedCount || 0;
+      case 2:
+        return summaryStats?.pendingReviewCount || 0;
+      case 3:
+        return summaryStats?.noSubmissionCount || 0;
+      case 4:
+        return summaryStats?.awaitingFeedbackCount || 0;
+      default:
+        return 0;
+    }
+  };
+
   return (
     <div className="grid grid-cols-4 gap-3 gap-y-4">
-      {data.map((item) => (
-        <Stat {...item} key={item.id} />
+      {data.map((item,index) => (
+        <Stat id={item.id} key={item.id} title={item.title} Icon={item.Icon} value={getStatValue(index)} />
       ))}
     </div>
   );

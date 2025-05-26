@@ -1,6 +1,7 @@
 import { AssessmentResultSummary } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import { AssessmentResultClassVerdict,AssessmentResultStats } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import { AssessmentEntry,AssessmentSubjectResult } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import { ClassResultItem } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResults";
 
 export const mockAssessmentResultSummary: AssessmentResultSummary = {
     classVerdict: AssessmentResultClassVerdict.CONDITIONAL_PASS,
@@ -211,6 +212,73 @@ export const leaderBoardmockData = [
     totalSubjectsTaken: 8,
   },
 ];
+
+
+
+
+export const mockClassResultItems: ClassResultItem[] = [
+  {
+    id: "1",
+    className: "JSS1-GOLD",
+    classTeacher: {
+      id: "t1",
+      fullName: "Janet Doe",
+      avatarUrl: "",
+    },
+    lastUpdated: "2025-05-25T10:15:00Z",
+    resultStatus: "APPROVED",
+    totalStudents: 30,
+  },
+  {
+    id: "2",
+    className: "JSS1-SILVER",
+    classTeacher: {
+      id: "t2",
+      fullName: "Jacob Smith",
+      avatarUrl: "",
+    },
+    lastUpdated: "2025-05-24T14:45:00Z",
+    resultStatus: "PENDING_REVIEW",
+    totalStudents: 28,
+  },
+  {
+    id: "3",
+    className: "JSS1-BRONZE",
+    classTeacher: {
+      id: "t3",
+      fullName: "Aisha Bello",
+      avatarUrl: "",
+    },
+    lastUpdated: "2025-05-23T09:30:00Z",
+    resultStatus: "NO_SUBMISSION",
+    totalStudents: 32,
+  },
+  {
+    id: "4",
+    className: "JSS1-DIAMOND",
+    classTeacher: {
+      id: "t4",
+      fullName: "John Okoro",
+      // no avatarUrl → will fall back to default
+    },
+    lastUpdated: "2025-05-22T16:00:00Z",
+    resultStatus: "AWAITING_FEEDBACK",
+    totalStudents: 29,
+  },
+  {
+    id: "5",
+    className: "JSS2-GOLD",
+    classTeacher: {
+      id: "t5",
+      fullName: "Mary Johnson",
+      avatarUrl: "",
+    },
+    lastUpdated: "2025-05-21T11:20:00Z",
+    resultStatus: "PENDING_REVIEW",
+    totalStudents: 31,
+  },
+];
+
 
 
 // 2. Create a new file: src/utils/generatePDF.js
