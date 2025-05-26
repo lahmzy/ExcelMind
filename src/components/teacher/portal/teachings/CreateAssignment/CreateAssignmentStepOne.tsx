@@ -19,6 +19,7 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
   }
   const selectedUsers = form.watch("assigneeIds") || [];
 
+  console.log(form.formState?.errors?.assigneeIds)
   console.log(selectedUsers);
 
   return (

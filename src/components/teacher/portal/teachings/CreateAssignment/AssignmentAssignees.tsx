@@ -56,6 +56,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
+  console.log(admin_students,data)
  
   const classes = useMemo(() => {
 

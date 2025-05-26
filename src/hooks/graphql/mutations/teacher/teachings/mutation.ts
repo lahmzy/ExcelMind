@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
-export const TEACHER_UPDATE_CREATE_ASSIGNMENT = gql`
- mutation Teacher_createUpdateAssignment($createUpdateAssignmentInput: CreateUpdateAssignmentInput!) {
-  teacher_createUpdateAssignment(createUpdateAssignmentInput: $createUpdateAssignmentInput) {
+export const TEACHER_UPDATE_CREATE_ASSESSMENT = gql`
+ mutation Teacher_createUpdateAssessment($input: CreateUpdateAssessmentInput!) {
+  teacher_createUpdateAssessment(input: $input) {
     message
     status
   }

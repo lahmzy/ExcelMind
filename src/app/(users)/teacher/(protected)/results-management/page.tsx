@@ -34,7 +34,7 @@ const Page = () => {
       }
     }
 
-    console.log(classesWithArms[0]?.classId,term.termId)
+    
   }, [schoolTerm, setTerm]);
 
  

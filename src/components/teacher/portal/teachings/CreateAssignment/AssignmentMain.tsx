@@ -5,30 +5,31 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "iconsax-react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 import CreateAssignmentStepOne from "./CreateAssignmentStepOne";
 import CreateAssignmentStepTwo from "./CreateAssignmentStepTwo";
 import ScheduleAssignment from "./ScheduleAssignment";
 import { useMutation } from "@apollo/client";
-import { TEACHER_UPDATE_CREATE_ASSIGNMENT } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
+import { TEACHER_UPDATE_CREATE_ASSESSMENT } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
 import { toast } from "sonner";
 import { sub } from "date-fns";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import useTermSession from "@/store/attendance-store";
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
-  // assigneeIds: z
-  //   .array(
-  //     z.object({
-  //       id: z.string(),
-  //       fullName: z.string(),
-  //       // classLevel: z.object({ className: z.string(), classArmName: z.string() }).nullish(),
-  //     }),
-  //   )
-  //   .optional(),
+  assigneeIds: z
+    .array(
+      z.object({
+        id: z.string(),
+        fullName: z.string(),
+        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(),id:z.string() }).nullish(),
+      }),
+    )
+    .optional(),
   classLevelIds: z.array(z.string()).optional(),
   dueDate: z
     .date()
@@ -85,10 +86,10 @@ const AssignmentMain = () => {
     defaultValue: "1",
   });
 
-  const params = useParams<{subjectId:string}>();
+  const params = useParams<{subjectId:string,classsId:string}>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
 
-  const {terms} = useTeacherTerms()
+
 
 
   const form = useForm<AssignmentFormType>({
@@ -121,37 +122,58 @@ const AssignmentMain = () => {
 
   console.log(form.formState.errors);
 
-   const [createAssignment, { loading }] = useMutation(TEACHER_UPDATE_CREATE_ASSIGNMENT, {
+   const [createAssignment, { loading }] = useMutation(TEACHER_UPDATE_CREATE_ASSESSMENT, {
       onCompleted: (data) => {
-        toast.success(data.teacher_createUpdateAssignment.message);
+        toast.success(data.teacher_createUpdateAssessment.message);
       },
       onError: (error) => {
         toast.error(error.message);
       },
     });
   
-  const studentIds=["0c31012a-bb60-42e6-a65b-f11cde5deea2"]
-  const classLevelIds=["ba924658-5bc2-4893-8799-567fb4d0b9f6"]
+  // const studentIds=["0c31012a-bb60-42e6-a65b-f11cde5deea2"]
+  // const classLevelIds=["ba924658-5bc2-4893-8799-567fb4d0b9f6"]
+
+   const { setTerm, term } = useTermSession();
+  
+    const { terms:schoolTerm } = useTeacherTerms();
+  
+     useEffect(() => {
+      if (schoolTerm && schoolTerm.length > 0) {
+        const currentTerm = schoolTerm.find((term) => term.isActive);
+  
+        console.log(currentTerm)
+        if (currentTerm) {
+          setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+        }
+      }
+  
+     
+    }, [schoolTerm, setTerm]);
+  
 
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-    // await createAssignment({
-    //       variables: {
-    //         createUpdateAssignmentInput: {
-    //           assigneeIds: studentIds,
-    //           classLevelIds:classLevelIds,
-    //           dueDate: val.dueDate,
-    //           isDraft: val.isDraft,
-    //           name: val.name,
-    //           notificationChannels: val.notificationChannels,
-    //           points: Number(val.points),
-    //           questions: val.questions,
-    //           subjectId: params.subjectId,
-    //           termId: terms[2]?.id,
-    //         },
-    //       },
-    //     });
+    const studentIds = val?.assigneeIds?.map(item => item.id)
+
+    await createAssignment({
+          variables: {
+            input: {
+              assigneeIds: studentIds,
+              classLevelIds:["7781946f-c536-4e8e-9371-9e58b986fccd"],
+              dueDate: val.dueDate,
+              isDraft: val.isDraft,
+              name: val.name,
+              notificationChannels: val.notificationChannels,
+              points: Number(val.points),
+              questions: val.questions,
+              subjectId: params.subjectId,
+              termId: term?.termId,
+              type:"ASSIGNMENT"
+            },
+          },
+        });
 };
 
   return (
