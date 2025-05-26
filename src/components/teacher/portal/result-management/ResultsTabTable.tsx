@@ -76,7 +76,7 @@ const ResultsTabTable: FC<ResultsTabTableProp> = ({data,isLoading}) => {
             </TableCell>
             <TableCell className="py-4 text-center">{student?.totalSubjectsTaken || 0}</TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.overallScore || 0}</TableCell>
-            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.resultSummary?.grade || ""}</TableCell>
+            <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.grade || ""}</TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">{student?.classPosition || 0}</TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">
               <Badge

@@ -20,6 +20,7 @@ interface AssessmentResultSummary {
 
 export interface ClassLevelResult {
   classPosition: number;
+  grade: string;
   id: string;
   overallScore: number;
   resultSummary: AssessmentResultSummary;
@@ -68,6 +69,7 @@ const TEACHER_GET_CLASS_LEVEL_RESULT = gql`
         items {
           id
           overallScore
+          grade
           classPosition
           totalSubjectsTaken
           resultSummary {
