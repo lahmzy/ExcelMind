@@ -8,10 +8,12 @@ import AgoraRTC, {
   type IMicrophoneAudioTrack,
 } from "agora-rtc-sdk-ng";
 
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
   name: string;
+  screenShare: boolean;
 }
 interface StoreData {
   chatInfo: {
@@ -19,6 +21,7 @@ interface StoreData {
     roomId: string;
     authToken: string;
   };
+  screenShareUser: string | null;
   messagingChannelName: string;
   isVirtualClass: boolean;
   isLiveClass: boolean;
@@ -56,6 +59,7 @@ interface StoreData {
 }
 
 interface StoreAction {
+  setScreenShareUser: (val: string | null) => void;
   setIsVirtualClass: (isVirtualClass: boolean) => void;
   setIsLiveClass: (isLiveClass: boolean) => void;
   setChatInfo: (chatInfo: StoreData["chatInfo"]) => void;
@@ -84,6 +88,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       roomId: "",
       authToken: "",
     },
+    screenShareUser: null,
     isVirtualClass: false,
     showRightBar: null,
     messagingChannelName: "Chat_room",
@@ -119,6 +124,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
+    setScreenShareUser: (val: string | null) => set({ screenShareUser: val }),
     setIsVirtualClass: (isVirtualClass: boolean) => set({ isVirtualClass }),
     setIsLiveClass: (isLiveClass: boolean) => set({ isLiveClass }),
     setSelectedAction: (action: string) => set({ selectedAction: action }),
@@ -210,6 +216,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         await cleanupTracks(localTracks);
         await client.leave();
         resetState(set);
+        window.location.href = "/student/classes";
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");
@@ -339,6 +346,6 @@ const resetState = (
       screenTrack: null,
     },
     remoteUsers: [],
-    isLiveClass: false,
+    isVirtualClass: false,
   }));
 };

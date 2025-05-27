@@ -27,12 +27,13 @@ const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
 
 const rtcToken =
-  "007eJxTYAjj9jdrzVg0PXR3Y/rLI6tq/4ruPv7B7oOSzzVfBSaVyRoKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmtTeNMhoCGRlikxUZGKEQxGdl8MzOL8lnYAAAFd8eBg==";
+  "007eJxTYMgvfFq0Q6DtHEOAWXTErgSFrzfPNJ461iFRbvbrwBXrjTcVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNz8SZZDQEMjLUKi5kZmSAQBCflcEzO78kn4EBAKOWIDI=";
 const rtmToken =
-  "007eJxSYAgsjmG83rbdc8q6K49ElAKNli66t/f3z30tM17cXJA2/belAkOyoZmFqZGlhaGBsbGJkaFBUlqScVJiqrGRsVmKsXmqefF7owyHCUwM/jdVmZkYGBlAGMRnAZOcDM4ZiSXxRfn5uQoMSWnmxskmRmmmiWmJJqmWSZbmliaGqcmWqaaJKYlpqQYgrRDNhNUCAgAA//9OTjjW";
+  "007eJxSYNi9x1nheVHwpulXhIOndrUeMZacOM0sSTnj27Z/d/p8/7AoMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6eaCyeaZDhMYGLQ67RkZWJgZABhEJ8FTHIyOGcklsQX5efnKjAkpZkbJ5sYpZkmpiWapFomWZpbmhimJlummiamJKalGoC0QjQTVgsIAAD//3ZSNYY=";
 
 const chatRoomToken =
-  "007eJxSYFA6IXz/UqzSsrUL3b4pshzbsGWhQnhwd5NF5++2aNlys5sKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnm7H+MMhwmMDHsmcfGysjAysDIwMgA4iswJKWZGyebGKWZJqYlmqRaJlmaW5oYpiZbppompiSmpRoAAgAA//+L1yZU";
+  "007eJxSYNgrNtWWm3vdrN9SB/dwJh/du2Cd/60HAX4XhZnE714K2f9JgSHZ0MzC1MjSwtDA2NjEyNAgKS3JOCkx1djI2CzF2DzV/FS0SYbDBCYG+XeGDIwMrAyMDIwMIL4CQ1KauXGyiVGaaWJaokmqZZKluaWJYWqyZappYkpiWqoBIAAA///MrycW";
+
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
   if (type === "success") {
@@ -315,7 +316,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
               showNotification("Class Ended", "The teacher has ended the class", "info");
               setTimeout(() => {
                 leave();
-                window.location.href = "/student/dashboard";
+                window.location.href = "/teacher/dashboard";
               }, 3000);
             }
           }
@@ -405,10 +406,17 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   }
 
   async function startClass() {
-    await initAgoraRTC();
-    await joinChannel();
-    handleChatLogin(chatRoomToken);
-    setIsVirtualClass(true);
+    try {
+      setIsJoining(true)
+      await initAgoraRTC();
+      await joinChannel();
+      handleChatLogin(chatRoomToken);
+      setIsVirtualClass(true);
+    } catch (error) {
+      console.log(error)
+    }finally {
+      setIsJoining(false);
+    }
   }
 
   if (isVirtualClass) {
@@ -417,7 +425,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   return (
     <div className="flex w-full gap-6">
       <div className="rounded-lg min-h-[65vh] bg-[#000]/40 relative  w-full flex flex-col basis-9/12" ref={videoRef}>
-        <div className="absolute flex flex-col z-40 inset-0 border border-green-500">
+        <div className="absolute flex flex-col z-40 inset-0 ">
           <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
             <p className="font-bold text-center text-[32px]">Camera is {isVideoEnabled ? "on" : "off"}</p>
             <div className="flex gap-2.5">
@@ -469,7 +477,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
           </div>
         </div>
       </div>
-      <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
+      {/* <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
         <h3 className="text-white text-lg font-semibold mb-4">Users in Waiting Room</h3>
         <div className="space-y-4">
           {[localUser, ...remoteUsers].map((user) => (
@@ -499,7 +507,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
           {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
         </div>
-      </div>
+      </div> */}
       {rescheduleClass && (
         <div className="basis-3/12">
           <RescheduleClass />

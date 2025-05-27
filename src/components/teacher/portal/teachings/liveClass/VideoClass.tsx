@@ -30,7 +30,7 @@ const VideoClass = () => {
     showRightBar,
     setShowRightBar,
   } = useLiveClassStore();
-  
+
   const tabs = [
     {
       label: "Chat Room",
@@ -57,11 +57,11 @@ const VideoClass = () => {
 
   console.log({ clientRemoteUsers: client.remoteUsers });
   return (
-    <div className="w-full flex gap-4">
-      <div className="flex gap-6 w-full">
+    <div className="overflow-x-hidden flex gap-4">
+      <div className="flex gap-6 ">
         {selectedAction === "whiteboard" && <WhiteboardToolbar isVertical />}
-        <div className="flex bg-white w-full gap-6">
-          <Card className="rounded-lg min-h-[75vh] bg-white w-full flex flex-col border-none">
+        <div className="flex bg-white gap-6">
+          <Card className="rounded-lg min-h-[75vh] bg-white flex flex-col border-none">
             <CardHeader className="border-b">
               <CardTitle className=" font-bold text-lg">
                 Physics <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
@@ -101,9 +101,9 @@ const VideoClass = () => {
                       <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
                         Raise Hand
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
+                      {/* <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
                         Breakout rooms
-                      </DropdownMenuItem>
+                      </DropdownMenuItem> */}
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -125,7 +125,7 @@ const VideoClass = () => {
         </div>
       </div>
       {showRightBar && (
-        <div className="bg-white basis-3/12">
+        <div className="bg-white min-w-[300px]">
           <Tabs defaultValue="participants" className="w-full h-full flex flex-col">
             <TabsList className="border-b w-full flex justify-start gap-5  bg-white  rounded-none h-auto px-10">
               {tabs.map((tab) => (

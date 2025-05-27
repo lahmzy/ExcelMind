@@ -176,11 +176,11 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     },
 
     toggleScreenShare: async () => {
-      const { localTracks, localUserControls } = get();
+      const { localTracks, localUserControls, localUser } = get();
       if (localUserControls.isScreenSharing) {
         await handleStopScreenSharing(localTracks, set);
       } else {
-        await handleStartScreenSharing(localTracks, set, get);
+        await handleStartScreenSharing(localTracks, localUser?.uid || "", set, get);
       }
     },
 
@@ -303,6 +303,7 @@ const handleStopScreenSharing = async (
 
 const handleStartScreenSharing = async (
   localTracks: StoreData["localTracks"],
+  localUserId: string,
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
   get: () => StoreData & StoreAction,
 ) => {
@@ -310,10 +311,35 @@ const handleStartScreenSharing = async (
     if (localTracks.videoTrack) {
       await client.unpublish(localTracks.videoTrack);
     }
-    const screenTrackResult = await AgoraRTC.createScreenVideoTrack({ displaySurface: "browser" });
+    const screenTrackResult = await AgoraRTC.createScreenVideoTrack({
+      displaySurface: "browser",
+      encoderConfig: "1080p_1",
+      optimizationMode: "detail",
+    });
+    console.log({ screenTrackResult });
     // AgoraRTC.createScreenVideoTrack can return an array or a single track
     const screenTrack = Array.isArray(screenTrackResult) ? screenTrackResult[0] : screenTrackResult;
+    console.log("Screen track created:", screenTrack);
     await client.publish(screenTrack);
+
+    // send message that user with userId is sharing their screen
+    const { RTMClient, messagingChannelName } = get();
+    try {
+      console.log("RUNNING SEND SCREEN SHARE STATUS");
+      await RTMClient.publish(
+        messagingChannelName,
+        JSON.stringify({
+          text: JSON.stringify({
+            type: "control",
+            action: "shareScreen",
+            userId: localUserId,
+          }),
+          messageType: "ACTION",
+        }),
+      );
+    } catch (error) {
+      console.error("Error sending screen share status:", error);
+    }
 
     screenTrack.on("track-ended", () => {
       // Use the correct type for get()
@@ -327,10 +353,10 @@ const handleStartScreenSharing = async (
       localTracks: { ...state.localTracks, screenTrack },
       localUserControls: { ...state.localUserControls, isScreenSharing: true },
     }));
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error sharing screen:", error);
     toast.error("Screen sharing failed", {
-      description: "Failed to start screen sharing. Please try again.",
+      description: error.message,
     });
   }
 };

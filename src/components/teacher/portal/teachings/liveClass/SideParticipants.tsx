@@ -45,7 +45,7 @@ const SideParticipants = () => {
       <div className="border border-grey-200 px-4 py-[9px] rounded-lg flex gap-3 items-center">
         <SearchNormal size={16} color="#8999A9" />
         <Input
-          className="p-0 md:p-0 h-auto border-none outline-none bg-transparent focus:ring-transparent focus:border-none placeholder:font-medium placeholder:text-grey-400 placeholder:text-base"
+          className="p-0 md:p-0 h-auto border-none outline-none bg-transparent focus:ring-transparent focus:border-none placeholder:font-medium placeholder:text-grey-400 placeholder:text-base focus:outline-none"
           type="search"
           placeholder="Search"
           value={search}
@@ -53,7 +53,7 @@ const SideParticipants = () => {
         />
       </div>
       <div className="space-y-4">
-        {getAllParticipants()
+        {getAllParticipants() 
           ?.filter((item) => item.userName.includes(search))
           .map((participant) => <Participant key={participant.uid} {...participant} />)}
       </div>

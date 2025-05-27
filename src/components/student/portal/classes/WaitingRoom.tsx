@@ -3,16 +3,25 @@
 import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
 import useUserInfo from "@/hooks/useUserInfo";
+import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, User, Video, VideoSlash } from "iconsax-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import VirtualClass from "./VirtualClass";
 
-// export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-
+// Display notification messages
+const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
+  if (type === "success") {
+    toast.success(title, { description: message });
+  } else if (type === "error") {
+    toast.error(title, { description: message });
+  } else {
+    toast(title, { description: message });
+  }
+};
 const { RTM } = AgoraRTM;
 
 // Add interface for user status
@@ -32,29 +41,32 @@ interface RemoteUser {
   isLocal: boolean;
 }
 
+const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 const userId = "36f1d3c97d764a26b80e9fa9771600ac";
-const token =
-  "007eJxSYDDXKty3jrWWN+B8kFmkRI7GwWcBRqrZUpur65nt3xWw71NgSDY0szA1srQwNDA2NjEyNEhKSzJOSkw1NjI2SzE2TzVfPM04w2ECE8MFlgeMTAyMDCAM4rOASU4G54zEkvii/PxcBQZjszTDFONkS/MUczOTRCOzJAuDVMu0REtzc0MzA4PEZJBWiGbCagEBAAD//yG+MLo=";
-const rtcToken = "";
+const rtmToken =
+  "007eJxSYBApNn1zzE1X9+mdDKNyl32rds57KTJDPb//1vXVNeuf3UlUYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81L4wxyXCYwMQgy1PMzMTAyADCID4LmORkcM5ILIkvys/PVWAwNkszTDFOtjRPMTczSTQyS7IwSLVMS7Q0Nzc0MzBITAZphWgmrBYQAAD//6aJNCI=";
+const rtcToken =
+  "007eJxTYMgvfFq0Q6DtHEOAWXTErgSFrzfPNJ461iFRbvbrwBXrjTcVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNz8SZZDQEMjLUKi5kZmSAQBCflcEzO78kn4EBAKOWIDI=";
+const chatRoomToken =
+  "007eJxSYMhU9lX2vK4bKpm9jSGH3+L1u3K1hWfUUj+5ZSVliZ+M2a7AkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmruFGOS4TCBiaFn6TImRgZWBkYGRgYQX4HB2CzNMMU42dI8xdzMJNHILMnCINUyLdHS3NzQzMAgMRkQAAD//4avIzg=";
 
 const WaitingRoom = () => {
-  const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
-  const videoRef = useRef<HTMLDivElement>(null);
-  const user = useUserInfo();
   const [isJoining, setIsJoining] = useState(false);
-  const [teacherPresent, setTeacherPresent] = useState(false);
-  const [classStarted, setClassStarted] = useState(false);
-  // const [usersInRoom, setUsersInRoom] = useState<UserStatus[]>([]);
+  const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
+  const user = useUserInfo();
   const uid = user?.userId || "";
   const msChannelName = "Chat_room";
+
+  const videoRef = useRef<HTMLDivElement>(null);
+  const [rescheduleClass, setRescheduleClass] = React.useState(false);
 
   const {
     isVirtualClass,
     setIsVirtualClass,
     localTracks,
-    localUser,
     setLocalTracks,
+    localUser,
     setLocalUser,
     isJoiningMeeting,
     setIsJoiningMeeting,
@@ -68,18 +80,175 @@ const WaitingRoom = () => {
     setRTMClient,
     RTMClient,
     setWhiteboard,
+    setScreenShareUser,
   } = useLiveClassStore();
 
-  // Display notification messages
-  const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
-    if (type === "success") {
-      toast.success(title, { description: message });
-    } else if (type === "error") {
-      toast.error(title, { description: message });
-    } else {
-      toast(title, { description: message });
+  // Update handleUserPublished to only update media status
+  const handleUserPublished = useCallback(
+    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
+      console.log("THIS IS USER PUBLISHED,", user, mediaType, remoteUsers);
+      try {
+        const result = await client.subscribe(user, mediaType);
+        console.log({ resSettings: user?.videoTrack?.getMediaStreamTrack() });
+        // Check if user is sharing screen based on mediaSourceType
+        console.log({ user });
+        const isScreenShare = user.videoTrack?.getMediaStreamTrack().getSettings().displaySurface === "monitor";
+
+        const updatedUsers = remoteUsers.map((u) =>
+          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
+        );
+
+        // If user doesn't exist in the array, add them
+        if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          updatedUsers.push({
+            uid: user.uid,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            hasAudio: mediaType === "audio",
+            hasVideo: mediaType === "video",
+            videoTrack: user.videoTrack,
+            audioTrack: user.audioTrack,
+            screenShare: false,
+          });
+        }
+
+        setRemoteUsers(updatedUsers);
+
+        if (String(user.uid).includes("teacher")) {
+          showNotification("Teacher Connected", "Teacher media is now available", "success");
+        }
+      } catch (error) {
+        console.error("Error subscribing to user:", error);
+      }
+    },
+    [client, remoteUsers, setRemoteUsers],
+  );
+
+  // Update handleUserUnpublished to only update media status
+  const handleUserUnpublished = useCallback(
+    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
+      try {
+        const result = await client.subscribe(user, mediaType);
+        console.log({ result });
+
+        const updatedUsers = remoteUsers.map((u) =>
+          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
+        );
+
+        // If user doesn't exist in the array, add them
+        if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          updatedUsers.push({
+            uid: user.uid,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            hasAudio: mediaType === "audio",
+            hasVideo: mediaType === "video",
+            videoTrack: user.videoTrack,
+            audioTrack: user.audioTrack,
+            screenShare: false,
+          });
+        }
+
+        setRemoteUsers(updatedUsers);
+
+        if (String(user.uid).includes("teacher")) {
+          showNotification("Teacher Connected", "Teacher media is now available", "success");
+        }
+      } catch (error) {
+        console.error("Error subscribing to user:", error);
+      }
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+
+  const handleUserJoined = useCallback(
+    (user: IAgoraRTCRemoteUser) => {
+      console.log("USER JOINED CHAT:", user);
+      if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        const newJoining = {
+          uid: user.uid,
+          name: "test user",
+          hasAudio: isAudioEnabled,
+          hasVideo: isVideoEnabled,
+          isLocal: false,
+          videoTrack: user.videoTrack,
+          audioTrack: user.audioTrack,
+          screenShare: false,
+        };
+        setRemoteUsers([...remoteUsers, newJoining]);
+        // setParticipantCount((prev) => prev + 1);
+      }
+      showNotification("User Joined", `User ${user.uid} joined the class`, "success");
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+
+  // Add RTC Event Listeners
+  useEffect(() => {
+    if (!client || !appId) return;
+    client.on("user-published", handleUserPublished);
+    client.on("user-unpublished", handleUserUnpublished);
+    client.on("user-joined", handleUserJoined);
+
+    initAudioVideo();
+    initializeRTM();
+
+    return () => {
+      client.off("user-published", handleUserPublished);
+      client.off("user-unpublished", handleUserUnpublished);
+      client.off("user-joined", handleUserJoined);
+
+      const cleanup = async () => {
+        try {
+          if (localTracks.audioTrack) {
+            await client.unpublish(localTracks.audioTrack);
+            localTracks.audioTrack.close();
+          }
+
+          if (localTracks.videoTrack) {
+            await client.unpublish(localTracks.videoTrack);
+            localTracks.videoTrack.close();
+          }
+
+          await client.leave();
+
+          if (RTMClient) {
+            await RTMClient.unsubscribe(msChannelName);
+            await RTMClient.logout();
+          }
+          disbandChat();
+          console.log("Left Agora channel and cleaned up resources");
+        } catch (error) {
+          console.error("Error during cleanup:", error);
+        }
+      };
+
+      cleanup();
+    };
+  }, [client, appId]);
+
+  // Play local video track when available
+  useEffect(() => {
+    if (localTracks.videoTrack && videoRef.current) {
+      localTracks.videoTrack.play(videoRef.current);
+      return () => {
+        if (localTracks.videoTrack) {
+          localTracks.videoTrack.stop();
+        }
+      };
     }
-  };
+  }, [localTracks.videoTrack]);
+
+  // Add local user to usersInRoom when tracks are initialized
+  useEffect(() => {
+    if (localTracks.audioTrack && localTracks.videoTrack) {
+      setLocalUser({
+        uid: uid,
+        name: user?.firstName || "You",
+        hasAudio: isAudioEnabled,
+        hasVideo: isVideoEnabled,
+        isLocal: true,
+      });
+    }
+  }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
 
   async function initAudioVideo() {
     try {
@@ -106,16 +275,13 @@ const WaitingRoom = () => {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");
     }
   }
-  // Initialize Agora RTC client
-  const initializeRTC = async () => {
+
+  async function initAgoraRTC() {
     try {
       if (!appId) {
-        throw new Error("Agora App ID is not provided");
+        throw new Error("Agora App ID is not defined");
       }
-
-      // TODO: Replace with your token server implementation
-
-      await client.join(appId, "Ikoto", token, uid);
+      await client.join(appId, "Ikoto", rtcToken, uid);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
@@ -135,21 +301,15 @@ const WaitingRoom = () => {
       if (tracksToPublish.length > 0) {
         await client.publish(tracksToPublish);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error initializing RTC:", error);
-      showNotification("Connection Error", error?.message || "Failed to initialize RTC", "error");
-      throw error;
     }
-  };
+  }
 
-  // Initialize Agora RTM client
-  const initializeRTM = async () => {
+  async function initializeRTM() {
     try {
-      // TODO: Replace with your token server implementation
-
       const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
-
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event) => {
         console.log("Message received:", event);
@@ -157,25 +317,49 @@ const WaitingRoom = () => {
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
+          console.log({ parsedMessage });
           const messageData = JSON.parse(parsedMessage.text);
 
+          console.log({ messageData, parsedMessage });
           // Handle control messages
           if (parsedMessage.messageType === "ACTION") {
             if (messageData.type === "control") {
               if (messageData.action === "classStarted") {
-                setClassStarted(true);
+                // setClassStarted(true);
                 showNotification("Class Started", `${messageData.teacherName || "Teacher"} has started the class`, "success");
-              } else if (messageData.action === "classEnded") {
+                return;
+              }
+              if (messageData.action === "classEnded") {
                 showNotification("Class Ended", "The teacher has ended the class", "info");
                 setTimeout(() => {
                   leave();
                   window.location.href = "/student/dashboard";
                 }, 3000);
+                return;
+              }
+              if (messageData.action === "shareScreen") {
+                showNotification(messageData.userId + " Someone is sharing their screen", "user is now sharing their screen");
+                setScreenShareUser(messageData.userId);
+                return;
+              }
+              if (messageData.action === "endShareScreen") {
+                showNotification(
+                  messageData.userId + " Someone stopped sharing their screen",
+                  "user is now sharing their screen",
+                );
+                setScreenShareUser(null);
+
+                return;
               }
               return;
             }
             if (messageData.type === "whiteboardActive") {
               setWhiteboard({ showWhiteboard: true });
+              return;
+            }
+            if (messageData.type === "whiteboardInActive") {
+              setWhiteboard({ showWhiteboard: false });
+              return;
             }
           }
         } catch (error) {
@@ -214,7 +398,6 @@ const WaitingRoom = () => {
           // ]);
 
           if (event.publisher.includes("teacher")) {
-            setTeacherPresent(true);
             showNotification("Teacher Joined", "The teacher has joined the class", "success");
           } else {
             showNotification("Student Joined", `${event.publisher} has joined the waiting room`, "info");
@@ -224,7 +407,6 @@ const WaitingRoom = () => {
           // setRemoteUsers(remoteUsers.filter((u) => u.uid !== event.publisher));
 
           if (event.publisher.includes("teacher")) {
-            setTeacherPresent(false);
             showNotification("Teacher Left", "The teacher has left the class", "info");
           } else {
             showNotification("Student Left", `${event.publisher} has left the waiting room`, "info");
@@ -237,132 +419,15 @@ const WaitingRoom = () => {
       });
     } catch (error: any) {
       console.error("Error initializing RTM:", error);
-      showNotification("Chat Error", error?.message || "Failed to initialize RTM", "error");
-      throw error;
+      showNotification("Chat Error", error?.message || "Failed to initialize RTM", error);
     }
-  };
-
-  console.log({ clientRemoteUsers: client.remoteUsers });
-
-  // Update handleUserPublished to only update media status
-  const handleUserPublished = useCallback(
-    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
-      console.log("THIS IS USER PUBLISHED,", user, remoteUsers);
-      try {
-        const result = await client.subscribe(user, mediaType);
-        console.log({ result });
-
-        const updatedUsers = remoteUsers.map((u) =>
-          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
-        );
-
-        // If user doesn't exist in the array, add them
-        if (!remoteUsers.some((u) => u.uid === user.uid)) {
-          updatedUsers.push({
-            uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
-            hasAudio: mediaType === "audio",
-            hasVideo: mediaType === "video",
-            videoTrack: user.videoTrack,
-            audioTrack: user.audioTrack,
-          });
-        }
-
-        setRemoteUsers(updatedUsers);
-
-        if (String(user.uid).includes("teacher")) {
-          showNotification("Teacher Connected", "Teacher media is now available", "success");
-        }
-      } catch (error) {
-        console.error("Error subscribing to user:", error);
-      }
-    },
-    [client, remoteUsers, setRemoteUsers],
-  );
-
-  // Update handleUserUnpublished to only update media status
-  const handleUserUnpublished = useCallback(
-    async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
-      try {
-        const result = await client.subscribe(user, mediaType);
-        console.log({ result });
-
-        const updatedUsers = remoteUsers.map((u) =>
-          u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
-        );
-
-        // If user doesn't exist in the array, add them
-        if (!remoteUsers.some((u) => u.uid === user.uid)) {
-          updatedUsers.push({
-            uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
-            hasAudio: mediaType === "audio",
-            hasVideo: mediaType === "video",
-            videoTrack: user.videoTrack,
-            audioTrack: user.audioTrack,
-          });
-        }
-
-        setRemoteUsers(updatedUsers);
-
-        if (String(user.uid).includes("teacher")) {
-          showNotification("Teacher Connected", "Teacher media is now available", "success");
-        }
-      } catch (error) {
-        console.error("Error subscribing to user:", error);
-      }
-    },
-    [remoteUsers, setRemoteUsers],
-  );
-
-  // Remove handleUserLeft since we handle user removal in RTM presence events
-  const handleUserLeft = useCallback((user: IAgoraRTCRemoteUser) => {
-    console.log("User left:", user.uid);
-  }, []);
-
-  const handleUserJoined = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
-      console.log("USER JOINED CHAT:", user);
-      if (!remoteUsers.some((u) => u.uid === user.uid)) {
-        const newJoining = {
-          uid: user.uid,
-          name: "test user",
-          hasAudio: isAudioEnabled,
-          hasVideo: isVideoEnabled,
-          isLocal: false,
-          videoTrack: user.videoTrack,
-          audioTrack: user.audioTrack,
-        };
-        setRemoteUsers([...remoteUsers, newJoining]);
-        // setParticipantCount((prev) => prev + 1);
-      }
-      showNotification("User Joined", `User ${user.uid} joined the class`, "success");
-    },
-    [remoteUsers, setRemoteUsers],
-  );
-  // Add local user to usersInRoom when tracks are initialized
-  useEffect(() => {
-    if (localTracks.audioTrack && localTracks.videoTrack) {
-      setLocalUser({
-        uid: uid,
-        name: user?.firstName || "You",
-        hasAudio: isAudioEnabled,
-        hasVideo: isVideoEnabled,
-        isLocal: true,
-      });
-    }
-  }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
-
-  // Update local user status when audio/video is toggled
-  useEffect(() => {
-    setLocalUser({ ...localUser, hasAudio: isAudioEnabled, hasVideo: isVideoEnabled });
-    // setRemoteUsers(remoteUsers.map((u) => (u.isLocal ? { ...u, hasAudio: isAudioEnabled, hasVideo: isVideoEnabled } : u)));
-  }, [isAudioEnabled, isVideoEnabled]);
+  }
 
   // join messaging channel
   async function joinChannel() {
     try {
       // TODO: Replace with your token server implementation
+      const token = rtmToken;
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
@@ -373,168 +438,30 @@ const WaitingRoom = () => {
     }
   }
 
-  // Join the class
-  // const joinClass = async () => {
-  //   try {
-  //     setIsJoining(true);
+  function disbandChat() {
+    chatClient
+      ?.destroyChatRoom({
+        chatRoomId: chatRoomId,
+        token: chatRoomToken,
+      })
+      .then((res: any) => console.log(res));
+  }
 
-  //     if (!localTracks.audioTrack || !localTracks.videoTrack) {
-  //       throw new Error("Local tracks not initialized");
-  //     }
-
-  //     // Publish tracks based on current settings
-  //     const tracksToPublish = [];
-
-  //     if (isAudioEnabled && localTracks.audioTrack) {
-  //       tracksToPublish.push(localTracks.audioTrack);
-  //     }
-
-  //     if (isVideoEnabled && localTracks.videoTrack) {
-  //       tracksToPublish.push(localTracks.videoTrack);
-  //     }
-
-  //     if (tracksToPublish.length > 0) {
-  //       await client.publish(tracksToPublish);
-  //     }
-
-  //     // Notify that student has joined
-  //     if (RTMClient) {
-  //       await RTMClient.publish(
-  //         msChannelName,
-  //         JSON.stringify({
-  //           text: JSON.stringify({
-  //             type: "studentJoined",
-  //             studentName: user?.firstName || "Student",
-  //             studentId: uid,
-  //           }),
-  //           messageType: "ACTION",
-  //         }),
-  //       );
-  //     }
-
-  //     setIsVirtualClass(true);
-  //     showNotification("Joined Class", "You have successfully joined the class", "success");
-  //   } catch (error: any) {
-  //     console.error("Error joining class:", error);
-  //     showNotification("Join Error", error?.message || "Failed to join class", "error");
-  //   } finally {
-  //     setIsJoining(false);
-  //   }
-  // };
-
-  // Initialize Agora clients on component mount
-  useEffect(() => {
-    let mounted = true;
-
-    const init = async () => {
-      try {
-        if (!appId || !client) {
-          showNotification("Configuration Error", "Agora App ID is not provided", "error");
-          return;
-        }
-
-        setIsJoiningMeeting(true);
-        // Set up event listeners
-        client.on("user-published", handleUserPublished);
-        client.on("user-unpublished", handleUserUnpublished);
-        client.on("user-joined", handleUserJoined);
-
-        // Initialize Video/Audio and RTM clients
-        initAudioVideo();
-        initializeRTM();
-      } catch (error: any) {
-        console.error("Error initializing:", error);
-        if (mounted) {
-          showNotification("Connection Error", error?.message || "Failed to initialize", "error");
-          setIsJoiningMeeting(false);
-        }
-      }
-    };
-
-    init();
-
-    // Clean up on unmount
-    return () => {
-      mounted = false;
-      console.log("Cleaning up Agora resources...");
-
-      // Remove event listeners
-      client.off("user-published", handleUserPublished);
-      client.off("user-unpublished", handleUserUnpublished);
-      client.off("user-joined", handleUserJoined);
-
-      // Leave channel and clean up tracks
-      const cleanup = async () => {
-        try {
-          if (localTracks.audioTrack) {
-            await client.unpublish(localTracks.audioTrack);
-            localTracks.audioTrack.close();
-          }
-
-          if (localTracks.videoTrack) {
-            await client.unpublish(localTracks.videoTrack);
-            localTracks.videoTrack.close();
-          }
-
-          await client.leave();
-
-          if (RTMClient) {
-            await RTMClient.unsubscribe(msChannelName);
-            await RTMClient.logout();
-          }
-
-          console.log("Left Agora channel and cleaned up resources");
-        } catch (error) {
-          console.error("Error during cleanup:", error);
-        }
-      };
-
-      cleanup();
-    };
-  }, [appId]);
-
-  // Play local video track when available
-  useEffect(() => {
-    if (localTracks.videoTrack && videoRef.current) {
-      localTracks.videoTrack.play(videoRef.current);
-      return () => {
-        if (localTracks.videoTrack) {
-          localTracks.videoTrack.stop();
-        }
-      };
-    }
-  }, [localTracks.videoTrack]);
-
-  async function joinVirtualClass() {
+  async function startClass() {
     try {
       setIsJoining(true);
-      await initializeRTC();
+      await initAgoraRTC();
       await joinChannel();
-
-      if (RTMClient) {
-        await RTMClient.publish(
-          msChannelName,
-          JSON.stringify({
-            text: JSON.stringify({
-              type: "studentJoined",
-              studentName: user?.firstName || "Student",
-              studentId: uid,
-            }),
-            messageType: "ACTION",
-          }),
-        );
-      }
-
+      handleChatLogin(chatRoomToken);
       setIsVirtualClass(true);
-      showNotification("Joined Class", "You have successfully joined the class", "success");
-    } catch (error: any) {
-      console.error("Error joining virtual class:", error);
-      showNotification("Join Error", error?.message || "Failed to join virtual class", "error");
-      return;
+    } catch (error) {
+      console.error("Error starting class:", error);
+      showNotification("Class Error", "Failed to start the class", "error");
     } finally {
       setIsJoining(false);
     }
   }
+
   if (isVirtualClass) {
     return <VirtualClass />;
   }
@@ -552,14 +479,14 @@ const WaitingRoom = () => {
                 {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
               </Button>
             </div>
-            <Button disabled={isJoining} onClick={joinVirtualClass}>
-              Join
+            <Button disabled={isJoining} onClick={startClass}>
+              {isJoining ? "Joining" : "Join"}
             </Button>
           </div>
         </div>
 
         {/* Users in waiting room */}
-        <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
+        {/* <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
           <h3 className="text-white text-lg font-semibold mb-4">Users in Waiting Room</h3>
           <div className="space-y-4">
             {[localUser, ...remoteUsers].map((user) => (
@@ -588,7 +515,7 @@ const WaitingRoom = () => {
             ))}
             {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

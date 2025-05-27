@@ -1,6 +1,7 @@
 "use client";
 
 import useUserInfo from "@/hooks/useUserInfo";
+import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-live-class-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import React, { useEffect, useState } from "react";
@@ -20,20 +21,12 @@ const whiteboardResults = {
 };
 
 const Whiteboard = () => {
-  const {
-    remoteUsers,
-    localTracks,
-    localUserControls: { isScreenSharing },
-    setWhiteboardRoom,
-    setWhiteboardInstance,
-    RTMClient,
-    sendMessage,
-  } = useLiveClassStore();
+  const { remoteUsers, localUser, setWhiteboardRoom, setWhiteboardInstance, sendMessage } = useLiveClassStore();
 
+  const { remoteUsers: studentRemoteUsers, localUser: studentLocalUser } = useStudentLiveClassStore();
   const user = useUserInfo();
 
   const [whiteWebSdkInstance, setWhiteWebSdkInstance] = useState<any>(null);
-  console.log({ user: user?.userId?.split("-").join("") });
 
   useEffect(() => {
     let mounted = true;
@@ -81,7 +74,6 @@ const Whiteboard = () => {
             strokeWidth: 12,
           });
 
-          console.log({ roomInstance });
           setWhiteboardRoom(roomInstance);
 
           if (user?.role !== "student") {
@@ -126,17 +118,21 @@ const Whiteboard = () => {
   //     }),
   //   );
   // }
+
+  const loclUser = studentLocalUser || localUser;
+  const others = studentRemoteUsers || remoteUsers;
+
   return (
     <div className="h-full w-full flex flex-col">
       {/* Top row with other participants */}
 
       <div className="flex w-full overflow-x-auto gap-2 p-2  rounded-lg mb-2 min-h-[196px]">
-        {remoteUsers.map((user) => (
-          <div key={user.uid} className="flex-shrink-0 w-40 h-24 md:w-48 md:h-28">
+        {[loclUser, ...others].map((user) => (
+          <div key={user?.uid} className="flex-shrink-0 w-40 h-24 md:w-48 md:h-28">
             <VideoTile
-              videoTrack={user.videoTrack as IRemoteVideoTrack}
-              audioTrack={user.audioTrack as IRemoteAudioTrack}
-              userName={`User ${user.uid}`}
+              videoTrack={user?.videoTrack as IRemoteVideoTrack}
+              audioTrack={user?.audioTrack as IRemoteAudioTrack}
+              userName={`User ${user?.uid}`}
               isLocal={false}
               isVideoEnabled={!!user?.videoTrack}
               isAudioEnabled={!!user?.audioTrack}
