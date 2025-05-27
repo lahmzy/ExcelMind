@@ -76,7 +76,7 @@ const TeacherDetailSheet: FC<DetailSheetProps> = ({ attendee, teacherId }) => {
         <hr className="w-[100%] border-grey-200 h-[0.2px] mt-6" />
       </header>
       <main className="flex gap-6 items-center">
-        <AttendanceDetailPieGauge totalClassMissed={teacherDetail?.totalMissed} totalClassTaught={teacherDetail?.totalTaught} attendee={"Teachers"} />
+        <AttendanceDetailPieGauge totalClassMissed={teacherDetail?.totalMissed} totalClassTaught={teacherDetail?.totalTaught} attendee={"Teachers"} attendanceRate={teacherDetail?.overallCoverage} />
         <div style={{ boxShadow: '0px 4px 20px rgba(219, 229, 240, 0.4)' }} className="background-white w-full rounded-[10px] grid grid-cols-2 gap-2 px-2 py-3">
           <TeacherGuageCard status="Total Clasess Taught" amount={teacherDetail?.totalTaught || 0} bgColor="green" />
           <TeacherGuageCard status="Total Classes Missed" amount={teacherDetail?.totalMissed || 0} bgColor="yellow" />
