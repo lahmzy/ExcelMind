@@ -105,8 +105,8 @@ const useAdminGetClassResults = ({classLevelId,termId,pagination,sortOrder,sortB
         classLevelId,
         termId,
         pagination :{
-          page: pagination?.page || 1,
-          pageSize: pagination?.pageSize || 10,
+          page: pagination?.page,
+          pageSize: pagination?.pageSize,
         },
         resultStatus,
         sortOrder,

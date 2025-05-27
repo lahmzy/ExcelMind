@@ -41,7 +41,7 @@ const ResultHeader:FC<ResultHeaderProps> = ({title}) => {
                 setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
               }
             }}
-            defaultValue={term.termId}
+            value={term.termId}
           >
             <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
               <SelectValue className="text-em-black font-medium text-xs" placeholder="Select a term" />

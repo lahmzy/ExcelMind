@@ -395,3 +395,12 @@ export function getNextTermStartDate(terms: Term[]): string {
     return "Invalid date format";
   }
 }
+
+export function formatAcademicSession(session?: string): string {
+
+  if(!session) return ""
+  if (session.length !== 8) return session; // return as-is if not 8 digits
+  const startYear = session.slice(0, 4);
+  const endYear = session.slice(4);
+  return `${startYear}/${endYear}`;
+}

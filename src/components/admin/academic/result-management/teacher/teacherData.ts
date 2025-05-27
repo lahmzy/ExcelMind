@@ -2,6 +2,9 @@ import { AssessmentResultSummary } from "@/hooks/graphql/queries/teacher/useTeac
 import { AssessmentResultClassVerdict,AssessmentResultStats } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import { AssessmentEntry,AssessmentSubjectResult } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import { ClassResultItem } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResults";
+import { ClassPerformanceSummary } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
+import { StudentClassResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
+
 
 export const mockAssessmentResultSummary: AssessmentResultSummary = {
     classVerdict: AssessmentResultClassVerdict.CONDITIONAL_PASS,
@@ -168,6 +171,63 @@ export const mockAssessmentResultSummary: AssessmentResultSummary = {
     },
   ];
 
+
+
+export const mockStudentClassResult: StudentClassResult[] = [
+  {
+    student: {
+      id: "stu-001",
+      fullName: "Alice Johnson",
+      avatarUrl: "",
+    },
+    classPosition: 1,
+    grade: "A+",
+    overallScore: 95,
+    remark: "Excellent",
+    subjectScores: [
+      { subject: "Mathematics",    caScore: 9, examScore: 21, totalScore: 30, maxScore: 30 },
+      { subject: "English Language",caScore: 8, examScore: 22, totalScore: 30, maxScore: 30 },
+      { subject: "Biology",        caScore: 10, examScore: 20, totalScore: 30, maxScore: 30 },
+      { subject: "Chemistry",      caScore: 7, examScore: 23, totalScore: 30, maxScore: 30 },
+    ],
+  },
+  {
+    student: {
+      id: "stu-002",
+      fullName: "Brian Smith",
+      avatarUrl: "",
+    },
+    classPosition: 2,
+    grade: "A",
+    overallScore: 88,
+    remark: "Very Good",
+    subjectScores: [
+      { subject: "Mathematics",    caScore: 8, examScore: 20, totalScore: 28, maxScore: 30 },
+      { subject: "English Language",caScore: 9, examScore: 19, totalScore: 28, maxScore: 30 },
+      { subject: "Biology",        caScore: 7, examScore: 21, totalScore: 28, maxScore: 30 },
+      { subject: "Chemistry",      caScore: 8, examScore: 20, totalScore: 28, maxScore: 30 },
+    ],
+  },
+  {
+    student: {
+      id: "stu-003",
+      fullName: "Chinwe Okoro",
+      avatarUrl: "",
+    },
+    classPosition: 3,
+    grade: "B+",
+    overallScore: 80,
+    remark: "Good",
+    subjectScores: [
+      { subject: "Mathematics",    caScore: 7, examScore: 18, totalScore: 25, maxScore: 30 },
+      { subject: "English Language",caScore: 8, examScore: 17, totalScore: 25, maxScore: 30 },
+      { subject: "Biology",        caScore: 6, examScore: 19, totalScore: 25, maxScore: 30 },
+      { subject: "Chemistry",      caScore: 6, examScore: 19, totalScore: 25, maxScore: 30 },
+    ],
+  },
+];
+
+ 
 export const leaderBoardmockData = [
   {
     id: "stu-1",
@@ -213,6 +273,42 @@ export const leaderBoardmockData = [
   },
 ];
 
+
+export const mockPerformanceSummary: ClassPerformanceSummary = {
+  averageScore: 72,                // overall class average
+  gradeBands: [
+    {
+      label: "Excellent",
+      count:  8,                   // 8 students
+      range:  "70-100%",
+      subjectCount: 15,            // they each took 15 subjects
+    },
+    {
+      label: "Very Good",          // a custom band your backend might send
+      count: 5,
+      range: "60-69%",
+      subjectCount: 15,
+    },
+    {
+      label: "Good",
+      count: 3,
+      range: "50-59%",
+      subjectCount: 15,
+    },
+    {
+      label: "Average",
+      count: 2,
+      range: "40-49%",
+      subjectCount: 15,
+    },
+    {
+      label: "Poor",
+      count: 1,
+      range: "0-39%",
+      subjectCount: 15,
+    },
+  ],
+};
 
 
 

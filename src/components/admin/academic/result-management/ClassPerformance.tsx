@@ -9,7 +9,7 @@ import { FC } from "react";
 
 const chartData = [
   { remark: "Excellent", value: 186, score: "70-100%", totalSubjects: "15", color: "#4BB543" },
-  { remark: "Very Good", value: 237, score: "70-100%", totalSubjects: "15", color: "#F29E0D" },
+  { remark: "Average", value: 237, score: "70-100%", totalSubjects: "15", color: "#F29E0D" },
   { remark: "Poor", value: 173, score: "70-100%", totalSubjects: "15", color: "#EB6449" },
 ];
 
@@ -18,8 +18,8 @@ const config = {
     label: "Excellent",
     color: "#4BB543",
   },
-  "very good": {
-    label: "Very Good",
+  average: {
+    label: "Average",
     color: "#F29E0D",
   },
   poor: {
@@ -29,12 +29,56 @@ const config = {
 } satisfies ChartConfig;
 
 
+type DonutDatum = {
+  remark: string;
+  value: number;
+  score: string;
+  totalSubjects: string;
+  color: string;
+};
 
-interface ClassPerformanceProps {
-  classPermanceSummary?: ClassPerformanceSummary
+const FALLBACK_COLORS = [
+  "#4BB543", // green
+  "#F29E0D", // orange
+  "#EB6449", // red
+  "#3B82F6", // blue
+  "#A855F7", // purple
+  "#10B981", // teal
+] as const;
+
+
+function mapToDonutData(
+  summary?: ClassPerformanceSummary
+): DonutDatum[] {
+  if (!summary) return [];
+
+  return summary.gradeBands.map((band, i) => {
+    // explicit config first
+    const override = config[band.label as keyof typeof config];
+
+    // pick from FALLBACK_COLORS by index
+    const fallback = FALLBACK_COLORS[i % FALLBACK_COLORS.length];
+
+    return {
+      remark:        band.label,
+      value:         band.count,
+      score:         band.range,
+      totalSubjects: String(band.subjectCount),
+      color:         override?.color ?? fallback,
+    };
+  });
 }
 
-const ClassPerformance:FC<ClassPerformanceProps> = ({classPermanceSummary}) => {
+interface ClassPerformanceProps {
+  classPerformanceSummary?: ClassPerformanceSummary
+}
+
+const ClassPerformance:FC<ClassPerformanceProps> = ({classPerformanceSummary}) => {
+   
+  const data = mapToDonutData(classPerformanceSummary);
+  const centeredText = classPerformanceSummary
+    ? `${classPerformanceSummary.averageScore}%`
+    : "";
 
 
   return (
@@ -46,29 +90,16 @@ const ClassPerformance:FC<ClassPerformanceProps> = ({classPermanceSummary}) => {
       <CardContent className="">
         <div className="flex gap-6 items-center">
           <div className="flex-1">
-            <Donut chartConfig={config} data={chartData} centeredText="60%" centeredLabel="Average Score">
+            <Donut chartConfig={config} data={data} centeredText={centeredText} centeredLabel="Average Score">
               <div className="flex gap-8">
-                <div className="space-y-3">
-                  {chartData.map((item, i) => (
+                <div className="space-y-3 grid gap-x-4 grid-cols-2">
+                  {data.map((item, i) => (
                     <div className="flex items-center gap-[9px] py-1" key={i}>
                       <div className="size-3" style={{ background: item.color }}></div>
                       <div className="">
-                        <p className="text-sm tracking-[0%] font-medium text-black mb-1">
-                          Grade A <span className="font-normal">(70% - 100%)</span>
-                        </p>
-                        <p className="text-sm font-medium text-black tracking-[0%]">{item.totalSubjects} subjects</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-3">
-                  {chartData.map((item, i) => (
-                    <div className="flex items-center gap-[9px] py-1" key={i}>
-                      <div className="size-3" style={{ background: item.color }}></div>
-                      <div className="">
-                        <p className="text-sm tracking-[0%] font-medium text-black mb-1">
-                          Grade A <span className="font-normal">(70% - 100%)</span>
-                        </p>
+                        <div className="text-sm tracking-[0%] font-medium text-black mb-1">
+                          {item.remark} ({item.score})
+                        </div>
                         <p className="text-sm font-medium text-black tracking-[0%]">{item.totalSubjects} subjects</p>
                       </div>
                     </div>
