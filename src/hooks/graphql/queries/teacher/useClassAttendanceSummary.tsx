@@ -48,13 +48,13 @@ const useClassAttendanceSummary = ({attendanceDate,classLevelId}:Options) => {
   
   const user = useUserInfo();
   const { data, loading, error, refetch } = useQuery<ClassAttendanceSummaryResponse>(TEACHER_GET_CLASS_ATTENDANCE_SUMMARY, {
-    skip: user?.role !== "teacher",
+    skip: user?.role !== "teacher" || !classLevelId,
+    fetchPolicy: "network-only", 
     variables: {
       filters: {
         classLevelId: classLevelId,
         attendanceDate:attendanceDate
-      },
-      skip:!classLevelId
+      }
     },
   });
 
@@ -63,8 +63,8 @@ const useClassAttendanceSummary = ({attendanceDate,classLevelId}:Options) => {
     refetch,
     error,
     data: data?.teacher_getClassAttendanceSummary,
-    message: data?.teacher_getClassAttendanceSummary.message,
-    status: data?.teacher_getClassAttendanceSummary.status,
+    message: data?.teacher_getClassAttendanceSummary?.message,
+    status: data?.teacher_getClassAttendanceSummary?.status,
   };
 };
 
