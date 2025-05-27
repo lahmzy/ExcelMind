@@ -6,6 +6,7 @@ interface OverallSummary {
   totalPresent: number;
   totalLate: number;
   overallAttendanceRate:number
+  totalStudents: number;
 }
 
 interface ClassLevel {
@@ -44,6 +45,7 @@ const ADMIN_GET_STUDENT_SCHOOL_ATTENDANCE_SUMMARY = gql`
       totalAbsent
       totalLate
       totalPresent
+      totalStudents
     }
     status
     totalClassesInPeriod
@@ -110,4 +112,3 @@ interface Options{
     };
   
   }
-  

@@ -57,7 +57,8 @@ const AttendancePieGauge: FC<pieGuageProps> = ({ attendee,dateRange,classLevelId
   const totalLate = (attendanceSummary?.overallSummary?.totalLate ?? 0)
   const totalPresent=  (attendanceSummary?.overallSummary?.totalPresent?? 0)
 
-  const totalStudents = totalPresent + totalLate + totalAbsent
+  // Use the totalStudents directly from the API response instead of calculating it
+  const totalStudents = attendanceSummary?.overallSummary?.totalStudents ?? 0
 
   return (
     <>
