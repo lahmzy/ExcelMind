@@ -262,13 +262,14 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
   };
 
   const formattedDateForHeader = date && format(new Date(date), "do MMM yyyy");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
         <div className="flex justify-between items-center border-b border-b-grey-300 p-4">
           <h3 className="text-lg font-bold text-em-black">{formattedDateForHeader}</h3>
           <div className="flex items-center gap-2">
-            <Popover>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger className="max-w-[160px]" asChild>
                 <Button
                   variant={"outline"}
@@ -285,6 +286,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
                   onSelect={(selectedDate) => {
                     if (selectedDate) {
                       setDate(format(selectedDate, "yyyy-MM-dd"));
+                      setCalendarOpen(false); // Close popover after selection
                     }
                   }}
                   initialFocus
