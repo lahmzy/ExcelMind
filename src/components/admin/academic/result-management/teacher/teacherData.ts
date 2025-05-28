@@ -293,6 +293,42 @@ export const mockStudentResultPerformanceSummary: PerformanceSummary = {
   ] as GradeBand[],
 };
 
+// export const mockPerformanceSummary: ClassPerformanceSummary = {
+//   averageScore: 72,                // overall class average
+//   gradeBands: [
+//     {
+//       label: "Excellent",
+//       count:  8,                   // 8 students
+//       range:  "70-100%",
+//       subjectCount: 15,            // they each took 15 subjects
+//     },
+//     {
+//       label: "Very Good",          // a custom band your backend might send
+//       count: 5,
+//       range: "60-69%",
+//       subjectCount: 15,
+//     },
+//     {
+//       label: "Good",
+//       count: 3,
+//       range: "50-59%",
+//       subjectCount: 15,
+//     },
+//     {
+//       label: "Average",
+//       count: 2,
+//       range: "40-49%",
+//       subjectCount: 15,
+//     },
+//     {
+//       label: "Poor",
+//       count: 1,
+//       range: "0-39%",
+//       subjectCount: 15,
+//     },
+//   ],
+// };
+
 export const mockPerformanceSummary: ClassPerformanceSummary = {
   averageScore: 72,                // overall class average
   gradeBands: [
