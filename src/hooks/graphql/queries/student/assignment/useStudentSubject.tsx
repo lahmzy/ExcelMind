@@ -1,43 +1,34 @@
 import { gql, useQuery } from "@apollo/client";
-import { useEffect, useState } from "react";
 import { ClassNameEnum } from "../../admin/academics/attendance/useAdminGetTeacherClassAttendanceSummary";
 
-interface ClassLevel {
+interface ApplicableClassDto {
   classArmName: string;
   className: ClassNameEnum;
+  id:string
 }
 
-interface User {
-  admissionNumber: string;
-  assignedClasses: ClassLevel[];
-  avatarUrl: string;
-  classArm: ClassLevel;
-  classLevel: ClassLevel;
-  classTeacherFor: ClassLevel[];
-  country: string;
-  firstName: string;
+
+export interface TeacherDto {
+  email: string;
   fullName: string;
-  isHRComplete?: boolean; // Optional, since it's not marked as non-null
-  lastName: string;
-  phoneNumber: string;
-  state: string;
-  subjects: OrganizationSubject[];
-  timeZone: string;
+  id: string;
 }
 
-export interface OrganizationSubject {
-  applicableClasses: ClassLevel[];
+export interface SubjectField {
+  applicableClasses: ApplicableClassDto[];
   code: string;
   description: string;
   id: string;
   isCompulsory: boolean;
-  passMark?: number; // optional since it's not marked as non-null
+  message: string;
+  passMark: number;
+  status: string;
   subjectName: string;
-  teachers: User[];
+  teachers: TeacherDto[];
 }
 
 interface StudentGetSubject {
-  data: OrganizationSubject[];
+  data: SubjectField[];
   message: string;
   status: string;
 }
@@ -47,32 +38,30 @@ interface StudentGetSubjectResponse {
 }
 
 const STUDENT_GET_SUBJECTS = gql`
- query Query($classLevelId: String!) {
-  student_getSubjects(classLevelId: $classLevelId) {
-    status
-    message
-    data {
-      code
-      description
-      id
-      isCompulsory
-      subjectName
-      status
-      passMark
+  query Student_getSubjects($classLevelId: String!) {
+    student_getSubjects(classLevelId: $classLevelId) {
       message
-      applicableClasses {
-        classArmName
-        className
+      status
+      data {
+        applicableClasses {
+          classArmName
+          className
+          id
+        }
+        code
+        description
         id
-      }
-      teachers {
-        email
-        fullName
-        id
+        isCompulsory
+        passMark
+        subjectName
+        teachers {
+          email
+          fullName
+          id
+        }
       }
     }
   }
-}
 `;
 
 interface Options {
@@ -80,12 +69,9 @@ interface Options {
 }
 
 const useStudentSubject = ({ classLevelId }: Options) => {
- 
-
-
   const { data, loading, error, refetch } = useQuery<StudentGetSubjectResponse>(STUDENT_GET_SUBJECTS, {
     variables: {
-      classLevelId
+      classLevelId,
     },
     skip: !classLevelId,
   });
