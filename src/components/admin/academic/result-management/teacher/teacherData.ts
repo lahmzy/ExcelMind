@@ -4,7 +4,7 @@ import { AssessmentEntry,AssessmentSubjectResult } from "@/hooks/graphql/queries
 import { ClassResultItem } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResults";
 import { ClassPerformanceSummary } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
 import { StudentClassResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
-
+import type { PerformanceSummary, GradeBand } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
 
 export const mockAssessmentResultSummary: AssessmentResultSummary = {
     classVerdict: AssessmentResultClassVerdict.CONDITIONAL_PASS,
@@ -281,6 +281,17 @@ export const mockGradeArray: string[] = [
   ...Array(7).fill("Grade F"),
 ];
 
+
+export const mockStudentResultPerformanceSummary: PerformanceSummary = {
+  gradeBands: [
+    { grade: "Grade A", count: 120, percentage: 85 },
+    { grade: "Grade B", count:  98, percentage: 78 },
+    { grade: "Grade C", count: 75, percentage: 65 },
+    { grade: "Grade D", count: 40, percentage: 50 },
+    { grade: "Grade E", count: 20, percentage: 35 },
+    { grade: "Grade F", count: 5,  percentage: 10 },
+  ] as GradeBand[],
+};
 
 export const mockPerformanceSummary: ClassPerformanceSummary = {
   averageScore: 72,                // overall class average

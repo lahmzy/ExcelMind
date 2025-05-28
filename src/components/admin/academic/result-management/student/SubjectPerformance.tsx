@@ -3,24 +3,38 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
-
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
+import { PerformanceSummary } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
+import { FC } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, Label, LabelList, XAxis, YAxis } from "recharts";
 
 const chartData = [
-  { month: "January", desktop: 186, color: "#4BB543" },
-  { month: "February", desktop: 305, color: "#298ECE" },
-  { month: "March", desktop: 237, color: "#F29E0D" },
-  { month: "April", desktop: 173, color: "#EB6449" },
+  { grade: "Grade A", value: 186, color: "#4BB543" },
+  { grade: "Grade B", value: 305, color: "#298ECE" },
+  { grade: "Grade C", value: 237, color: "#F29E0D" },
+  { grade: "Grade D", value: 173, color: "#EB6449" },
 ];
 
 const chartConfig = {
   desktop: {
-    label: "Desktop",
+    label: "value",
     color: "hsl(var(--chart-1))",
   },
 } satisfies ChartConfig;
 
-function SubjectChart() {
+const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#EB6449", "#9B59B6", "#1ABC9C"];
+
+interface SubjectChartProps {
+  performanceSummary?: PerformanceSummary;
+}
+
+function SubjectChart({ performanceSummary }: SubjectChartProps) {
+  const chartData =
+    performanceSummary?.gradeBands.map((band, index) => ({
+      grade: band.grade,
+      value: band.count,
+      color: COLORS[index % COLORS.length],
+    })) || [];
+
   return (
     <ChartContainer config={chartConfig}>
       <BarChart
@@ -31,10 +45,30 @@ function SubjectChart() {
         }}
       >
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tickFormatter={(value) => value.slice(0, 3)} />
-        <YAxis tickLine={false} />
+        <XAxis
+          dataKey="grade"
+          tick={false} // hides the ticks and labels
+          axisLine={false}
+        >
+          <Label
+            value="Grades"
+            position="insideBottom"
+            offset={0} // or adjust as needed
+            
+          />
+        </XAxis>
+        <YAxis
+          label={{
+            value: "Subjects",
+            angle: -90,
+            position: "insideLeft",
+            offset: 20,
+          }}
+          tickLine={false}
+          domain={[0, 20]}
+        />
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-        <Bar dataKey="desktop" fill="#8884d8" radius={[100, 100, 0, 0]}>
+        <Bar dataKey="value" fill="#8884d8" radius={[100, 100, 0, 0]}>
           {chartData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
@@ -45,26 +79,30 @@ function SubjectChart() {
   );
 }
 
-const SubjectPerformance = () => {
+interface SubjectPerformanceProp {
+  subjectPerformance?: PerformanceSummary;
+}
+
+const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) => {
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
         <CardTitle className="text-center font-bold text-base tracking-[0%] text-black mb-4">
-          Subjects performance summary 
+          Subjects performance summary
         </CardTitle>
         <Separator />
       </CardHeader>
       <CardContent className="">
         <div className="flex gap-6 items-center">
           <div className="flex-1">
-            <SubjectChart />
+            <SubjectChart performanceSummary={subjectPerformance} />
           </div>
           <div className="space-y-3">
-            {chartData.map((item, i) => (
+            {subjectPerformance?.gradeBands.map((band, i) => (
               <div className="flex items-center gap-[9px] py-1" key={i}>
-                <div className="size-2" style={{ background: item.color }}></div>
+                <div className="size-2" style={{ background: COLORS[i % COLORS.length] }}></div>
                 <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade A <span className="font-normal">(70% - 100%)</span>
+                  {band.grade} <span className="font-normal">({band.percentage}%)</span>
                 </p>
               </div>
             ))}
