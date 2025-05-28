@@ -29,7 +29,7 @@ const SideParticipants = () => {
     // Add remote users
     remoteUsers.forEach((user) => {
       participants.push({
-        userName: `remote user`,
+        userName: user.name,
         userProfileImage: "",
         uid: user.uid,
         isLocal: false,
@@ -53,7 +53,7 @@ const SideParticipants = () => {
         />
       </div>
       <div className="space-y-4">
-        {getAllParticipants() 
+        {getAllParticipants()
           ?.filter((item) => item.userName.includes(search))
           .map((participant) => <Participant key={participant.uid} {...participant} />)}
       </div>

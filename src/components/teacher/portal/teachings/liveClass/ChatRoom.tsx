@@ -26,13 +26,6 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
 
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
   // get user temp and app temp from dashboard
-  const userTemp =
-    "007eJxTYDA/sqjK9Jni6ZcOS9cYNhmoy00XXPP48twQjge/K7VY/iYqMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6ea1zrqZzQEMjJEB4gzMTKwMjACIYivwpBmZJFsZGppoGuUZm6ua2iYZqCbaGJpomtimJiUbGFhkmqeaAEA7LUlDQ==";
-
-  const appTemp =
-    "007eJxTYGDJq1fd28Ts6v63adEH9RZDB4aXb+ecXCguNoFruUXX7ccKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnm0xz1MxoCGRkcNn1lYmRgZWBkYGIA8RkYACCXHEU=";
-
-  console.log("current client", chatClient);
 
   const handleLogin = () => {
     const options = {
@@ -146,7 +139,7 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
 
   return (
     <>
-      <div className="h-[500px] min-w-[300px] flex flex-col relative">
+      <div className=" h-full min-w-[300px] flex flex-col relative">
         <div
           className="flex-1 overflow-y-auto p-4 space-y-4"
           ref={(el) => {

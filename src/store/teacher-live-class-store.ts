@@ -143,6 +143,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         localUserControls: { ...state.localUserControls, isVideoEnabled: newState },
         localUser: { ...localUser, hasVideo: newState },
       }));
+      // user as joined a virtual class
       if (isVirtualClass) {
         if (newState && localTracks.videoTrack) {
           // If audio is being enabled, publish the audio track

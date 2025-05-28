@@ -26,13 +26,17 @@ interface VideoRoomProps {
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
 
+// temp token from console
 const rtcToken =
-  "007eJxTYMgvfFq0Q6DtHEOAWXTErgSFrzfPNJ461iFRbvbrwBXrjTcVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNz8SZZDQEMjLUKi5kZmSAQBCflcEzO78kn4EBAKOWIDI=";
-const rtmToken =
-  "007eJxSYNi9x1nheVHwpulXhIOndrUeMZacOM0sSTnj27Z/d/p8/7AoMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6eaCyeaZDhMYGLQ67RkZWJgZABhEJ8FTHIyOGcklsQX5efnKjAkpZkbJ5sYpZkmpiWapFomWZpbmhimJlummiamJKalGoC0QjQTVgsIAAD//3ZSNYY=";
+  "007eJxTYOiZVMWg9VZ77bwDF1VC3XMFp99fbtJf2/co6OWVyE9ZfRIKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmDsJmGQ2BjAx7j7UyMEIhiM/K4JmdX5LPwAAAWEYfPQ==";
 
+// signal token from generator
+const rtmToken =
+  "007eJxSYFg05fwzq7+n8yTm1ufL3ZvtHGBT47pt5ve5txcb6m/M0TuuwJBsaGZhamRpYWhgbGxiZGiQlJZknJSYamxkbJZibJ5qLi9sluEwgYmh3M2bhYmBkQGEQXwWMMnJ4JyRWBJflJ+fq8CQlGZunGxilGaamJZokmqZZGluaWKYmmyZapqYkpiWagDSCtFMWC0gAAD//9F0Ne0=";
+
+// chatRoomUserToken app token generated from agora console
 const chatRoomToken =
-  "007eJxSYNgrNtWWm3vdrN9SB/dwJh/du2Cd/60HAX4XhZnE714K2f9JgSHZ0MzC1MjSwtDA2NjEyNAgKS3JOCkx1djI2CzF2DzV/FS0SYbDBCYG+XeGDIwMrAyMDIwMIL4CQ1KauXGyiVGaaWJaokmqZZKluaWJYWqyZappYkpiWqoBIAAA///MrycW";
+  "007eJxTYEhIij6ct76y5Nm03UlHbhyaNDN2Yag51xPxZ3NKf/+btyhGgSHZ0MzC1MjSwtDA2NjEyNAgKS3JOCkx1djI2CzF2DzVXFzELKMhkJHh7YHVLIwMrAyMQAjiqzCkGVkkG5laGugapZmb6xoaphnoJppYmuiaGCYmJVtYmKSaJ1oAADIcKJ0=";
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -270,6 +274,21 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         throw new Error("Agora App ID is not defined");
       }
       await client.join(appId, "Ikoto", rtcToken, uid);
+      // Create data stream to send username
+      const dataStream = await client.createDataStream({
+        ordered: true,
+        reliable: true,
+      });
+
+      // Send username when joining
+      await client.sendStreamMessage(
+        dataStream,
+        JSON.stringify({
+          type: "username",
+          uid: uid,
+          username: "John Doe",
+        }),
+      );
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
@@ -389,6 +408,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
+
       setMessagingChannelName(msChannelName);
     } catch (error: any) {
       console.error("Error joining RTM:", error);
@@ -407,14 +427,14 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   async function startClass() {
     try {
-      setIsJoining(true)
+      setIsJoining(true);
       await initAgoraRTC();
       await joinChannel();
       handleChatLogin(chatRoomToken);
       setIsVirtualClass(true);
     } catch (error) {
-      console.log(error)
-    }finally {
+      console.log(error);
+    } finally {
       setIsJoining(false);
     }
   }

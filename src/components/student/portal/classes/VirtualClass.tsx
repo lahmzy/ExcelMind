@@ -101,8 +101,8 @@ const VirtualClass = () => {
         <div className="bg-white basis-3/12">
           {showRightBar === "chat" && (
             <ChatRoom
-              authToken="007eJxSYLiy7rmQeOKyuq0Ma7foKvvsa5qxPsOp6eQDrRv+Btt+G9coMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6eai8gZZCh4MDLo1xcwMTKwMjAyMDKA+AoMxmZphinGyZbmKeZmJolGZkkWBqmWaYmW5uaGZgYGicmAAAAA//9ZCiPp"
-              roomId="280690081988609"
+              authToken="007eJxSYJD6mjBtnuMN8903ND5YKjscOaC2MOJb1k+LOo2svBj9Lx0KDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmkoJmGQ4TmBjeX2ZlYmRgZWBkYGQA8RUYjM3SDFOMky3NU8zNTBKNzJIsDFIt0xItzc0NzQwMEpMBAQAA//+czyVP"
+              roomId="282040573427713"
               userId="36f1d3c97d764a26b80e9fa9771600ac"
             />
           )}

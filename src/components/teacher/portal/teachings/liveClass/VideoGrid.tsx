@@ -10,6 +10,7 @@ import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useRef, useState } from "react";
 // import { DeviceType, RenderEngine, ScreenType } from "white-web-sdk";
+import useUserInfo from "@/hooks/useUserInfo";
 import VideoTile from "./VideoTile";
 import Whiteboard from "./Whiteboard";
 
@@ -42,6 +43,8 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
     setWhiteboardInstance,
   } = useLiveClassStore();
 
+  const user = useUserInfo();
+  
   useEffect(() => {
     const sharingParticipant = participants.find((p) => p.isScreenSharing) || null;
     setScreenSharingParticipant(sharingParticipant);
@@ -73,7 +76,7 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
             key={localUser ? localUser.uid : ""}
             videoTrack={localUser ? localUser.videoTrack : null}
             audioTrack={localUser ? localUser.audioTrack : null}
-            userName={`User ${localUser ? localUser.uid : ""}`}
+            userName={`${user?.firstName} ${user?.lastName}`}
             isLocal={false}
             isVideoEnabled={!!localUser?.videoTrack}
             isAudioEnabled={!!localUser?.audioTrack}

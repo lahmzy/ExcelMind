@@ -17,7 +17,7 @@ interface VirtualClassContextType {
 
 const VirtualClassContext = createContext<VirtualClassContextType | undefined>(undefined);
 
-const roomId = "280690081988609";
+const roomId = "282040573427713";
 
 export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const user = useUserInfo();
@@ -81,7 +81,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
       };
       chatClient.current.open({
         user: userId.split("-").join(""), // Agora Chat requires a string without hyphens
-        accessToken: token,
+        accessToken: token, //user token
       });
 
       if (userId) {

@@ -1,5 +1,6 @@
 import VideoTile from "@/components/teacher/portal/teachings/liveClass/VideoTile";
 import Whiteboard from "@/components/teacher/portal/teachings/liveClass/Whiteboard";
+import useUserInfo from "@/hooks/useUserInfo";
 import { cn } from "@/lib/utils";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
@@ -8,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 export default function VideoGrid() {
   //   const [screenSharingParticipant, setScreenSharingParticipant] = useState<Participant | null>(null);
   //   const [otherParticipants, setOtherParticipants] = useState<Participant[]>([]);
-
+  const user = useUserInfo();
   const [room, setRoom] = useState<any>(null);
   const whiteBoardRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +57,7 @@ export default function VideoGrid() {
               key={localUser ? localUser.uid : ""}
               videoTrack={localUser ? localUser.videoTrack : null}
               audioTrack={localUser ? localUser.audioTrack : null}
-              userName={`User ${localUser ? localUser.uid : ""}`}
+              userName={`${user?.firstName} ${user?.lastName}`}
               isLocal={false}
               isVideoEnabled={!!localUser?.videoTrack}
               isAudioEnabled={!!localUser?.audioTrack}
@@ -66,7 +67,7 @@ export default function VideoGrid() {
           {remoteUsers.map((user) => (
             <div
               key={user.uid}
-            // className={cn(screenShareUser === user.uid.toString() ? "col-span-2" : "col-span-1", "h-full")} key={user.uid}
+              // className={cn(screenShareUser === user.uid.toString() ? "col-span-2" : "col-span-1", "h-full")} key={user.uid}
             >
               <VideoTile
                 key={user.uid}

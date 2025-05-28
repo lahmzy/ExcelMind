@@ -38,8 +38,8 @@ const VideoClass = () => {
       component: (
         <ChatRoom
           userId="bf73c42f5afa4e9b97941ec9e5adafe0"
-          authToken="007eJxSYJh+7eG7nPkfRRS6j8b/3S64XVLGb7WIhJZqz6pLsUXR7hMVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNdx83yFDwYGTgmtrAzMjAysDIwMgA4iswJKWZGyebGKWZJqYlmqRaJlmaW5oYpiZbppompiSmpRoAAgAA//+EByWi"
-          roomId="280690081988609"
+          authToken="007eJxSYGBX1dp1zC99Rr9oF/eFSbwTBc/9/PFf2Nl94qG2ojrxZbMVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPN9QTNMhwmMDEU3NnLwsjAysDIwMgA4iswJKWZGyebGKWZJqYlmqRaJlmaW5oYpiZbppompiSmpRoAAgAA//84QyXB"
+          roomId="282040573427713"
         />
       ),
     },
