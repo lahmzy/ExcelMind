@@ -47,24 +47,32 @@ interface StudentGetSubjectResponse {
 }
 
 const STUDENT_GET_SUBJECTS = gql`
-  query Student_getSubjects($classLevelId: String!) {
-    student_getSubjects(classLevelId: $classLevelId) {
-      message
+ query Query($classLevelId: String!) {
+  student_getSubjects(classLevelId: $classLevelId) {
+    status
+    message
+    data {
+      code
+      description
+      id
+      isCompulsory
+      subjectName
       status
-      data {
-        code
-        applicableClasses {
-          classArmName
-          className
-        }
-        description
+      passMark
+      message
+      applicableClasses {
+        classArmName
+        className
         id
-        isCompulsory
-        passMark
-        subjectName
+      }
+      teachers {
+        email
+        fullName
+        id
       }
     }
   }
+}
 `;
 
 interface Options {

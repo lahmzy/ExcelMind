@@ -56,8 +56,9 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
-  console.log(admin_students,data)
- 
+  console.log(1, data);
+  console.log(admin_students)
+
   const classes = useMemo(() => {
     const combinedClasses = [...teacherClasses, ...classLevels];
 
@@ -98,7 +99,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                 ) : (
                   <div className="flex gap-4 flex-wrap">
                     {/* Select all */}
-                    {/* <FormField
+                    <FormField
                       control={form.control}
                       name="classLevelIds"
                       render={() => {
@@ -124,10 +125,10 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                                         Array.from(new Set([...(form.getValues("assigneeIds") ?? []), ...allStudents])),
                                       );
                                     } else {
-                                      const usersWithoutParents = users?.filter(
-                                        (item) => !students.some((parent) => parent.id === item.id),
-                                      );
-                                      form.setValue("assigneeIds", usersWithoutParents);
+                                      // const usersWithoutParents = users?.filter(
+                                      //   (item) => !students.some((parent) => parent.id === item.id),
+                                      // );
+                                      // form.setValue("assigneeIds", usersWithoutParents);
                                     }
                                   }}
                                 />
@@ -136,7 +137,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                           </FormItem>
                         );
                       }}
-                    /> */}
+                    />
                     {/* Select Specific */}
                     {classes.map((item) => (
                       <FormField
@@ -180,7 +181,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
             )}
           />
           {/* student list */}
-          {/* <div className="space-y-4  overflow-y-scroll">
+          <div className="space-y-4  overflow-y-scroll">
             {isStudentsLoading || isAdminStudentsLoading ? (
               <div className="space-y-4">
                 <Skeleton className="w-full h-16" />
@@ -240,7 +241,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
             ) : (
               <p className="text-center text-sm text-black font-medium">No student found</p>
             )}
-          </div> */}
+          </div>
         </div>
       )}
     </div>
