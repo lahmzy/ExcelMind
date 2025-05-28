@@ -29,8 +29,6 @@ type TableData = {
   id: string;
   classPosition: number;
   overallScore: number;
-  // resultSummary?: AssessmentResultSummary;
-  // status: AssessmentResultStatus;
   student: StudentUserType;
   totalSubjectsTaken?: number;
 };

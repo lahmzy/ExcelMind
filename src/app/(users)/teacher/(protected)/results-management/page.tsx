@@ -15,7 +15,7 @@ const Page = () => {
 
   const { terms: schoolTerm } = useTeacherTerms();
 
-  
+  const [searchTerm,setSearchTerm] = useState<string>("") 
  
 
    const { data: studentPositionList,loading } = useTeacherGetClassLevelResult({
@@ -41,8 +41,7 @@ const Page = () => {
  
 
 
-
- const [searchTerm,setSearchTerm] = useState<string>("")  
+ 
 
   return (
     <section className="flex flex-col gap-[45px]">

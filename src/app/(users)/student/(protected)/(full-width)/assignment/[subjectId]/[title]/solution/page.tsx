@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuizStore } from "@/store/quiz-store";
 import { usePathname } from "next/navigation";
 import AssignmentCompletedProgress from "@/components/student/portal/assignment/AssignmentCompletedProgress";
+import { useEffect } from "react";
 
 
 
@@ -18,10 +19,20 @@ const [completed,setCompleted] = useState(false);
 
 const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file">("mcq")
 
-
+const {setResults} = useQuizStore()
 const totalQuestions = questionsWithSolutions.length;
 const question = questionsWithSolutions[currentIdx]
 
+
+useEffect(() => {
+
+const results =  questionsWithSolutions.map((item) => ({
+    questionId:item.id,
+    selected:item.selected,
+    correct:item.correct
+  }))
+    setResults(results)
+  }, []);
 
 const answers = useQuizStore((s) => s.results);
 const allAnswered = answers.length >= totalQuestions;

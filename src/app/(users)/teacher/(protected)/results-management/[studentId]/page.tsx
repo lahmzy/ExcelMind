@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
 import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
+import { mockAssessmentResultStats, mockAssessmentResultSummary, mockGradeArray, } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { generateStudentResultPDF } from "@/components/admin/academic/result-management/teacher/teacherData";
 import { toast } from "sonner";
 import { useRef } from "react";
@@ -170,7 +171,7 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
         <div className="grid grid-cols-3 gap-6">
           <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
           <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
-          <SubjectPerformance />
+          <SubjectPerformance grades={studentResult?.subjectResults?.map(item => item.grade)  || mockGradeArray} />
         </div>
 
         <div className="">
@@ -178,7 +179,7 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
             assessmentResultSummary={studentResult?.resultSummary} 
             assessmentResultStats={studentResult?.resultStats} 
             attendanceSummary={studentResult?.attendanceSummary}
-            overallScore={studentResult?.overallScore} 
+            overallScore={studentResult?.overallScore}
           />
         </div>
         <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />

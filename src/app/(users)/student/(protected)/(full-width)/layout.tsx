@@ -19,7 +19,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         {/* Desktop Cancel Button */}
         <div className="lg:absolute flex items-center gap-4 lg:left-12 left-1">
           <Image onClick={() => router.back()} src={redCancel} alt="red-cancel" className="w-11 h-11" />
-          <p className="font-bold text-em-black capitalize text-center md:text-left mr-[60px] md:mr-0 w-full">{segments[1]}</p>
+          <p className="font-bold text-em-black capitalize text-center md:text-left mr-[60px] md:mr-0 w-full">{segments[2]}</p>
         </div>
         {children}
         <p className={`hidden xl:block bg-gradient-to-tr from-[rgba(70,59,193,0.15)] to-[rgba(173,166,255,0.15)] w-[170px] h-[170px] rounded-full absolute top-56 left-60`}></p>

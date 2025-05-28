@@ -3,12 +3,14 @@ export type ClassResultStatus =
   | 'APPROVED'
   | 'AWAITING_FEEDBACK'
   | 'NO_SUBMISSION'
-  | 'PENDING_REVIEW';
+  | 'PENDING_REVIEW'
+  | 'DISAPPROVE';
 
 interface TeacherSummary {
   avatarUrl?: string;
   fullName: string;
 }
+
 
 export interface StudentSummary {
   id: string;            
@@ -41,6 +43,7 @@ export interface GradeBandDistribution {
   range: string;         
   subjectCount: number; 
 }
+
 
 interface SubjectScore {
   subject: string;     

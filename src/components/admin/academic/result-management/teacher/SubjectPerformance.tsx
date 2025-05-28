@@ -3,15 +3,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
-
+import { countGrades } from "@/lib/utils";
+import { FC } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
+import useTermSession from "@/store/attendance-store";
+
+
+// for static UI Data Before Integration, also doubles as definition terms below the bar chart
 
 const chartData = [
-  { grade: "Grade A", desktop: 18, color: "#4BB543" },
-  { grade: "Grade B", desktop: 14, color: "#298ECE" },
-  { grade: "Grade C", desktop: 4, color: "#F29E0D" },
-  { grade: "Grade D", desktop: 3, color: "#EB6449" },
-  { grade: "Grade F", desktop: 7, color: "#DB4A35" },
+  { grade: "Grade A", amount: 18, color: "#4BB543" },
+  { grade: "Grade B", amount: 14, color: "#298ECE" },
+  { grade: "Grade C", amount: 4, color: "#F29E0D" },
+  { grade: "Grade D", amount: 3, color: "#EB6449" },
+  { grade: "Grade F", amount: 7, color: "#DB4A35" },
 ];
 
 const chartConfig = {
@@ -21,12 +26,33 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-function SubjectChart() {
+
+interface SubjectCardProp{
+  grades:string[]
+}
+
+function SubjectChart({grades}:SubjectCardProp) {
+
+  const rawData = countGrades(grades);
+
+  
+  const colorMap: Record<string,string> = {
+  "Grade A":"#4BB543","Grade B":"#298ECE",
+  "Grade C":"#F29E0D","Grade D":"#EB6449","Grade F":"#DB4A35",
+};
+
+
+  const coloredData = rawData.map(d => ({
+  ...d,
+  color: colorMap[d.grade],
+}));
+
+
   return (
     <ChartContainer config={chartConfig}>
       <BarChart
         accessibilityLayer
-        data={chartData}
+        data={coloredData}
         margin={{
           top: 20,
         }}
@@ -54,8 +80,8 @@ function SubjectChart() {
           domain={[0, 20]}
         />
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-        <Bar dataKey="desktop" fill="#8884d8" radius={[100, 100, 0, 0]}>
-          {chartData.map((entry, index) => (
+        <Bar dataKey="amount" fill="#8884d8" radius={[100, 100, 0, 0]}>
+          {coloredData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
           <LabelList position="insideTop" className="fill-foreground font-medium text-base text-[#000]" fontSize={12} />
@@ -65,19 +91,29 @@ function SubjectChart() {
   );
 }
 
-const SubjectPerformance = () => {
+interface SubjectPerformanceProp{
+  grades:string[]
+}
+
+
+const SubjectPerformance:FC<SubjectPerformanceProp> = ({grades}) => {
+
+  const {term} = useTermSession()
+
+  // To be used when Data is Available
+  
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
         <CardTitle className="text-center font-bold text-base tracking-[0%] text-black mb-4">
-          First term student’s performance result summary
+          {term?.termLabel === "Term 1" ? "First term" : term?.termLabel === "Term 2" ? "Second Term" : term?.termLabel === "Term 3" ? "Third Term" : ""} student’s performance result summary
         </CardTitle>
         <Separator />
       </CardHeader>
       <CardContent className="flex flex-col h-full w-full px-0">
         <div className="gap-6 w-full">
           <div className="">
-            <SubjectChart />
+            <SubjectChart grades={grades} />
           </div>
           <div className="grid grid-cols-2 px-6 mt-8">
             {chartData.map((item, i) => (

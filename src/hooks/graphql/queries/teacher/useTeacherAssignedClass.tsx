@@ -53,6 +53,8 @@ export function useTeacherAssignedClass() {
   // const user = useUserInfo();
   const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(GET_TEACHER_ASSIGNED_CLASS);
 
+  
+
   return {
     classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor || [],
     classArms: data?.teacher_getTeachersAssignedClass?.assignedClasses || [],

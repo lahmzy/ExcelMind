@@ -170,7 +170,7 @@ const AssignmentMain = () => {
               questions: val.questions,
               subjectId: params.subjectId,
               termId: term?.termId,
-              type:"ASSIGNMENT"
+              type:"ASSIGNMENT",
             },
           },
         });

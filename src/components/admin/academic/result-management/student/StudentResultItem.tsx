@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight2 } from "iconsax-react";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 
 interface Props {
-  image: string;
+  image: string | StaticImageData;
   studentName: string;
   studentClass: string;
   totalSubjects: string;
