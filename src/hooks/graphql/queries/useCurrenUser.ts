@@ -43,6 +43,8 @@ export const GET_CURRENT_USER = gql`
 export function useCurrentUser() {
   const { data, loading, error, refetch } = useQuery<GetCurrentUserResponse>(GET_CURRENT_USER);
 
+  
+
   return {
     user: data?.getCurrentUser,
     isLoading: loading,

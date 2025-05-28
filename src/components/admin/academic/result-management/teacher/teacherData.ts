@@ -273,6 +273,14 @@ export const leaderBoardmockData = [
   },
 ];
 
+export const mockGradeArray: string[] = [
+  ...Array(18).fill("Grade A"),
+  ...Array(14).fill("Grade B"),
+  ...Array(4).fill("Grade C"),
+  ...Array(3).fill("Grade D"),
+  ...Array(7).fill("Grade F"),
+];
+
 
 export const mockPerformanceSummary: ClassPerformanceSummary = {
   averageScore: 72,                // overall class average

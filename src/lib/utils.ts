@@ -396,11 +396,17 @@ export function getNextTermStartDate(terms: Term[]): string {
   }
 }
 
-export function formatAcademicSession(session?: string): string {
+export function countGrades(gradeArray: string[]): { grade: string; amount: number }[] {
+  const tally: Record<string, number> = {};
 
-  if(!session) return ""
-  if (session.length !== 8) return session; // return as-is if not 8 digits
-  const startYear = session.slice(0, 4);
-  const endYear = session.slice(4);
-  return `${startYear}/${endYear}`;
+  gradeArray.forEach((g) => {
+    // Add Grade if it doesnt start with Grade e.g A becomes Grade A
+    const normalizedGrade = g.startsWith("Grade") ? g : `Grade ${g}`;
+    tally[normalizedGrade] = (tally[normalizedGrade] || 0) + 1;
+  });
+
+  return Object.entries(tally).map(([grade, count]) => ({
+    grade,
+    amount: count,
+  }));
 }

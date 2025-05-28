@@ -53,20 +53,25 @@ interface TeacherGetClassLevelResultResponse {
 }
 
 const TEACHER_GET_CLASS_LEVEL_RESULT = gql`
-  query Teacher_getClassLevelResults($classLevelId: String!, $paginationArgs: OffsetPaginationArgs!, $termId: String!) {
-    teacher_getClassLevelResults(classLevelId: $classLevelId, paginationArgs: $paginationArgs, termId: $termId) {
-      message
-      status
-      data {
-        metadata {
-          hasNextPage
-          hasPreviousPage
-          page
-          pageSize
-          totalItems
-          totalPages
-        }
-        items {
+ query Teacher_getClassLevelResults($classLevelId: String!, $paginationArgs: OffsetPaginationArgs!, $termId: String!, $filter: ClassLevelResultFilterInput) {
+  teacher_getClassLevelResults(classLevelId: $classLevelId, paginationArgs: $paginationArgs, termId: $termId, filter: $filter) {
+    message
+    status
+    data {
+      metadata {
+        hasNextPage
+        hasPreviousPage
+        page
+        pageSize
+        totalItems
+        totalPages
+      }
+      items {
+        id
+        overallScore
+        status
+        student {
+          lastName
           id
           overallScore
           grade
@@ -84,17 +89,27 @@ const TEACHER_GET_CLASS_LEVEL_RESULT = gql`
             lastName
           }
         }
+        totalSubjectsTaken
+        resultSummary {
+          compulsorySubjectsPassed
+          grade
+          remarks
+          totalCompulsorySubjects
+          classVerdict
+        }
+        classPosition
       }
     }
   }
+}
 `;
 
 interface Options {
   classLevelId: string;
   termId: string;
   paginationArgs: { page: number; pageSize: number };
-  search?: string;
-  positionOrder?: "ASC" | "DESC";
+  search?: string|null;
+  positionOrder?: "ASC" | "DESC" | null
 }
 
 const useTeacherGetClassLevelResult = ({ classLevelId, termId, paginationArgs, search, positionOrder}: Options) => {
