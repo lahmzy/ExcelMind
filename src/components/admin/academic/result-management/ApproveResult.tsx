@@ -10,7 +10,7 @@ import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import { formatAcademicSession } from "@/lib/utils";
+// import { formatAcademicSession } from "@/lib/utils";
 
 interface ApproveResultProp {
   classDisplayName: string
@@ -52,7 +52,7 @@ const ApproveResult:FC<ApproveResultProp> = ({classDisplayName,classLevelId}) =>
         <div className="space-y-6">
           <DialogTitle className="font-bold text-xl tracking-[0%] text-black">Approve Result</DialogTitle>
           <Separator />
-          <p className="">This will approve the results for {classDisplayName} for { formatAcademicSession(academicYear?.sessionYear) || ""} - {term?.termLabel}</p>
+          <p className="">This will approve the results for {classDisplayName} for {academicYear?.sessionYear || ""} - {term?.termLabel}</p>
           <div>
             <div className="rounded-[5px] py-3 px-4 bg-primary-teal-100 space-y-3">
               <div className="flex gap-3 ">
