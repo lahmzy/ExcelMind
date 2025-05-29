@@ -410,3 +410,16 @@ export function countGrades(gradeArray: string[]): { grade: string; amount: numb
     amount: count,
   }));
 }
+
+export function getDaysUntilDate(isoString?: string): string {
+  if (!isoString || !moment(isoString, moment.ISO_8601, true).isValid()) {
+    return "0";
+  }
+
+  const now = moment();
+  const dueDate = moment(isoString);
+
+  const diffInDays = dueDate.diff(now, "days");
+
+  return diffInDays > 0 ? diffInDays.toString() : "0";
+}

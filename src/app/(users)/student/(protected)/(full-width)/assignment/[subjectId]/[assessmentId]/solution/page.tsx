@@ -17,7 +17,7 @@ const Page = () => {
 const [currentIdx, setCurrentIdx] = useState(0);
 const [completed,setCompleted] = useState(false);
 
-const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file">("mcq")
+const [questionType,setQuestionType] = useState<"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD">("MULTIPLE_CHOICE")
 
 const {setResults} = useQuizStore()
 const totalQuestions = questionsWithSolutions.length;
@@ -69,7 +69,7 @@ const handleFinish = () => {
         />
         
       </main>
-      {questionType === "mcq" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
+      {questionType === "MULTIPLE_CHOICE" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
     </div>
   );
 };
