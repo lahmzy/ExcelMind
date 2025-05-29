@@ -51,15 +51,19 @@ const GET_TEACHER_ASSIGNED_CLASS = gql`
 
 export function useTeacherAssignedClass() {
   // const user = useUserInfo();
-  const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(GET_TEACHER_ASSIGNED_CLASS);
-
-  
+  const { data, loading, error, refetch } = useQuery<GetTeacherAssignedClassResponse>(
+    GET_TEACHER_ASSIGNED_CLASS,
+    {
+      fetchPolicy: 'network-only', // Force network request instead of using cache
+      nextFetchPolicy: 'cache-first', // Use cache for subsequent requests in the same component
+    }
+  );
 
   return {
     classTeacherFor: data?.teacher_getTeachersAssignedClass?.classTeacherFor || [],
     classArms: data?.teacher_getTeachersAssignedClass?.assignedClasses || [],
-    message: data?.teacher_getTeachersAssignedClass.message,
-    status: data?.teacher_getTeachersAssignedClass.status,
+    message: data?.teacher_getTeachersAssignedClass?.message,
+    status: data?.teacher_getTeachersAssignedClass?.status,
     isLoading: loading,
     error,
     refetch,
