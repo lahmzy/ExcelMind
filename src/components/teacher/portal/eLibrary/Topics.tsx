@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
 import { TEACHER_DELETE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/delete-topics";
 import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/eLibrary/useTeacherGetLibraryTopics";
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import { Check, Loader, Plus, Trash } from "lucide-react";
 import { useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
@@ -38,6 +38,9 @@ export default function Topics() {
   } = useTeacherGetLibraryTopics({
     subjectId: subject,
   });
+
+  const client = useApolloClient();
+  
 
   // Delete topic mutation
   const [deleteTopic, { loading: deleteLoading, error: deleteError }] = useMutation(TEACHER_DELETE_LIBRARY_TOPIC, {
@@ -75,6 +78,9 @@ export default function Topics() {
   const [createTopic, { loading: createLoading, error: createError }] = useMutation(TEACHER_CREATE_LIBRARY_TOPIC, {
     onCompleted: (data) => {
       toast.success(`Topic created: ${data.teacher_createLibraryTopic.name}`);
+      client.refetchQueries({
+        include: ["Teacher_getLibraryTopics"] // The operation name from your query
+      });
       // Add the new topic to local state
       const newTopic = {
         ...data.teacher_createLibraryTopic,

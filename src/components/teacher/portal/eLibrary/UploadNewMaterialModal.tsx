@@ -350,7 +350,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                         <SelectItem
                           key={subject?.id}
                           value={subject?.id}
-                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC]"
+                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
                         >
                           {subject.subjectName}
                         </SelectItem>
@@ -379,7 +379,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                         <SelectItem
                           key={topic?.id}
                           value={topic?.id}
-                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC]"
+                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
                         >
                           {topic.name}
                         </SelectItem>
