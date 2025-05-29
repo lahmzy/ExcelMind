@@ -1,7 +1,16 @@
-import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
+// import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
 import { VolumeHigh } from "iconsax-react";
+import { Loader } from "lucide-react";
+import dynamic from "next/dynamic";
 import React from "react";
 
+const CreateAnnouncement = dynamic(() => import("@/components/shared/CreateAnnouncement"), {
+  loading: () => (
+    <div className="flex items-center justify-center">
+      <Loader className="animate-spin" />
+    </div>
+  ),
+});
 const Header = () => {
   return (
     <div className="flex flex-wrap gap-6 justify-between items-center">

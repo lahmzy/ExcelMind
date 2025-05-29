@@ -6,25 +6,29 @@ import React, { FC } from "react";
 import { sortBy } from "../class/classData";
 import { ResultsTabStudent } from "./ResultsTabTable";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
+import { ClassLevelResult } from "@/hooks/graphql/queries/teacher/useTeacherGetClassLevelResult";
+
 
 
 interface ResultsTabTopProp {
-  data:ResultsTabStudent[];
+  data:ClassLevelResult[];
+  searchTerm : string
+  setSearchTerm: React.Dispatch<React.SetStateAction<string>>
 }
 
-const ResultsTabTop:FC<ResultsTabTopProp> = ({data}) => {
+const ResultsTabTop:FC<ResultsTabTopProp> = ({data,setSearchTerm}) => {
 
   const columns:{
     name: string
-    selector: (row: ResultsTabStudent) => string | number
+    selector: (row: ClassLevelResult) => string | number
   }[] = [
     {
       name: 'Student Name',
-      selector: row => row.name,           // only pick the name
+      selector: row => `${row?.student?.firstName} ${row?.student?.lastName}`,           // only pick the name
     },
     {
       name: 'Subjects Taken',
-      selector: row => row.subjectTaken,
+      selector: row => row.totalSubjectsTaken,
     },
     {
       name: 'Overall Score',
@@ -32,19 +36,19 @@ const ResultsTabTop:FC<ResultsTabTopProp> = ({data}) => {
     },
     {
       name: 'Grade',
-      selector: row => row.grade,
+      selector: row => row.resultSummary.grade,
     },
     {
       name: 'Position',
-      selector: row => row.position,
+      selector: row => row.classPosition,
     },
     {
       name: 'Remarks',
-      selector: row => row.remarks,
+      selector: row => row.resultSummary.classVerdict,
     },
     {
       name: 'Status',
-      selector: row => row.status,
+      selector: row => row.resultSummary.totalCompulsorySubjects,
     },
    
   ]
@@ -52,14 +56,15 @@ const ResultsTabTop:FC<ResultsTabTopProp> = ({data}) => {
   const {downloadAsCSV} = useDocumentDownload()
 
   return (
-    <div className="flex justify-between items-center my-4">
-      <div className="flex gap-4 items-center">
-        <div className="flex items-center w-full max-w-sm border border-gray-200 rounded-sm px-4 py-3">
+    <div className="flex justify-between items-center gap-4 my-4">
+      <div className="flex gap-4 items-center w-full">
+        <div className="flex items-center w-full border border-gray-200 rounded-sm px-4 py-3">
           <Search size={20} className="text-gray-400" />
           <input
             type="text"
             placeholder="oluwole adewale"
             className="ml-2 w-full bg-transparent text-gray-600 placeholder:text-lg placeholder-gray-400 focus:outline-none"
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>

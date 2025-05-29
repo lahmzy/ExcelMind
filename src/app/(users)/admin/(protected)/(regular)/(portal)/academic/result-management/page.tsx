@@ -8,10 +8,6 @@ import React,{useEffect} from "react";
 import useTermSession from "@/store/attendance-store";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 
-const tabs = [
-  { id: "class-results", label: "Class Results", component: <ClassResult /> },
-  { id: "student-results", label: "Students Results", component: <StudentResults /> },
-];
 const Page = () => {
 
   const { setTerm,term} = useTermSession();
@@ -20,9 +16,20 @@ const Page = () => {
 
   useEffect(() => {
        if (schoolTerm && schoolTerm.length > 0) {
-         setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
-       }
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      console.log(currentTerm)
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+      }
+    }
      }, [schoolTerm, setTerm]);
+
+  
+const tabs = [
+  { id: "class-results", label: "Class Results", component: <ClassResult termId={term?.termId || ""} /> },
+  { id: "student-results", label: "Students Results", component: <StudentResults /> },
+];
 
   return (
     <section className=" space-y-6">
@@ -39,7 +46,7 @@ const Page = () => {
                 setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
               }
             }}
-            defaultValue={term.termId}
+            value={term.termId}
           >
             <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
               <SelectValue className="text-em-black font-medium text-xs" placeholder="Select a term" />

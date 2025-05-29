@@ -3,11 +3,34 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { capitalizeFirstLetter } from "@/lib/utils";
 import Image from "next/image";
-import React from "react";
+import { FC } from "react";
 import PositionTrophy from "../PositionTrophy";
 
-const StudentProfile = () => {
+interface StudentProfileProps {
+  grade: string;
+  overallScore: number;
+  position?: number;
+  status: string;
+  totalStudents?: number;
+  totalSubjects: number;
+  fullName: string;
+  avatarUrl?: string;
+  classLevel?: string;
+}
+
+const StudentProfile: FC<StudentProfileProps> = ({
+  grade,
+  overallScore,
+  position,
+  status,
+  totalStudents,
+  totalSubjects,
+  fullName,
+  avatarUrl,
+  classLevel,
+}) => {
   return (
     <Card className="border border-grey-200 rounded-[10px]">
       <CardHeader>
@@ -33,8 +56,20 @@ const StudentProfile = () => {
           <div className="space-y-2">
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Class Result Status</p>
             <div>
-              <Badge className="bg-[#4BB54333] hover:bg-[#4BB54333] py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%] text-[#4BB543]">
-                Approved
+              <Badge
+                className={`py-1 flex justify-center rounded-[5px] font-medium text-base tracking-[0%] min-w-[130px] bg-transparent ${
+                  status === "APPROVED"
+                    ? " text-[#4BB543] bg-[#E4F4E3]"
+                    : status === "PENDING"
+                      ? " text-warning-yellow bg-[#FEEDCE]"
+                      : status === "NOT_SUBMITTED"
+                        ? "text-warning-yellow bg-[#FEEDCE]"
+                        : status === "REJECTED  bg-[#FADCD8]"
+                          ? "text-error-red"
+                          : ""
+                }`}
+              >
+                {capitalizeFirstLetter(status)}
               </Badge>
             </div>
           </div>

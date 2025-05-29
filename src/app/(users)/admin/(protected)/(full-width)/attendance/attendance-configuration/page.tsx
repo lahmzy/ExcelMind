@@ -28,8 +28,6 @@ const Page = () => {
 
    const handleSubmit = async (formData: FormType) => {
       
- 
-
     const mappedConfigs = formData?.configs?.map((item, index) => {
       
       return {

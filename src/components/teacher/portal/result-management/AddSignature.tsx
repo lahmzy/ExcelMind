@@ -1,34 +1,54 @@
-import DialogCloseX from "@/components/admin/dashboard/AddUsers/DialogCloseX";
 import Modal from "@/components/modal/Modal";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, PenAdd } from "iconsax-react";
-import { CircleAlert } from "lucide-react";
+import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutations/teacher/result-management/mutation";
+import useTermSession from "@/store/attendance-store";
+import { useMutation } from "@apollo/client";
+import { PenAdd } from "iconsax-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import SignatureUpload from "./SignatureUpload";
+import { toast } from "sonner";
 import SignatureInput from "./SignatureInput";
-
+import SignatureUpload from "./SignatureUpload";
 
 const AddSignature = () => {
-
   const [open, setOpen] = useState(false);
   const handleClose = () => setOpen(false);
+
+  const { term } = useTermSession();
+
+  const [updateSignature, { loading }] = useMutation(TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_updateStudentAssessmentResult.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleUseSignature = (signature: string) => {
+    updateSignature({
+      variables: {
+        input: {
+          classLevelId: "1",
+          studentId: "1",
+          termId: term?.termId,
+          teacherSignatureUrl: signature,
+        },
+      },
+    });
+  };
 
   const tabs = [
     {
       id: "input",
       label: "Input",
-      component: <SignatureInput handleClose={handleClose} />,
+      component: <SignatureInput handleUseSignature={handleUseSignature} handleClose={handleClose} />,
     },
     {
       id: "upload",
       label: "Upload",
-      component: <SignatureUpload handleClose={handleClose} />,
+      component: <SignatureUpload handleUseSignature={handleUseSignature} handleClose={handleClose} />,
     },
   ];
   return (

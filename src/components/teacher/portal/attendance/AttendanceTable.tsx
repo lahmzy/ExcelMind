@@ -8,7 +8,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TEACHER_CREATE_ATTENDANCE } from "@/hooks/graphql/mutations/teacher/attendance/mutation";
-import { useTeacherStudents } from "@/hooks/graphql/queries/teacher/useTeacherStudents";
+import useClassAttendanceSummary from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary"
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { format } from "date-fns";
@@ -19,12 +19,9 @@ import React, { FC, useEffect, useState } from "react";
 import { TableColumn } from "react-data-table-component";
 import { toast } from "sonner";
 import jacobJones from "../../../../../public/images/jacobJones.png";
-import attendanceData, { classGradeData } from "./attendanceData";
 import Message from "./Message";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import useTransfomedToFitTable from "@/hooks/graphql/queries/teacher/useTransfomedToFitTable";
-import useClassAttendanceSummary from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary"
-
 
 type TableContent = {
   id: string;
@@ -97,11 +94,13 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
       setMarkAll("");
       setStudentStatuses([])
     } else {
-      setPresentIds(transformedTable.map((s) => s.id));
-      setStudentStatuses(transformedTable.map((student) => ({
-        studentId: student.id,
-        status: "PRESENT"
-    })));
+      setPresentIds(transformedTable.map((s: { id: any }) => s.id));
+      setStudentStatuses(
+        transformedTable.map((student: { id: any }) => ({
+          studentId: student.id,
+          status: "PRESENT",
+        })),
+      );
       setMarkAll("Present");
       setAbsentIds([]);
     }
@@ -114,17 +113,21 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
       setStudentStatuses([])
     } else {
       setAbsentIds(transformedTable.map((s) => s.id));
-      setStudentStatuses(transformedTable.map((student) => ({
-        studentId: student.id,
-        status: "ABSENT"
-    })));
+      setStudentStatuses(
+        transformedTable.map((student) => ({
+          studentId: student.id,
+          status: "ABSENT",
+        })),
+      );
       setMarkAll("Absent");
       setPresentIds([]);
     }
   };
 
   useEffect(() => {
-
+    // Reset markAll state when date changes
+    setMarkAll("");
+    
     handleAttendanceTaken(studentList?.attendanceTaken ?? false)
     refetch()
     if (!studentList || studentList?.data.length === 0) return;
@@ -259,13 +262,14 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
   };
 
   const formattedDateForHeader = date && format(new Date(date), "do MMM yyyy");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   return (
     <div className="bg-background mt-[38px] rounded-[5px]">
       <header className="">
         <div className="flex justify-between items-center border-b border-b-grey-300 p-4">
           <h3 className="text-lg font-bold text-em-black">{formattedDateForHeader}</h3>
           <div className="flex items-center gap-2">
-            <Popover>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger className="max-w-[160px]" asChild>
                 <Button
                   variant={"outline"}
@@ -282,6 +286,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
                   onSelect={(selectedDate) => {
                     if (selectedDate) {
                       setDate(format(selectedDate, "yyyy-MM-dd"));
+                      setCalendarOpen(false); // Close popover after selection
                     }
                   }}
                   initialFocus

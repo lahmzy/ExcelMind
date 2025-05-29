@@ -15,6 +15,14 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect } from "react";
+import useTeacherGetStudentResult from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
+import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
+import { mockAssessmentResultStats, mockAssessmentResultSummary, mockGradeArray, } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { generateStudentResultPDF } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { toast } from "sonner";
+import { useRef } from "react";
+import { getNextTermStartDate } from "@/lib/utils";
+import { useParams } from "next/navigation";
 
 type BreadcrumbItem = {
   label: string;
@@ -23,40 +31,90 @@ type BreadcrumbItem = {
 };
 
 const Page = () => {
-  const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
+  const generateBreadcrumbs = (pathname: string, studentName?: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
       .filter((part) => part)
       .filter((item) => item !== "teacher");
+      
     return pathParts.map((part, index) => {
       const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
+      // If this is the student ID part and we have a student name, use it instead
+      let label = part;
+      if (index === pathParts.length - 1 && studentName) {
+        label = studentName;
+      } else {
+        label = part.charAt(0).toUpperCase() + part.slice(1);
+      }
+      
       return {
-        label: part.charAt(0).toUpperCase() + part.slice(1),
+        label,
         path,
         isActive: index === pathParts.length - 1,
       };
     });
   };
-
+ 
+  const resultContainerRef = useRef(null);
   const pathname = usePathname();
-  const breadcrumbs = generateBreadcrumbs(pathname);
+  const {classesWithArms} = useTeacherClassWithArms()
+
+  const params = useParams<{studentId:string}>()
+
+  const teacherClass = classesWithArms?.[0];
+  
 
   const { setTerm, term } = useTermSession();
 
   const { terms: schoolTerm } = useTeacherTerms();
 
+  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
-  console.log(schoolTerm)
+  // Generate the student's full name
+  const studentFullName = studentResult?.student ? 
+    `${studentResult.student.firstName || ''} ${studentResult.student.lastName || ''}`.trim() : 
+    "Student";
+    
+  // Generate breadcrumbs with the student name
+  const breadcrumbs = generateBreadcrumbs(pathname, studentFullName);
+
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
-      setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
+
+      const currentTerm = schoolTerm.find((term) => term.isActive);     
+      if (currentTerm) {
+      setTerm({ termId: currentTerm?.id, termLabel: currentTerm?.name });
+      }
     }
   }, [schoolTerm, setTerm]);
+
+ 
+
+  const handleDownloadResult = async () => {
+    const studentInfo = {
+      name: studentResult?.student?.lastName || "Joshua Adamson",
+      studentId: studentResult?.student?.id || "ANS/2019/098",
+      className: `${teacherClass?.armTitle || "JSS2"} - ${teacherClass?.armTitle || "Gold"}`,
+      session: "2024/2025"
+    };
+    
+    const success = await generateStudentResultPDF(studentInfo, term.termLabel);
+    
+    if (!success) {
+ 
+      toast.error("Failed to generate PDF");
+    }
+  };
+
+const present = studentResult?.attendanceSummary?.noOfTimePresent ?? 0;
+const opened = studentResult?.attendanceSummary?.noOfTimeSchoolOpened ?? 0;
+
+const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
 
   return (
     <section className="flex flex-col gap-[30px]">
       <header className="flex flex-col gap-1 justify-between">
-        <h1 className="text-2xl font-bold text-em-black">Result Management - Grade 2B</h1>
+        <h1 className="text-2xl font-bold text-em-black">Result Management - {classesWithArms[0]?.armTitle || ""} </h1>
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -78,7 +136,7 @@ const Page = () => {
 
           <div className="flex items-center gap-2">
             <div className="w-fit">
-              <Button className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
+              <Button onClick={handleDownloadResult} className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
                 Download result
               </Button>
             </div>
@@ -91,7 +149,7 @@ const Page = () => {
                     setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
                   }
                 }}
-                defaultValue={term.termId}
+                value={term.termId}
               >
                 <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
                   <SelectValue className="text-em-black font-medium text-xs" placeholder="Select a term" />
@@ -109,17 +167,22 @@ const Page = () => {
         </div>
       </header>
 
-      <main className="flex gap-6 flex-col">
+      <main id="student-result-container" ref={resultContainerRef} className="flex gap-6 flex-col overflow-hidden">
         <div className="grid grid-cols-3 gap-6">
-          <BasicInfo />
-          <StudentProfile />
-          <SubjectPerformance />
+          <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
+          <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
+          <SubjectPerformance grades={studentResult?.subjectResults?.map(item => item.grade)  || mockGradeArray} />
         </div>
 
         <div className="">
-          <StudentResultStats />
+          <StudentResultStats 
+            assessmentResultSummary={studentResult?.resultSummary} 
+            assessmentResultStats={studentResult?.resultStats} 
+            attendanceSummary={studentResult?.attendanceSummary}
+            overallScore={studentResult?.overallScore}
+          />
         </div>
-        <StudentResults />
+        <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
 
         <div>
           <StudentAttributes />
@@ -135,13 +198,13 @@ const Page = () => {
               <input
                 disabled
                 className="border focus:outline-none h-[30px] rounded-[5px] border-grey-300 px-2 py-[14px]"
-                value="14, Dec  2025"
+                value={getNextTermStartDate(schoolTerm)|| ""}
               />
             </div>
           </main>
         </div>
 
-        <ClassLeaderboard parentClass="w-full max-w-full" />
+        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
       </main>
     </section>
   );

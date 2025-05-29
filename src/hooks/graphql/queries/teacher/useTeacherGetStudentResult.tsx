@@ -1,24 +1,28 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface AssessmentEntry {
+export interface AssessmentEntry {
   possibleTotalScore: number;
   score: number;
   type: string;
 }
 
 export interface AssessmentSubjectResult {
-  subjectId: string;
-  subjectName: string;
+  firstTermScore?: number;
   grade: string;
   remarks: string;
-  subjectTotalPossibleScore: number;
-  subjectTotalScore: number;
+  secondTermScore?: number;
   subjectClassAverage?: number;
   subjectClassPosition?: number;
+  subjectId: string;
+  subjectName: string;
+  subjectTotalPossibleScore: number;
+  subjectTotalScore: number;
+  thirdTermScore?: number;
+  totalAverage?: number;
   assessments: AssessmentEntry[];
 }
 
-interface StudentUserType {
+export interface StudentUserType {
   id: string;
   email: string;
   firstName?: string;
@@ -27,51 +31,79 @@ interface StudentUserType {
   avatarUrl?: string;
 }
 
-enum AssessmentResultStatus {
+export enum AssessmentResultStatus {
   APPROVED = "APPROVED",
   NOT_SUBMITTED = "NOT_SUBMITTED",
   PENDING = "PENDING",
   REJECTED = "REJECTED",
 }
 
-enum AssessmentResultClassVerdict {
+export interface ClassLevelResult {
+  id: string;
+  classPosition: number;
+  overallScore: number;
+  resultSummary?: AssessmentResultSummary;
+  status: AssessmentResultStatus;
+  student: StudentUserType;
+  totalSubjectsTaken?: number;
+}
+
+export enum AssessmentResultClassVerdict {
   CONDITIONAL_PASS = "CONDITIONAL_PASS",
   FAIL = "FAIL",
   PASS = "PASS",
 }
 
-interface AssessmentResultSummary {
+export interface AssessmentResultSummary {
   classVerdict: AssessmentResultClassVerdict;
   compulsorySubjectsPassed: number;
   grade: string;
   totalCompulsorySubjects: number;
+  overallPercentage: number;
 }
 
-interface AssessmentResultStats {
+export interface AssessmentResultStats {
   totalMarksObtainable: number;
   totalMarksObtained: number;
   totalSubjectsTaken: number;
   totalTermResultSoFar: number;
 }
 
-interface AssessmentResultAttendanceSummary {
+export interface AssessmentResultAttendanceSummary {
   noOfTimeAbsent: number;
   noOfTimePresent: number;
   noOfTimeSchoolOpened: number;
 }
 
+interface HistoricalTermResult {
+  termId: string;
+  termName: string;
+  totalScore: number;
+}
+
 interface StudentResult {
   id: string;
+  age?: number; // optional, since it wasn't marked with "!" in the schema
   attendanceSummary: AssessmentResultAttendanceSummary;
-  behavioralAttributes: Record<string, string>; // or a more specific type if known
+  behavioralAttributes?: Record<string, string | number>;
+  classLeaderboard?: ClassLevelResult[]; // optional array
+  classLevelName?: string;
   classPosition: number;
+  club?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  heightWeight?: string;
+  historicalResults?: HistoricalTermResult[];
+  house?: string;
   overallScore: number;
-  practicalAbilities: Record<string, string>; // or a more specific type if known
+  practicalAbilities?: Record<string, string | number>;
   resultStats: AssessmentResultStats;
   resultSummary: AssessmentResultSummary;
+  sessionName?: string;
   status: AssessmentResultStatus;
   student: StudentUserType;
   subjectResults: AssessmentSubjectResult[];
+  totalStudentsInClass?: number;
 }
 
 interface TeacherGetStudentResult {
@@ -85,69 +117,124 @@ interface TeacherGetStudentResultResponse {
 }
 
 const TEACHER_GET_STUDENT_RESULT = gql`
-  query Teacher_getStudentResult($classLevelId: String!, $studentId: String!, $termId: String!) {
-    teacher_getStudentResult(classLevelId: $classLevelId, studentId: $studentId, termId: $termId) {
-      message
+  query Teacher_getStudentResult(
+    $classLevelId: String!
+    $studentId: String!
+    $termId: String!
+    $options: StudentResultOptionsInput
+  ) {
+    teacher_getStudentResult(classLevelId: $classLevelId, studentId: $studentId, termId: $termId, options: $options) {
       status
+      message
       data {
-        attendanceSummary {
-          noOfTimePresent
-          noOfTimeAbsent
-          noOfTimeSchoolOpened
-        }
-        behavioralAttributes
-        classPosition
+        age
+        gender
+        club
+        dateOfBirth
+        house
         id
         overallScore
         practicalAbilities
-        resultStats {
-          totalMarksObtainable
-          totalMarksObtained
-          totalSubjectsTaken
-          totalTermResultSoFar
-        }
-        resultSummary {
-          compulsorySubjectsPassed
-          grade
-          totalCompulsorySubjects
-          classVerdict
-        }
-        status
+        totalStudentsInClass
         student {
-          lastName
-          id
-          firstName
-          email
-          avatarUrl
           admissionNumber
+          avatarUrl
+          email
+          firstName
+          id
+          lastName
         }
+        heightWeight
+        sessionName
+        status
         subjectResults {
+          firstTermScore
           grade
           remarks
+          secondTermScore
           subjectClassAverage
           subjectClassPosition
           subjectId
           subjectName
-          subjectTotalPossibleScore
           subjectTotalScore
+          thirdTermScore
+          totalAverage
+          subjectTotalPossibleScore
           assessments {
             possibleTotalScore
             score
             type
           }
         }
+        resultSummary {
+          compulsorySubjectsPassed
+          grade
+          remarks
+          totalCompulsorySubjects
+          classVerdict
+        }
+        resultStats {
+          totalMarksObtainable
+          totalMarksObtained
+          totalSubjectsTaken
+          totalTermResultSoFar
+        }
+        classPosition
+        classLevelName
+        behavioralAttributes
+        attendanceSummary {
+          noOfTimeAbsent
+          noOfTimePresent
+          noOfTimeSchoolOpened
+        }
+        classLeaderboard {
+          classPosition
+          id
+          overallScore
+          resultSummary {
+            classVerdict
+            compulsorySubjectsPassed
+            grade
+            remarks
+            totalCompulsorySubjects
+          }
+          status
+          totalSubjectsTaken
+          student {
+            admissionNumber
+            avatarUrl
+            email
+            firstName
+            id
+            lastName
+          }
+        }
+        historicalResults {
+          termId
+          termName
+          totalScore
+        }
       }
     }
   }
 `;
 
+interface StudentResultOptionsInput {
+  expandAttributes?: boolean;
+  includeHistory?: boolean;
+  includeLeaderboard?: boolean;
+  leaderboardLimit?: number;
+  metricsOnly?: boolean;
+}
+
 interface Options {
   classLevelId: string;
   termId: string;
   studentId: string;
+  options?: StudentResultOptionsInput;
 }
 
-const useTeacherGetStudentResult = ({ classLevelId, termId, studentId }: Options) => {
+const useTeacherGetStudentResult = ({ classLevelId, termId, studentId, options }: Options) => {
   const { data, loading, error, refetch } = useQuery<TeacherGetStudentResultResponse>(TEACHER_GET_STUDENT_RESULT, {
     variables: {
       classLevelId,
@@ -161,7 +248,7 @@ const useTeacherGetStudentResult = ({ classLevelId, termId, studentId }: Options
     loading,
     refetch,
     error,
-    data: data?.teacher_getStudentResult ?? [],
+    data: data?.teacher_getStudentResult?.data,
     message: data?.teacher_getStudentResult.message,
     status: data?.teacher_getStudentResult.status,
   };

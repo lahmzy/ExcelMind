@@ -1,11 +1,17 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import RatingIndices from "./RatingIndices";
 import RatingsTable from "./RatingsTable";
+import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutations/teacher/result-management/mutation";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import useTermSession from "@/store/attendance-store";
 
 const StudentAttributes = () => {
   const affectiveSubcategories = ["Honesty", "Attentiveness", "Neatness", "Politeness", "Obedience"];
 
   const psychomotorSubcategories = ["Handling of Tools", "Drawing/Painting", "Handwriting", "Public Speaking", "Sport/Games"];
+
+  const {term} = useTermSession()
 
   const [affectiveRatings, setAffectiveRatings] = useState<Record<string, number | null>>({
     Honesty: null,
@@ -36,6 +42,31 @@ const StudentAttributes = () => {
       [subcategory]: rating,
     }));
   };
+
+  const [updateStudentBehaviour, { loading }] = useMutation(TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT, {
+      onCompleted: (data) => {
+        toast.success(data.teacher_updateStudentAssessmentResult.message);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
+
+  // useEffect(()=>{
+  //   updateStudentBehaviour({
+  //         variables: {
+  //           input:{
+  //             behavioralAttributs:affectiveRatings,
+  //             practicalAbilities:psychomotorRatings,
+  //             classLevelId:"1",
+  //             studentId:"1",
+  //             termId:term?.termId
+  //           }
+  //         },
+  //       });   
+  // },[term?.termId,affectiveRatings,psychomotorRatings])
+
   return (
     <div className="flex items-start gap-4 mt-4">
       <RatingIndices />

@@ -3,6 +3,7 @@ import { StudentAssignmentQuestionType } from "@/hooks/graphql/queries/student/a
 export interface QuestionWithSolution extends Omit<StudentAssignmentQuestionType, "questionType"> {
   questionType: "mcq";
   correct: string;
+  selected: string
 }
 
 export const subjects = [
@@ -132,6 +133,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 1,
     questionType: "mcq",
     correct: "a",
+    selected: "a"
   },
   {
     id: "2",
@@ -147,6 +149,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 2,
     questionType: "mcq",
     correct: "a",
+    selected: "a"
   },
   {
     id: "3",
@@ -162,6 +165,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 3,
     questionType: "mcq",
     correct: "c",
+    selected: "a"
   },
 ];
 

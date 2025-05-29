@@ -1,7 +1,9 @@
+import React, { FC } from "react";
 import Table from "@/components/datatable/Table";
 import { Badge } from "@/components/ui/badge";
-import React from "react";
+import { AssessmentSubjectResult } from "@/hooks/graphql/queries/teacher/useTeacherGetStudentResult";
 import { TableColumn } from "react-data-table-component";
+import { mockAssessmentSubjectResults, transformSubjectResults } from "./teacherData";
 
 type TableData = {
   subject: string;
@@ -12,9 +14,11 @@ type TableData = {
   classPosition: string;
   remark: string;
   classAverage: string;
+  subjectId: string;
 };
 
-const column: TableColumn<TableData>[] = [
+
+const createColumns = (forPDF = false): TableColumn<TableData>[] => [
   {
     name: "Subject",
     selector: (cell: TableData) => cell.subject,
@@ -22,21 +26,25 @@ const column: TableColumn<TableData>[] = [
   {
     name: "CA(40)",
     selector: (cell: TableData) => cell.CA,
+    center: true,
   },
   {
     name: "Exam(60)",
     selector: (cell: TableData) => cell.exam,
     grow: 0,
+    center: true,
   },
   {
     name: "Total(100)",
     selector: (cell: TableData) => cell.total,
     grow: 0,
+    center: true,
   },
   {
     name: "Grade",
     selector: (cell: TableData) => cell.grade,
     cell: (cell: TableData) => cell.grade,
+    center: true,
   },
   {
     name: "Class Position",
@@ -47,81 +55,24 @@ const column: TableColumn<TableData>[] = [
     name: "Remark",
     selector: (cell: TableData) => cell.remark,
     cell: (cell: TableData) => (
-      <Badge
-        className={`${cell.remark === "Excellent" ? "text-success-green bg-[#4BB54333]" : cell.remark === "Good" ? "bg-primary-teal-100 text-primary-teal-300" : "text-error-red bg-[#E8503A33]"} rounded-[5px] min-w-[73px] flex flex-col items-center text-xs font-medium`}
-      >
-        {cell.remark}
-      </Badge>
-    ),
+        <Badge
+          className={`${
+            cell.remark === "Excellent"
+              ? "text-success-green bg-[#4BB54333]"
+              : cell.remark === "Good"
+              ? "bg-primary-teal-100 text-primary-teal-300"
+              : "text-error-red bg-[#E8503A33]"
+          } rounded-[5px] min-w-[73px] flex flex-col items-center text-xs font-medium`}
+        >
+          {cell.remark}
+        </Badge>
+      ),
     center: true,
   },
   {
     name: "Class Average",
     selector: (cell: TableData) => cell.classAverage,
     center: true,
-  },
-];
-
-const tableData: TableData[] = [
-  {
-    subject: "English Language",
-    CA: "20",
-    exam: "50",
-    total: "70",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Mathematics",
-    CA: "30",
-    exam: "60",
-    total: "70",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Economics",
-    CA: "40",
-    exam: "45",
-    total: "85",
-    grade: "A",
-    classPosition: "4th",
-    remark: "Good",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Geography",
-    CA: "40",
-    exam: "45",
-    total: "85",
-    grade: "A",
-    classPosition: "2nd",
-    remark: "Excellent",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Physics",
-    CA: "10",
-    exam: "25",
-    total: "30",
-    grade: "F",
-    classPosition: "36th",
-    remark: "Fail",
-    classAverage: "69.6",
-  },
-  {
-    subject: "Accounting",
-    CA: "10",
-    exam: "30",
-    total: "40",
-    grade: "A",
-    classPosition: "1st",
-    remark: "Excellent",
-    classAverage: "69.6",
   },
 ];
 
@@ -141,7 +92,6 @@ const customStyles = {
       borderTopRightRadius: 9,
     },
   },
-
   head: {
     style: {
       fontSize: 14,
@@ -156,10 +106,42 @@ const customStyles = {
   },
 };
 
-const StudentResults = () => {
+// PDF-friendly custom styles
+const pdfCustomStyles = {
+  ...customStyles,
+  cells: {
+    style: {
+      paddingBlock: 8, // Reduced padding for PDF
+      textAlign: "center",
+    },
+  },
+};
+
+interface StudentResultsProps {
+  assessmentSubjectResult?: AssessmentSubjectResult[];
+  forPDF?: boolean; // Flag to use PDF-optimized rendering
+}
+
+const StudentResults: FC<StudentResultsProps> = ({ 
+  assessmentSubjectResult,
+  forPDF = false 
+}) => {
+  // Use either mock data or real data
+  const data = assessmentSubjectResult && assessmentSubjectResult.length > 0
+    ? transformSubjectResults(assessmentSubjectResult)
+    : transformSubjectResults(mockAssessmentSubjectResults);
+  
+  // Use appropriate column set based on usage
+  const columns = createColumns(forPDF);
+  const styles = forPDF ? pdfCustomStyles : customStyles;
+
   return (
-    <div className="two-theme-table">
-      <Table columns={column} data={tableData} customStyles={customStyles} />
+    <div className={`${forPDF ? 'pdf-friendly-table' : 'two-theme-table'}`}>
+      <Table
+        columns={columns}
+        data={data}
+        customStyles={styles}
+      />
     </div>
   );
 };

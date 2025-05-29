@@ -48,21 +48,25 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   const { classLevels: teacherClasses, isLoading: isTeacherClassLoading } = useTeacherClassLevels();
 
   const classLevelIds = form.watch("classLevelIds");
-  const users = form.watch("assigneeIds");
+  // const users = form.watch("assigneeIds");
 
+  console.log(classLevelIds, "classLevelIds");
   // admin
   const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
 
-  const combinedClasses = [...teacherClasses, ...classLevels];
+  console.log(1, data);
+  console.log(admin_students)
 
   const classes = useMemo(() => {
+    const combinedClasses = [...teacherClasses, ...classLevels];
+
     return combinedClasses?.map((item) => ({
       label: item.className,
       value: item.id,
     }));
-  }, [classLevels?.length, teacherClasses?.length]);
+  }, [classLevels, teacherClasses]);
 
   const students = [...admin_students, ...data];
 
@@ -121,10 +125,10 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                                         Array.from(new Set([...(form.getValues("assigneeIds") ?? []), ...allStudents])),
                                       );
                                     } else {
-                                      const usersWithoutParents = users?.filter(
-                                        (item) => !students.some((parent) => parent.id === item.id),
-                                      );
-                                      form.setValue("assigneeIds", usersWithoutParents);
+                                      // const usersWithoutParents = users?.filter(
+                                      //   (item) => !students.some((parent) => parent.id === item.id),
+                                      // );
+                                      // form.setValue("assigneeIds", usersWithoutParents);
                                     }
                                   }}
                                 />
@@ -210,11 +214,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                             <p className="font-medium text-black text-sm tracking-[0%] mb-1">{item?.fullName || ""}</p>
                             <p className="font-medium text-xs tracking-[0%] text-grey-500">{item?.classLevel?.className}</p>
                           </div>
-                          {/* {isSelected && (
-                            <div className="ml-auto">
-                              <Image src="/icons/checkbox.svg" alt="check" width={20} height={20} />
-                            </div>
-                          )} */}
+
                           <FormControl>
                             <Checkbox
                               className="size-4 ml-auto bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"

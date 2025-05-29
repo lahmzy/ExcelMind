@@ -1,94 +1,91 @@
 "use client";
-
+import { FC } from "react";
 import Table from "@/components/datatable/Table";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
+import { getOrdinalSuffix, toCamelCase } from "@/lib/utils";
 import { ImportCurve, More, SearchNormal } from "iconsax-react";
 import Image from "next/image";
-import React from "react";
 import { TableColumn } from "react-data-table-component";
 import ApproveResult from "./ApproveResult";
 import DisapproveResult from "./DisapproveResult";
 import NoResultsYet from "./student/NoResultsYet";
-import useAdminAuthStore from "@/store/admin-auth-store";
-import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
-import { toCamelCase } from "@/lib/utils";
+import { StudentClassResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetClassResultDetail";
+import { useMemo } from "react";
+import jacob from "../../../../../public/images/jacobJones.png"
+
+interface ClassStudentsResultProp {
+ studentClassResult: StudentClassResult []
+ classDisplayName:string
+ classLevelId:string
+}
+
+const ClassStudentsResult:FC<ClassStudentsResultProp> = ({studentClassResult,classDisplayName,classLevelId}) => {
+
+ //  full list of subjects from backend data:
+  const subjectList = useMemo(() => {
+    const all = studentClassResult.flatMap((s) =>
+      s.subjectScores.map((ss) => ss.subject)
+    );
+    return Array.from(new Set(all));
+  }, [studentClassResult]);
 
 
+  
+  // building subject columns dynamically:
+  const subjectCols: TableColumn<TableData>[] = subjectList.map((name) => {
+    const key = toCamelCase(name);
+    return {
+      name,
+      selector: (r: TableData) => r[key],
+      center: true,
+    };
+  });
 
-const ClassStudentsResult = () => {
-
-  const {data: schoolSubjects} = useSchoolSubjects();
-
-   const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
 
   type BaseRow = {
     totalScore: string;
     grade: string;
-    position: string;
+    position: number;
     remark: string;
     studentName: string;
     profileImage: string;
   };
 
-  type TableData = BaseRow & Record<string, string>;
-  
-  const tableData: TableData[] = [
-    {
-      mathematics: "20/25",
-      englishLanguage: "20/25",
-      socialStudies: "20/25",
-      physics: "18/25",
-      chemistry: "18/25",
-      biology: "18/25",
-      frenchLanguage: "18/25",
-      basicScience: "18/25",
-      ict: "18/25",
-      grade: "A+",
-      profileImage: "/images/user.png",
-      position: "1 of 30",
-      remark: "Excellent",
-      studentName: "Jakub Jacobson",
-      totalScore: "75/100",
-    },
-    {
-      mathematics: "20/25",
-      englishLanguage: "20/25",
-      socialStudies: "20/25",
-      physics: "18/25",
-      chemistry: "18/25",
-      biology: "18/25",
-      frenchLanguage: "18/25",
-      basicScience: "18/25",
-      ict: "18/25",
-      grade: "A+",
-      profileImage: "/images/user.png",
-      position: "1 of 30",
-      remark: "Excellent",
-      studentName: "Jakub Jacobson",
-      totalScore: "75/100",
-    },
-    {
-      mathematics: "20/25",
-      englishLanguage: "20/25",
-      socialStudies: "20/25",
-      physics: "18/25",
-      chemistry: "18/25",
-      biology: "18/25",
-      frenchLanguage: "18/25",
-      basicScience: "18/25",
-      ict: "18/25",
-      grade: "A+",
-      profileImage: "/images/user.png",
-      position: "1 of 30",
-      remark: "Excellent",
-      studentName: "Jakub Jacobson",
-      totalScore: "75/100",
-    },
-  ];
-  
+  type TableData = BaseRow & Record<string, string|number>;
+
+   const tableData: TableData[] = studentClassResult.map((stu) => {
+    // start with the base info
+    const base: BaseRow = {
+      studentName: stu.student.fullName,
+      profileImage: stu.student.avatarUrl || "",
+      totalScore: `${stu.overallScore}%`,
+      grade: stu.grade,
+      remark: stu.remark,
+      position: stu.classPosition,
+    };
+
+    // now append each subject’s display string
+    const subjects: Record<string, string> = {};
+    for (const subj of stu.subjectScores) {
+      const key = toCamelCase(subj.subject);
+      const max = subj.maxScore ?? subj.caScore + subj.examScore;
+      subjects[key] = `${subj.totalScore}/${max}`;
+    }
+
+    // ensure every column exists (missing ones stay empty)
+    for (const name of subjectList) {
+      const key = toCamelCase(name);
+      if (!(key in subjects)) subjects[key] = "";
+    }
+
+    return { ...base, ...subjects };
+  });
+
+
   const fixedCols: TableColumn<TableData>[] = [
     {
       name: "",
@@ -101,7 +98,7 @@ const ClassStudentsResult = () => {
       selector: (cell: TableData) => cell.studentName,
       cell: (cell: TableData, i) => (
         <div className="flex items-center gap-[5px] min-w-[150px]">
-          <Image src={cell.profileImage} alt="profile" width={44} height={44} className="size-[44px] rounded-full" />
+          <Image src={cell.profileImage || jacob} alt="profile" width={44} height={44} className="size-[44px] rounded-full" />
           <p className="font-medium text-base text-black leading-[21.6px]">{cell.studentName}</p>
         </div>
       ),
@@ -121,7 +118,7 @@ const ClassStudentsResult = () => {
       selector: (cell: TableData) => cell.remark,
       center: true,
       cell: (cell: TableData) => (
-        <Badge className="rounded-[5px] bg-primary-light-blue-100 text-primary-light-blue-300 hover:bg-primary-light-blue-100 text-xs font-medium">
+        <Badge className="rounded-[5px] flex justify-center bg-primary-light-blue-100 text-primary-light-blue-300 hover:bg-primary-light-blue-100 text-xs font-medium min-w-[80px]">
           {cell.remark}
         </Badge>
       ),
@@ -129,6 +126,13 @@ const ClassStudentsResult = () => {
     {
       name: "Class position",
       selector: (cell: TableData) => cell.position,
+      cell: (cell: TableData) => (
+        <div className="flex items-center gap-[5px]">
+          <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
+          <span className="font-bold text-sm ">{getOrdinalSuffix(cell.position)}</span>
+          <Image src="/icons/trophy.png" width={18} height={18} className="size-[18px]" alt="trophy" />
+        </div>
+      ),
       center: true,
     },
     // {
@@ -148,18 +152,9 @@ const ClassStudentsResult = () => {
     // },
   ];
 
-  const subjectCols: TableColumn<TableData>[] = subjectNames.map((name) => {
-    const camelName = toCamelCase(name);
-    return {
-      name,
-      selector: (r: TableData) => r[camelName],
-      center: true,
-    };
-  });
-  
 
   const columns = [...fixedCols, ...subjectCols];
- 
+
   const { downloadAsCSV } = useDocumentDownload();
   const headers = ["Student", "Overall score", "Grade", "Remark", "Class position"];
   return (
@@ -167,8 +162,8 @@ const ClassStudentsResult = () => {
       <div className="flex justify-between items-center mb-6">
         <h3 className=" font-bold text-lg tracking-[0%] text-black">Subject Result</h3>
         <div className="flex gap-3">
-          <DisapproveResult />
-          <ApproveResult />
+          <DisapproveResult classDisplayName={classDisplayName} classLevelId={classLevelId} />
+          <ApproveResult classLevelId={classLevelId} classDisplayName={classDisplayName} />
         </div>
       </div>
       <div className="flex justify-between gap-6 mb-4">
@@ -176,7 +171,7 @@ const ClassStudentsResult = () => {
           <CustomSelect label="Grade" options={[{ label: "All", value: "all" }]} />
           <CustomSelect label="Subject" options={[{ label: "All", value: "all" }]} />
         </div>
-        <div className="flex gap-4">
+        {/* <div className="flex gap-4">
           <div className="flex items-center w-full max-w-sm border border-gray-200 rounded-md px-3 py-2 xl:min-w-[347px]">
             <SearchNormal size={18} color="#8999A9" />
             <input
@@ -192,12 +187,14 @@ const ClassStudentsResult = () => {
             <ImportCurve size="16" color="#094989" />
             Download term report card
           </Button>
-        </div>
+        </div> */}
       </div>
       <div className="two-theme-table">
-        {tableData?.length ? 
-          <Table columns={columns} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />
-        }
+        {tableData?.length ? (
+          <Table columns={columns} data={tableData} customStyles={customStyles} />
+        ) : (
+          <NoResultsYet headers={headers} />
+        )}
       </div>
     </div>
   );
