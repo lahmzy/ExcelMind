@@ -12,14 +12,14 @@ interface VideoModalProps {
   trigger?: React.ReactNode;
   handleOpen: any;
   open: boolean;
+  videoLink: any;
 }
 
-export default function VideoViewModal({ title = "Quadrilaterals", grade = "Grade 3D", onWatchVideo, trigger, open, handleOpen }: VideoModalProps) {
+export default function VideoViewModal({ title = "Quadrilaterals", grade = "Grade 3D", onWatchVideo, trigger, open, handleOpen, videoLink }: VideoModalProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      ={true}
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-h-[90%] flex flex-col items-center py-7 gap-0 !rounded-[18px]">
+      <DialogContent className="max-h-[90%] max-w-[50%] flex flex-col items-center py-7 gap-0 !rounded-[18px]">
         <DialogTitle className="sr-only"></DialogTitle>
         {/* Custom close button positioned absolutely */}
         <div className="absolute top-1 -right-14 z-50">
@@ -36,23 +36,23 @@ export default function VideoViewModal({ title = "Quadrilaterals", grade = "Grad
 
         {/* Visual representation */}
 
-        <Image src="/images/quadralateralsVideo.svg" alt="video" width={450} height={100} className=" rounded-lg object-cover" />
+        <video src={videoLink?.url} controls></video>
 
         {/* Subject info */}
         <div className="text-center my-6">
-          <p className="text-sm text-gray-500 mb-1">Mathematics</p>
-          <h4 className="text-[24px] font-[700] text-gray-900 mb-1">Quadrilaterals</h4>
-          <p className="text-[16px] font-[500] text-black">Grade 5D</p>
+          {/* <p className="text-sm text-gray-500 mb-1">Mathematics</p> */}
+          <h4 className="text-[24px] font-[700] text-gray-900 mb-1">{videoLink?.title}</h4>
+          {/* <p className="text-[16px] font-[500] text-black">Grade 5D</p> */}
         </div>
 
         {/* Watch button */}
-        <button
+        {/* <button
           onClick={onWatchVideo}
           className="w-full bg-[#107FEF] rounded-full max-w-[254px]  text-white font-medium h-[46px] px-4  transition-colors duration-200 flex items-center justify-center space-x-2"
         >
-          {/* <Play className="w-4 h-4" /> */}
+        
           <span>Watch Video</span>
-        </button>
+        </button> */}
       </DialogContent>
     </Dialog>
   );

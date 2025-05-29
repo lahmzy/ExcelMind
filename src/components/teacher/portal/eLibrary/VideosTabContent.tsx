@@ -1,8 +1,7 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Check, Trash } from "iconsax-react";
-import { ExternalLink, FileText, Play, Trash2 } from "lucide-react";
+import { Check, ExternalLink, FileText, Play, Trash, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import VideoViewModal from "./VideoViewModal";
@@ -39,6 +38,13 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
   const selectedCount = selectedVideos.size;
 
   const [openVideoModal, setOpenVideoModal] = useState(false);
+  const [videoLink, setVideoLink] = useState();
+
+  const handleClickVideo = (item: any) => {
+    console.log(item, "video item clicked");
+    setOpenVideoModal(true);
+    setVideoLink(item);
+  };
 
   return (
     <>
@@ -58,11 +64,7 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
 
       <div className="space-y-4">
         {data.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer"
-            onClick={() => setOpenVideoModal(true)}
-          >
+          <div key={item.id} className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer">
             {isSelectionMode && (
               <Checkbox
                 checked={selectedVideos.has(item.id)}
@@ -71,7 +73,10 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
               />
             )}
 
-            <div className="relative w-16 h-16 bg-orange-200 rounded-lg flex items-center justify-center flex-shrink-0">
+            <div
+              className="relative w-16 h-16 bg-orange-200 rounded-lg flex items-center justify-center flex-shrink-0"
+              onClick={() => handleClickVideo(item)}
+            >
               {/* <div className="absolute inset-0 bg-gradient-to-br from-orange-300 to-orange-400 rounded-lg flex items-center justify-center">
                   <div className="w-8 h-8 bg-orange-500 rounded flex items-center justify-center">
                     <Play className="w-4 h-4 text-white fill-white" />
@@ -109,16 +114,21 @@ export const VideosTabContent: React.FC<TabContentProps> = ({
         ))}
       </div>
 
-      {isSelectionMode && (
+      {/* {isSelectionMode && (
         <div className="mt-4 flex justify-end">
           <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         </div>
+      )} */}
+
+      {data.length === 0 && (
+        <div className="flex items-center justify-center h-64 text-gray-500">
+          <p className="text-lg">No videos available</p>
+        </div>
       )}
 
-      <VideoViewModal open={openVideoModal} handleOpen={() => setOpenVideoModal(false)} />
-
+      <VideoViewModal open={openVideoModal} handleOpen={() => setOpenVideoModal(false)} videoLink={videoLink} />
     </>
   );
 };

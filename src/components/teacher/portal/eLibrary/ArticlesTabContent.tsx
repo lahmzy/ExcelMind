@@ -1,8 +1,7 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Check, Trash } from "iconsax-react";
-import { ExternalLink, FileText, Trash2 } from "lucide-react";
+import { Check, ExternalLink, FileText, Trash, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import ArticlesViewModal from "./ArticlesViewModal";
@@ -39,6 +38,14 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
   const selectedCount = selectedVideos.size;
 
   const [openModal, setOpenModal] = useState(false);
+   const [article, setArticle] = useState();
+  
+    const handleClickVideo = (item: any) => {
+      console.log(item, "video item clicked");
+      setOpenModal(true);
+      setArticle(item);
+    };
+  
 
   return (
     <>
@@ -58,7 +65,7 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
 
       <div className="space-y-4">
         {data.map((item) => (
-          <div key={item.id} className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer" onClick={() => setOpenModal(true)}>
+          <div key={item.id} className="flex items-center gap-4 p-4 border border-gray-200 shadow rounded-[24px] cursor-pointer">
             {isSelectionMode && (
               <Checkbox
                 checked={selectedVideos.has(item.id)}
@@ -67,7 +74,11 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
               />
             )}
 
-            <div className="relative w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+            <div
+              className="relative w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"
+             
+              onClick={() => handleClickVideo(item)}
+            >
               <Image
                 src="/images/pdf_elibrary.svg"
                 alt="video"
@@ -100,15 +111,21 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
         ))}
       </div>
 
-      {isSelectionMode && (
+      {/* {isSelectionMode && (
         <div className="mt-4 flex justify-end">
           <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         </div>
+      )} */}
+
+      {data.length === 0 && (
+        <div className="flex items-center justify-center h-64 text-gray-500">
+          <p className="text-lg">No articles available</p>
+        </div>
       )}
 
-      <ArticlesViewModal open={openModal} handleOpen={() => setOpenModal(false)} />
+      <ArticlesViewModal open={openModal} handleOpen={() => setOpenModal(false)} article={article}/>
     </>
   );
 };

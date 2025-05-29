@@ -5,6 +5,7 @@ import ControlledModal from "@/components/modal/ControlledModal";
 import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/UploadMaterialModal";
 import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
 import { Button } from "@/components/ui/button";
+import useTeacherGetAllSubjects from "@/hooks/graphql/queries/eLibrary/useTeacherGetAllSubjects";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -36,6 +37,10 @@ const subjects: SubjectCard[] = [
 const ELibraryPage: React.FC = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
+
+  const { loading, error, data: subjects, message, status, refetch } = useTeacherGetAllSubjects();
+
+  console.log(subjects, "e lib")
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
@@ -77,14 +82,14 @@ const ELibraryPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {subjects.map((subject) => (
-          <Link key={subject.id} href={subject.href} className="">
+        {subjects?.map((subject) => (
+          <Link key={subject.id} href={`/teacher/e-library/${subject.id}`} className="">
             <div className="bg-white flex flex-col justify-between items-center p-4 rounded-[24px] min-h-[224px] overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer">
-              <div className="relative overflow-hidden h-40 bg-red-600 rounded-[24px] w-full">
-                <Image src={subject.imageUrl} alt={subject.title} layout="fill" objectFit="cover" className="h-full w-full" />
+              <div className="relative overflow-hidden h-40 bg-gray-200 rounded-[24px] w-full">
+                <Image src="/images/mathematics.jpg" alt={subject.subjectName} layout="fill" objectFit="cover" className="h-full w-full" />
               </div>
               <div className="border-gray-100 mt-5">
-                <h3 className="text-center font-medium text-gray-800 text-[18px]">{subject.title}</h3>
+                <h3 className="text-center font-medium text-gray-800 text-[18px]">{subject.subjectName}</h3>
               </div>
             </div>
           </Link>
@@ -99,8 +104,6 @@ const ELibraryPage: React.FC = () => {
       />
 
       <UploadNewMaterialModal isOpen={showNewMaterialModal} onClose={() => setShowNewMaterialModal(false)} />
-
-      
     </div>
   );
 };
