@@ -105,7 +105,7 @@ export function prepareAssessmentData(
     subjectId,
     termId,
     dueDate,
-    // Map classArmIds to classLevelIds which is what the backend expects
+    // Correctly map frontend's classArmIds to backend's expected classLevelIds
     classLevelIds: Array.isArray(formData.classArmIds) 
       ? formData.classArmIds 
       : formData.classArmIds ? [formData.classArmIds] : [],
