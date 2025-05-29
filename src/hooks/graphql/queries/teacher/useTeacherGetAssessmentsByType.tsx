@@ -196,7 +196,7 @@ export function useTeacherGetAssessmentsByType(
 
   // Categorize assessments by status
   const scheduled = data?.teacher_getAssessments?.data?.items.filter(
-    item => new Date(item.dueDate) > new Date() && item.mode === "SCHEDULED"
+    item => item.mode === "SCHEDULED"
   ) || [];
 
   const upcoming = data?.teacher_getAssessments?.data?.items.filter(
@@ -204,7 +204,7 @@ export function useTeacherGetAssessmentsByType(
   ) || [];
 
   const past = data?.teacher_getAssessments?.data?.items.filter(
-    item => new Date(item.dueDate) < new Date() || item.mode === "CLOSED"
+    item => item.mode === "CLOSED" || new Date(item.dueDate) < new Date()
   ) || [];
 
   return {

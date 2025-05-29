@@ -6,6 +6,10 @@ import Events from "@/components/teacher/portal/teachings/Events";
 import Lesson from "@/components/teacher/portal/teachings/Lessons/Lesson";
 import Messages from "@/components/teacher/portal/teachings/Messages";
 import TeachingTimetable from "@/components/teacher/portal/teachings/timetable/TeachingTimetable";
+import Quiz from "@/components/teacher/portal/teachings/Quiz";
+import Test from "@/components/teacher/portal/teachings/Test";
+import Exam from "@/components/teacher/portal/teachings/Exam";
+import CA from "@/components/teacher/portal/teachings/CA";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
@@ -13,9 +17,12 @@ import { Add } from "iconsax-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
+import React, { useEffect } from "react";
 import { useState } from "react";
 import Grades from "./grades/Grades";
 import { gradeCards } from "./grades/gradesData";
+import { ChevronRight } from "lucide-react";
+import { useTeacherGetSubject } from "@/hooks/graphql/queries/teacher/useTeacherGetSubject";
 
 type BreadcrumbItem = {
   label: string;
@@ -63,6 +70,38 @@ const ClassInfo = () => {
   const subjectId = params.subjectId as string;
   const [activeKey, setActiveKey] = useQueryState("tab", { defaultValue: tabHeader[0].value });
 
+  // Get class name and subject data for breadcrumb
+  const { classArms, isLoading, refetch: refetchClasses } = useTeacherAssignedClass();
+  const { subject, isLoading: isSubjectLoading, refetch: refetchSubject } = useTeacherGetSubject(subjectId);
+  
+  // Re-fetch data when params change
+  useEffect(() => {
+    if (subjectId) {
+      refetchSubject({
+        subjectId
+      });
+    }
+  }, [subjectId, refetchSubject]);
+  
+  // Debug subject data
+  useEffect(() => {
+    if (subject) {
+      console.log('Subject data loaded:', subject);
+    }
+  }, [subject]);
+
+  // Find the current class from the list of assigned classes
+  const currentClass = classArms
+    .flatMap((cls) =>
+      cls.classArms.map((item) => ({
+        className: `${cls.className} - ${item.classArmName}`,
+        id: item.id,
+      })),
+    )
+    .find((item) => item.id === classId);
+
+  const subjectName = subject?.subjectName;
+
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
@@ -85,16 +124,6 @@ const ClassInfo = () => {
 
   const [viewSubmissions, setViewSubmissions] = useState(false);
 
-  const { classArms, isLoading } = useTeacherAssignedClass();
-
-  const currentClass = classArms
-    .flatMap((cls) =>
-      cls.classArms.map((item) => ({
-        className: `${cls.className} - ${item.classArmName}`,
-        id: item.id,
-      })),
-    )
-    .find((item) => item.id === classId);
   const tabContent = [
     {
       key: "lessons",
@@ -106,7 +135,7 @@ const ClassInfo = () => {
     },
     {
       key: "quizzes",
-      content: <></>,
+      content: <Quiz viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "assignments",
@@ -114,15 +143,15 @@ const ClassInfo = () => {
     },
     {
       key: "tests",
-      content: <></>,
+      content: <Test viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "exams",
-      content: <></>,
+      content: <Exam viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "ca",
-      content: <></>,
+      content: <CA viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "grades",
@@ -152,24 +181,56 @@ const ClassInfo = () => {
                   </Button>
                 </Link>
               )}
+              {activeKey === "quizzes" && (
+                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-quiz`}>
+                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                    <Add size={20} color="#FFF" />
+                    <span>Create New Quiz</span>
+                  </Button>
+                </Link>
+              )}
+              {activeKey === "tests" && (
+                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-test`}>
+                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                    <Add size={20} color="#FFF" />
+                    <span>Create New Test</span>
+                  </Button>
+                </Link>
+              )}
+              {activeKey === "exams" && (
+                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-exam`}>
+                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                    <Add size={20} color="#FFF" />
+                    <span>Create New Exam</span>
+                  </Button>
+                </Link>
+              )}
+              {activeKey === "ca" && (
+                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-ca`}>
+                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
+                    <Add size={20} color="#FFF" />
+                    <span>Create New CA</span>
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
-          {/* <div className="flex items-center gap-2">
-            {breadcrumbs.map((item) => (
-              <React.Fragment key={item.path}>
-                {item.isActive ? (
-                  <h1 className="text-black">{item.label}</h1>
-                ) : (
-                  <>
-                    <Link href={item.path} className="text-gray-400 hover:text-gray-600">
-                      <h1>{item.label}</h1>
-                    </Link>
-                    <ChevronRight className="h-5 w-4 font-bold" />
-                  </>
-                )}
-              </React.Fragment>
-            ))}
-          </div> */}
+          {/* Teaching breadcrumb navigation */}
+          <div className="flex items-center gap-2 py-2 text-sm">
+            <Link href="/teacher/teachings" className="text-gray-500 hover:text-gray-700">Teaching</Link>
+            <ChevronRight size={16} className="text-gray-400" />
+            <Link href="/teacher/teachings" className="text-gray-500 hover:text-gray-700">Subject</Link>
+            <ChevronRight size={16} className="text-gray-400" />
+            {isSubjectLoading ? (
+              <span className="text-gray-500">Loading...</span>
+            ) : (
+              <Link href={`/teacher/teachings/${classId}/${subjectId}`} className="text-gray-500 hover:text-gray-700">
+                {subjectName || "Subject"}
+              </Link>
+            )}
+            <ChevronRight size={16} className="text-gray-400" />
+            <span className="text-gray-900">{activeKey.charAt(0).toUpperCase() + activeKey.slice(1).toLowerCase()}</span>
+          </div>
         </div>
       </div>
 

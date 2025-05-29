@@ -160,7 +160,7 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
           {/* Scheduled assessments section */}
           {scheduled.length > 0 && (
             <div className="flex flex-col gap-2">
-              <h2 className="text-lg font-bold pb-2">Scheduled {getAssessmentTypeName()}s</h2>
+              <h2 className="text-lg font-bold pb-2">Schedule {getAssessmentTypeName()}s</h2>
               <div className="flex flex-col gap-2">
                 {scheduled.map((assessment) => (
                   <ScheduledAssignmentCard
