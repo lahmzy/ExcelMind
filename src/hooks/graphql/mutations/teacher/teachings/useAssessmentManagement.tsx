@@ -1,6 +1,7 @@
 import { CreateUpdateAssessmentInput, useTeacherCreateUpdateAssessment } from './useTeacherCreateUpdateAssessment';
 import { UpdateAssessmentSettingsInput, useTeacherUpdateAssessmentSettings } from './useTeacherUpdateAssessmentSettings';
 import { prepareAssessmentData } from './assessmentUtils';
+import { AssessmentType } from '@/types/assessment';
 
 /**
  * Hook that combines assessment creation/update and settings management
@@ -53,7 +54,7 @@ export function useAssessmentManagement() {
    */
   const createOrUpdateAssessment = async (
     formData: any,
-    assessmentType: string,
+    assessmentType: AssessmentType,
     subjectId: string,
     termId: string,
     isDraft: boolean = false,

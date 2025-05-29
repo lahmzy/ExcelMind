@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import useTermSession from "@/store/attendance-store";
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
+import { AssessmentType } from "@/types/assessment";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
@@ -137,7 +138,7 @@ const AssignmentMain = () => {
       const formattedData = {
         id: null, 
         name: val.name || '',
-        type: "ASSIGNMENT", 
+        type: AssessmentType.ASSIGNMENT, 
         subjectId: params.subjectId,
         termId: term?.termId || '',
         dueDate: val.dueDate || new Date().toISOString(),
@@ -166,7 +167,7 @@ const AssignmentMain = () => {
 
       const result = await createOrUpdateAssessment(
         formattedData,
-        "ASSIGNMENT",
+        AssessmentType.ASSIGNMENT,
         params.subjectId,
         term?.termId || '',
         val.isDraft,

@@ -1,5 +1,3 @@
-
-
 import InputField from "@/components/form/InputField";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -54,7 +52,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
   //  const assigneeIds = form.watch("assigneeIds") || [];
-  const classLevelIds = form.watch("classLevelIds") || [];
+  const classArmIds = form.watch("classArmIds") || [];
 
   const questionForm = useForm<QuestionFormType>({
     defaultValues: {

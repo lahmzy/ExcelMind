@@ -1,5 +1,5 @@
 import { useQuery,gql } from "@apollo/client";
-import { OrganizationSubject } from "./useStudentSubject";
+import { SubjectField } from "./useStudentSubject";
 
 type NotificationType = 'EMAIL' | 'IN_APP' | 'PUSH' | 'SMS' | 'WHATSAPP';
 
@@ -54,7 +54,7 @@ export interface StudentAssignmentType {
   notificationChannels: NotificationType[];
   points: number;
   questions: StudentAssignmentQuestionType[];
-  subject?: OrganizationSubject;
+  subject?: SubjectField;
   term?: TermType;
 }
 

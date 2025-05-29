@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useAssessmentManagement } from '@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useAssessmentManagement } from '@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement';
+import { AssessmentType } from '@/types/assessment';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { useEffect } from 'react';
@@ -48,7 +50,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 type AssessmentCreationFormProps = {
-  assessmentType: 'ASSIGNMENT' | 'EXAM' | 'TEST' | 'QUIZ' | 'CA';
+  assessmentType: AssessmentType;
   subjectId: string;
   termId: string;
   initialData?: any; // For editing existing assessments

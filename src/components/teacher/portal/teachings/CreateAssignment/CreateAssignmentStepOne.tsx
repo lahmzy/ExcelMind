@@ -71,7 +71,7 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
 
               <FormField
                 control={form.control}
-                name="classLevelIds"
+                name="classArmIds"
                 render={() => (
                   <FormItem>
                     <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
