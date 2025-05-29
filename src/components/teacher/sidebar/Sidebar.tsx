@@ -193,21 +193,10 @@ const DashboardSidebar = () => {
         isCollapsible: listItem.isCollapsible ?? false,
         items: [{ title: "Overview", url: "/teacher/teachings" }, ...arms],
       };
-
-      // Also update Subject menu items
-      const subjectIndex = listCopy?.findIndex((item) => item.title === "Subject");
-      if (subjectIndex !== -1) {
-        const subjectItem = listCopy[subjectIndex];
-        listCopy[subjectIndex] = {
-          ...subjectItem,
-          isCollapsible: subjectItem.isCollapsible ?? false,
-          items: [{ title: "Overview", url: "/teacher/teachings" }, ...arms],
-        };
-      }
     }
 
     setList(listCopy);
-  }, [classesWithArms]);
+  }, [classesWithArms?.length]);
 
   return <UserSidebar navItems={list} />;
 };

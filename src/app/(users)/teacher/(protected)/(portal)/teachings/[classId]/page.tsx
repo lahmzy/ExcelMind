@@ -34,16 +34,9 @@ const Page = () => {
   ).find(c => c.id === classId);
 
   // Use the new hook to fetch subjects data
-  const { subjects, isLoading, error, refetch } = useTeacherGetAllSubjects(
+  const { subjects, isLoading, error } = useTeacherGetAllSubjects(
     currentClass?.id || ""
   );
-  
-  // Force refetch when class ID changes
-  useEffect(() => {
-    if (refetch && classId) {
-      refetch();
-    }
-  }, [classId, refetch]);
 
   const myTeachingClasses = classArms?.flatMap((item) =>
     item.classArms.flatMap((arm) => ({ name: `${item.className}-${arm.classArmName}`, id: arm.id })),

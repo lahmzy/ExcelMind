@@ -63,8 +63,6 @@ export function useTeacherGetAllSubjects(classLevelId: string) {
         },
       },
       skip: !classLevelId,
-      fetchPolicy: 'network-only', // Force network request instead of using cache
-      nextFetchPolicy: 'cache-first', // Use cache for subsequent requests in the same component
     }
   );
 
