@@ -1,9 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { PenAdd } from "iconsax-react";
-import React from "react";
+import React, { FC } from "react";
 import AddSignature from "@/components/teacher/portal/result-management/AddSignature";
 
-const AddRemark = () => {
+
+interface AddRemarkProp {
+  role:"admin"
+}
+
+
+const AddRemark:FC<AddRemarkProp> = ({role}) => {
   return (
     <div className="grow bg-background border border-grey-200 h-[252px] rounded-lg  pb-8">
       <h3 className="border-b bg-[#FBFCFE] border-b-grey-300 text-sm font-medium text-em-black px-4 pb-2 rounded-t-lg pt-3">Add a Remark</h3>

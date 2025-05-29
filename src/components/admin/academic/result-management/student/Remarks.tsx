@@ -5,8 +5,8 @@ import AddRemark from './AddRemark'
 const Remarks = () => {
   return (
     <div className='flex gap-4 mt-4'>
-      <TeachersRemark />
-      <AddRemark />
+      <TeachersRemark disabled />
+      <AddRemark role="admin" />
     </div>
   )
 }
