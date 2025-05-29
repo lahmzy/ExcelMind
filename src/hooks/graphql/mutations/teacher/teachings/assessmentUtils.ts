@@ -1,4 +1,5 @@
 import { CreateUpdateAssessmentInput } from "./useTeacherCreateUpdateAssessment";
+import { AssessmentType } from "@/types/assessment";
 
 /**
  * Prepare assessment data for submission
@@ -6,7 +7,7 @@ import { CreateUpdateAssessmentInput } from "./useTeacherCreateUpdateAssessment"
  */
 export function prepareAssessmentData(
   formData: any,
-  assessmentType: string,
+  assessmentType: AssessmentType,
   subjectId: string,
   termId: string,
   isDraft: boolean = false

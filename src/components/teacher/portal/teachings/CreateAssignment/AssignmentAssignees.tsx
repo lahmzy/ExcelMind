@@ -51,7 +51,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
 
   console.log(classArmIds, "classArmIds");
   // admin
-  const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classArmIds: classArmIds || [] });
+  const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classArmIds || [] });
   // teacher
   const { data, loading: isStudentsLoading } = useTeacherStudents(classArmIds || []);
 
