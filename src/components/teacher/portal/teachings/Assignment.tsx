@@ -1,8 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import React from "react";
-import AssignmentInner from "./AssignmentInner";
-import DraftInner from "./DraftInner";
+import { AssessmentType } from "@/types/assessment";
+import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
 import Submission from "./Submission";
+import { useParams } from "next/navigation";
 
 const Assignment = ({
   viewSubmissions,
@@ -11,14 +12,46 @@ const Assignment = ({
   viewSubmissions: boolean;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
+  const params = useParams<{ classId: string, subjectId: string }>();
+  const classId = params.classId;
+  const subjectId = params.subjectId;
+
   const tabs = [
     {
       id: "assignments",
       label: "Assignments",
-      component: <AssignmentInner viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
+      component: (
+        <GenericAssessmentDisplay 
+          assessmentType={AssessmentType.ASSIGNMENT}
+          classId={classId}
+          subjectId={subjectId}
+          viewSubmissions={viewSubmissions}
+          setViewSubmissions={setViewSubmissions}
+          additionalFilters={{
+            isDraft: false  // Non-draft assignments
+          }}
+        />
+      ),
     },
-    { id: "drafts", label: "Drafts", component: <DraftInner /> },
+    { 
+      id: "drafts", 
+      label: "Drafts", 
+      component: (
+        <GenericAssessmentDisplay 
+          assessmentType={AssessmentType.ASSIGNMENT}
+          classId={classId}
+          subjectId={subjectId}
+          viewSubmissions={viewSubmissions}
+          setViewSubmissions={setViewSubmissions}
+          additionalFilters={{
+            isDraft: true  // Draft assignments only
+          }}
+          showAsDrafts={true} // Additional prop to customize the UI for drafts
+        />
+      ),
+    },
   ];
+  
   return (
     <main className={`pb-12 bg-background rounded-lg px-1 ${viewSubmissions ? "max-w-[1000px]" : ""}`}>
       {!viewSubmissions && (
