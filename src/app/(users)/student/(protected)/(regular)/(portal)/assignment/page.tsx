@@ -13,6 +13,8 @@ import { Record, RecordCircle } from "iconsax-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
+import useStudentGetAssessments from "@/hooks/graphql/queries/student/useStudentGetAssessments";
+import { getDaysUntilDate } from "@/lib/utils";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -32,9 +34,8 @@ const Page = () => {
   const { user } = useCurrentUser();
 
   const { data: studentSubject, loading } = useStudentSubject({ classLevelId: user?.classLevelId });
-  const { data: studentAssignments } = useStudentGetAssignments({ subjectId: "0583de64-391f-40a9-b619-236ace6449cd" });
-
-  console.log(studentAssignments);
+  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"ASSIGNMENT"})
+ 
 
   useEffect(() => {
     if (studentSubject.length > 0 && subject === null) {
@@ -120,14 +121,15 @@ const Page = () => {
             </Tabs>
           </header>
           <main className="flex flex-col gap-[23px]">
-            {assignments.map((item, index) => (
+            { isLoading ? <div>Loading... Assignments</div>  : !studentAssessment?.length ? <p className="min-h-200 flex  items-center text-em-balck">No Assignment for this subject</p> : studentAssessment.map((item, index) => (
               <AssignmentCard
-                title={item.title}
-                questionsNumber={item.questionsNumber}
-                daysLeft={item.daysLeft}
-                isCompleted={item.isCompleted}
+                title={item?.name}
+                questionsNumber={5}
+                daysLeft={getDaysUntilDate(item?.dueDate)}
+                isCompleted={false}
                 key={index}
-                subjectId={subject?.id || ""}
+                assessmentId={item?.id || ""}
+                subjectId={item?.subject?.id || ""}
               />
             ))}
           </main>

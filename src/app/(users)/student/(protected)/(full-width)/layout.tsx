@@ -6,18 +6,37 @@ import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 import redCancel from "../../../../../../public/icons/red-cancel.png";
 import useSubjectStore from "@/store/subject-store";
+import useStudentGetAssessment from "@/hooks/graphql/queries/student/useStudentGetAssessment";
+import { useParams } from "next/navigation";
+import { BreadcrumbItem } from "@/components/admin/fullWidth/AltStudentHeader";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
   const {subject} = useSubjectStore()
 
-  const segments = pathname.split("/").filter(Boolean);
+  const params = useParams<{ assessmentId: string }>()
+  const { data: assessmentData, loading } = useStudentGetAssessment({
+    assessmentId: params.assessmentId!,
+  });
+  const assignmentName = assessmentData?.name ?? "";
+
+  
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: "Assignment", path: "/student/assignment", isActive: false },
+    { label: subject?.subjectName || "Subject", path: `/student/assignment`, isActive: false },
+    {
+      label: assignmentName || "Assignment",
+      path: `/student/assignment/${params?.assessmentId}`,
+      isActive: true,
+    },
+  ];
+
 
 
   return (
     <div className="min-h-screen flex flex-col relative bg-[#F2F5F8]">
-      <AltStudentHeader />
+      <AltStudentHeader breadcrumbs={breadcrumbs} />
       <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 w-full">
         {/* Desktop Cancel Button */}
         <div className="lg:absolute flex items-center gap-4 lg:left-12 left-1">

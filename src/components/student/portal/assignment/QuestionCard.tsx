@@ -8,7 +8,7 @@ interface QuestionCardProp {
   id: string;
   questionTitle: string;
   options: { text: string; id: string }[];
-  questionType: "mcq" | "essay" | "file";
+  questionType: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
   solution?: boolean;
   currentIndex: number;
   totalQuestions: number;
@@ -39,7 +39,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
   const submission = submissions.find((s) => s.questionId === id);
 
   // Determine the selected option for MCQ
-  const selectedOption = questionType === "mcq" ? submission?.answerId || "" : "";
+  const selectedOption = questionType === "MULTIPLE_CHOICE" ? submission?.answerId || "" : "";
 
   // For essay and file types, you’d use submission.answerText or submission.answerFileUrl
 
@@ -97,7 +97,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
           return (
             <div
               key={idx}
-              onClick={() => questionType === "mcq" && handleSelect(opt.id)}
+              onClick={() => questionType === 'MULTIPLE_CHOICE' && handleSelect(opt.id)}
               className={`flex justify-between items-center text-sm border rounded-[12px] p-5 ${ring} ${solution ? "cursor-default" : "cursor-pointer"}`}
             >
               <p>{opt.text}</p>
@@ -113,7 +113,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
           {!isLast ? (
             <Button
               onClick={onNext}
-              disabled={questionType === "mcq" ? !selectedOption : false}
+              disabled={questionType === "MULTIPLE_CHOICE" ? !selectedOption : false}
               className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
             >
               Next Question

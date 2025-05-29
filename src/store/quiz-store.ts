@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { questionsWithSolutions } from "@/components/student/portal/assignment/assignmentData";
 
 // Supported question types
-export type QuestionType = "mcq" | "essay" | "file";
+export type QuestionType = "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"|"file";
 
 
 export interface QuizSubmissionEntry {
