@@ -17,22 +17,19 @@ interface VirtualClassContextType {
 
 const VirtualClassContext = createContext<VirtualClassContextType | undefined>(undefined);
 
-const roomId = "282040573427713";
+const roomId = "280690207817730";
 
 export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const user = useUserInfo();
   const userId = user?.userId || "";
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
-  // const RTMClient = useRef<any | null>(new RTM(appId, userId));
 
   const { sendMessage } = useLiveClassStore();
   const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
 
   const [whiteboardRoom, setWhiteboardRoom] = useState();
   const [whiteboardInstance, setWhiteboardInstance] = useState<any>();
-
-  const [messagingChannelName, setMessagingChannelName] = useState("Chat_room");
 
   // Setup chat
   useEffect(() => {
@@ -53,8 +50,12 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         // Occurs when a text message is received.
         onTextMessage: (message: any) => {
           console.log("received text message", { message });
-          console.log(`${message.from}: ${message.msg}`);
           setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
+          toast.info(message.from, {
+            description: message.msg,
+            dismissible: true,
+            position: "bottom-right",
+          });
         },
         // Occurs when the token is about to expire.
         onTokenWillExpire: () => {
@@ -76,9 +77,10 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const handleLogin = (token: string) => {
     if (chatClient && chatClient.current) {
       const options = {
-        roomId: roomId,
+        roomId: "280690207817730",
         message: "reason",
       };
+
       chatClient.current.open({
         user: userId.split("-").join(""), // Agora Chat requires a string without hyphens
         accessToken: token, //user token
@@ -88,7 +90,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         chatClient.current
           .joinChatRoom(options)
           .then((res: any) => console.log({ login: res }))
-          .catch((error: any) => console.error("Error joining chat room", error.message));
+          .catch((error: any) => console.log("Error joining chat room", error.message));
       } else {
         console.log("Please enter userId and token");
       }

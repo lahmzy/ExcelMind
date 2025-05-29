@@ -26,7 +26,6 @@ const SubjectTimetable = () => {
   const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
 
   const { classArms } = useTeacherAssignedClass();
-  console.log({ selectedSubjectClassId });
 
   const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])];
 
@@ -115,7 +114,8 @@ interface ISubjectCardProps extends IPeriod {
   classInfo?: { className: string; id: string };
 }
 
-function SubjectCards({ startTime, endTime, subjectId, classInfo, subject }: ISubjectCardProps) {
+function SubjectCards({ startTime, endTime, subjectId, classInfo, subject, virtualClassroom }: ISubjectCardProps) {
+  console.log({ virtualClassroom });
   return (
     <div className="rounded-lg min-w-[156px] px-2 pt-4 border border-error-red bg-[#FCE8E380]">
       <Badge className="h-auto bg-[#CFE5FC80] px-2 py-1 rounded text-[10px] text-primary-blue-300 mb-1">Live Class</Badge>

@@ -38,8 +38,8 @@ const VideoClass = () => {
       component: (
         <ChatRoom
           userId="bf73c42f5afa4e9b97941ec9e5adafe0"
-          authToken="007eJxSYGBX1dp1zC99Rr9oF/eFSbwTBc/9/PFf2Nl94qG2ojrxZbMVGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPN9QTNMhwmMDEU3NnLwsjAysDIwMgA4iswJKWZGyebGKWZJqYlmqRaJlmaW5oYpiZbppompiSmpRoAAgAA//84QyXB"
-          roomId="282040573427713"
+          authToken="007eJxTYOj/KST7K6PA5/73s8IW2lqbfKxUL+WtyLN57T3lgpSse5gCQ7KhmYWpkaWFoYGxsYmRoUFSWpJxUmKqsZGxWYqxear5EnvzjIZARoZ7u04wMzKwMjACIYivwpBmZJFsZGppoGuUZm6ua2iYZqCbaGJpomtimJiUbGFhkmqeaAEA1oclqw=="
+          roomId="282127349383169"
         />
       ),
     },
@@ -57,11 +57,11 @@ const VideoClass = () => {
 
   console.log({ clientRemoteUsers: client.remoteUsers });
   return (
-    <div className="overflow-x-hidden flex gap-4">
-      <div className="flex gap-6 ">
+    <div className="overflow-x-hidden flex gap-4 w-full">
+      <div className="flex gap-6 flex-1 ">
         {selectedAction === "whiteboard" && <WhiteboardToolbar isVertical />}
-        <div className="flex bg-white gap-6">
-          <Card className="rounded-lg min-h-[75vh] bg-white flex flex-col border-none">
+        <div className="flex bg-white gap-6 flex-1">
+          <Card className="rounded-lg min-h-[75vh] bg-white flex flex-col border-none flex-1">
             <CardHeader className="border-b">
               <CardTitle className=" font-bold text-lg">
                 Physics <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
@@ -93,7 +93,7 @@ const VideoClass = () => {
                         }}
                         className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100"
                       >
-                        View All
+                        {showRightBar ? "Hide" : "Show All"}
                       </DropdownMenuItem>
                       <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
                         Attendance
@@ -108,7 +108,12 @@ const VideoClass = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Button className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
+                <Button
+                  className="p-3 size-12 rounded bg-white border-[0.5px] border-white"
+                  onClick={() => {
+                    setShowRightBar();
+                  }}
+                >
                   <Messages size={24} color="#566676" />
                 </Button>
                 <Button className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
@@ -125,7 +130,7 @@ const VideoClass = () => {
         </div>
       </div>
       {showRightBar && (
-        <div className="bg-white min-w-[300px]">
+        <div className="bg-white min-w-[300px] h-full">
           <Tabs defaultValue="participants" className="w-full h-full flex flex-col">
             <TabsList className="border-b w-full flex justify-start gap-5  bg-white  rounded-none h-auto px-10">
               {tabs.map((tab) => (

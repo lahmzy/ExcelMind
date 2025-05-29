@@ -159,7 +159,7 @@ const Classes = () => {
   );
 };
 
-function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0]) {
+function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["periods"][0]) {
   function generateColor(status: string) {
     switch (status) {
       case "active":
@@ -172,11 +172,12 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
         return { iconColor: "#302F37", bgClr: "", textClr: "text-[#302F37]" };
     }
   }
-  const status = moment().isBetween(moment(startTime, "hh:mm A"), moment(endTime, "hh:mm A"))
+  const status = moment().isBetween(moment(startTime, "HH:mm"), moment(endTime, "HH:mm"))
     ? "active"
-    : moment().isBefore(moment(startTime, "hh:mm A"))
+    : moment().isBefore(moment(startTime, "HH:mm"))
       ? "inactive"
       : "completed";
+
   return (
     <Card className="rounded-[25px] shadow-sm shadow-[#4545451F]">
       <CardHeader className="rounded-[25px] p-[6px]">
@@ -195,7 +196,7 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
           {/* <p className="font-medium text-xs text-black">{studentClass}</p> */}
           <Badge
             className={cn(
-              "font-normal space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] ",
+              "font-normal space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] hover:bg-inherit ",
               generateColor(status).bgClr,
               generateColor(status).textClr,
             )}
@@ -208,7 +209,9 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
             </span>
           </Badge>
         </div>
-        {status === "active" && !subject?.subjectName && <JoinClass />}
+        {status === "active" && subject?.subjectName && (
+          <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
+        )}
       </CardContent>
     </Card>
   );

@@ -1,13 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+
+import {
+  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN,
+  TEACHER_START_VIRTUAL_CLASSROOM,
+} from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
+import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
-import { useLiveClassChatStore } from "@/store/live-class-chat-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
+import { useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
-import { Calendar2, Microphone, MicrophoneSlash, User, Video, VideoSlash } from "iconsax-react";
+import { Calendar2, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
@@ -28,15 +34,15 @@ const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
 
 // temp token from console
 const rtcToken =
-  "007eJxTYOiZVMWg9VZ77bwDF1VC3XMFp99fbtJf2/co6OWVyE9ZfRIKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmDsJmGQ2BjAx7j7UyMEIhiM/K4JmdX5LPwAAAWEYfPQ==";
+  "007eJxTYPg8J+pgumzkl0Puu/xf++55cX363mc1hseef3g5Kzvreq6/AkOyoZmFqZGlhaGBsbGJkaFBUlqScVJiqrGRsVmKsXmq+eob5hkNgYwMSWEFzIwMEAjiszJ4ZueX5DMwAACXQyMV";
 
 // signal token from generator
 const rtmToken =
-  "007eJxSYFg05fwzq7+n8yTm1ufL3ZvtHGBT47pt5ve5txcb6m/M0TuuwJBsaGZhamRpYWhgbGxiZGiQlJZknJSYamxkbJZibJ5qLi9sluEwgYmh3M2bhYmBkQGEQXwWMMnJ4JyRWBJflJ+fq8CQlGZunGxilGaamJZokmqZZGluaWKYmmyZapqYkpiWagDSCtFMWC0gAAD//9F0Ne0=";
+  "007eJxSYPi1zK2LRTYr7TEzx4VXr0qmqt7JUjRw6l56YuLeMLYz7r8VGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNL7ibZzhMYGJwtb3CwMTACMYgPguY5GRwzkgsiS/Kz89VYEhKMzdONjFKM01MSzRJtUyyNLc0MUxNtkw1TUxJTEs1AGmFaCasFhAAAP//bFw1zw==";
 
 // chatRoomUserToken app token generated from agora console
-const chatRoomToken =
-  "007eJxTYEhIij6ct76y5Nm03UlHbhyaNDN2Yag51xPxZ3NKf/+btyhGgSHZ0MzC1MjSwtDA2NjEyNAgKS3JOCkx1djI2CzF2DzVXFzELKMhkJHh7YHVLIwMrAyMQAjiqzCkGVkkG5laGugapZmb6xoaphnoJppYmuiaGCYmJVtYmKSaJ1oAADIcKJ0=";
+const chatRoomUserToken =
+  "007eJxSYDiossT58+oQhlwTA+MpdV1FyqwVboVG1ziapksll5mJaikwJBuaWZgaWVoYGhgbmxgZGiSlJRknJaYaGxmbpRibp5qvyzTPcJjAxOD+moeRkYGVgZGBkQHEV2BISjM3TjYxSjNNTEs0SbVMsjS3NDFMTbZMNU1MSUxLNQAEAAD//wvKIps=";
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -53,14 +59,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const [isJoining, setIsJoining] = useState(false);
   const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
-  const user = useUserInfo();
-  const uid = user?.userId || "";
-  const msChannelName = "Chat_room";
-
-  const videoRef = useRef<HTMLDivElement>(null);
-  const [rescheduleClass, setRescheduleClass] = React.useState(false);
-
   const {
+    roomInfo,
     isVirtualClass,
     setIsVirtualClass,
     localTracks,
@@ -68,11 +68,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     localUser,
     setLocalUser,
     isJoiningMeeting,
-    setIsJoiningMeeting,
     setRemoteUsers,
     remoteUsers,
     localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
-    setLocalUserControls,
     toggleAudio,
     toggleVideo,
     leave,
@@ -80,6 +78,58 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     RTMClient,
     setMessagingChannelName,
   } = useLiveClassStore();
+
+  const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN, {
+    onCompleted: (data) => {
+      console.log({ data });
+      toast.success(data.teacher_getVirtualClassroomToken.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const [startVirtualClassTokens, { loading: isStartingClassRoom }] = useMutation(TEACHER_START_VIRTUAL_CLASSROOM, {
+    onCompleted: (data) => {
+      console.log({ data });
+      toast.success(data.teacher_startVirtualClassroom.message);
+      getVirtualClassTokens({
+        variables: {
+          input: {
+            classArmId: roomInfo.classArmId,
+            periodId: roomInfo.periodId,
+            roomUUID: roomInfo.roomToken,
+          },
+        },
+      });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const user = useUserInfo();
+  const uid = user?.userId || "";
+  const msChannelName = "Chat_room";
+
+  const videoRef = useRef<HTMLDivElement>(null);
+  const [rescheduleClass, setRescheduleClass] = React.useState(false);
+
+  const roomName = roomInfo.roomToken;
+
+  useEffect(() => {
+    if (roomInfo?.roomToken && roomInfo.periodId) {
+      getVirtualClassTokens({
+        variables: {
+          input: {
+            classArmId: roomInfo.classArmId,
+            periodId: roomInfo.periodId,
+            roomUUID: roomInfo.roomToken,
+          },
+        },
+      });
+    }
+  }, [roomInfo?.roomToken]);
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
@@ -158,7 +208,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
         const newJoining = {
           uid: user.uid,
-          name: "test user",
+          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,
@@ -168,7 +218,26 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         setRemoteUsers([...remoteUsers, newJoining]);
         // setParticipantCount((prev) => prev + 1);
       }
-      showNotification("User Joined", `User ${user.uid} joined the class`, "success");
+      showNotification(
+        "User Joined",
+        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} joined the class`,
+        "success",
+      );
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+
+  const handleUserLeft = useCallback(
+    (user: IAgoraRTCRemoteUser) => {
+      console.log("USER LEFT CHAT:", user);
+      if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        setRemoteUsers(remoteUsers.filter((u) => u.uid !== user.uid));
+      }
+      showNotification(
+        "User left",
+        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} left the class`,
+        "success",
+      );
     },
     [remoteUsers, setRemoteUsers],
   );
@@ -179,6 +248,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-joined", handleUserJoined);
+    client.on("user-left", handleUserLeft);
 
     initAudioVideo();
     initializeRTM();
@@ -187,6 +257,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       client.off("user-published", handleUserPublished);
       client.off("user-unpublished", handleUserUnpublished);
       client.off("user-joined", handleUserJoined);
+      client.off("user-left", handleUserLeft);
 
       const cleanup = async () => {
         try {
@@ -230,17 +301,17 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   }, [localTracks.videoTrack]);
 
   // Add local user to usersInRoom when tracks are initialized
-  useEffect(() => {
-    if (localTracks.audioTrack && localTracks.videoTrack) {
-      setLocalUser({
-        uid: uid,
-        name: user?.firstName || "You",
-        hasAudio: isAudioEnabled,
-        hasVideo: isVideoEnabled,
-        isLocal: true,
-      });
-    }
-  }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
+  // useEffect(() => {
+  //   if (localTracks.audioTrack && localTracks.videoTrack) {
+  //     setLocalUser({
+  //       uid: uid,
+  //       name: user?.firstName || "You",
+  //       hasAudio: isAudioEnabled,
+  //       hasVideo: isVideoEnabled,
+  //       isLocal: true,
+  //     });
+  //   }
+  // }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
 
   async function initAudioVideo() {
     try {
@@ -273,23 +344,12 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       if (!appId) {
         throw new Error("Agora App ID is not defined");
       }
+      const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_teacher`;
       await client.join(appId, "Ikoto", rtcToken, uid);
+      // await client.join(appId, roomName, "rtcToken", uid);
       // Create data stream to send username
-      const dataStream = await client.createDataStream({
-        ordered: true,
-        reliable: true,
-      });
 
-      // Send username when joining
-      await client.sendStreamMessage(
-        dataStream,
-        JSON.stringify({
-          type: "username",
-          uid: uid,
-          username: "John Doe",
-        }),
-      );
-
+      // Unique user ID for Agora that can be split using '_'
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
       }
@@ -326,8 +386,20 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
           const parsedMessage = JSON.parse(messageStr);
           const messageData = JSON.parse(parsedMessage.text);
 
+          console.log({ messageData });
+
           // Handle control messages
           if (parsedMessage.messageType === "ACTION" && messageData.type === "control") {
+            if (messageData.action === "handRaised") {
+              showNotification("Hand raised", `${messageData.user} raised their hand`, "info");
+              return;
+            }
+
+            if (messageData.action === "handLowered") {
+              showNotification("Hand lowered", `${messageData.user} lowered their hand`, "info");
+              return;
+            }
+
             if (messageData.action === "classStarted") {
               // setClassStarted(true);
               showNotification("Class Started", `${messageData.teacherName || "Teacher"} has started the class`, "success");
@@ -348,16 +420,16 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         console.log("PRESENCE EVENT,", event);
         if (event.eventType === "SNAPSHOT") {
           // Initial snapshot of all users in the room
-          const initialUsers = [
-            {
-              uid: uid,
-              name: user?.firstName || "You",
-              hasAudio: isAudioEnabled,
-              hasVideo: isVideoEnabled,
-              isLocal: true,
-            },
-          ];
-          setLocalUser(initialUsers[0]);
+          // const initialUsers = [
+          //   {
+          //     uid: uid,
+          //     name: user?.firstName || "You",
+          //     hasAudio: isAudioEnabled,
+          //     hasVideo: isVideoEnabled,
+          //     isLocal: true,
+          //   },
+          // ];
+          // setLocalUser(initialUsers[0]);
           showNotification("Connected", "You have joined the waiting room", "success");
         } else if (event.eventType === "REMOTE_JOIN") {
           // Add new user to the room
@@ -420,7 +492,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     chatClient
       ?.destroyChatRoom({
         chatRoomId: chatRoomId,
-        token: chatRoomToken,
+        token: chatRoomUserToken,
       })
       .then((res: any) => console.log(res));
   }
@@ -430,7 +502,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       setIsJoining(true);
       await initAgoraRTC();
       await joinChannel();
-      handleChatLogin(chatRoomToken);
+      handleChatLogin(chatRoomUserToken);
       setIsVirtualClass(true);
     } catch (error) {
       console.log(error);

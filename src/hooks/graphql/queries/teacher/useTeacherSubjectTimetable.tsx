@@ -20,7 +20,24 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
           day
           id
           periods {
+            conflictMeta {
+              alternativeDay
+              alternativePeriodId
+              alternativeTime
+              conflictingPeriods {
+                endTime
+                id
+                startTime
+                subjectId
+                teacherId
+              }
+              reasonForUnavailability
+              rejected
+              rejectionReason
+            }
+
             endTime
+            hasConflict
             id
             isFreePeriod
             startTime
@@ -72,11 +89,14 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
                 description
                 id
                 isCompulsory
+                isEligibleForVirtualClassroom
                 passMark
                 subjectName
                 teachers {
                   admissionNumber
+
                   avatarUrl
+
                   country
                   firstName
                   fullName
@@ -89,11 +109,41 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
               }
               timeZone
             }
+            virtualClassroom {
+              chatroomUUID
+              description
+              id
+              isActive
+              isRecurring
+              name
+              recurringDay
+              recurringEndTime
+              recurringStartTime
+              roomUUID
+              whiteboardRoomUUID
+            }
           }
         }
         id
         isForAllArms
         status
+        structure {
+          assemblyDays
+          assemblyEndTime
+          assemblyStartTime
+          breakPeriods {
+            endTime
+            name
+            startTime
+          }
+          classLevelId
+          id
+          isDefault
+          schoolActivitiesEndTime
+          schoolActivitiesStartTime
+          schoolDays
+          totalPeriodsPerDay
+        }
       }
       message
       status
@@ -102,7 +152,6 @@ export const GET_TEACHER_SUBJECT_TIMETABLE = gql`
 `;
 
 export const useTeacherSubjectTimetable = (academicSessionId?: string) => {
-  console.log({ academicSessionId });
   const { data, loading, error, refetch } = useQuery<Response>(GET_TEACHER_SUBJECT_TIMETABLE, {
     variables: {
       input: {
@@ -113,6 +162,7 @@ export const useTeacherSubjectTimetable = (academicSessionId?: string) => {
     fetchPolicy: "network-only",
   });
 
+  console.log({ data });
   return {
     data: data?.teacher_getAssignedSubjectsTimetables?.data,
     message: data?.teacher_getAssignedSubjectsTimetables?.message,

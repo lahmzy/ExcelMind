@@ -47,18 +47,27 @@ export default function VideoTile({
   const [isMuted, setIsMuted] = useState(false);
 
   const videoRef = useRef<HTMLDivElement>(null);
-  console.log({videoTrack})
+  console.log({ videoTrack });
 
   useEffect(() => {
-    if (videoTrack && videoRef.current) {
-      videoTrack.play(videoRef.current);
-
-      return () => {
-        videoTrack.stop();
-      };
+    try {
+      if (videoTrack && videoRef.current) {
+        videoTrack.play(videoRef.current);
+        console.log("Playing video track", videoTrack);
+        return () => {
+          try {
+            videoTrack.stop();
+          } catch (error) {
+            console.error("Error stopping video track:", error);
+          }
+        };
+      }
+    } catch (error) {
+      console.error("Error playing video track:", error);
     }
-  }, [videoTrack]);
+  }, [videoTrack, isVideoEnabled]);
 
+  // play only remote users audioTrack
   useEffect(() => {
     if (audioTrack && !isLocal) {
       audioTrack.play();
@@ -69,6 +78,7 @@ export default function VideoTile({
     }
   }, [audioTrack, isLocal]);
 
+  console.log({ videoTrack, audioTrack, isVideoEnabled, isAudioEnabled });
   return (
     <div
       className={`relative rounded-[16px] overflow-hidden min-h-[176px] h-full w-full ${isScreenShare ? "bg-gray-800" : "bg-gray-700"}`}
@@ -84,16 +94,15 @@ export default function VideoTile({
       ) : isVideoEnabled && videoTrack ? (
         <div ref={videoRef} className="w-full h-full" />
       ) : (
-        <div className="h-full w-full flex items-center justify-center bg-gray-700">
-          <User className="text-gray-400" size={48} />
-          {/* {isSmall ? <User className="text-gray-400" size={24} /> : <User className="text-gray-400" size={48} />} */}
+        <div className="h-full w-full flex items-center justify-center bg-grey-700">
+          <User className="h-12 w-12 text-white opacity-75" size={48} color="#FFF" />
         </div>
       )}
 
       {/* Participant info overlay */}
       <div
         // className={`absolute top-0  bottom-0 flex flex-col justify-between left-0 right-0 bg-black/50 p-2 ${isSmall ? "text-xs" : "text-sm"}`}
-        className={`absolute top-0  bottom-0 flex flex-col justify-between left-0 right-0 bg-black/50 p-2 ${"text-sm"}`}
+        className={`absolute top-0  bottom-0 flex flex-col justify-between left-0 right-0  p-2 ${"text-sm"}`}
       >
         <div className="flex ml-auto gap-1">
           <button

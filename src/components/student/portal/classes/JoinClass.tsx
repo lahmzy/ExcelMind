@@ -1,13 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { Clock } from "iconsax-react";
 import { X } from "lucide-react";
+import moment from "moment";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-const JoinClass = () => {
+const JoinClass = ({ subject, endTime, startTime, isFreePeriod, virtualClassroom }: ITimetableDay["periods"][0]) => {
   const router = useRouter();
   return (
     <Dialog>
@@ -38,13 +40,13 @@ const JoinClass = () => {
               />
             </div>
             <div className="flex flex-col items-center justify-center ">
-              <p className="mb-1 text-xs font-light text-black">Mathematics</p>
-              <h2 className="mb-6 font-bold text-2xl text-black">Introduction to calculus</h2>
+              <p className="mb-1 text-xs font-light text-black">{subject?.subjectName}</p>
+              <h2 className="mb-6 font-bold text-2xl text-black">{subject?.subjectName}</h2>
               <div className="mb-6 flex items-center gap-2.5">
                 <span className="font-medium text-black">Grade 3D</span>{" "}
-                <Badge className="font-normal bg-[#4BB54326] space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px]">
+                <Badge className="font-normal bg-[#4BB54326] space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] hover:bg-[#4BB54326]">
                   <Clock size={20} color="#4BB543" />
-                  <span className="text-xs text-[#4BB543]">12:00pm-1:10pm</span>
+                  <span className="text-xs text-[#4BB543]">{`${moment(startTime, "HH:mm").format("hh:mmA")}- ${moment(endTime, "HH:mm").format("hh:mmA")}`}</span>
                 </Badge>
               </div>
               <p className="mb-6">Others are currently in the class</p>

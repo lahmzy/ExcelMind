@@ -10,6 +10,7 @@ import {
 import { useLiveClassStore } from "@/store/student-live-class-store";
 
 import ChatRoom from "@/components/teacher/portal/teachings/liveClass/ChatRoom";
+import useUserInfo from "@/hooks/useUserInfo";
 import { Call, Messages, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import VideoGrid from "./VideoGrid";
 
@@ -18,14 +19,15 @@ const VirtualClass = () => {
     toggleAudio,
     toggleVideo,
     localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
-    toggleScreenShare,
     leave,
-    localTracks,
+    toggleHandRaise,
     remoteUsers,
-    selectedAction,
     showRightBar,
     setShowRightBar,
   } = useLiveClassStore();
+  
+  const user = useUserInfo();
+
   return (
     <div className="w-full flex gap-4">
       <div className="flex gap-6 w-full">
@@ -87,7 +89,10 @@ const VirtualClass = () => {
                 </DropdownMenu>
 
                 {/* hand raise */}
-                <Button className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white">
+                <Button
+                  onClick={() => toggleHandRaise(`${user?.firstName} ${user?.lastName}`)}
+                  className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white"
+                >
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#566676" viewBox="0 0 256 256">
                     <path d="M188,48a27.75,27.75,0,0,0-12,2.71V44a28,28,0,0,0-54.65-8.6A28,28,0,0,0,80,60v64l-3.82-6.13a28,28,0,0,0-48.6,27.82c16,33.77,28.93,57.72,43.72,72.69C86.24,233.54,103.2,240,128,240a88.1,88.1,0,0,0,88-88V76A28,28,0,0,0,188,48Zm12,104a72.08,72.08,0,0,1-72,72c-20.38,0-33.51-4.88-45.33-16.85C69.44,193.74,57.26,171,41.9,138.58a6.36,6.36,0,0,0-.3-.58,12,12,0,0,1,20.79-12,1.76,1.76,0,0,0,.14.23l18.67,30A8,8,0,0,0,96,152V60a12,12,0,0,1,24,0v60a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v76a8,8,0,0,0,16,0V76a12,12,0,0,1,24,0Z"></path>
                   </svg>
@@ -101,9 +106,10 @@ const VirtualClass = () => {
         <div className="bg-white basis-3/12">
           {showRightBar === "chat" && (
             <ChatRoom
-              authToken="007eJxSYJD6mjBtnuMN8903ND5YKjscOaC2MOJb1k+LOo2svBj9Lx0KDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmkoJmGQ4TmBjeX2ZlYmRgZWBkYGQA8RUYjM3SDFOMky3NU8zNTBKNzJIsDFIt0xItzc0NzQwMEpMBAQAA//+czyVP"
-              roomId="282040573427713"
+              authToken="007eJxTYBDN3TdlSb5sY1/Fx5zQUzs0f5WnPfl/WDjbc7WQgIbGrTAFhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81RzVn/zjIZARoZk5TtMjAysDIxACOKrMFikmCempZga6BqbJxrrGhqmGegmmieb6CalmBklmpmbmZonGwIA+poldA=="
+              roomId="282127349383169"
               userId="36f1d3c97d764a26b80e9fa9771600ac"
+              // userId="9254e4eb85f24a2eb85869d6b722aab8"
             />
           )}
         </div>

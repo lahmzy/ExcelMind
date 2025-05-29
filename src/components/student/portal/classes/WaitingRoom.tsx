@@ -3,6 +3,7 @@
 import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
 import useUserInfo from "@/hooks/useUserInfo";
+import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
@@ -43,13 +44,13 @@ interface RemoteUser {
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 const userId = "36f1d3c97d764a26b80e9fa9771600ac";
+
 const rtmToken =
-  "007eJxSYGg4eH+F8fs+q2uWTJuTVZq6w1JiVuwPe2R3Y0rKJTO93y4KDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnme4XNMhwmMDHcUF3OzMTAyADCID4LmORkcM5ILIkvys/PVWAwNkszTDFOtjRPMTczSTQyS7IwSLVMS7Q0Nzc0MzBITAZphWgmrBYQAAD//4yaNCo=";
+  "007eJxSYNjax/2PbyVbu79ubuyu1P5L/+tqfy5Q+5L8yvs8/5oiRw8FhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81Rzdl/zDIcJTAwtXvLMTAyMDCAM4rOASU4G54zEkvii/PxcBQZjszTDFONkS/MUczOTRCOzJAuDVMu0REtzc0MzA4PEZJBWiGbCagEBAAD//+SgMtY=";
 const rtcToken =
-  "007eJxTYEiYk/A64tts1ehj3XJhskzTYhWX1HEvunpEaq7ezIVxH18rMCQbmlmYGllaGBoYG5sYGRokpSUZJyWmGhsZm6UYm6eatwmbZTQEMjIE3mJhZmSAQBCflcEzO78kn4EBAA+UHes=";
-// chat room user token
-const chatRoomToken =
-  "007eJxSYMhU9lX2vK4bKpm9jSGH3+L1u3K1hWfUUj+5ZSVliZ+M2a7AkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmruFGOS4TCBiaFn6TImRgZWBkYGRgYQX4HB2CzNMMU42dI8xdzMJNHILMnCINUyLdHS3NzQzMAgMRkQAAD//4avIzg=";
+  "007eJxTYND4p1Z+4NOlMq+VzJkba7bJKay9s3drW+qRx1nB0mtNd05UYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk8133PDPKMhkJFhan0ZIyMDBIL4rAye2fkl+QwMALalIKU=";
+const chatRoomUserToken =
+  "007eJxSYDAs6ZutvDNZKWjZDzb7inPbs1J1g+Pa/fwCFt9eEcLimaTAkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmrekmme4TCBieHlnulMjAysDIwMjAwgvgKDsVmaYYpxsqV5irmZSaKRWZKFQaplWqKlubmhmYFBYjIgAAD//+afJD8=";
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
@@ -166,7 +167,7 @@ const WaitingRoom = () => {
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
         const newJoining = {
           uid: user.uid,
-          name: "test user",
+          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,
@@ -175,9 +176,27 @@ const WaitingRoom = () => {
           screenShare: false,
         };
         setRemoteUsers([...remoteUsers, newJoining]);
-        // setParticipantCount((prev) => prev + 1);
       }
-      showNotification("User Joined", `User ${user.uid} joined the class`, "success");
+      showNotification(
+        "User Joined",
+        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} joined the class`,
+        "success",
+      );
+    },
+    [remoteUsers, setRemoteUsers],
+  );
+
+  const handleUserLeft = useCallback(
+    (user: IAgoraRTCRemoteUser) => {
+      console.log("USER LEFT CHAT:", user);
+      if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        setRemoteUsers(remoteUsers.filter((u) => u.uid !== user.uid));
+      }
+      showNotification(
+        "User left",
+        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} left the class`,
+        "success",
+      );
     },
     [remoteUsers, setRemoteUsers],
   );
@@ -185,9 +204,11 @@ const WaitingRoom = () => {
   // Add RTC Event Listeners
   useEffect(() => {
     if (!client || !appId) return;
+    console.log("LISTENERS");
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-joined", handleUserJoined);
+    client.on("user-left", handleUserLeft);
 
     initAudioVideo();
     initializeRTM();
@@ -196,6 +217,7 @@ const WaitingRoom = () => {
       client.off("user-published", handleUserPublished);
       client.off("user-unpublished", handleUserUnpublished);
       client.off("user-joined", handleUserJoined);
+      client.off("user-left", handleUserLeft);
 
       const cleanup = async () => {
         try {
@@ -215,7 +237,7 @@ const WaitingRoom = () => {
             await RTMClient.unsubscribe(msChannelName);
             await RTMClient.logout();
           }
-          disbandChat();
+          // disbandChat();
           console.log("Left Agora channel and cleaned up resources");
         } catch (error) {
           console.error("Error during cleanup:", error);
@@ -237,19 +259,6 @@ const WaitingRoom = () => {
       };
     }
   }, [localTracks.videoTrack]);
-
-  // Add local user to usersInRoom when tracks are initialized
-  useEffect(() => {
-    if (localTracks.audioTrack && localTracks.videoTrack) {
-      setLocalUser({
-        uid: uid,
-        name: user?.firstName || "You",
-        hasAudio: isAudioEnabled,
-        hasVideo: isVideoEnabled,
-        isLocal: true,
-      });
-    }
-  }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
 
   async function initAudioVideo() {
     try {
@@ -282,6 +291,7 @@ const WaitingRoom = () => {
       if (!appId) {
         throw new Error("Agora App ID is not defined");
       }
+      const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_student`;
       await client.join(appId, "Ikoto", rtcToken, uid);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
@@ -321,7 +331,7 @@ const WaitingRoom = () => {
           console.log({ parsedMessage });
           const messageData = JSON.parse(parsedMessage.text);
 
-          console.log({ messageData, parsedMessage });
+          console.log("Parsed message data:", messageData);
           // Handle control messages
           if (parsedMessage.messageType === "ACTION") {
             if (messageData.type === "control") {
@@ -330,35 +340,45 @@ const WaitingRoom = () => {
                 showNotification("Class Started", `${messageData.teacherName || "Teacher"} has started the class`, "success");
                 return;
               }
+
+              if (messageData.action === "handRaised") {
+                showNotification("Hand raised", `${messageData.user} raised their hand`, "info");
+                return;
+              }
+              if (messageData.action === "handLowered") {
+                showNotification("Hand lowered", `${messageData.user} lowered their hand`, "info");
+                return;
+              }
               if (messageData.action === "classEnded") {
                 showNotification("Class Ended", "The teacher has ended the class", "info");
                 setTimeout(() => {
                   leave();
                   window.location.href = "/student/dashboard";
                 }, 3000);
-                return;
               }
+
               if (messageData.action === "shareScreen") {
                 showNotification(messageData.userId + " Someone is sharing their screen", "user is now sharing their screen");
                 setScreenShareUser(messageData.userId);
-                return;
               }
+
               if (messageData.action === "endShareScreen") {
                 showNotification(
                   messageData.userId + " Someone stopped sharing their screen",
                   "user is now sharing their screen",
                 );
                 setScreenShareUser(null);
-
-                return;
               }
               return;
             }
+
             if (messageData.type === "whiteboardActive") {
               setWhiteboard({ showWhiteboard: true });
               return;
             }
-            if (messageData.type === "whiteboardInActive") {
+
+            if (messageData.type === "whiteboardInactive") {
+              console.log("Whiteboard inactive message received");
               setWhiteboard({ showWhiteboard: false });
               return;
             }
@@ -372,16 +392,16 @@ const WaitingRoom = () => {
         console.log("PRESENCE EVENT,", event);
         if (event.eventType === "SNAPSHOT") {
           // Initial snapshot of all users in the room
-          const initialUsers = [
-            {
-              uid: uid,
-              name: user?.firstName || "You",
-              hasAudio: isAudioEnabled,
-              hasVideo: isVideoEnabled,
-              isLocal: true,
-            },
-          ];
-          setLocalUser(initialUsers[0]);
+          // const initialUsers = [
+          //   {
+          //     uid: uid,
+          //     name: user?.firstName || "You",
+          //     hasAudio: isAudioEnabled,
+          //     hasVideo: isVideoEnabled,
+          //     isLocal: true,
+          //   },
+          // ];
+          // setLocalUser(initialUsers[0]);
           showNotification("Connected", "You have joined the waiting room", "success");
         } else if (event.eventType === "REMOTE_JOIN") {
           // Add new user to the room
@@ -439,21 +459,21 @@ const WaitingRoom = () => {
     }
   }
 
-  function disbandChat() {
-    chatClient
-      ?.destroyChatRoom({
-        chatRoomId: chatRoomId,
-        token: chatRoomToken,
-      })
-      .then((res: any) => console.log(res));
-  }
+  // function disbandChat() {
+  //   chatClient
+  //     ?.destroyChatRoom({
+  //       chatRoomId: chatRoomId,
+  //       token: chatRoomUserToken,
+  //     })
+  //     .then((res: any) => console.log(res));
+  // }
 
   async function startClass() {
     try {
       setIsJoining(true);
       await initAgoraRTC();
       await joinChannel();
-      handleChatLogin(chatRoomToken);
+      handleChatLogin(chatRoomUserToken);
       setIsVirtualClass(true);
     } catch (error) {
       console.error("Error starting class:", error);
@@ -470,9 +490,9 @@ const WaitingRoom = () => {
     <div>
       <div className="flex w-full gap-6">
         <div className="rounded-lg min-h-[65vh] bg-[#000]/40 relative w-full flex flex-col basis-9/12" ref={videoRef}>
-          <div className="absolute flex flex-col z-40 inset-0 border border-green-500">
+          <div className="absolute flex flex-col z-40 inset-0 ">
             {/* button controls */}
-            <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
+            <div className="bg-black mt-auto flex justify-center py-1 gap-12 rounded-b-lg">
               <Button disabled={isJoining} onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
                 {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
               </Button>
@@ -480,9 +500,11 @@ const WaitingRoom = () => {
                 {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
               </Button>
             </div>
-            <Button disabled={isJoining} onClick={startClass}>
-              {isJoining ? "Joining" : "Join"}
-            </Button>
+            <div className="bg-black">
+              <Button disabled={isJoining} onClick={startClass} className="bg-transparent w-full">
+                {isJoining ? "Joining" : "Join"}
+              </Button>
+            </div>
           </div>
         </div>
 

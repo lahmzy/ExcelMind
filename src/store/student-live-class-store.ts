@@ -56,6 +56,7 @@ interface StoreData {
   whiteboard: {
     showWhiteboard: boolean;
   };
+  handRaised: boolean;
 }
 
 interface StoreAction {
@@ -77,6 +78,7 @@ interface StoreAction {
   setShowRightBar: (val?: string) => void;
   setRTMClient: (val: any) => void;
   muteAll: VoidFunction;
+  toggleHandRaise: (sender: string) => void;
   initializeWhiteboard: (roomOptions: any) => void;
 }
 
@@ -88,6 +90,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       roomId: "",
       authToken: "",
     },
+    handRaised: false,
     screenShareUser: null,
     isVirtualClass: false,
     showRightBar: null,
@@ -238,6 +241,29 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       } catch (error) {
         console.error("Error removing user:", error);
         toast.error("Failed to remove user");
+      }
+    },
+
+    toggleHandRaise: async (sender: string) => {
+      const { RTMClient, messagingChannelName, localUser, handRaised } = get();
+      if (!localUser || !RTMClient) return;
+
+      try {
+        set({ handRaised: !handRaised });
+        await RTMClient.publish(
+          messagingChannelName,
+          JSON.stringify({
+            text: JSON.stringify({
+              type: "control",
+              action: handRaised ? "handLowered" : "handRaised",
+              user: sender,
+            }),
+            messageType: "ACTION",
+          }),
+        );
+      } catch (error) {
+        console.error("Error toggling hand raise:", error);
+        toast.error("Failed to toggle hand raise");
       }
     },
 

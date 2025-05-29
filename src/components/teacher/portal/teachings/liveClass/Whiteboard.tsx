@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import VideoTile from "./VideoTile";
 
 const whiteboardResults = {
-  uuid: "6d7abbc039b111f09949d1b0d0c623f5",
+  uuid: "53a62850345811f09949d1b0d0c623f5",
   teamUUID: "dd3WUBWNEfCa-0PUNpTmGw",
   appUUID: "BukuriWkR8YhHA",
   isRecord: false,
@@ -17,7 +17,7 @@ const whiteboardResults = {
   createdAt: "2025-05-25T21:44:25.740Z",
   limit: 0,
   roomToken:
-    "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ4MjEwMzE3MDc2MDAmcm9sZT0wJnNpZz03MTgzNTFjNmE2MTNjMzJlOTczYWE3YzllZmYyZjkzZmU4YWZiYzQ2MzA2Y2I4NWIyYTQ2Y2M2MWYyMjkwNjc4JnV1aWQ9NmQ3YWJiYzAzOWIxMTFmMDk5NDlkMWIwZDBjNjIzZjU",
+    "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZleHBpcmVBdD0xNzQ4NDk1MjE3OTYxJm5vbmNlPTE3NDg0OTE2MTc5NjEwMCZyb2xlPTAmc2lnPTMwMTExZGEyZTVkZDZlMGE3MzY2NzBkY2Y5MjI0YjM4NTNiZTg2ZWEwYjA3MGQwMDAyZDNhM2U5OWMxMzNjNjImdXVpZD01M2E2Mjg1MDM0NTgxMWYwOTk0OWQxYjBkMGM2MjNmNQ",
 };
 
 const Whiteboard = () => {
@@ -30,6 +30,9 @@ const Whiteboard = () => {
 
   useEffect(() => {
     let mounted = true;
+    if (typeof window === "undefined") {
+      return;
+    }
 
     const initializeWhiteboard = async () => {
       console.log("calling", user?.userId?.split("-").join(""));
@@ -47,7 +50,6 @@ const Whiteboard = () => {
           preloadDynamicPPT: false,
         });
 
-        console.log({ sdk });
         setWhiteWebSdkInstance(sdk);
         setWhiteboardInstance(sdk);
 
@@ -59,13 +61,7 @@ const Whiteboard = () => {
             uid: user?.userId.split("-").join(""),
             roomToken: whiteboardResults.roomToken,
           };
-          // const joinRoomParams = {
-          //   uuid: "805a80502de911f09949d1b0d0c623f5",
-          //   uid: "user uid",
-          //   roomToken:
-          //     "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ2OTE0NDg3MDg1MDAmcm9sZT0wJnNpZz1iOTBlOWYzN2Y1YTU3ZGZlMzBlY2UxNDU0OTIyMDU2MDBjNjQ1Y2FkNzE3YTNmNjdmMDA5NTI5ZmVjZDg1YjM2JnV1aWQ9ODA1YTgwNTAyZGU5MTFmMDk5NDlkMWIwZDBjNjIzZjU",
-          // };
-
+       
           const roomInstance = await sdk.joinRoom(joinRoomParams);
           roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
           roomInstance.setMemberState({

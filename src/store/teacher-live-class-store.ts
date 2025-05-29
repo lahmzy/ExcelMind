@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
+
 import AgoraRTC, {
   IAgoraRTCRemoteUser,
   type ICameraVideoTrack,
@@ -49,12 +50,28 @@ interface StoreData {
     isAudioEnabled: boolean;
     isScreenSharing: boolean;
   };
+  whiteboardState: boolean;
   whiteboardRoom: any;
   whiteboardInstance: any;
   RTMClient: any;
+  roomInfo: {
+    roomToken: string;
+    chatToken: string | null;
+    classArmId: string;
+    periodId: string;
+  };
+  videoRoomInfo: {
+    chatToken: string | null;
+    roomUUID: string | null;
+    signalToken: string | null;
+    token: string | null;
+    whiteboardToken: string | null;
+  };
 }
 
 interface StoreAction {
+  setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
+  setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
   setIsVirtualClass: (isLiveClass: boolean) => void;
   setIsLiveClass: (isLiveClass: boolean) => void;
   setChatInfo: (chatInfo: StoreData["chatInfo"]) => void;
@@ -74,6 +91,7 @@ interface StoreAction {
   muteAll: VoidFunction;
   initializeWhiteboard: (roomOptions: any) => void;
   sendMessage: (val: string) => void;
+  toggleWhiteboardState: VoidFunction;
 }
 
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
@@ -83,6 +101,20 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       userId: "",
       roomId: "",
       authToken: "",
+    },
+    videoRoomInfo: {
+      chatToken: null,
+      roomUUID: null,
+      signalToken: null,
+      token: null,
+      whiteboardToken: null,
+    },
+    whiteboardState: false,
+    roomInfo: {
+      chatToken: "",
+      roomToken: "",
+      classArmId: "",
+      periodId: "",
     },
     isVirtualClass: false,
     showRightBar: false,
@@ -105,6 +137,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       isAudioEnabled: true,
       isScreenSharing: false,
     },
+
     setRemoteUsers: (users) => set({ remoteUsers: users }),
     setLocalUser: (user) =>
       set((prev) => ({
@@ -116,6 +149,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
+    setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
+    setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => set((prev) => ({ roomInfo: { ...prev.roomInfo, ...val } })),
     setMessagingChannelName: (name: string) => set({ messagingChannelName: name }),
     setIsLiveClass: (isLiveClass: boolean) => set({ isLiveClass }),
     setIsVirtualClass: (isVirtualClass: boolean) => set({ isVirtualClass }),
@@ -139,6 +174,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       const newState = !localUserControls.isVideoEnabled;
       await localTracks.videoTrack.setEnabled(newState);
       if (!localUser) return;
+      console.log("Toggling video state:", newState);
       set((state) => ({
         localUserControls: { ...state.localUserControls, isVideoEnabled: newState },
         localUser: { ...localUser, hasVideo: newState },
@@ -198,6 +234,21 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         toast.error("Failed to join whiteboard room");
       }
     },
+
+    toggleWhiteboardState: () => {
+      const { whiteboardState, RTMClient, messagingChannelName, setSelectedAction } = get();
+      set({ whiteboardState: !whiteboardState });
+      RTMClient.publish(
+        messagingChannelName,
+        JSON.stringify({
+          text: JSON.stringify({
+            type: whiteboardState ? "whiteboardInactive" : "whiteboardActive",
+          }),
+          messageType: "ACTION",
+        }),
+      );
+      setSelectedAction(whiteboardState ? "live-class" : "whiteboard");
+    },
   };
 
   // Session management methods
@@ -208,6 +259,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         await cleanupTracks(localTracks);
         await client.leave();
         resetState(set);
+        window.location.reload();
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");

@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import useUserInfo from "@/hooks/useUserInfo";
+import { getLiveUserInfo } from "@/lib/utils";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { Microphone, MicrophoneSlash1, More, SearchNormal, Video, VideoSlash } from "iconsax-react";
 import Image from "next/image";
@@ -9,6 +10,7 @@ const SideParticipants = () => {
   const [search, setSearch] = useState("");
   const { localUser, remoteUsers } = useLiveClassStore();
 
+  console.log({remoteUsers})
   const user = useUserInfo();
 
   const getAllParticipants = () => {
@@ -29,7 +31,7 @@ const SideParticipants = () => {
     // Add remote users
     remoteUsers.forEach((user) => {
       participants.push({
-        userName: user.name,
+        userName: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
         userProfileImage: "",
         uid: user.uid,
         isLocal: false,
@@ -40,6 +42,7 @@ const SideParticipants = () => {
 
     return participants;
   };
+
   return (
     <div className="py-4 space-y-4">
       <div className="border border-grey-200 px-4 py-[9px] rounded-lg flex gap-3 items-center">

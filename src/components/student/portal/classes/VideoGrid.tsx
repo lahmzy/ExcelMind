@@ -1,7 +1,7 @@
 import VideoTile from "@/components/teacher/portal/teachings/liveClass/VideoTile";
 import Whiteboard from "@/components/teacher/portal/teachings/liveClass/Whiteboard";
 import useUserInfo from "@/hooks/useUserInfo";
-import { cn } from "@/lib/utils";
+import { cn, getLiveUserInfo } from "@/lib/utils";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useRef, useState } from "react";
@@ -18,10 +18,7 @@ export default function VideoGrid() {
     localTracks,
     localUser,
     localUserControls: { isScreenSharing },
-    selectedAction,
-    setWhiteboardRoom,
-    setWhiteboardInstance,
-    screenShareUser,
+
     whiteboard,
   } = useLiveClassStore();
 
@@ -42,41 +39,35 @@ export default function VideoGrid() {
 
   const users = [localUser, ...remoteUsers];
 
-  console.log({ localUser, remoteUsers, selectedAction, screenShareUser });
-
+  console.log({ localUser });
   return (
     <>
       {whiteboard?.showWhiteboard ? (
         <Whiteboard />
       ) : (
         <div className={`grid ${getGridClass(users?.length || 1)} gap-4 h-full auto-rows-fr`}>
-          <div
-          // className={cn(screenShareUser === localUser?.uid.split("-").join("") ? "col-span-2" : "col-span-1", "h-full")}
-          >
+          <div>
             <VideoTile
               key={localUser ? localUser.uid : ""}
               videoTrack={localUser ? localUser.videoTrack : null}
               audioTrack={localUser ? localUser.audioTrack : null}
-              userName={`${user?.firstName} ${user?.lastName}`}
-              isLocal={false}
-              isVideoEnabled={!!localUser?.videoTrack}
-              isAudioEnabled={!!localUser?.audioTrack}
+              userName={`${user?.firstName} ${user?.lastName} - You`}
+              isLocal={true}
+              isVideoEnabled={localUser?.hasVideo ? true : false}
+              isAudioEnabled={localUser?.hasAudio ? true : false}
               isScreenShare={false}
             />
           </div>
           {remoteUsers.map((user) => (
-            <div
-              key={user.uid}
-              // className={cn(screenShareUser === user.uid.toString() ? "col-span-2" : "col-span-1", "h-full")} key={user.uid}
-            >
+            <div key={user.uid}>
               <VideoTile
                 key={user.uid}
                 videoTrack={user.videoTrack as IRemoteVideoTrack}
                 audioTrack={user.audioTrack as IRemoteAudioTrack}
-                userName={`User ${user.uid}`}
+                userName={`${getLiveUserInfo(user.uid.toString())?.firstName} ${getLiveUserInfo(user.uid.toString())?.lastName} ${getLiveUserInfo(user.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`}
                 isLocal={false}
-                isVideoEnabled={!!user.videoTrack}
-                isAudioEnabled={!!user.audioTrack}
+                isVideoEnabled={user?.hasVideo ? true : false}
+                isAudioEnabled={user?.hasAudio ? true : false}
                 isScreenShare={false}
               />
             </div>

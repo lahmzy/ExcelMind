@@ -1,9 +1,16 @@
+"use client";
+
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
+import { useTeacherSubjectTimetable } from "@/hooks/graphql/queries/teacher/useTeacherSubjectTimetable";
 import { cn } from "@/lib/utils";
+import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { ArrowDown2, ArrowUp, ArrowUp2, Book, Clock, More, Note, Video } from "iconsax-react";
 import { Plus } from "lucide-react";
+import moment from "moment";
+import { useParams } from "next/navigation";
 import React, { useState } from "react";
 
 const values = [
@@ -222,26 +229,50 @@ const values = [
 ];
 
 const ClassLesson = () => {
+  const params = useParams();
+  const selectedSubjectClassId = params.classId;
+
+  const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
+
+  console.log({ academicYear });
+  const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
+  console.log({ data });
+  const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])]?.map(
+    (timeT) => ({
+      ...timeT,
+      classContent: [],
+    }),
+  );
+
+  console.log({ timetable });
+
   return (
     <Accordion type="single" collapsible className="w-full space-y-4">
-      {values?.map((item, i) => <Lesson {...item} key={i} />)}
+      {timetable
+        ?.sort((a, b) => daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase()))
+        .map((day) => (
+          <div key={day.day} className="">
+            <Lesson {...day} />
+          </div>
+        ))}
+      {/* {values?.map((item, i) => <Lesson {...item} key={i} />)} */}
     </Accordion>
   );
 };
 
-function Lesson({ startDate, endDate, lesson, data }: (typeof values)[0]) {
+function Lesson({ day, periods }: ITimetableDay) {
   return (
     <AccordionItem value="item-1" className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
       <AccordionTrigger>
         <div className="text-start">
           <p className="text-base text-black font-medium mb-1">
-            Week 1 ({startDate}) - ({endDate})
+            Week 1 ({moment().format("DD/MM/YYYY")}) - ({moment().format("DD/MM/YYYY")})
           </p>
-          <p className="font-medium text-xs text-grey-500">{lesson}</p>
+          <p className="font-medium text-xs text-grey-500">{day}</p>
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        {data.map((item, i) => (
+        {periods.map((item, i) => (
           <AccordionContentItem {...item} key={i} />
         ))}
       </AccordionContent>
@@ -249,9 +280,17 @@ function Lesson({ startDate, endDate, lesson, data }: (typeof values)[0]) {
   );
 }
 
-function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][0]) {
+const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }: IPeriod) {
   const [showContent, setShowContent] = useState(false);
-  const { setIsLiveClass } = useLiveClassStore();
+  const { setIsLiveClass, setRoomInfo } = useLiveClassStore();
+  const classContent = [];
+  const params = useParams();
+  const selectedSubjectClassId = params.classId;
+
+  console.log(virtualClassroom);
+
   return (
     <div className="border-t-[0.5px] border-grey-300 p-4">
       <div className="flex gap-4 mb-4">
@@ -259,10 +298,12 @@ function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][
           <Note size={24} color="#fff" />
         </div>
         <div className="flex-1 space-y-2">
-          <span className="">{day || ""}</span>
+          <span className="">{day?.day || ""}</span>
           <span className="flex gap-1 items-center">
             <Clock color="#DB4A35" size={16} />
-            <span className="text-error-red text-xs font-medium">8:40am-9:20am</span>
+            <span className="text-error-red text-xs font-medium">
+              {moment(startTime, "HH:mm").format("h:mma")}-{moment(endTime, "HH:mm").format("h:mma")}
+            </span>
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -272,6 +313,11 @@ function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][
           <Button
             className="text-white py-2 bg-primary-blue-300"
             onClick={() => {
+              setRoomInfo({
+                roomToken: virtualClassroom?.roomUUID,
+                classArmId: selectedSubjectClassId as string,
+                periodId: id,
+              });
               setIsLiveClass(true);
             }}
           >
@@ -288,9 +334,9 @@ function AccordionContentItem({ day, classContent }: (typeof values)[0]["data"][
         </Button>
         {showContent && (
           <div className="grid grid-cols-2 gap-4">
-            {classContent.map((day, i) => (
+            {/* {[classContent].map((day, i) => (
               <LessonContentItem key={i} {...day} />
-            ))}
+            ))} */}
           </div>
         )}
       </div>

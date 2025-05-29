@@ -195,16 +195,9 @@ const DashboardSidebar = () => {
 
 function LiveClassSidebar() {
   const pathname = usePathname();
-  const { isLiveClass, selectedAction, setSelectedAction, toggleScreenShare, toggleVideo, muteAll, initializeWhiteboard } =
+  const { isLiveClass, selectedAction, setSelectedAction, toggleScreenShare, toggleVideo, muteAll, toggleWhiteboardState } =
     useLiveClassStore();
   // get live-class state
-
-  const joinRoomParams = {
-    uuid: "805a80502de911f09949d1b0d0c623f5",
-    uid: "user uid",
-    roomToken:
-      "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZub25jZT0xNzQ2OTE0NDg3MDg1MDAmcm9sZT0wJnNpZz1iOTBlOWYzN2Y1YTU3ZGZlMzBlY2UxNDU0OTIyMDU2MDBjNjQ1Y2FkNzE3YTNmNjdmMDA5NTI5ZmVjZDg1YjM2JnV1aWQ9ODA1YTgwNTAyZGU5MTFmMDk5NDlkMWIwZDBjNjIzZjU",
-  };
 
   const navItems = [
     {
@@ -255,6 +248,7 @@ function LiveClassSidebar() {
       title: "Whiteboard",
       icon: Magicpen,
       action: "whiteboard",
+      fn: toggleWhiteboardState
     },
   ];
   return (

@@ -11,6 +11,7 @@ import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useRef, useState } from "react";
 // import { DeviceType, RenderEngine, ScreenType } from "white-web-sdk";
 import useUserInfo from "@/hooks/useUserInfo";
+import { getLiveUserInfo } from "@/lib/utils";
 import VideoTile from "./VideoTile";
 import Whiteboard from "./Whiteboard";
 
@@ -44,7 +45,7 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
   } = useLiveClassStore();
 
   const user = useUserInfo();
-  
+
   useEffect(() => {
     const sharingParticipant = participants.find((p) => p.isScreenSharing) || null;
     setScreenSharingParticipant(sharingParticipant);
@@ -62,7 +63,7 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
 
   const users = [localUser, ...remoteUsers];
 
-  console.log({ localUser, remoteUsers, selectedAction });
+  console.log({ localUser });
   return (
     <>
       {selectedAction === "whiteboard" ? (
@@ -76,10 +77,10 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
             key={localUser ? localUser.uid : ""}
             videoTrack={localUser ? localUser.videoTrack : null}
             audioTrack={localUser ? localUser.audioTrack : null}
-            userName={`${user?.firstName} ${user?.lastName}`}
-            isLocal={false}
-            isVideoEnabled={!!localUser?.videoTrack}
-            isAudioEnabled={!!localUser?.audioTrack}
+            userName={`${user?.firstName} ${user?.lastName} - You`}
+            isLocal={true}
+            isVideoEnabled={localUser?.hasVideo ? true : false}
+            isAudioEnabled={localUser?.hasAudio ? true : false}
             isScreenShare={false}
           />
           {remoteUsers.map((user) => (
@@ -87,10 +88,12 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
               key={user.uid}
               videoTrack={user.videoTrack as IRemoteVideoTrack}
               audioTrack={user.audioTrack as IRemoteAudioTrack}
-              userName={`User ${user.uid}`}
+              userName={`${getLiveUserInfo(user.uid.toString())?.firstName} ${getLiveUserInfo(user.uid.toString())?.lastName} ${getLiveUserInfo(user.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`}
               isLocal={false}
-              isVideoEnabled={!!user.videoTrack}
-              isAudioEnabled={!!localUser?.audioTrack}
+              // isVideoEnabled={!!user.videoTrack}
+              // isAudioEnabled={!!localUser?.audioTrack}
+              isVideoEnabled={user?.hasVideo ? true : false}
+              isAudioEnabled={user?.hasAudio ? true : false}
               isScreenShare={false}
             />
           ))}

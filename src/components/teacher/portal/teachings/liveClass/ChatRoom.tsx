@@ -27,83 +27,83 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
   // get user temp and app temp from dashboard
 
-  const handleLogin = () => {
-    const options = {
-      roomId: roomId,
-      message: "reason",
-    };
+  // const handleLogin = () => {
+  //   const options = {
+  //     roomId: roomId,
+  //     message: "reason",
+  //   };
 
-    chatClient?.open({
-      user: userId,
-      // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
-      accessToken: authToken,
-    });
+  //   chatClient?.open({
+  //     user: userId,
+  //     // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
+  //     accessToken: authToken,
+  //   });
 
-    if (userId) {
-      chatClient?.joinChatRoom(options).then((res: any) => console.log({ login: res }));
-      setIsLoggedIn(true);
-    } else {
-      console.log("Please enter userId and token");
-    }
-  };
+  //   if (userId) {
+  //     chatClient?.joinChatRoom(options).then((res: any) => console.log({ login: res }));
+  //     setIsLoggedIn(true);
+  //   } else {
+  //     console.log("Please enter userId and token");
+  //   }
+  // };
 
-  const handleLogout = () => {
-    chatClient?.close();
-    setIsLoggedIn(false);
-    // setUserId("");
-    setToken("");
-  };
+  // const handleLogout = () => {
+  //   chatClient?.close();
+  //   setIsLoggedIn(false);
+  //   // setUserId("");
+  //   setToken("");
+  // };
 
-  const handleGetRoomMembers = () => {
-    const options = {
-      pageNum: 1,
-      pageSize: 1000,
-      groupId: roomId,
-    };
-    chatClient?.listGroupMembers(options).then((res: any) => console.log(res));
-  };
+  // const handleGetRoomMembers = () => {
+  //   const options = {
+  //     pageNum: 1,
+  //     pageSize: 1000,
+  //     groupId: roomId,
+  //   };
+  //   chatClient?.listGroupMembers(options).then((res: any) => console.log(res));
+  // };
 
-  function updateUserChatInfo() {
-    const options = {
-      nickname: `${user?.firstName || ""} ${user?.lastName || ""}`,
-      avatarurl: user?.avatarUrl || "",
-      mail: user?.email,
-    };
-    chatClient?.updateUserInfo(options).then((res: any) => {
-      console.log(res);
-    });
-  }
+  // function updateUserChatInfo() {
+  //   const options = {
+  //     nickname: `${user?.firstName || ""} ${user?.lastName || ""}`,
+  //     avatarurl: user?.avatarUrl || "",
+  //     mail: user?.email,
+  //   };
+  //   chatClient?.updateUserInfo(options).then((res: any) => {
+  //     console.log(res);
+  //   });
+  // }
 
-  function muteChatUser(userName: string) {
-    const options = {
-      chatRoomId: roomId, // The ID of the chat room
-      username: userName, // The username of the muted user
-      muteDuration: -1, //permanently
-    };
-    chatClient?.muteChatRoomMember(options).then((res: any) => console.log(res));
-  }
+  // function muteChatUser(userName: string) {
+  //   const options = {
+  //     chatRoomId: roomId, // The ID of the chat room
+  //     username: userName, // The username of the muted user
+  //     muteDuration: -1, //permanently
+  //   };
+  //   chatClient?.muteChatRoomMember(options).then((res: any) => console.log(res));
+  // }
 
-  function unMuteChatUser(userName: string) {
-    const options = {
-      chatRoomId: roomId, // The ID of the chat room
-      username: userName, // The username of the muted user
-    };
-    chatClient?.unmuteChatRoomMember(options).then((res: any) => console.log(res));
-  }
+  // function unMuteChatUser(userName: string) {
+  //   const options = {
+  //     chatRoomId: roomId, // The ID of the chat room
+  //     username: userName, // The username of the muted user
+  //   };
+  //   chatClient?.unmuteChatRoomMember(options).then((res: any) => console.log(res));
+  // }
 
-  function disableChat() {
-    const options = {
-      chatRoomId: roomId,
-    };
-    chatClient?.disableSendChatRoomMsg(options).then((res: any) => console.log(res));
-  }
+  // function disableChat() {
+  //   const options = {
+  //     chatRoomId: roomId,
+  //   };
+  //   chatClient?.disableSendChatRoomMsg(options).then((res: any) => console.log(res));
+  // }
 
-  function enableChat() {
-    const options = {
-      chatRoomId: roomId,
-    };
-    chatClient?.enableSendChatRoomMsg(options).then((res: any) => console.log(res));
-  }
+  // function enableChat() {
+  //   const options = {
+  //     chatRoomId: roomId,
+  //   };
+  //   chatClient?.enableSendChatRoomMsg(options).then((res: any) => console.log(res));
+  // }
 
   // const handleSendMessage = async () => {
   //   console.log("sending message");
