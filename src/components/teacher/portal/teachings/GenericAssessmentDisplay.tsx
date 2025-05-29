@@ -84,6 +84,31 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
     return assessments.filter((assessment) => assessment.name.toLowerCase().includes(searchTerm.toLowerCase()));
   };
 
+  // Helper function to safely get the assigned student count
+  const getAssignedCount = (assessment: any) => {
+    // If assigneeIds is available, use its length
+    if (assessment.assigneeIds && Array.isArray(assessment.assigneeIds)) {
+      return assessment.assigneeIds.length;
+    }
+    
+    // Fallback to the class arms count calculation if assigneeIds is not available
+    return assessment.applicableClasses?.reduce(
+      (acc: number, cls: any) => acc + (cls.classArms?.length || 0),
+      0
+    ) || 0;
+  };
+
+  // Derive estimated submission and graded counts
+  const getSubmissionCount = (assessment: any) => {
+    const assignedCount = getAssignedCount(assessment);
+    return Math.floor(assignedCount * 0.8);
+  };
+
+  const getGradedCount = (assessment: any) => {
+    const assignedCount = getAssignedCount(assessment);
+    return Math.floor(assignedCount * 0.5);
+  };
+
   // Loading skeleton component
   const LoadingSkeleton = () => (
     <div className="flex flex-col gap-2 animate-pulse">
@@ -170,10 +195,7 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     status={assessment.mode}
                     publishDate={formatDate(assessment.dueDate)}
                     dueDate={formatDate(assessment.dueDate)}
-                    assignedCount={assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    )}
+                    assignedCount={getAssignedCount(assessment)}
                   />
                 ))}
               </div>
@@ -192,19 +214,9 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     points={assessment.points}
                     status={assessment.mode}
                     dueDate={formatDate(assessment.dueDate)}
-                    assignedCount={assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    )}
-                    // These values would ideally come from additional API data
-                    submissionCount={Math.floor(assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    ) * 0.8)} 
-                    gradedCount={Math.floor(assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    ) * 0.5)} 
+                    assignedCount={getAssignedCount(assessment)}
+                    submissionCount={getSubmissionCount(assessment)}
+                    gradedCount={getGradedCount(assessment)}
                   />
                 ))}
               </div>
@@ -223,19 +235,9 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     points={assessment.points}
                     status={assessment.mode}
                     dueDate={formatDate(assessment.dueDate)}
-                    assignedCount={assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    )}
-                    // These values would ideally come from additional API data
-                    submissionCount={Math.floor(assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    ) * 0.9)}
-                    gradedCount={Math.floor(assessment.applicableClasses.reduce(
-                      (acc, cls) => acc + cls.classArms.length,
-                      0
-                    ) * 0.8)}
+                    assignedCount={getAssignedCount(assessment)}
+                    submissionCount={getSubmissionCount(assessment)}
+                    gradedCount={getGradedCount(assessment)}
                     viewSubmissions={viewSubmissions}
                     setViewSubmissions={setViewSubmissions}
                   />

@@ -42,6 +42,7 @@ interface AssessmentClass {
 
 // Assessment item interface
 export interface AssessmentItem {
+  assigneeIds: any;
   author: AssessmentAuthor;
   dueDate: string;
   id: string;
@@ -129,6 +130,7 @@ export const GET_TEACHER_ASSESSMENTS_BY_TYPE = gql`
           name
           notificationChannels
           points
+          assigneeIds
           subject {
             code
             description

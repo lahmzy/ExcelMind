@@ -8,3 +8,13 @@ export const TEACHER_UPDATE_CREATE_ASSESSMENT = gql`
   }
 }
 `
+
+// Add the missing mutation for updating assessment settings
+export const TEACHER_UPDATE_ASSESSMENT_SETTINGS = gql`
+ mutation Teacher_updateAssessmentSettings($input: UpdateAssessmentSettingsInput!) {
+  teacher_updateAssessmentSettings(input: $input) {
+    message
+    status
+  }
+}
+`

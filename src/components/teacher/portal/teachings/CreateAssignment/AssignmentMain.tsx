@@ -5,19 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "iconsax-react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 import CreateAssignmentStepOne from "./CreateAssignmentStepOne";
 import CreateAssignmentStepTwo from "./CreateAssignmentStepTwo";
 import ScheduleAssignment from "./ScheduleAssignment";
-import { useMutation } from "@apollo/client";
-import { TEACHER_UPDATE_CREATE_ASSESSMENT } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
 import { toast } from "sonner";
-import { sub } from "date-fns";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import useTermSession from "@/store/attendance-store";
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
@@ -30,7 +27,7 @@ export const AssignmentFormSchema = z.object({
       }),
     )
     .optional(),
-  classLevelIds: z.array(z.string()).optional(),
+  classArmIds: z.array(z.string()).optional(),
   dueDate: z
     .date()
     .transform((val) => new Date(val).toISOString())
@@ -89,14 +86,12 @@ const AssignmentMain = () => {
   const params = useParams<{subjectId:string,classsId:string}>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
 
-
-
+  const { createOrUpdateAssessment, loading } = useAssessmentManagement();
 
   const form = useForm<AssignmentFormType>({
     defaultValues: {
-
       // assigneeIds: [],
-      classLevelIds: [],
+      classArmIds: [],
       dueDate: "",
       isDraft: false,
       name: "",
@@ -114,67 +109,78 @@ const AssignmentMain = () => {
   const totalPoints = form.watch("points");
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
-//  const assigneeIds = form.watch("assigneeIds") || [];
-//  const classLevelIds = form.watch("classLevelIds") || [];
-
-
-
 
   console.log(form.formState.errors);
 
-   const [createAssignment, { loading }] = useMutation(TEACHER_UPDATE_CREATE_ASSESSMENT, {
-      onCompleted: (data) => {
-        toast.success(data.teacher_createUpdateAssessment.message);
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+  const { setTerm, term } = useTermSession();
   
-  // const studentIds=["0c31012a-bb60-42e6-a65b-f11cde5deea2"]
-  // const classLevelIds=["ba924658-5bc2-4893-8799-567fb4d0b9f6"]
+  const { terms:schoolTerm } = useTeacherTerms();
 
-   const { setTerm, term } = useTermSession();
-  
-    const { terms:schoolTerm } = useTeacherTerms();
-  
-     useEffect(() => {
-      if (schoolTerm && schoolTerm.length > 0) {
-        const currentTerm = schoolTerm.find((term) => term.isActive);
-  
-        console.log(currentTerm)
-        if (currentTerm) {
-          setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
-        }
+  useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      console.log(currentTerm)
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
       }
-  
-     
-    }, [schoolTerm, setTerm]);
-  
+    }
+   
+  }, [schoolTerm, setTerm]);
 
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-    const studentIds = val?.assigneeIds?.map(item => item.id)
+    try {
+      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
 
-    await createAssignment({
-          variables: {
-            input: {
-              assigneeIds: studentIds,
-              classLevelIds:["7781946f-c536-4e8e-9371-9e58b986fccd"],
-              dueDate: val.dueDate,
-              isDraft: val.isDraft,
-              name: val.name,
-              notificationChannels: val.notificationChannels,
-              points: Number(val.points),
-              questions: val.questions,
-              subjectId: params.subjectId,
-              termId: term?.termId,
-              type:"ASSIGNMENT",
-            },
-          },
-        });
-};
+      const formattedData = {
+        id: null, 
+        name: val.name || '',
+        type: "ASSIGNMENT", 
+        subjectId: params.subjectId,
+        termId: term?.termId || '',
+        dueDate: val.dueDate || new Date().toISOString(),
+        classArmIds: val.classArmIds || [],
+        assigneeIds: studentIds,
+        points: Number(val.points),
+        isDraft: val.isDraft,
+        notificationChannels: val.notificationChannels || ["IN_APP"],
+        questions: val.questions.map((q, index) => ({
+          name: q.name,
+          questionType: q.questionType,
+          orderIndex: index,
+          mediaType: q.mediaType || null,
+          mediaUrl: q.medialUrl || null,
+          points: Number(val.points) / val.questions.length, 
+          options: q.options || [],
+          correctAnswer: q.correctAnswer || null,
+        })),
+      };
+
+      const settings = {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: false,
+        stopAcceptingSubmissions: false,
+      };
+
+      const result = await createOrUpdateAssessment(
+        formattedData,
+        "ASSIGNMENT",
+        params.subjectId,
+        term?.termId || '',
+        val.isDraft,
+        settings
+      );
+
+      if (result?.status === 'success') {
+        toast.success(result.message);
+        router.push(`/teacher/teachings/${params.subjectId}/assignments`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to create assignment');
+    }
+  }
 
   return (
     <div className={`p-4 py-8 flex flex-col gap-6 max-w-${currentStep === "1" ? "1000px" : "full"}`}>
