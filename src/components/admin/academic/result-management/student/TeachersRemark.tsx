@@ -1,5 +1,5 @@
 import Image from "next/image";
-import React, { useState,useRef,useEffect } from "react";
+import React, { useState,useRef,useEffect,FC } from "react";
 import teacherSignature from "../../../../../../public/images/teacherSignature.png";
 import useTermSession from "@/store/attendance-store";
 import { toast } from "sonner";
@@ -8,8 +8,12 @@ import { useMutation } from "@apollo/client";
 import { useCallback } from "react";
 
 
+interface TeacherRemarkProp{
+  disabled: boolean
+}
 
-const TeachersRemark = () => {
+
+const TeachersRemark:FC<TeacherRemarkProp> = ({disabled}) => {
 
   const [teacherRemark,setTeacherRemark] = useState("")
 
@@ -49,7 +53,7 @@ const TeachersRemark = () => {
     
     // Set new timeout
     timeoutRef.current = setTimeout(() => {
-      handleUpdateTeacherRemark();
+      // handleUpdateTeacherRemark();
     }, 1000);
   };
 
@@ -68,7 +72,7 @@ const TeachersRemark = () => {
       <main className="px-4 flex flex-col gap-4 pt-4">
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-grey-500">Remark</label>
-          <textarea className="bg-[#FBFCFE] h-11 focus:outline-none px-3 py-[14px] rounded-[5px]" value={teacherRemark} onChange={handleRemarkChange}  placeholder="A very well behaved" />
+          <textarea disabled={disabled} className="bg-[#FBFCFE] h-11 focus:outline-none px-3 py-[14px] rounded-[5px]" value={teacherRemark} onChange={handleRemarkChange}  placeholder="A very well behaved" />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-grey-500">Teachers Signature</label>

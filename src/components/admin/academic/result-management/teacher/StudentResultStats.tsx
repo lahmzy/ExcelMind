@@ -124,7 +124,7 @@ const StudentResultStats: FC<StudentResultStatsProps> = ({
   const fmtNum = (v?: number | null) =>
     v == null ? "0" : String(v);
 
-  const firstTable = useMemo(() => {
+   const firstTable = useMemo(() => {
     return [
       {
         title: "Term results so far",

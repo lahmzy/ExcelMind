@@ -6,12 +6,17 @@ import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutati
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
 import { PenAdd } from "iconsax-react";
-import { useState } from "react";
+import { FC, useState } from "react";
 import { toast } from "sonner";
 import SignatureInput from "./SignatureInput";
 import SignatureUpload from "./SignatureUpload";
 
-const AddSignature = () => {
+
+interface AddSignature {
+  role?:"admin" | "teacher"
+}
+
+const AddSignature:FC<AddSignature> = ({role}) => {
   const [open, setOpen] = useState(false);
   const handleClose = () => setOpen(false);
 

@@ -11,7 +11,9 @@ import useTermSession from "@/store/attendance-store";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { mockStudentResultPerformanceSummary } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { entries, mockStudentResultPerformanceSummary } from "@/components/admin/academic/result-management/teacher/teacherData";
+import { mockSubjectResults } from "@/components/admin/academic/result-management/teacher/teacherData";
+import AdminStudentDetailResultLeaderboard from "@/components/admin/academic/result-management/student/AdminStudentDetailResultLeaderBoard";
 
 const Student = () => {
 
@@ -44,10 +46,10 @@ const Student = () => {
         <SubjectPerformance subjectPerformance={data?.performanceChart || mockStudentResultPerformanceSummary} />
       </div>
       <div>
-        <StudentResult />
+        <StudentResult subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
       </div>
       <div className="">
-        <ClassLeaderboard classLeaderBoard={[]} studentId=""  />
+       <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId="123" />
       </div>
     </section>
   );
