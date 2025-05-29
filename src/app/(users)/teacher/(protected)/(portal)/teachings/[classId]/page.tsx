@@ -60,17 +60,16 @@ const Page = () => {
 
   // Map the subjects data to TeachingSubjectCard props
   const mappedSubjects: TeachingSubjectCardProps[] = subjects.map((subject, index) => {
-    // Find assessment counts by type
-    const assignmentCount = subject.assessments.find(a => a.type === "ASSIGNMENT")?.count.toString() || "0";
-    const quizCount = subject.assessments.find(a => a.type === "QUIZ")?.count.toString() || "0";
-    const testCount = subject.assessments.find(a => a.type === "TEST")?.count.toString() || "0";
+    // Map assessments to the format expected by TeachingSubjectCard
+    const assessments = subject.assessments.map(assessment => ({
+      type: assessment.type,
+      count: assessment.count.toString()
+    }));
     
     return {
       subjectName: subject.subjectName,
       studentEnrolled: subject.studentEnrolled,
-      assignment: assignmentCount,
-      quiz: quizCount,
-      test: testCount,
+      assessments,
       index,
       subjectId: subject.id
     };
