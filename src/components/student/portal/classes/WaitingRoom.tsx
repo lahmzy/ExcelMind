@@ -45,14 +45,14 @@ interface RemoteUser {
 }
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
-const userId = "36f1d3c97d764a26b80e9fa9771600ac";
+// const userId = "7e18749eafcd42439809f9269b66cf6a";
 
-const rtmToken =
-  "007eJxSYNjax/2PbyVbu79ubuyu1P5L/+tqfy5Q+5L8yvs8/5oiRw8FhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81Rzdl/zDIcJTAwtXvLMTAyMDCAM4rOASU4G54zEkvii/PxcBQZjszTDFONkS/MUczOTRCOzJAuDVMu0REtzc0MzA4PEZJBWiGbCagEBAAD//+SgMtY=";
-const rtcToken =
-  "007eJxTYND4p1Z+4NOlMq+VzJkba7bJKay9s3drW+qRx1nB0mtNd05UYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk8133PDPKMhkJFhan0ZIyMDBIL4rAye2fkl+QwMALalIKU=";
-const chatRoomUserToken =
-  "007eJxSYDAs6ZutvDNZKWjZDzb7inPbs1J1g+Pa/fwCFt9eEcLimaTAkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmrekmme4TCBieHlnulMjAysDIwMjAwgvgKDsVmaYYpxsqV5irmZSaKRWZKFQaplWqKlubmhmYFBYjIgAAD//+afJD8=";
+// const rtmToken =
+//   "007eJxSYHhpW5L5c/8NoW/2W+P8/A5wXdI40xv8ZenURaE+Mc/uFN5WYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81Z7WzzHCYwMRgkBHJyMTAyADCID4LmORkcM5ILIkvys/PVWAwTzW0MDexTE1MS04xMTIxtrQwsEyzNDKzTDIzS04zSwRphWgmrBYQAAD//wLhNK0=";
+// const rtcToken =
+//   "007eJxTYLhpxNErw7WFP8a/cqu/ZPuhba3F7m9aggNMdk/VWWyr6KvAkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmp+wtoyoyGQkWHlMj9GRgYIBPFZGTyz80vyGRgAa/UcdA==";
+// const chatRoomUserToken =
+//   "007eJxTYAiZnea15om0pMjvoLc3DQI79v7QUbaYmrt3qZZf87KMSakKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmG6wtMxoCGRkmumiwMDKwMjACIYivwmBsZm6aYpBqoGucYpCma2iYZqCbaGmSoptsaWFiamxgZJpobgEA1Yck1g==";
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
@@ -85,31 +85,28 @@ const WaitingRoom = () => {
 
   const user = useUserInfo();
   const uid = user?.userId || "";
-  // const msChannelName = "Chat_room";
-
-  const chatRoomUserToken = videoRoomInfo?.chatToken || "";
-  const msChannelName = videoRoomInfo?.roomUUID || "";
-
   const videoRef = useRef<HTMLDivElement>(null);
-  const [rescheduleClass, setRescheduleClass] = React.useState(false);
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(STUDENT_GET_CLASS_TOKEN, {
     onCompleted: (data) => {
       toast.success(data.student_joinVirtualClassroom.message);
       setVideoRoomInfo({
         chatToken: data?.student_joinVirtualClassroom.data.chatToken,
-        chatroomUUID: data?.student_joinVirtualClassroom.data.chatroomUUID.chatroomUUID || "",
-        roomUUID: data?.student_joinVirtualClassroom.data.chatToken,
-        signalToken: data?.student_joinVirtualClassroom.data.chatToken,
+        chatroomUUID: data?.student_joinVirtualClassroom.data.virtualClassroom.chatroomUUID || "",
+        roomUUID: data?.student_joinVirtualClassroom.data.roomUUID,
+        signalToken: data?.student_joinVirtualClassroom.data.signalToken,
         token: data?.student_joinVirtualClassroom.data.token,
-        whiteboardToken: data?.student_joinVirtualClassroom.data.chatToken,
-        whiteboardRoomUUID: data?.student_joinVirtualClassroom.data.chatroomUUID.whiteboardRoomUUID,
+        whiteboardToken: data?.student_joinVirtualClassroom.data.whiteboardToken,
+        whiteboardRoomUUID: data?.student_joinVirtualClassroom.data.virtualClassroom.whiteboardRoomUUID,
       });
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
+
+  const chatRoomUserToken = videoRoomInfo?.chatToken || "";
+  const msChannelName = videoRoomInfo?.roomUUID || "";
 
   useEffect(() => {
     if (roomInfo?.classroomId && roomInfo.userUUID) {
@@ -130,9 +127,7 @@ const WaitingRoom = () => {
       console.log("THIS IS USER PUBLISHED,", user, mediaType, remoteUsers);
       try {
         const result = await client.subscribe(user, mediaType);
-        console.log({ resSettings: user?.videoTrack?.getMediaStreamTrack() });
         // Check if user is sharing screen based on mediaSourceType
-        console.log({ user });
         const isScreenShare = user.videoTrack?.getMediaStreamTrack().getSettings().displaySurface === "monitor";
 
         const updatedUsers = remoteUsers.map((u) =>
@@ -330,7 +325,14 @@ const WaitingRoom = () => {
       if (!appId) {
         throw new Error("Agora App ID is not defined");
       }
-      const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_student`;
+
+      if (!videoRoomInfo?.roomUUID && !videoRoomInfo.token) {
+        toast.error("Video Id and token not found");
+        return;
+      }
+
+      const uid = `${user?.firstName || ""}_${user?.lastName || ""}`;
+      // TODO: uncomment
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, uid);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
@@ -358,6 +360,8 @@ const WaitingRoom = () => {
 
   async function initializeRTM() {
     try {
+      // const rtmClient = new RTM(appId, user?.userId.split("-").join(""));
+      const userId = `${user?.firstName?.toLowerCase()}_${user?.lastName?.toLowerCase()}`;
       const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
@@ -397,13 +401,14 @@ const WaitingRoom = () => {
 
               if (messageData.action === "shareScreen") {
                 showNotification(messageData.userId + " Someone is sharing their screen", "user is now sharing their screen");
+                console.log({ messageData });
                 setScreenShareUser(messageData.userId);
               }
 
               if (messageData.action === "endShareScreen") {
                 showNotification(
                   messageData.userId + " Someone stopped sharing their screen",
-                  "user is now sharing their screen",
+                  "user stopped sharing their screen",
                 );
                 setScreenShareUser(null);
               }
@@ -485,27 +490,16 @@ const WaitingRoom = () => {
   // join messaging channel
   async function joinChannel() {
     try {
-      // TODO: Replace with your token server implementation
-      // const token = rtmToken;
       const token = videoRoomInfo?.signalToken;
+      if (!token) throw Error("Invalid token, Failed to join channel");
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
-      // setMessagingChannelName(msChannelName);
     } catch (error: any) {
       console.error("Error joining RTM:", error);
       showNotification("Chat Error", error?.message || "Failed to join RTM", "error");
     }
   }
-
-  // function disbandChat() {
-  //   chatClient
-  //     ?.destroyChatRoom({
-  //       chatRoomId: chatRoomId,
-  //       token: chatRoomUserToken,
-  //     })
-  //     .then((res: any) => console.log(res));
-  // }
 
   async function startClass() {
     try {
@@ -546,38 +540,6 @@ const WaitingRoom = () => {
             </div>
           </div>
         </div>
-
-        {/* Users in waiting room */}
-        {/* <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
-          <h3 className="text-white text-lg font-semibold mb-4">Users in Waiting Room</h3>
-          <div className="space-y-4">
-            {[localUser, ...remoteUsers].map((user) => (
-              <div key={user?.uid} className="flex items-center gap-3 text-white">
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
-                    <User size={20} color="white" />
-                  </div>
-                  <div className="absolute -bottom-1 -right-1">
-                    {user?.hasAudio ? (
-                      <div className="w-4 h-4 rounded-full bg-green-500 flex items-center justify-center">
-                        <Microphone size={12} color="white" />
-                      </div>
-                    ) : (
-                      <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center">
-                        <MicrophoneSlash size={12} color="white" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-medium">{`user ${user?.uid}`}</span>
-                  <span className="text-sm text-gray-400">{user?.hasVideo ? "Camera on" : "Camera off"}</span>
-                </div>
-              </div>
-            ))}
-            {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
-          </div>
-        </div> */}
       </div>
     </div>
   );

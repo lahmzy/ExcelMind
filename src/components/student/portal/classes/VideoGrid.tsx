@@ -39,7 +39,7 @@ export default function VideoGrid() {
 
   const users = [localUser, ...remoteUsers];
 
-  console.log({ localUser });
+  console.log({ localUser, screenShareUser });
   return (
     <>
       {whiteboard?.showWhiteboard ? (

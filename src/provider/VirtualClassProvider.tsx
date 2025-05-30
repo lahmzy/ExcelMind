@@ -25,10 +25,11 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
 
-  const { sendMessage, videoRoomInfo } = useLiveClassStore();
+  const { sendMessage, videoRoomInfo, setWhiteboardInstance } = useLiveClassStore();
   const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
 
-  const roomId = videoRoomInfo.chatroomUUID || "";
+  // uncomment
+  // const roomId = videoRoomInfo.chatroomUUID || "";
 
   // Setup chat
   useEffect(() => {
@@ -75,14 +76,18 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // login to chat room
   const handleLogin = (token: string) => {
     if (chatClient && chatClient.current) {
+      if (!videoRoomInfo.chatroomUUID) throw Error("Error joining room. Room ID not found");
+
       const options = {
-        // roomId: "280690207817730",
         roomId: videoRoomInfo.chatroomUUID || "",
         message: "reason",
       };
 
+      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
+
+      console.log({ uid, options });
       chatClient.current.open({
-        user: userId.split("-").join(""), // Agora Chat requires a string without hyphens
+        user: uid, // Agora Chat requires a string without hyphens
         accessToken: token, //user token
       });
 
@@ -102,12 +107,12 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // send message to chat room
   const handleSendChatMessage = async (message: string) => {
     console.log("sending message");
-    if (message.trim() && chatClient.current) {
+    if (message.trim() && chatClient.current && videoRoomInfo.chatroomUUID) {
       try {
         const options: AgoraChatType.CreateMsgType = {
           chatType: "chatRoom", // Sets the chat type as a one-to-one chat.
           type: "txt", // Sets the message type.
-          to: roomId, // Sets the recipient which is the chat room.
+          to: videoRoomInfo.chatroomUUID, // Sets the recipient which is the chat room.
           msg: message, // Sets the message content.
           from: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`,
         };
@@ -123,6 +128,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         console.log(`Message send failed: ${error.message}`);
       }
     } else {
+      toast.error("Please enter message content");
       console.log("Please enter message content");
     }
   };
@@ -130,28 +136,31 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // setup whiteboard
   useEffect(() => {
     let mounted = true;
-    const initializeWhiteboard = async () => {
-      console.log("calling", user?.userId?.split("-").join(""));
-      try {
-        const WhiteWebSdk = window.WhiteWebSdk;
-        if (!WhiteWebSdk) {
-          throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
-        }
-        console.log({ WhiteWebSdk });
+    if (typeof window !== "undefined") {
+      const initializeWhiteboard = async () => {
+        console.log("calling", user?.userId?.split("-").join(""));
+        try {
+          const WhiteWebSdk = window.WhiteWebSdk;
+          if (!WhiteWebSdk) {
+            throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
+          }
+          console.log({ WhiteWebSdk });
 
-        const sdk = new WhiteWebSdk({
-          appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
-          region: "us-sv",
-          preloadDynamicPPT: false,
-        });
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        console.log("Error initializing WhiteWebSDK:", errorMessage);
-        console.log("Error initializing WhiteWebSDK:", error);
+          const sdk = new WhiteWebSdk({
+            appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
+            region: "us-sv",
+            preloadDynamicPPT: false,
+          });
+          setWhiteboardInstance(sdk);
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          console.log("Error initializing WhiteWebSDK:", errorMessage);
+          console.log("Error initializing WhiteWebSDK:", error);
+        }
+      };
+      if (user && user?.role !== "student") {
+        initializeWhiteboard();
       }
-    };
-    if (user && user?.role !== "student") {
-      initializeWhiteboard();
     }
     return () => {
       mounted = false;
@@ -172,7 +181,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     chatClient: chatClient.current,
     handleChatLogin: handleLogin,
     handleSendChatMessage: handleSendChatMessage,
-    chatRoomId: roomId,
+    chatRoomId: videoRoomInfo.chatroomUUID || "",
   };
 
   return <VirtualClassContext.Provider value={value}>{children} </VirtualClassContext.Provider>;

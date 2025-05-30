@@ -44,7 +44,7 @@ interface StoreData {
     isLocal: boolean;
     name: string;
   } | null;
-  setLocalUser: (user: NonNullable<Partial<StoreData["localUser"]>>) => void;
+  setLocalUser: (user: NonNullable<StoreData["localUser"]>) => void;
   localUserControls: {
     isVideoEnabled: boolean;
     isAudioEnabled: boolean;
@@ -143,12 +143,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     },
 
     setRemoteUsers: (users) => set({ remoteUsers: users }),
-    setLocalUser: (user) =>
-      set((prev) => ({
-        localUser: prev.localUser
-          ? { ...prev.localUser, ...user }
-          : { uid: "", videoTrack: null, name: "", audioTrack: null, hasAudio: false, hasVideo: false, isLocal: true, ...user },
-      })),
+    setLocalUser: (user) => set({ localUser: user }),
   };
 
   // Basic state setters
@@ -400,7 +395,8 @@ const handleStartScreenSharing = async (
     await client.publish(screenTrack);
 
     // send message that user with userId is sharing their screen
-    const { RTMClient, messagingChannelName } = get();
+    const { RTMClient, messagingChannelName, localUser } = get();
+    console.log({ localUser });
     try {
       console.log("RUNNING SEND SCREEN SHARE STATUS");
       await RTMClient.publish(
@@ -409,7 +405,7 @@ const handleStartScreenSharing = async (
           text: JSON.stringify({
             type: "control",
             action: "shareScreen",
-            userId: localUserId,
+            userId: localUser?.uid,
           }),
           messageType: "ACTION",
         }),

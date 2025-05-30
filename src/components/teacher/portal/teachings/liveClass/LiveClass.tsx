@@ -30,19 +30,19 @@ interface VideoRoomProps {
 }
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
-const userId = "bf73c42f5afa4e9b97941ec9e5adafe0";
+const userId = "d59d31788c5242f09e8d971bc166b3e7";
 
 // temp token from console
 const rtcToken =
-  "007eJxTYPg8J+pgumzkl0Puu/xf++55cX363mc1hseef3g5Kzvreq6/AkOyoZmFqZGlhaGBsbGJkaFBUlqScVJiqrGRsVmKsXmq+eob5hkNgYwMSWEFzIwMEAjiszJ4ZueX5DMwAACXQyMV";
+  "007eJxTYGj9rGpv49dml8zXrx+1d2b0JkWb9Ht3E++zz9vm0vc1MVaBIdnQzMLUyNLC0MDY2MTI0CApLck4KTHV2MjYLMXYPNW83sAyoyGQkUE3S4+ZkQECQXxWBs/s/JJ8BgYAxnEc5g==";
 
 // signal token from generator
 const rtmToken =
-  "007eJxSYPi1zK2LRTYr7TEzx4VXr0qmqt7JUjRw6l56YuLeMLYz7r8VGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNL7ibZzhMYGJwtb3CwMTACMYgPguY5GRwzkgsiS/Kz89VYEhKMzdONjFKM01MSzRJtUyyNLc0MUxNtkw1TUxJTEs1AGmFaCasFhAAAP//bFw1zw==";
+  "007eJxSYMjZqbNr+99PLCFPnm5/FJ+lsTdeWiOoz2ZOh1x+pRX7VkcFhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81TzVEvLDIcJTAw25wVYmBgYGUAYxGcBk5wMzhmJJfFF+fm5CgwpppYpxobmFhbJpkYmRmkGlqkWKZbmhknJhmZmScap5iCtEM2E1QICAAD//5eyMiE=";
 
 // chatRoomUserToken app token generated from agora console
 // const chatRoomUserToken =
-//   "007eJxSYDiossT58+oQhlwTA+MpdV1FyqwVboVG1ziapksll5mJaikwJBuaWZgaWVoYGhgbmxgZGiSlJRknJaYaGxmbpRibp5qvyzTPcJjAxOD+moeRkYGVgZGBkQHEV2BISjM3TjYxSjNNTEs0SbVMsjS3NDFMTbZMNU1MSUxLNQAEAAD//wvKIps=";
+//   "007eJxTYPi4Q/jXmtTJM7pvdC7m81u0l1vp/Jovu9q2qy15dr82KuS+AkOyoZmFqZGlhaGBsbGJkaFBUlqScVJiqrGRsVmKsXmqOa+5ZUZDICOD8ikuRkYGVgZGIATxVRgsjCwTTUzMDXSNUwxSdQ0N0wx0E41N0nSNjY0MLMxSLc0tkg0ADmInKg==";
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -83,15 +83,16 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN, {
     onCompleted: (data) => {
+      console.log({ data });
       toast.success(data.teacher_getVirtualClassroomToken.message);
       setVideoRoomInfo({
         chatToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
-        chatroomUUID: data?.teacher_getVirtualClassroomToken.data.chatroomUUID.chatroomUUID || "",
-        roomUUID: data?.teacher_getVirtualClassroomToken.data.chatToken,
-        signalToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
+        chatroomUUID: data?.teacher_getVirtualClassroomToken.data.virtualClassroom.chatroomUUID || "",
+        roomUUID: data?.teacher_getVirtualClassroomToken.data.roomUUID,
+        signalToken: data?.teacher_getVirtualClassroomToken.data.signalToken,
         token: data?.teacher_getVirtualClassroomToken.data.token,
-        whiteboardToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
-        whiteboardRoomUUID: data?.teacher_getVirtualClassroomToken.data.chatroomUUID.whiteboardRoomUUID,
+        whiteboardToken: data?.teacher_getVirtualClassroomToken.data.whiteboardToken,
+        whiteboardRoomUUID: data?.teacher_getVirtualClassroomToken.data.virtualClassroom.whiteboardRoomUUID,
       });
     },
     onError: (error) => {
@@ -121,6 +122,11 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const user = useUserInfo();
 
   const uid = user?.userId || "";
+
+  // const msChannelName = "Chat_room";
+  // const chatRoomUserToken = videoRoomInfo?.chatToken || "";
+
+  // TODO: uncomment
   const msChannelName = videoRoomInfo?.roomUUID || "";
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
 
@@ -128,8 +134,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   const videoRef = useRef<HTMLDivElement>(null);
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
-
-  const roomName = roomInfo.roomToken;
 
   useEffect(() => {
     if (roomInfo?.roomToken && roomInfo.periodId) {
@@ -258,7 +262,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   // Add RTC Event Listeners
   useEffect(() => {
-    if (!client || !appId) return;
+    if (!client || !appId || !user) return;
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-joined", handleUserJoined);
@@ -300,7 +304,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       cleanup();
     };
-  }, [client, appId]);
+  }, [client, appId, user]);
 
   // Play local video track when available
   useEffect(() => {
@@ -341,12 +345,13 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       });
 
       setLocalUser({
-        uid: uid.toString(),
+        uid: user?.userId || "anonymous",
         audioTrack,
         videoTrack,
         hasAudio: audioTrack.enabled,
         hasVideo: videoTrack.enabled,
         isLocal: true,
+        name: "Anonymous",
       });
     } catch (error) {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");
@@ -362,7 +367,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         toast.error("Video Id and token not found");
         return;
       }
-      const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_teacher`;
+      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
 
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo?.token || "", uid);
 
@@ -395,12 +400,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   async function initializeRTM() {
     try {
+      // const rtmClient = new RTM(appId, userId || "");
+
+      // TODO: uncomment
+      const userId = `${user?.firstName?.toLowerCase()}_${user?.lastName?.toLowerCase()}`;
       const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event) => {
         console.log("Message received:", event);
-
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
@@ -495,9 +503,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   // join messaging channel
   async function joinChannel() {
     try {
-      // TODO: Replace with your token server implementation
-      // const token = rtmToken;
+
       const token = videoRoomInfo.signalToken;
+      if (!token) throw Error("Invalid token, Failed to join channel");
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);

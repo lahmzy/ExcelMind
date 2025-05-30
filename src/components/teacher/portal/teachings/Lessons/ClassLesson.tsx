@@ -234,17 +234,13 @@ const ClassLesson = () => {
 
   const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
 
-  console.log({ academicYear });
   const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
-  console.log({ data });
   const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])]?.map(
     (timeT) => ({
       ...timeT,
       classContent: [],
     }),
   );
-
-  console.log({ timetable });
 
   return (
     <Accordion type="single" collapsible className="w-full space-y-4">

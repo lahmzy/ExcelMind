@@ -310,6 +310,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         hasAudio: isAudioEnabled,
         hasVideo: isVideoEnabled,
         isLocal: true,
+        videoTrack: localTracks.videoTrack,
+        audioTrack: localTracks.audioTrack,
       });
     }
   }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);

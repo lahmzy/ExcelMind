@@ -6,9 +6,13 @@ import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
-  credentials: "include",
+  uri: "https://ql4svvx1-8081.uks1.devtunnels.ms/graphql",
+  // credentials: "include",
 });
+// const httpLink = createHttpLink({
+//   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
+//   credentials: "include",
+// });
 
 const authLink = setContext((_, { headers }) => {
   const token = getCookie(ACCESS_TOKEN_KEYWORD);

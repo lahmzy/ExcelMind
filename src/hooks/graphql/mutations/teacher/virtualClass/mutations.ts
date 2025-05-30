@@ -6,7 +6,9 @@ export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN = gql`
       data {
         chatToken
         roomUUID
+        signalToken
         token
+        whiteboardToken
         virtualClassroom {
           attendanceSessions {
             entryTime
