@@ -80,7 +80,7 @@ const useStudentSubject = ({ classLevelId }: Options) => {
     loading,
     refetch,
     error,
-    data: data?.student_getSubjects?.data ?? ["abc"],
+    data: data?.student_getSubjects?.data ?? [],
     message: data?.student_getSubjects.message,
     status: data?.student_getSubjects.status,
   };

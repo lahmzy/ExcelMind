@@ -22,7 +22,7 @@ export interface RatingIndices {
 }
 
 
-interface CumulativeResultStats {
+export interface CumulativeResultStats {
   averageScore: number;
   grade: string;
   totalMarksObtainable: number;
@@ -41,7 +41,7 @@ export interface ProfileInfo {
   session?: string;
 }
 
-interface SubjectResult {
+export interface SubjectResult {
   subject: string;
   grade: string;
   total: number;

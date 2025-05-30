@@ -29,7 +29,7 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 };
 
 interface AssignmentCompletedProp {
-   questionType?:"mcq" | "essay" | "file"
+   questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
    solution?:boolean
 }
 
@@ -38,7 +38,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution}
   console.log(solution)
   const pathname = usePathname()
 
-  const essay = questionType === "file" || questionType === "essay"
+  const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER"
 
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">

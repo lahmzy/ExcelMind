@@ -1,6 +1,13 @@
 import { gql, useQuery } from "@apollo/client";
 
+
 type AssessmentResultClassVerdict = "CONDITIONAL_PASS" | "FAIL" | "PASS";
+
+type AssessmentResultStatus = "APPROVED" |
+"AWAITING_FEEDBACK" |
+"NOT_SUBMITTED" |
+"PENDING" |
+"REJECTED"
 
 interface StudentUserType {
   admissionNumber?: string;
@@ -16,6 +23,7 @@ interface AssessmentResultSummary {
   compulsorySubjectsPassed: number;
   grade: string;
   totalCompulsorySubjects: number;
+  remarks:string
 }
 
 export interface ClassLevelResult {
@@ -26,6 +34,7 @@ export interface ClassLevelResult {
   resultSummary: AssessmentResultSummary;
   student: StudentUserType;
   totalSubjectsTaken: number;
+  status : AssessmentResultStatus
 }
 
 interface OffsetMetadata {
@@ -67,37 +76,27 @@ const TEACHER_GET_CLASS_LEVEL_RESULT = gql`
         totalPages
       }
       items {
+        classPosition
         id
+        grade
         overallScore
         status
         student {
-          lastName
+          admissionNumber
+          avatarUrl
+          email
+          firstName
           id
-          overallScore
-          grade
-          classPosition
-          totalSubjectsTaken
-          resultSummary {
-            classVerdict
-          }
-          student {
-            admissionNumber
-            avatarUrl
-            email
-            firstName
-            id
-            lastName
-          }
+          lastName
         }
-        totalSubjectsTaken
         resultSummary {
+          classVerdict
           compulsorySubjectsPassed
           grade
           remarks
           totalCompulsorySubjects
-          classVerdict
         }
-        classPosition
+        totalSubjectsTaken
       }
     }
   }

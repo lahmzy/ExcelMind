@@ -5,9 +5,10 @@ import useFileUpload from '@/hooks/useFileUpload';
 interface SignatureInputProps {
   handleClose: () => void;
   handleUseSignature:(signature:string) => void
+  isLoading:boolean
 }
 
-export default function SignatureInput({handleClose,handleUseSignature}: SignatureInputProps) {
+export default function SignatureInput({handleClose,handleUseSignature,isLoading}: SignatureInputProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [color, setColor] = useState("#000000");
@@ -157,7 +158,7 @@ export default function SignatureInput({handleClose,handleUseSignature}: Signatu
       if (fileLocation) {
        
         handleUseSignature(fileLocation);
-        alert("Signature saved successfully!");
+        console.log("Signature saved successfully!");
       } else {
         alert("File upload failed. Please try again.");
       }
@@ -267,7 +268,7 @@ export default function SignatureInput({handleClose,handleUseSignature}: Signatu
           className="px-4 py-[10px] bg-primary-blue-300 font-medium text-white rounded-[5px]"
           type="button"
         >
-          Use Signature
+         {isLoading ? "Uploading..." : " Use Signature"}
         </Button>
       </div>
     </div>

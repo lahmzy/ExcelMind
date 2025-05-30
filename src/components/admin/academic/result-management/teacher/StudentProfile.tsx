@@ -66,7 +66,7 @@ const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate,
             <p className="font-medium text-black tracking-[0%]">{getOrdinalSuffix(classPosition)} position out of {totalStudentsInClass} students</p>
           </div>
           <div className="w-full flex justify-center">
-            <PositionTrophy position="2nd" />
+            <PositionTrophy position={getOrdinalSuffix(classPosition)} />
           </div>
         </div>
       </CardContent>

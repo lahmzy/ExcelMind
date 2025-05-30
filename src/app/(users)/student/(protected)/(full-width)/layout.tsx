@@ -5,21 +5,43 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import React from "react";
 import redCancel from "../../../../../../public/icons/red-cancel.png";
+import useSubjectStore from "@/store/subject-store";
+import useStudentGetAssessment from "@/hooks/graphql/queries/student/useStudentGetAssessment";
+import { useParams } from "next/navigation";
+import { BreadcrumbItem } from "@/components/admin/fullWidth/AltStudentHeader";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const {subject} = useSubjectStore()
 
-  const segments = pathname.split("/").filter(Boolean);
+  const params = useParams<{ assessmentId: string }>()
+  const { data: assessmentData, loading } = useStudentGetAssessment({
+    assessmentId: params.assessmentId!,
+  });
+  const assignmentName = assessmentData?.name ?? "";
+
+  
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: "Assignment", path: "/student/assignment", isActive: false },
+    { label: subject?.subjectName || "Subject", path: `/student/assignment`, isActive: false },
+    {
+      label: assignmentName || "Assignment",
+      path: `/student/assignment/${params?.assessmentId}`,
+      isActive: true,
+    },
+  ];
+
+
 
   return (
     <div className="min-h-screen flex flex-col relative bg-[#F2F5F8]">
-      <AltStudentHeader />
+      <AltStudentHeader breadcrumbs={breadcrumbs} />
       <div className="py-8 bg-grey-100 min-h-screen sm:px-16 px-3 w-full">
         {/* Desktop Cancel Button */}
         <div className="lg:absolute flex items-center gap-4 lg:left-12 left-1">
           <Image onClick={() => router.back()} src={redCancel} alt="red-cancel" className="w-11 h-11" />
-          <p className="font-bold text-em-black capitalize text-center md:text-left mr-[60px] md:mr-0 w-full">{segments[2]}</p>
+          <p className="font-bold text-em-black capitalize text-center md:text-left mr-[60px] md:mr-0 w-full">{subject?.subjectName || ""}</p>
         </div>
         {children}
         <p className={`hidden xl:block bg-gradient-to-tr from-[rgba(70,59,193,0.15)] to-[rgba(173,166,255,0.15)] w-[170px] h-[170px] rounded-full absolute top-56 left-60`}></p>

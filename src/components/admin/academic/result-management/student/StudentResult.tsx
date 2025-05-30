@@ -5,13 +5,16 @@ import CustomSelect from "@/components/select/CustomSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ImportCurve, SearchNormal } from "iconsax-react";
-import React from "react";
+import React, { FC } from "react";
 import { TableColumn } from "react-data-table-component";
 import StudentResultStats from "./StudentResultStats";
 import StudentAttributes from "./StudentAttributes";
 import Remarks from "./Remarks";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
 import NoResultsYet from "./NoResultsYet";
+import { AttendanceStatistics, SubjectResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
+import { useMemo } from "react";
+import { ResultSummary,CumulativeResultStats } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
 
 type TableData = {
   subject: string;
@@ -132,10 +135,34 @@ const column: TableColumn<TableData>[] = [
   },
 ];
 
-const StudentResult = () => {
+interface StudentResultProp {
+ subjectResult: SubjectResult[]
+ attendanceStats?: AttendanceStatistics
+ cumulativeResult?:CumulativeResultStats
+ resultSummary?:ResultSummary
+ classLevelId: string
+ studentId:string
+}
+
+const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumulativeResult,resultSummary,classLevelId,studentId}) => {
   const { downloadAsCSV } = useDocumentDownload();
 
   const headers = ["Subject", "CA(40)", "Exam(60)", "Total(100)", "Grade", "Class Position", "Remark", "Class Average"];
+
+   const rows: TableData[] = useMemo(
+    () =>
+      subjectResult.map((sr) => ({
+        subject:      sr.subject,
+        CA:           sr.ca?.toString()               ?? "0",
+        exam:         sr.exam?.toString()             ?? "0",
+        total:        sr.total.toString(),
+        grade:        sr.grade,
+        classPosition: sr.classPosition               ?? "-",
+        remark:        sr.remark                      ?? "-",
+        classAverage:  sr.additionalScores?.classAverage?.toString() ?? "-",
+      })),
+    [subjectResult]
+  );
 
   return (
     <div>
@@ -154,21 +181,21 @@ const StudentResult = () => {
               className="ml-2 w-full bg-transparent text-gray-600 placeholder-gray-400 focus:outline-none"
             />
           </div>
-          <Button onClick={() => downloadAsCSV(tableData, column, "studentResults")} className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
+          <Button onClick={() => downloadAsCSV(rows, column, "studentResults")} className="py-[10px] hover:bg-transparent bg-white h-auto border border-grey-200 rounded-[5px] px-4 text-primary-blue-300 text-sm leading-[18.9px] flex justify-center gap-2 items-center">
             <ImportCurve size="16" color="#094989" />
             Download term report card
           </Button>
         </div>
       </div>
       <div className="">
-        {tableData?.length ? <Table columns={column} data={tableData} customStyles={customStyles} /> : <NoResultsYet headers={headers} />}
+        {tableData?.length ? <Table columns={column} data={rows} customStyles={customStyles} /> : <NoResultsYet headers={headers} />}
         <div className="border border-t-0 rounded-b-[10px]">
-          <StudentResultStats />
+          <StudentResultStats attendanceStats={attendanceStats} cummulativeResult={cumulativeResult} resultSummary={resultSummary} />
         </div>
       </div>
       <div>
-       <StudentAttributes />
-       <Remarks />
+       {/* <StudentAttributes /> */}
+       <Remarks classLevelId={classLevelId} studentId={studentId} />
       </div>
     </div>
   );

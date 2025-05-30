@@ -2,7 +2,7 @@ import Image from "next/image";
 import React from "react";
 import teacherSignature from "../../../../../../public/images/teacherSignature.png";
 
-const PrincipalRemark = () => {
+const PrincipalRemark = () => { 
   return (
     <div className="bg-background border border-grey-200 lg:w-[480px] h-[252px] rounded-lg pt-3 pb-8">
       <h3 className="border-b bg-[#FBFCFE] border-b-grey-300 text-sm font-medium text-em-black px-4 py-2">Principal’s Remark</h3>

@@ -98,6 +98,8 @@ interface SubjectPerformanceProp{
 
 const SubjectPerformance:FC<SubjectPerformanceProp> = ({grades}) => {
 
+  console.log(grades)
+
   const {term} = useTermSession()
 
   // To be used when Data is Available
@@ -126,13 +128,13 @@ const SubjectPerformance:FC<SubjectPerformanceProp> = ({grades}) => {
                   Grade B <span className="font-normal">(60% - 69%)</span>
                 </p>}
                 {item.grade === "Grade C" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade B <span className="font-normal">(50% - 59%)</span>
+                  Grade C <span className="font-normal">(50% - 59%)</span>
                 </p>}
                 {item.grade === "Grade D" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade B <span className="font-normal">(40% - 49%)</span>
+                  Grade D <span className="font-normal">(40% - 49%)</span>
                 </p>}
                 {item.grade === "Grade F" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade B <span className="font-normal">(0% - 39%)</span>
+                  Grade F <span className="font-normal">(0% - 39%)</span>
                 </p>}
               </div>
             ))}

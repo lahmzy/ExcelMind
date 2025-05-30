@@ -24,6 +24,7 @@ const Page = () => {
     paginationArgs: { page: 1, pageSize: 10 },
   });
 
+
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
       const currentTerm = schoolTerm.find((term) => term.isActive);
