@@ -8,25 +8,23 @@ import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import VideoTile from "./VideoTile";
 
-const whiteboardResults = {
-  uuid: "53a62850345811f09949d1b0d0c623f5",
-  teamUUID: "dd3WUBWNEfCa-0PUNpTmGw",
-  appUUID: "BukuriWkR8YhHA",
-  isRecord: false,
-  isBan: false,
-  createdAt: "2025-05-25T21:44:25.740Z",
-  limit: 0,
-  roomToken:
-    "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZleHBpcmVBdD0xNzQ4NDk1MjE3OTYxJm5vbmNlPTE3NDg0OTE2MTc5NjEwMCZyb2xlPTAmc2lnPTMwMTExZGEyZTVkZDZlMGE3MzY2NzBkY2Y5MjI0YjM4NTNiZTg2ZWEwYjA3MGQwMDAyZDNhM2U5OWMxMzNjNjImdXVpZD01M2E2Mjg1MDM0NTgxMWYwOTk0OWQxYjBkMGM2MjNmNQ",
-};
+// const whiteboardResults = {
+//   uuid: "53a62850345811f09949d1b0d0c623f5",
+//   teamUUID: "dd3WUBWNEfCa-0PUNpTmGw",
+//   appUUID: "BukuriWkR8YhHA",
+//   isRecord: false,
+//   isBan: false,
+//   createdAt: "2025-05-25T21:44:25.740Z",
+//   limit: 0,
+//   roomToken:
+//     "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZleHBpcmVBdD0xNzQ4NDk1MjE3OTYxJm5vbmNlPTE3NDg0OTE2MTc5NjEwMCZyb2xlPTAmc2lnPTMwMTExZGEyZTVkZDZlMGE3MzY2NzBkY2Y5MjI0YjM4NTNiZTg2ZWEwYjA3MGQwMDAyZDNhM2U5OWMxMzNjNjImdXVpZD01M2E2Mjg1MDM0NTgxMWYwOTk0OWQxYjBkMGM2MjNmNQ",
+// };
 
 const Whiteboard = () => {
-  const { remoteUsers, localUser, setWhiteboardRoom, setWhiteboardInstance, sendMessage } = useLiveClassStore();
+  const { remoteUsers, localUser, setWhiteboardRoom, setWhiteboardInstance, videoRoomInfo, sendMessage } = useLiveClassStore();
 
   const { remoteUsers: studentRemoteUsers, localUser: studentLocalUser } = useStudentLiveClassStore();
   const user = useUserInfo();
-
-  const [whiteWebSdkInstance, setWhiteWebSdkInstance] = useState<any>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -50,18 +48,18 @@ const Whiteboard = () => {
           preloadDynamicPPT: false,
         });
 
-        setWhiteWebSdkInstance(sdk);
+        // setWhiteWebSdkInstance(sdk);
         setWhiteboardInstance(sdk);
 
         if (!sdk || !user) return;
 
         try {
           const joinRoomParams = {
-            uuid: whiteboardResults.uuid,
+            uuid: videoRoomInfo.whiteboardRoomUUID,
             uid: user?.userId.split("-").join(""),
-            roomToken: whiteboardResults.roomToken,
+            roomToken: videoRoomInfo.whiteboardToken,
           };
-       
+
           const roomInstance = await sdk.joinRoom(joinRoomParams);
           roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
           roomInstance.setMemberState({

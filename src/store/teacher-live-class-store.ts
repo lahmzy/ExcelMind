@@ -62,10 +62,12 @@ interface StoreData {
   };
   videoRoomInfo: {
     chatToken: string | null;
+    chatroomUUID: string | null;
     roomUUID: string | null;
     signalToken: string | null;
     token: string | null;
     whiteboardToken: string | null;
+    whiteboardRoomUUID: string | null;
   };
 }
 
@@ -104,10 +106,12 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     },
     videoRoomInfo: {
       chatToken: null,
+      chatroomUUID: null,
       roomUUID: null,
       signalToken: null,
       token: null,
       whiteboardToken: null,
+      whiteboardRoomUUID: null,
     },
     whiteboardState: false,
     roomInfo: {
@@ -149,7 +153,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
-    setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
+    setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) =>
+      set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
     setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => set((prev) => ({ roomInfo: { ...prev.roomInfo, ...val } })),
     setMessagingChannelName: (name: string) => set({ messagingChannelName: name }),
     setIsLiveClass: (isLiveClass: boolean) => set({ isLiveClass }),
@@ -215,7 +220,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     toggleScreenShare: async () => {
       const { localTracks, localUserControls, localUser } = get();
       if (localUserControls.isScreenSharing) {
-        await handleStopScreenSharing(localTracks, set);
+        await handleStopScreenSharing(localTracks, set, get);
       } else {
         await handleStartScreenSharing(localTracks, localUser?.uid || "", set, get);
       }
@@ -337,12 +342,31 @@ interface ScreenShareState {
 const handleStopScreenSharing = async (
   localTracks: StoreData["localTracks"],
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
+  get: () => StoreData & StoreAction,
 ) => {
+  const { localUser } = get();
   if (!localTracks.screenTrack) return;
 
   try {
     await client.unpublish(localTracks.screenTrack);
     localTracks.screenTrack.close();
+    const { RTMClient, messagingChannelName } = get();
+    try {
+      console.log("RUNNING SEND SCREEN SHARE STATUS");
+      await RTMClient.publish(
+        messagingChannelName,
+        JSON.stringify({
+          text: JSON.stringify({
+            type: "control",
+            action: "endShareScreen",
+            userId: localUser?.uid,
+          }),
+          messageType: "ACTION",
+        }),
+      );
+    } catch (error) {
+      console.error("Error sending screen share status:", error);
+    }
 
     set((state) => ({
       localTracks: { ...state.localTracks, screenTrack: null },

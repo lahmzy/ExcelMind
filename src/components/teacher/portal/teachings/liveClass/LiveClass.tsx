@@ -41,8 +41,8 @@ const rtmToken =
   "007eJxSYPi1zK2LRTYr7TEzx4VXr0qmqt7JUjRw6l56YuLeMLYz7r8VGJINzSxMjSwtDA2MjU2MDA2S0pKMkxJTjY2MzVKMzVPNL7ibZzhMYGJwtb3CwMTACMYgPguY5GRwzkgsiS/Kz89VYEhKMzdONjFKM01MSzRJtUyyNLc0MUxNtkw1TUxJTEs1AGmFaCasFhAAAP//bFw1zw==";
 
 // chatRoomUserToken app token generated from agora console
-const chatRoomUserToken =
-  "007eJxSYDiossT58+oQhlwTA+MpdV1FyqwVboVG1ziapksll5mJaikwJBuaWZgaWVoYGhgbmxgZGiSlJRknJaYaGxmbpRibp5qvyzTPcJjAxOD+moeRkYGVgZGBkQHEV2BISjM3TjYxSjNNTEs0SbVMsjS3NDFMTbZMNU1MSUxLNQAEAAD//wvKIps=";
+// const chatRoomUserToken =
+//   "007eJxSYDiossT58+oQhlwTA+MpdV1FyqwVboVG1ziapksll5mJaikwJBuaWZgaWVoYGhgbmxgZGiSlJRknJaYaGxmbpRibp5qvyzTPcJjAxOD+moeRkYGVgZGBkQHEV2BISjM3TjYxSjNNTEs0SbVMsjS3NDFMTbZMNU1MSUxLNQAEAAD//wvKIps=";
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -77,30 +77,21 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     setRTMClient,
     RTMClient,
     setMessagingChannelName,
+    videoRoomInfo,
+    setVideoRoomInfo,
   } = useLiveClassStore();
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN, {
     onCompleted: (data) => {
-      console.log({ data });
       toast.success(data.teacher_getVirtualClassroomToken.message);
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  const [startVirtualClassTokens, { loading: isStartingClassRoom }] = useMutation(TEACHER_START_VIRTUAL_CLASSROOM, {
-    onCompleted: (data) => {
-      console.log({ data });
-      toast.success(data.teacher_startVirtualClassroom.message);
-      getVirtualClassTokens({
-        variables: {
-          input: {
-            classArmId: roomInfo.classArmId,
-            periodId: roomInfo.periodId,
-            roomUUID: roomInfo.roomToken,
-          },
-        },
+      setVideoRoomInfo({
+        chatToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
+        chatroomUUID: data?.teacher_getVirtualClassroomToken.data.chatroomUUID.chatroomUUID || "",
+        roomUUID: data?.teacher_getVirtualClassroomToken.data.chatToken,
+        signalToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
+        token: data?.teacher_getVirtualClassroomToken.data.token,
+        whiteboardToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
+        whiteboardRoomUUID: data?.teacher_getVirtualClassroomToken.data.chatroomUUID.whiteboardRoomUUID,
       });
     },
     onError: (error) => {
@@ -108,9 +99,32 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     },
   });
 
+  // const [startVirtualClassTokens, { loading: isStartingClassRoom }] = useMutation(TEACHER_START_VIRTUAL_CLASSROOM, {
+  //   onCompleted: (data) => {
+  //     console.log({ data });
+  //     toast.success(data.teacher_startVirtualClassroom.message);
+  //     getVirtualClassTokens({
+  //       variables: {
+  //         input: {
+  //           classArmId: roomInfo.classArmId,
+  //           periodId: roomInfo.periodId,
+  //           roomUUID: roomInfo.roomToken,
+  //         },
+  //       },
+  //     });
+  //   },
+  //   onError: (error) => {
+  //     toast.error(error.message);
+  //   },
+  // });
+
   const user = useUserInfo();
+
   const uid = user?.userId || "";
-  const msChannelName = "Chat_room";
+  const msChannelName = videoRoomInfo?.roomUUID || "";
+  const chatRoomUserToken = videoRoomInfo?.chatToken || "";
+
+  // const msChannelName = "Chat_room";
 
   const videoRef = useRef<HTMLDivElement>(null);
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
@@ -344,9 +358,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       if (!appId) {
         throw new Error("Agora App ID is not defined");
       }
+      if (!videoRoomInfo?.roomUUID && !videoRoomInfo.token) {
+        toast.error("Video Id and token not found");
+        return;
+      }
       const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_teacher`;
-      await client.join(appId, "Ikoto", rtcToken, uid);
-      // await client.join(appId, roomName, "rtcToken", uid);
+
+      await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo?.token || "", uid);
+
+      // await client.join(appId, "Ikoto", rtcToken, uid);
       // Create data stream to send username
 
       // Unique user ID for Agora that can be split using '_'
@@ -476,7 +496,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   async function joinChannel() {
     try {
       // TODO: Replace with your token server implementation
-      const token = rtmToken;
+      // const token = rtmToken;
+      const token = videoRoomInfo.signalToken;
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
@@ -530,7 +551,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
               </Button>
               <Button
                 className="border border-white h-auto bg-white text-primary-blue-300"
-                disabled={isJoining}
+                disabled={isJoining || isGettingVirtualClassTokens}
                 onClick={startClass}
               >
                 <Video size={16} color="#094989" /> {isJoining ? "Starting" : "Start Class"}

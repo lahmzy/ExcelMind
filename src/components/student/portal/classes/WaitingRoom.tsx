@@ -2,10 +2,12 @@
 
 import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
+import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
+import { useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, User, Video, VideoSlash } from "iconsax-react";
@@ -56,13 +58,6 @@ const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
   const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
-  const user = useUserInfo();
-  const uid = user?.userId || "";
-  const msChannelName = "Chat_room";
-
-  const videoRef = useRef<HTMLDivElement>(null);
-  const [rescheduleClass, setRescheduleClass] = React.useState(false);
-
   const {
     isVirtualClass,
     setIsVirtualClass,
@@ -83,7 +78,51 @@ const WaitingRoom = () => {
     RTMClient,
     setWhiteboard,
     setScreenShareUser,
+    setVideoRoomInfo,
+    videoRoomInfo,
+    roomInfo,
   } = useLiveClassStore();
+
+  const user = useUserInfo();
+  const uid = user?.userId || "";
+  // const msChannelName = "Chat_room";
+
+  const chatRoomUserToken = videoRoomInfo?.chatToken || "";
+  const msChannelName = videoRoomInfo?.roomUUID || "";
+
+  const videoRef = useRef<HTMLDivElement>(null);
+  const [rescheduleClass, setRescheduleClass] = React.useState(false);
+
+  const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(STUDENT_GET_CLASS_TOKEN, {
+    onCompleted: (data) => {
+      toast.success(data.student_joinVirtualClassroom.message);
+      setVideoRoomInfo({
+        chatToken: data?.student_joinVirtualClassroom.data.chatToken,
+        chatroomUUID: data?.student_joinVirtualClassroom.data.chatroomUUID.chatroomUUID || "",
+        roomUUID: data?.student_joinVirtualClassroom.data.chatToken,
+        signalToken: data?.student_joinVirtualClassroom.data.chatToken,
+        token: data?.student_joinVirtualClassroom.data.token,
+        whiteboardToken: data?.student_joinVirtualClassroom.data.chatToken,
+        whiteboardRoomUUID: data?.student_joinVirtualClassroom.data.chatroomUUID.whiteboardRoomUUID,
+      });
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  useEffect(() => {
+    if (roomInfo?.classroomId && roomInfo.userUUID) {
+      getVirtualClassTokens({
+        variables: {
+          input: {
+            classroomId: roomInfo.classroomId,
+            userUUID: roomInfo.userUUID,
+          },
+        },
+      });
+    }
+  }, [roomInfo?.classroomId, roomInfo?.userUUID]);
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
@@ -292,7 +331,7 @@ const WaitingRoom = () => {
         throw new Error("Agora App ID is not defined");
       }
       const uid = `${user?.firstName || ""}_${user?.lastName || ""}_${user?.userId}_student`;
-      await client.join(appId, "Ikoto", rtcToken, uid);
+      await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, uid);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
@@ -324,7 +363,6 @@ const WaitingRoom = () => {
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event) => {
         console.log("Message received:", event);
-
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
@@ -448,7 +486,8 @@ const WaitingRoom = () => {
   async function joinChannel() {
     try {
       // TODO: Replace with your token server implementation
-      const token = rtmToken;
+      // const token = rtmToken;
+      const token = videoRoomInfo?.signalToken;
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
@@ -501,7 +540,7 @@ const WaitingRoom = () => {
               </Button>
             </div>
             <div className="bg-black">
-              <Button disabled={isJoining} onClick={startClass} className="bg-transparent w-full">
+              <Button disabled={isJoining || isGettingVirtualClassTokens} onClick={startClass} className="bg-transparent w-full">
                 {isJoining ? "Joining" : "Join"}
               </Button>
             </div>

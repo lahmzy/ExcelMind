@@ -352,7 +352,8 @@ export function summarizeAttendance(list: TeacherAttendanceStudentSummary[]): At
   );
 }
 
-export function getLiveUserInfo(uid: string) {
+export function getLiveUserInfo(uid?: string) {
+  if (!uid) return;
   const parts = uid.split("_");
   if (parts.length < 2) return null;
 

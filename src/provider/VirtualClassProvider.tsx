@@ -17,7 +17,7 @@ interface VirtualClassContextType {
 
 const VirtualClassContext = createContext<VirtualClassContextType | undefined>(undefined);
 
-const roomId = "280690207817730";
+// const roomId = "280690207817730";
 
 export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const user = useUserInfo();
@@ -25,11 +25,10 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
 
-  const { sendMessage } = useLiveClassStore();
+  const { sendMessage, videoRoomInfo } = useLiveClassStore();
   const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
 
-  const [whiteboardRoom, setWhiteboardRoom] = useState();
-  const [whiteboardInstance, setWhiteboardInstance] = useState<any>();
+  const roomId = videoRoomInfo.chatroomUUID || "";
 
   // Setup chat
   useEffect(() => {
@@ -77,7 +76,8 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const handleLogin = (token: string) => {
     if (chatClient && chatClient.current) {
       const options = {
-        roomId: "280690207817730",
+        // roomId: "280690207817730",
+        roomId: videoRoomInfo.chatroomUUID || "",
         message: "reason",
       };
 
@@ -144,8 +144,6 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
           region: "us-sv",
           preloadDynamicPPT: false,
         });
-
-        setWhiteboardInstance(sdk);
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         console.log("Error initializing WhiteWebSDK:", errorMessage);

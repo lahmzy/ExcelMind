@@ -57,6 +57,19 @@ interface StoreData {
     showWhiteboard: boolean;
   };
   handRaised: boolean;
+  roomInfo: {
+    classroomId: string;
+    userUUID: string | null;
+  };
+  videoRoomInfo: {
+    chatToken: string | null;
+    chatroomUUID: string | null;
+    roomUUID: string | null;
+    signalToken: string | null;
+    token: string | null;
+    whiteboardToken: string | null;
+    whiteboardRoomUUID: string | null;
+  };
 }
 
 interface StoreAction {
@@ -80,11 +93,26 @@ interface StoreAction {
   muteAll: VoidFunction;
   toggleHandRaise: (sender: string) => void;
   initializeWhiteboard: (roomOptions: any) => void;
+  setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
+  setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
 }
 
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    roomInfo: {
+      classroomId: "",
+      userUUID: "",
+    },
+    videoRoomInfo: {
+      chatToken: "",
+      chatroomUUID: "",
+      roomUUID: "",
+      signalToken: "",
+      token: "",
+      whiteboardToken: "",
+      whiteboardRoomUUID: "",
+    },
     chatInfo: {
       userId: "",
       roomId: "",
@@ -127,6 +155,9 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
+    setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => set((prev) => ({ roomInfo: { ...prev.roomInfo, ...val } })),
+    setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) =>
+      set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
     setScreenShareUser: (val: string | null) => set({ screenShareUser: val }),
     setIsVirtualClass: (isVirtualClass: boolean) => set({ isVirtualClass }),
     setIsLiveClass: (isLiveClass: boolean) => set({ isLiveClass }),

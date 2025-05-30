@@ -1,7 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import useUserInfo from "@/hooks/useUserInfo";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
+import { useLiveClassStore } from "@/store/student-live-class-store";
 import { Clock } from "iconsax-react";
 import { X } from "lucide-react";
 import moment from "moment";
@@ -9,8 +11,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-const JoinClass = ({ subject, endTime, startTime, isFreePeriod, virtualClassroom }: ITimetableDay["periods"][0]) => {
+const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClassroom }: ITimetableDay["periods"][0]) => {
   const router = useRouter();
+  const { setRoomInfo } = useLiveClassStore();
+  const user = useUserInfo();
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -51,7 +55,13 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, virtualClassroom
               </div>
               <p className="mb-6">Others are currently in the class</p>
               <Button
-                onClick={() => router.push("classes/live")}
+                onClick={() => {
+                  setRoomInfo({
+                    classroomId: virtualClassroom?.roomUUID,
+                    userUUID: user?.userId,
+                  });
+                  router.push("classes/live");
+                }}
                 className="sm:w-[254px] bg-success-green text-white mx-auto mt-[7.7px] rounded-[26px] py-4 px-[10.4px] font-bold"
               >
                 Join Class
