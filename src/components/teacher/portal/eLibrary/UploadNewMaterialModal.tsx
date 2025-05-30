@@ -45,7 +45,7 @@ const uploadMaterialSchema = z
     materialType: z.enum(["Article", "Video", "Link"]),
     linkUrl: z.string().optional(),
     articleFile: z.instanceof(File).optional(),
-    videoFile: z.instanceof(File).optional(),
+    videoFile: z.instanceof(File).optional(), // Keep this name for backward compatibility
   })
   .superRefine((data, ctx) => {
     // Validate based on material type
@@ -80,7 +80,7 @@ const uploadMaterialSchema = z
       if (!data.videoFile) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Please upload a video file",
+          message: "Please upload a media file",
           path: ["videoFile"],
         });
       }
@@ -98,11 +98,13 @@ const getFileExtension = (filename: string): string => {
 const getApiMaterialType = (materialType: MaterialType): string => {
   const materialTypeMap: Record<MaterialType, string> = {
     "Article": "ARTICLE",
-    "Video": "VIDEO",
+    "Video": "VIDEO", // Always VIDEO for media files (images, videos, audio)
     "Link": "LINK"
   };
   return materialTypeMap[materialType];
 };
+
+
 
 // Helper function to get file size in MB
 const getFileSizeInMB = (file: File): number => {
@@ -190,10 +192,17 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
       }
     },
     accept: {
+      // Video formats
       "video/mp4": [".mp4"],
       "video/x-msvideo": [".avi"],
       "video/webm": [".webm"],
-      "video/quicktime": [".mov"],
+      // Image formats
+      "image/jpeg": [".jpg", ".jpeg"],
+      "image/png": [".png"],
+      "image/webp": [".webp"],
+      // Audio formats
+      "audio/mpeg": [".mp3"],
+      "audio/wav": [".wav"],
     },
     maxSize: 32 * 1024 * 1024, // 32MB
     onDropRejected: (fileRejections) => {
@@ -201,7 +210,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
       if (rejection.errors[0].code === "file-too-large") {
         toast.error("File is too large. Maximum size is 32MB.");
       } else if (rejection.errors[0].code === "file-invalid-type") {
-        toast.error("Invalid file type. Please upload MP4, AVI, WEBM, or MOV files.");
+        toast.error("Invalid file type. Please upload video, image, or audio files.");
       }
     },
   });
@@ -255,10 +264,10 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
           console.log(fileSize, "File size in MB");
         }
       }
-
-      // Get dynamic material type for API
+  
+      // Get dynamic material type for API (updated to consider file type)
       const apiMaterialType = getApiMaterialType(data.materialType);
-
+  
       // Create library material
       await createLibraryMaterial({
         variables: {
@@ -298,7 +307,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
 
   const currentFile = getCurrentFile();
   const currentDropzone = getCurrentDropzone();
-  const isLoading = loading || isFileUploading || isSubmitting;
+  const isLoading = loading || isFileUploading ;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -409,7 +418,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                       } w-[87px] h-[48px] justify-center rounded-[5px]`}
                     >
                       <RadioGroupItem value={option.value} id={option.id} className="pt-[1px] border-[#094989]" />
-                      {option.label}
+                      {option.label === "Video" ? "Media" : option.label}
                     </Label>
                   ))}
                 </RadioGroup>
@@ -440,7 +449,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
           ) : (
             <div className="grid gap-2">
               <Label className="text-sm text-gray-500">
-                {materialType === "Article" ? "Upload Article *" : "Upload Video *"}
+                {materialType === "Article" ? "Upload Article *" : "Upload Media *"}
               </Label>
               <div className="relative">
                 <div
@@ -480,7 +489,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                     <p className="text-xs text-gray-500">
                       {materialType === "Article"
                         ? "Supported formats: PDF, DOC, DOCX, PPT, PPTX"
-                        : "Supported formats: MP4, AVI, WEBM, MOV"}
+                        : "Supported formats: Videos (MP4, AVI, WEBM), Images (JPG, PNG, WEBP), Audio (MP3, WAV) "}
                     </p>
                   </div>
                 </div>
@@ -512,9 +521,9 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
             <Button
               type="submit"
               className="bg-primary-blue-300 text-white h-[39px]"
-              // disabled={isLoading}
+              disabled={loading}
             >
-              {isLoading ? "Uploading..." : "Upload"}
+              {loading ? "Uploading..." : "Upload"}
             </Button>
           </div>
         </form>
