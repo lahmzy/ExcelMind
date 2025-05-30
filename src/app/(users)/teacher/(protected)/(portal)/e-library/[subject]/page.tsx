@@ -45,18 +45,7 @@ const SubjectPage = () => {
     },
   });
 
-  const handleSubmit = async () => {
-    await createLibraryTopic({
-      variables: {
-        input: {
-          name: "Chapter 1: Introduction",
-          description: "Basics of GraphQL",
-          subjectId: "abc123",
-          organizationId: "org456",
-        },
-      },
-    });
-  };
+
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
