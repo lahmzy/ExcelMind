@@ -70,6 +70,8 @@ const Page = () => {
 
   const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
+  console.log(term.termId,teacherClass?.armId)
+
   // Generate the student's full name
   const studentFullName = studentResult?.student ? 
     `${studentResult.student.firstName || ''} ${studentResult.student.lastName || ''}`.trim() : 
@@ -110,6 +112,8 @@ const present = studentResult?.attendanceSummary?.noOfTimePresent ?? 0;
 const opened = studentResult?.attendanceSummary?.noOfTimeSchoolOpened ?? 0;
 
 const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
+
+console.log(studentResult?.student?.id)
 
   return (
     <section className="flex flex-col gap-[30px]">

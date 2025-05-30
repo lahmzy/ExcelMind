@@ -9,9 +9,10 @@ import useFileUpload from "@/hooks/useFileUpload";
 interface SignatureUploadProps {
   handleClose: () => void;
   handleUseSignature:(signature:string) => void
+  isLoading:boolean
 }
 
-const SignatureUpload:FC<SignatureUploadProps> = ({handleClose,handleUseSignature}) => {
+const SignatureUpload:FC<SignatureUploadProps> = ({handleClose,handleUseSignature,isLoading}) => {
   const [file, setFile] = useState<File | null>(null);
   const [saveForLater, setSaveForLater] = useState(false);
 
@@ -114,7 +115,7 @@ const SignatureUpload:FC<SignatureUploadProps> = ({handleClose,handleUseSignatur
           className="px-4 py-[10px] bg-primary-blue-300 font-medium text-white rounded-[5px]"
           type="button"
         >
-          Use Signature
+          {isLoading ? "Uploading..." : " Use Signature"}
         </Button>
       </div>
       </footer>

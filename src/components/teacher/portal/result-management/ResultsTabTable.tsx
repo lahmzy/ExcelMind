@@ -35,6 +35,8 @@ export interface ResultsTabTableProp {
 const headers = ["Student Name", "Subjects Taken", "Overall Score", "Grade", "Positions", "Remarks", "Status", ""];
 
 const ResultsTabTable: FC<ResultsTabTableProp> = ({data,isLoading}) => {
+
+  console.log(data)
   return (
     <Table className="rounded-lg">
       <TableHeader className="bg-grey-100">
@@ -87,9 +89,9 @@ const ResultsTabTable: FC<ResultsTabTableProp> = ({data,isLoading}) => {
             </TableCell>
             <TableCell className="text-sm font-medium text-grey-500 py-4 text-center ">
               <Badge
-                className={`${student?.resultSummary?.classVerdict === "FAIL" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
+                className={`${student?.status === "APPROVED" ? "bg-[#4BB54333] hover:bg-[#4BB54333] text-[#4BB543]" : ["AWAITING_FEEDBACK","PENDING"].includes(student?.status) ? "bg-[#FEEDCE] text-warning-yellow" : "bg-[#FF000033] hover:bg-[#FF000033] text-[#FF0000]"} py-1 px-3 rounded-[5px] font-medium text-xs tracking-[0%]`}
               >
-                {"Pending"}
+                {capitalizeFirstLetter(student?.status)}
               </Badge>
             </TableCell>
             <TableCell className="text-[#094989] font-bold">

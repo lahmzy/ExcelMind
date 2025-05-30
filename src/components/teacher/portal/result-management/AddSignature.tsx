@@ -63,12 +63,12 @@ const AddSignature: FC<AddSignature> = ({ role, classLevelId, studentId }) => {
     {
       id: "input",
       label: "Input",
-      component: <SignatureInput handleUseSignature={handleUseSignature} handleClose={handleClose} />,
+      component: <SignatureInput handleUseSignature={handleUseSignature} isLoading={loading} handleClose={handleClose} />,
     },
     {
       id: "upload",
       label: "Upload",
-      component: <SignatureUpload handleUseSignature={handleUseSignature} handleClose={handleClose} />,
+      component: <SignatureUpload handleUseSignature={handleUseSignature} isLoading={loading} handleClose={handleClose} />,
     },
   ];
   return (
