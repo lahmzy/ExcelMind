@@ -40,7 +40,7 @@ const ELibraryPage: React.FC = () => {
 
   const { loading, error, data: subjects, message, status, refetch } = useTeacherGetAllSubjects();
 
-  console.log(subjects, "e lib")
+  console.log(error, "e lib")
 
   const handleUploadClick = () => {
     setShowUploadModal(true);

@@ -30,7 +30,6 @@ export const TEACHER_GET_SUBJECT_BY_ID = gql`
       status
       data {
         id
-        isEligibleForVirtualClassroom
         isCompulsory
         subjectName
       }

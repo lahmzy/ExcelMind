@@ -250,7 +250,7 @@ const VideoManagerTabs = () => {
 
   const tabs = [
     { value: "links", label: "Links" },
-    { value: "videos", label: "Videos" },
+    { value: "videos", label: "Media" },
     { value: "articles", label: "Articles" },
   ];
 

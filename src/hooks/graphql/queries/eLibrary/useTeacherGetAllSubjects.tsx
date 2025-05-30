@@ -30,10 +30,6 @@ export const TEACHER_GET_ALL_SUBJECTS = gql`
       data {
         id
         subjectName
-        applicableClasses {
-          classArmName
-          className
-        }
         isCompulsory
       }
       message

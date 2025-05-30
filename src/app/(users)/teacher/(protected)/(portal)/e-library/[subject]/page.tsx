@@ -30,11 +30,10 @@ const SubjectPage = () => {
   const param = useParams();
 
   const { loading, error, subject } = useTeacherGetSubjectById(
-    Array.isArray(param?.subject) ? param.subject[0] : param?.subject || ''
+    Array.isArray(param?.subject) ? param.subject[0] : param?.subject || "",
   );
 
   console.log(subject, "subject data from query");
-
 
   const [createLibraryTopic, { loading: createTopicLoading }] = useMutation(TEACHER_CREATE_LIBRARY_TOPIC, {
     onCompleted: (data) => {
@@ -46,18 +45,7 @@ const SubjectPage = () => {
     },
   });
 
-  const handleSubmit = async () => {
-    await createLibraryTopic({
-      variables: {
-        input: {
-          name: 'Chapter 1: Introduction',
-          description: 'Basics of GraphQL',
-          subjectId: 'abc123',
-          organizationId: 'org456',
-        },
-      },
-    });
-  };
+
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
@@ -75,7 +63,7 @@ const SubjectPage = () => {
   const handleCloseNewMaterialModal = () => {
     setShowNewMaterialModal(false);
   };
- 
+
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
@@ -94,7 +82,7 @@ const SubjectPage = () => {
   const breadcrumbs = generateBreadcrumbs(pathname);
   return (
     <div className="space-y-10">
-      <div className="flex items-center  justify-between gap-2">
+      <div className="">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             {breadcrumbs.map((item) => (
@@ -106,7 +94,6 @@ const SubjectPage = () => {
                   <>
                     <Link href={item.path} className="text-gray-400 hover:text-gray-600">
                       <h1>{item.label}</h1>
-                     
                     </Link>
                     <ChevronRight className="h-5 w-4 font-bold" />
                   </>
@@ -114,16 +101,18 @@ const SubjectPage = () => {
               </React.Fragment>
             ))}
           </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row   justify-between gap-5 mt-5">
           <div className="flex items-center gap-5">
             <div className="border border-black rounded-full p-1 cursor-pointer" onClick={() => router.back()}>
               <ArrowLeft color="#4B5563" size="20" />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 capitalize">{subject?.subjectName}</h1>
           </div>
-        </div>
 
-        <div className="flex gap-4 items-center">
-          {/* <Select>
+          <div className="flex gap-4 items-center">
+            {/* <Select>
             <SelectTrigger className="w-[116px]  border-[0.5px] border-primary-blue-300 bg-transparent">
               <SelectValue placeholder="2B" />
             </SelectTrigger>
@@ -131,24 +120,25 @@ const SubjectPage = () => {
               <SelectItem value={"1"}>2B</SelectItem>
             </SelectContent>
           </Select> */}
-          <div></div>
-          <Button
-            className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2"
-            onClick={handleUploadClick}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fillRule="evenodd"
-                d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                clipRule="evenodd"
-              />
-            </svg>
-            Upload Material
-          </Button>
+            <div></div>
+            <Button
+              className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2"
+              onClick={handleUploadClick}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fillRule="evenodd"
+                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Upload Material
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="flex justify-between gap-10">
+      <div className="flex justify-between gap-10 flex-col md:flex-row">
         <Topics />
         <VideoManagerTabs />
       </div>
