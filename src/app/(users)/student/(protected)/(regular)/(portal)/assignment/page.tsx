@@ -106,15 +106,15 @@ const Page = () => {
           <header className="sm:hidden">
             <Tabs className="w-full mt-4 overflow-x-scroll default-scroll max-w-[400px]" defaultValue="all">
               <TabsList className="w-full flex justify-start bg-tranparent gap-[15px] px-0">
-                {tabs.map((tab) => (
+                {studentSubject.map((item) => (
                   <TabsTrigger
-                    key={tab.id}
-                    value={tab.id}
-                    onClick={() => setSubject({ id: tab.id, subjectName: tab.label })}
+                    key={item.id}
+                    value={item.id}
+                    onClick={() => setSubject({ id: item.id, subjectName: item.subjectName })}
                     className=" data-[state=active]:border-[#094989] data-[state=active]:shadow-none py-2 my-0
              data-[state=active]:text-[#094989] hover:brightness-110 font-medium border border-grey-200 rounded-full text-grey-400 text-sm transition-colors"
                   >
-                    {tab.label}
+                    {item.subjectName}
                   </TabsTrigger>
                 ))}
               </TabsList>
