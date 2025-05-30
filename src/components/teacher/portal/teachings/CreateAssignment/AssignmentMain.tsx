@@ -133,7 +133,9 @@ const AssignmentMain = () => {
     console.log(val);
 
     try {
-      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
+      // We don't need to send student IDs to the backend
+      // If we wanted to send them, we would need to filter by selected classes
+      // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
 
       const formattedData = {
         id: null, 
@@ -143,7 +145,8 @@ const AssignmentMain = () => {
         termId: term?.termId || '',
         dueDate: val.dueDate || new Date().toISOString(),
         classArmIds: val.classArmIds || [],
-        assigneeIds: studentIds,
+        // Don't send assigneeIds as they're not needed
+        // assigneeIds: studentIds,
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
