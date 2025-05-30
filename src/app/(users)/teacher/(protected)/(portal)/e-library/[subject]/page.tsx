@@ -6,11 +6,15 @@ import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadN
 import VideoManagerTabs from "@/components/teacher/portal/eLibrary/Videos";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
+import useTeacherGetSubjectById from "@/hooks/graphql/queries/eLibrary/useTeacherGetSubjectById";
+import { useMutation } from "@apollo/client";
 import { ArrowLeft } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { toast } from "sonner";
 
 type BreadcrumbItem = {
   label: string;
@@ -21,7 +25,39 @@ type BreadcrumbItem = {
 const SubjectPage = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
-  const router = useRouter()
+  const router = useRouter();
+  const pathname = usePathname();
+  const param = useParams();
+
+  const { loading, error, subject } = useTeacherGetSubjectById(
+    Array.isArray(param?.subject) ? param.subject[0] : param?.subject || ''
+  );
+
+  console.log(subject, "subject data from query");
+
+
+  const [createLibraryTopic, { loading: createTopicLoading }] = useMutation(TEACHER_CREATE_LIBRARY_TOPIC, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_createLibraryTopic.message);
+      // you can also use data.teacher_createLibraryTopic.id, etc.
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleSubmit = async () => {
+    await createLibraryTopic({
+      variables: {
+        input: {
+          name: 'Chapter 1: Introduction',
+          description: 'Basics of GraphQL',
+          subjectId: 'abc123',
+          organizationId: 'org456',
+        },
+      },
+    });
+  };
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
@@ -39,8 +75,7 @@ const SubjectPage = () => {
   const handleCloseNewMaterialModal = () => {
     setShowNewMaterialModal(false);
   };
-  const pathname = usePathname();
-  const param = useParams();
+ 
   const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
     const pathParts = pathname
       .split("/")
@@ -65,11 +100,13 @@ const SubjectPage = () => {
             {breadcrumbs.map((item) => (
               <React.Fragment key={item.path}>
                 {item.isActive ? (
-                  <h1 className="text-black">{item.label}</h1>
+                  // <h1 className="text-black">{item.label}</h1>
+                  <h1>{subject?.subjectName}</h1>
                 ) : (
                   <>
                     <Link href={item.path} className="text-gray-400 hover:text-gray-600">
                       <h1>{item.label}</h1>
+                     
                     </Link>
                     <ChevronRight className="h-5 w-4 font-bold" />
                   </>
@@ -81,19 +118,20 @@ const SubjectPage = () => {
             <div className="border border-black rounded-full p-1 cursor-pointer" onClick={() => router.back()}>
               <ArrowLeft color="#4B5563" size="20" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-800 capitalize">{param?.subject}</h1>
+            <h1 className="text-2xl font-bold text-gray-800 capitalize">{subject?.subjectName}</h1>
           </div>
         </div>
 
         <div className="flex gap-4 items-center">
-          <Select>
+          {/* <Select>
             <SelectTrigger className="w-[116px]  border-[0.5px] border-primary-blue-300 bg-transparent">
               <SelectValue placeholder="2B" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={"1"}>2B</SelectItem>
             </SelectContent>
-          </Select>
+          </Select> */}
+          <div></div>
           <Button
             className="bg-primary-blue-300 text-white px-4 py-2 rounded-md flex items-center gap-2"
             onClick={handleUploadClick}

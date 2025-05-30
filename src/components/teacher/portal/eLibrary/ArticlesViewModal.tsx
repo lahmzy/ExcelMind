@@ -12,6 +12,7 @@ interface VideoModalProps {
   trigger?: React.ReactNode;
   handleOpen: any;
   open: boolean;
+  article: any
 }
 
 export default function ArticlesViewModal({
@@ -21,144 +22,101 @@ export default function ArticlesViewModal({
   trigger,
   open,
   handleOpen,
+  article
 }: VideoModalProps) {
+  
+  // Get PDF URL from article
+  const pdfUrl = article?.url;
+  
+  // Create a blob URL for better compatibility (optional enhancement)
+  const handleDownloadPdf = () => {
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = `${title || 'document'}.pdf`;
+    link.target = '_blank';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      ={true}
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className=" flex flex-col items-center max-h-[90%] py-7 gap-0 !rounded-[18px]">
+      <DialogContent className="flex flex-col items-center max-h-[90%] max-w-[80%] py-7 gap-0 !rounded-[18px]">
         <DialogTitle className="sr-only"></DialogTitle>
+        
         {/* Custom close button positioned absolutely */}
         <div className="absolute top-1 -right-14 z-50">
           <DialogTrigger asChild>
-            <button className="bg-white  text-black rounded-full p-2 shadow-lg transition-colors" onClick={handleOpen}>
+            <button className="bg-white text-black rounded-full p-2 shadow-lg transition-colors" onClick={handleOpen}>
               <X size={20} />
             </button>
           </DialogTrigger>
         </div>
-
-        <h2 className="text-xl font-semibold text-gray-900 text-center w-full mb-1">Quadrilaterals</h2>
-
-        <div className="p-6 border rounded-lg overflow-auto">
-          {/* Class info */}
-          <div className="grid gap-4 mb-6 text-sm border-b pb-3">
-            <div className="flex items-center justify-between max-w-[300px]">
-              <span className="text-gray-600">Class:</span>
-              <span className="ml-2 text-gray-900 text-start max-w-[100px] w-full font-[500]">Grade 5D</span>
-            </div>
-            <div className="flex items-center justify-between max-w-[300px]">
-              <span className="text-gray-600 ">Subject:</span>
-              <span className="ml-2 text-gray-900 text-start  max-w-[100px] w-full font-[500]">Mathematics</span>
-            </div>
+{/* 
+        <div className="flex items-center justify-between w-full mb-4">
+          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+          <div className="flex gap-2">
+            <button
+              onClick={handleDownloadPdf}
+              className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+            >
+              <Download size={16} />
+              Download
+            </button>
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm"
+            >
+              <ExternalLink size={16} />
+              Open in New Tab
+            </a>
           </div>
+        </div> */}
 
-          {/* Visual header */}
-          {/* <div className="bg-yellow-50 rounded-lg p-4 mb-6">
-                   <h3 className="text-2xl font-bold text-center text-gray-800 mb-4">
-                     QUADRILATERALS
-                   </h3>
-                   <div className="flex justify-center items-center space-x-6">
-                     <div className="w-12 h-12 bg-orange-400 transform rotate-45"></div>
-                     <div 
-                       className="w-16 h-12 bg-orange-400" 
-                       style={{
-                         clipPath: 'polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%)'
-                       }}
-                     ></div>
-                     <div className="w-16 h-12 bg-orange-400"></div>
-                   </div>
-                 </div> */}
-          <div className="relative  rounded-lg p-4 mb-6 flex justify-center">
-            <Image src="/images/quadraliterals.svg" alt="video" width={350} height={136} className="rounded-lg object-cover" />
-          </div>
-
-          {/* Introduction */}
-          <div className="mb-6">
-            <h4 className="font-semibold text-gray-900 mb-2">Introduction</h4>
-            <p className="text-gray-700 text-sm leading-relaxed">
-              Linear motion is a type of motion in which an object moves in a straight line. It is one of the simplest types of
-              motion and is often used to introduce basic concepts about how objects move.
+        <div className="w-full h-full border rounded-lg overflow-hidden bg-gray-100">
+          {/* Method 1: Direct iframe (may not work due to CORS) */}
+          <iframe
+            src={`${pdfUrl}#toolbar=1&navpanes=1&scrollbar=1`}
+            className="w-full h-[600px] border-0"
+            title="PDF Preview"
+            onError={(e) => {
+              console.log('PDF iframe failed to load');
+              // You could set a state here to show fallback content
+            }}
+          />
+          
+          {/* Method 2: Fallback for when iframe fails */}
+          {/* Uncomment this section if iframe doesn't work */}
+          {/*
+          <div className="flex flex-col items-center justify-center h-[600px] text-gray-600">
+            <FileText size={64} className="mb-4" />
+            <p className="text-lg font-medium mb-2">PDF Preview Not Available</p>
+            <p className="text-sm mb-4 text-center max-w-md">
+              The PDF cannot be previewed directly. Please download or open in a new tab to view the document.
             </p>
-          </div>
-
-          {/* Key Concepts */}
-          <div className="mb-6">
-            <h4 className="font-semibold text-gray-900 mb-3">Key Concepts</h4>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex items-start">
-                <span className="w-2 h-2 bg-gray-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <span>
-                  <strong>Distance:</strong> The total length of the path traveled by an object.
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="w-2 h-2 bg-gray-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <span>
-                  <strong>Displacement:</strong> The change in position of an object. It is a vector quantity that has both
-                  magnitude and direction.
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="w-2 h-2 bg-gray-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <span>
-                  <strong>Speed:</strong> The rate at which an object moves. It is a scalar quantity.
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="w-2 h-2 bg-gray-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <span>
-                  <strong>Velocity:</strong> The rate at which an object changes its position. It is a vector quantity that has
-                  both magnitude and direction.
-                </span>
-              </li>
-              <li className="flex items-start">
-                <span className="w-2 h-2 bg-gray-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                <span>
-                  <strong>Acceleration:</strong> The rate at which an object changes its velocity. It is a vector quantity that
-                  has both magnitude and direction.
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Equations of Motion */}
-          <div className="mb-6">
-            <h4 className="font-semibold text-gray-900 mb-3">Equations of Motion</h4>
-            <p className="text-sm text-gray-700 mb-3">
-              The equations of motion are a set of equations that describe the relationship between the position, velocity,
-              acceleration, and time of an object. These equations can be used to calculate the distance, displacement, speed,
-              velocity, and acceleration of an object.
-            </p>
-            <div className="bg-gray-50 rounded-lg p-4 space-y-2 text-sm font-mono">
-              <div>
-                <strong>Distance:</strong> d = vt
-              </div>
-              <div>
-                <strong>Displacement:</strong> Δx = xf - xi
-              </div>
-              <div>
-                <strong>Speed:</strong> v = d/t
-              </div>
-              <div>
-                <strong>Velocity:</strong> v = Δx/t
-              </div>
-              <div>
-                <strong>Acceleration:</strong> a = Δv/t
-              </div>
+            <div className="flex gap-3">
+              <button
+                onClick={handleDownloadPdf}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Download size={18} />
+                Download PDF
+              </button>
+              <a
+                href={pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                <ExternalLink size={18} />
+                Open in New Tab
+              </a>
             </div>
           </div>
-
-          {/* Graphs of Motion */}
-          <div>
-            <h4 className="font-semibold text-gray-900 mb-3">Graphs of Motion</h4>
-            <p className="text-sm text-gray-700 mb-2">
-              Graphs can be used to visualize the motion of an object. The most common types of graphs are distance-time graphs
-              and velocity-time graphs.
-            </p>
-            <div className="text-sm text-gray-700">
-              <strong>Position-time graph:</strong> A graph that shows the distance of an object
-            </div>
-          </div>
+          */}
         </div>
       </DialogContent>
     </Dialog>
