@@ -46,7 +46,7 @@ const Student = () => {
         <SubjectPerformance subjectPerformance={data?.performanceChart || mockStudentResultPerformanceSummary} />
       </div>
       <div>
-        <StudentResult subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
+        <StudentResult classLevelId={data?.student?.classLevel || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
       </div>
       <div className="">
        <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId="123" />

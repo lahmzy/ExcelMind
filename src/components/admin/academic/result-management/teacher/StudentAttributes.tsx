@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import RatingIndices from "./RatingIndices";
 import RatingsTable from "./RatingsTable";
 import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutations/teacher/result-management/mutation";
@@ -6,7 +6,13 @@ import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
 import useTermSession from "@/store/attendance-store";
 
-const StudentAttributes = () => {
+
+interface StudentAttributesProps{
+  classLevelId:string
+  studentId:string
+}
+
+const StudentAttributes:FC<StudentAttributesProps> = ({classLevelId,studentId}) => {
   const affectiveSubcategories = ["Honesty", "Attentiveness", "Neatness", "Politeness", "Obedience"];
 
   const psychomotorSubcategories = ["Handling of Tools", "Drawing/Painting", "Handwriting", "Public Speaking", "Sport/Games"];
@@ -53,19 +59,19 @@ const StudentAttributes = () => {
     });
 
 
-  // useEffect(()=>{
-  //   updateStudentBehaviour({
-  //         variables: {
-  //           input:{
-  //             behavioralAttributs:affectiveRatings,
-  //             practicalAbilities:psychomotorRatings,
-  //             classLevelId:"1",
-  //             studentId:"1",
-  //             termId:term?.termId
-  //           }
-  //         },
-  //       });   
-  // },[term?.termId,affectiveRatings,psychomotorRatings])
+  useEffect(()=>{
+    updateStudentBehaviour({
+          variables: {
+            input:{
+              behavioralAttributs:affectiveRatings,
+              practicalAbilities:psychomotorRatings,
+              classLevelId:classLevelId,
+              studentId:studentId,
+              termId:term?.termId
+            }
+          },
+        });   
+  },[term?.termId,affectiveRatings,psychomotorRatings])
 
   return (
     <div className="flex items-start gap-4 mt-4">

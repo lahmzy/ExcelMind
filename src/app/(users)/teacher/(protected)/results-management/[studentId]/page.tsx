@@ -185,8 +185,8 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
         <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
 
         <div>
-          <StudentAttributes />
-          <Remarks />
+          <StudentAttributes studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
+          <Remarks studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
         </div>
 
         <div className="grow bg-background border border-grey-200 rounded-lg  pb-8">

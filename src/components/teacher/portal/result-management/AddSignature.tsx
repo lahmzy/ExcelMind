@@ -11,12 +11,13 @@ import { toast } from "sonner";
 import SignatureInput from "./SignatureInput";
 import SignatureUpload from "./SignatureUpload";
 
-
 interface AddSignature {
-  role?:"admin" | "teacher"
+  role?: "admin" | "teacher";
+  classLevelId: string;
+  studentId: string;
 }
 
-const AddSignature:FC<AddSignature> = ({role}) => {
+const AddSignature: FC<AddSignature> = ({ role, classLevelId, studentId }) => {
   const [open, setOpen] = useState(false);
   const handleClose = () => setOpen(false);
 
@@ -32,19 +33,31 @@ const AddSignature:FC<AddSignature> = ({role}) => {
   });
 
   const handleUseSignature = (signature: string) => {
-    updateSignature({
-      variables: {
-        input: {
-          classLevelId: "1",
-          studentId: "1",
-          termId: term?.termId,
-          teacherSignatureUrl: signature,
+    if (role === "admin") {
+      updateSignature({
+        variables: {
+          input: {
+            classLevelId: classLevelId,
+            studentId: studentId,
+            termId: term?.termId,
+            adminSignatureUrl: signature,
+          },
         },
-      },
-    });
+      });
+    } else {
+      updateSignature({
+        variables: {
+          input: {
+            classLevelId: classLevelId,
+            studentId: studentId,
+            termId: term?.termId,
+            teacherSignatureUrl: signature,
+          },
+        },
+      });
+    }
   };
 
-  
   const tabs = [
     {
       id: "input",
