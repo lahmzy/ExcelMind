@@ -224,7 +224,7 @@ export default function Topics() {
   }
 
   return (
-    <div className="max-w-[450px] w-full bg-white p-5 rounded-[16px] h-fit">
+    <div className=" md:max-w-[450px] w-full bg-white p-5 rounded-[16px] h-fit">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">Topics</h2>
         <button onClick={handleAddTopic} className="text-[#094989] font-[500] flex items-center gap-2" disabled={createLoading}>
@@ -251,7 +251,7 @@ export default function Topics() {
 
       {/* Topics List */}
       <div className="space-y-3">
-        {topics.length === 0 && !isAddingTopic ? (
+        {topics.length === 0 && !isAddingTopic && !createLoading ? (
           <div className="text-center text-gray-500 py-8">No topics found. Click &quot;Add Topics&quot; to create your first topic.</div>
         ) : (
           topics.map((topic) => (
@@ -296,7 +296,7 @@ export default function Topics() {
               type="text"
               value={newTopicName}
               onChange={(e) => setNewTopicName(e.target.value)}
-              placeholder="Enter topic name"
+              placeholder="Saving..."
               className="flex-1 outline-none text-gray-700"
               disabled={createLoading}
               onKeyDown={(e) => {

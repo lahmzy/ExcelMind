@@ -10,7 +10,7 @@ import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/eLibrary/useTeac
 import useTeacherGetSubjectById from "@/hooks/graphql/queries/eLibrary/useTeacherGetSubjectById";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import useFileUpload from "@/hooks/useFileUpload";
-import { useMutation } from "@apollo/client";
+import { useApolloClient, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -19,7 +19,6 @@ import { useDropzone } from "react-dropzone";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { useApolloClient } from '@apollo/client';
 
 type MaterialType = "Article" | "Link" | "Video";
 
@@ -91,20 +90,18 @@ type FormData = z.infer<typeof uploadMaterialSchema>;
 
 // Helper function to get file extension
 const getFileExtension = (filename: string): string => {
-  return filename.split('.').pop()?.toLowerCase() || '';
+  return filename.split(".").pop()?.toLowerCase() || "";
 };
 
 // Helper function to convert material type to API format
 const getApiMaterialType = (materialType: MaterialType): string => {
   const materialTypeMap: Record<MaterialType, string> = {
-    "Article": "ARTICLE",
-    "Video": "VIDEO", // Always VIDEO for media files (images, videos, audio)
-    "Link": "LINK"
+    Article: "ARTICLE",
+    Video: "VIDEO", // Always VIDEO for media files (images, videos, audio)
+    Link: "LINK",
   };
   return materialTypeMap[materialType];
 };
-
-
 
 // Helper function to get file size in MB
 const getFileSizeInMB = (file: File): number => {
@@ -119,12 +116,10 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
   const { loading: loadingTopics, data: topics } = useTeacherGetLibraryTopics({
     subjectId: Array.isArray(param?.subject) ? param?.subject[0] : param?.subject,
   });
-  
+
   // const { loading: loadingSubjectById, error, subject: subjects } = useTeacherGetSubjectById(param?.subject);
 
   const client = useApolloClient();
-
-
 
   const {
     control,
@@ -152,7 +147,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
     onCompleted: (data) => {
       toast.success("Library material created: " + data.teacher_createLibraryMaterial.title);
       client.refetchQueries({
-        include: ["Teacher_getLibraryMaterials"] // The operation name from your query
+        include: ["Teacher_getLibraryMaterials"], // The operation name from your query
       });
       handleClose();
     },
@@ -203,6 +198,9 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
       // Audio formats
       "audio/mpeg": [".mp3"],
       "audio/wav": [".wav"],
+      "audio/ogg": [".ogg"],
+      "audio/aac": [".aac"],
+      "audio/m4a": [".m4a"],
     },
     maxSize: 32 * 1024 * 1024, // 32MB
     onDropRejected: (fileRejections) => {
@@ -245,29 +243,29 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
       let fileUrl = "";
       let fileExtension = "";
       let fileSize = 0;
-      
+
       console.log(fileUrl, "File uploaded URL");
-      
+
       // Upload file if it's not a link
       if (data.materialType !== "Link") {
         const fileToUpload = data.materialType === "Article" ? data.articleFile : data.videoFile;
         if (fileToUpload) {
-            const uploadResult = await initiateFileUpload(fileToUpload);
-            if (!uploadResult) {
-              throw new Error("File upload failed");
-            }
-            fileUrl = uploadResult;
-            fileExtension = getFileExtension(fileToUpload.name);
-            fileSize = getFileSizeInMB(fileToUpload);
+          const uploadResult = await initiateFileUpload(fileToUpload);
+          if (!uploadResult) {
+            throw new Error("File upload failed");
+          }
+          fileUrl = uploadResult;
+          fileExtension = getFileExtension(fileToUpload.name);
+          fileSize = getFileSizeInMB(fileToUpload);
           console.log(fileUrl, "File uploaded URL");
           console.log(fileExtension, "File extension");
           console.log(fileSize, "File size in MB");
         }
       }
-  
+
       // Get dynamic material type for API (updated to consider file type)
       const apiMaterialType = getApiMaterialType(data.materialType);
-  
+
       // Create library material
       await createLibraryMaterial({
         variables: {
@@ -307,7 +305,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
 
   const currentFile = getCurrentFile();
   const currentDropzone = getCurrentDropzone();
-  const isLoading = loading || isFileUploading ;
+  const isLoading = loading || isFileUploading;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -486,11 +484,17 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                         </p>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500">
-                      {materialType === "Article"
-                        ? "Supported formats: PDF, DOC, DOCX, PPT, PPTX"
-                        : "Supported formats: Videos (MP4, AVI, WEBM), Images (JPG, PNG, WEBP), Audio (MP3, WAV) "}
-                    </p>
+                    <div className="text-xs text-gray-500">
+                      {materialType === "Article" ? (
+                        "Supported formats: PDF, DOC, DOCX, PPT, PPTX"
+                      ) : (
+                        <p>
+                          Supported formats: <span className="font-semibold">Videos</span> (MP4, AVI, WEBM),{" "}
+                          <span className="font-semibold">Images</span> (JPG, PNG, WEBP),{" "}
+                          <span className="font-semibold">Audio</span> (MP3, WAV, OGG, M4a, AAC)
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
                 {!currentFile && <p className="text-xs text-gray-400 mt-2">Maximum size: 32MB</p>}
@@ -518,12 +522,8 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
             <Button type="button" variant="outline" onClick={handleClose}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              className="bg-primary-blue-300 text-white h-[39px]"
-              disabled={loading}
-            >
-              {loading ? "Uploading..." : "Upload"}
+            <Button type="submit" className="bg-primary-blue-300 text-white h-[39px]" disabled={loading}>
+              {isLoading ? "Uploading..." : "Upload"}
             </Button>
           </div>
         </form>

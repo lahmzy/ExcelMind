@@ -5,6 +5,7 @@ import { Check, ExternalLink, FileText, Trash, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import ArticlesViewModal from "./ArticlesViewModal";
+import { Document } from "iconsax-react";
 
 interface Video {
   id: string;
@@ -79,13 +80,14 @@ export const ArticlesTabContent: React.FC<TabContentProps> = ({
              
               onClick={() => handleClickVideo(item)}
             >
-              <Image
+              {/* <Image
                 src="/images/pdf_elibrary.svg"
                 alt="video"
                 width={64}
                 height={64}
                 className="w-16 h-16 rounded-lg object-cover"
-              />
+              /> */}
+              <Document color="blue" className="" size={40}/>
             </div>
             <div className="flex-1 text-gray-900 font-medium">{item.title}</div>
 
