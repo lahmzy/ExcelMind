@@ -65,7 +65,7 @@ export default function VideoGrid() {
               />
             ))}
           <div className={`grid ${getGridClass(users?.length || 1)} gap-4 h-full auto-rows-fr`}>
-            <p>{screenShareUser || "this is for share screen"}</p>
+           
             {screenShareUser !== localUser?.uid && (
               <div>
                 <VideoTile

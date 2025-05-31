@@ -57,7 +57,7 @@ const VideoClass = () => {
 
   console.log({ clientRemoteUsers: client.remoteUsers });
   return (
-    <div className="overflow-x-hidden flex gap-4 w-full">
+    <div className="overflow-x-hidden flex gap-4 w-full h-full ">
       <div className="flex gap-6 flex-1 ">
         {selectedAction === "whiteboard" && <WhiteboardToolbar isVertical />}
         <div className="flex bg-white gap-6 flex-1">

@@ -73,6 +73,7 @@ interface StoreData {
 }
 
 interface StoreAction {
+  setMessagingChannelName: (val: string) => void;
   setScreenShareUser: (val: string | null) => void;
   setIsVirtualClass: (isVirtualClass: boolean) => void;
   setIsLiveClass: (isLiveClass: boolean) => void;
@@ -122,7 +123,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     screenShareUser: null,
     isVirtualClass: false,
     showRightBar: null,
-    messagingChannelName: "Chat_room",
+    messagingChannelName: "",
     RTMClient: null,
     whiteboard: {
       showWhiteboard: false,
@@ -172,6 +173,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     setRTMClient: (val: any) => set({ RTMClient: val }),
     setShowRightBar: (val?: string) => set((prev) => ({ showRightBar: val ? val : null })),
     setChatInfo: (val: Partial<StoreData["chatInfo"]>) => set((prev) => ({ chatInfo: { ...prev.chatInfo, ...val } })),
+    setMessagingChannelName: (val: string) => set({ messagingChannelName: val }),
   };
 
   // Media control methods
@@ -277,9 +279,10 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
     toggleHandRaise: async (sender: string) => {
       const { RTMClient, messagingChannelName, localUser, handRaised } = get();
-      if (!localUser || !RTMClient) return;
+      console.log({ localUser, RTMClient });
 
       try {
+        if (!localUser || !RTMClient) throw Error("User or client not found");
         set({ handRaised: !handRaised });
         await RTMClient.publish(
           messagingChannelName,

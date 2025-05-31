@@ -202,10 +202,18 @@ export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN = gql`
   }
 `;
 
-
 export const TEACHER_START_VIRTUAL_CLASSROOM = gql`
   mutation Teacher_startVirtualClassroom($roomUuid: String!) {
     teacher_startVirtualClassroom(roomUUID: $roomUuid) {
+      message
+      status
+    }
+  }
+`;
+
+export const TEACHER_RECORD_VIRTUAL_CLASSROOM = gql`
+  mutation Teacher_recordVirtualClassroom($quality: String!, $roomUuid: String!) {
+    teacher_recordVirtualClassroom(quality: $quality, roomUUID: $roomUuid) {
       message
       status
     }

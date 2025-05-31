@@ -11,6 +11,7 @@ import { useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, User, Video, VideoSlash } from "iconsax-react";
+import { Loader } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import VirtualClass from "./VirtualClass";
@@ -80,6 +81,7 @@ const WaitingRoom = () => {
     setScreenShareUser,
     setVideoRoomInfo,
     videoRoomInfo,
+    setMessagingChannelName,
     roomInfo,
   } = useLiveClassStore();
 
@@ -108,8 +110,12 @@ const WaitingRoom = () => {
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
   const msChannelName = videoRoomInfo?.roomUUID || "";
 
+  console.log({ chatRoomUserToken });
+  const hasInitialized = useRef(false);
+
   useEffect(() => {
-    if (roomInfo?.classroomId && roomInfo.userUUID) {
+    if (roomInfo?.classroomId && roomInfo.userUUID && !hasInitialized.current) {
+      hasInitialized.current = true;
       getVirtualClassTokens({
         variables: {
           input: {
@@ -237,7 +243,7 @@ const WaitingRoom = () => {
 
   // Add RTC Event Listeners
   useEffect(() => {
-    if (!client || !appId) return;
+    if (!client || !appId || !videoRoomInfo.roomUUID) return;
     console.log("LISTENERS");
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
@@ -280,7 +286,7 @@ const WaitingRoom = () => {
 
       cleanup();
     };
-  }, [client, appId]);
+  }, [client, appId, videoRoomInfo]);
 
   // Play local video track when available
   useEffect(() => {
@@ -331,7 +337,7 @@ const WaitingRoom = () => {
         return;
       }
 
-      const uid = `${user?.firstName || ""}_${user?.lastName || ""}`;
+      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
       // TODO: uncomment
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, uid);
 
@@ -495,6 +501,7 @@ const WaitingRoom = () => {
 
       await RTMClient.login({ token });
       await RTMClient.subscribe(msChannelName);
+      setMessagingChannelName(msChannelName);
     } catch (error: any) {
       console.error("Error joining RTM:", error);
       showNotification("Chat Error", error?.message || "Failed to join RTM", "error");
@@ -519,28 +526,53 @@ const WaitingRoom = () => {
   if (isVirtualClass) {
     return <VirtualClass />;
   }
-  return (
-    <div>
-      <div className="flex w-full gap-6">
-        <div className="rounded-lg min-h-[65vh] bg-[#000]/40 relative w-full flex flex-col basis-9/12" ref={videoRef}>
-          <div className="absolute flex flex-col z-40 inset-0 ">
-            {/* button controls */}
-            <div className="bg-black mt-auto flex justify-center py-1 gap-12 rounded-b-lg">
-              <Button disabled={isJoining} onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
-                {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
-              </Button>
-              <Button disabled={isJoining} onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
-                {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
-              </Button>
-            </div>
-            <div className="bg-black">
-              <Button disabled={isJoining || isGettingVirtualClassTokens} onClick={startClass} className="bg-transparent w-full">
-                {isJoining ? "Joining" : "Join"}
-              </Button>
+
+  if (videoRoomInfo.roomUUID) {
+    return (
+      <div>
+        <div className="flex w-full gap-6">
+          <div className="rounded-lg min-h-[65vh] bg-[#000]/40 relative w-full flex flex-col basis-9/12" ref={videoRef}>
+            <div className="absolute flex flex-col z-40 inset-0 ">
+              {/* button controls */}
+              <div className="bg-black mt-auto flex justify-center py-1 gap-12 rounded-b-lg">
+                <Button
+                  disabled={isJoining}
+                  onClick={toggleAudio}
+                  className="p-3 size-12 rounded-full border-[0.5px] border-white"
+                >
+                  {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
+                </Button>
+                <Button
+                  disabled={isJoining}
+                  onClick={toggleVideo}
+                  className="p-3 size-12 rounded-full border-[0.5px] border-white"
+                >
+                  {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
+                </Button>
+              </div>
+              <div className="bg-black">
+                <Button
+                  disabled={isJoining || isGettingVirtualClassTokens}
+                  onClick={startClass}
+                  className="bg-transparent w-full"
+                >
+                  {isJoining ? "Joining" : "Join"}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="">
+      {isGettingVirtualClassTokens && (
+        <div className="flex justify-center items-center">
+          <Loader className="animate-spin" />
+        </div>
+      )}
     </div>
   );
 };

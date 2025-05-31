@@ -30,19 +30,6 @@ interface VideoRoomProps {
 }
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
-const userId = "d59d31788c5242f09e8d971bc166b3e7";
-
-// temp token from console
-const rtcToken =
-  "007eJxTYGj9rGpv49dml8zXrx+1d2b0JkWb9Ht3E++zz9vm0vc1MVaBIdnQzMLUyNLC0MDY2MTI0CApLck4KTHV2MjYLMXYPNW83sAyoyGQkUE3S4+ZkQECQXxWBs/s/JJ8BgYAxnEc5g==";
-
-// signal token from generator
-const rtmToken =
-  "007eJxSYMjZqbNr+99PLCFPnm5/FJ+lsTdeWiOoz2ZOh1x+pRX7VkcFhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81TzVEvLDIcJTAw25wVYmBgYGUAYxGcBk5wMzhmJJfFF+fm5CgwpppYpxobmFhbJpkYmRmkGlqkWKZbmhknJhmZmScap5iCtEM2E1QICAAD//5eyMiE=";
-
-// chatRoomUserToken app token generated from agora console
-// const chatRoomUserToken =
-//   "007eJxTYPi4Q/jXmtTJM7pvdC7m81u0l1vp/Jovu9q2qy15dr82KuS+AkOyoZmFqZGlhaGBsbGJkaFBUlqScVJiqrGRsVmKsXmqOa+5ZUZDICOD8ikuRkYGVgZGIATxVRgsjCwTTUzMDXSNUwxSdQ0N0wx0E41N0nSNjY0MLMxSLc0tkg0ADmInKg==";
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -135,8 +122,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const videoRef = useRef<HTMLDivElement>(null);
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
 
+  const hasInitialized = useRef(false);
   useEffect(() => {
-    if (roomInfo?.roomToken && roomInfo.periodId) {
+    if (roomInfo?.roomToken && roomInfo.periodId && !hasInitialized.current) {
+      hasInitialized.current = true;
       getVirtualClassTokens({
         variables: {
           input: {
@@ -503,7 +492,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   // join messaging channel
   async function joinChannel() {
     try {
-
       const token = videoRoomInfo.signalToken;
       if (!token) throw Error("Invalid token, Failed to join channel");
 
@@ -559,7 +547,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
               </Button>
               <Button
                 className="border border-white h-auto bg-white text-primary-blue-300"
-                disabled={isJoining || isGettingVirtualClassTokens}
+                disabled={isJoining || isGettingVirtualClassTokens || !videoRoomInfo.roomUUID}
                 onClick={startClass}
               >
                 <Video size={16} color="#094989" /> {isJoining ? "Starting" : "Start Class"}

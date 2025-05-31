@@ -15,6 +15,7 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
   const router = useRouter();
   const { setRoomInfo } = useLiveClassStore();
   const user = useUserInfo();
+  console.log({ virtualClassroom });
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -44,8 +45,8 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
               />
             </div>
             <div className="flex flex-col items-center justify-center ">
-              <p className="mb-1 text-xs font-light text-black">{subject?.subjectName}</p>
-              <h2 className="mb-6 font-bold text-2xl text-black">{subject?.subjectName}</h2>
+              <p className="mb-1 text-xs font-light text-black">{subject?.subjectName || ""}</p>
+              <h2 className="mb-6 font-bold text-2xl text-black">{virtualClassroom?.name || ""}</h2>
               <div className="mb-6 flex items-center gap-2.5">
                 <span className="font-medium text-black">Grade 3D</span>{" "}
                 <Badge className="font-normal bg-[#4BB54326] space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] hover:bg-[#4BB54326]">

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import { ClassLevel } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import { useVirtualClass, VirtualClassProvider } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import {
   Book,
@@ -50,7 +51,11 @@ function TeacherSidebar() {
   const { isLiveClass } = useLiveClassStore();
 
   if (isLiveClass) {
-    return <LiveClassSidebar />;
+    return (
+      <VirtualClassProvider>
+        <LiveClassSidebar />
+      </VirtualClassProvider>
+    );
   }
   return <DashboardSidebar />;
 }
@@ -195,6 +200,8 @@ const DashboardSidebar = () => {
 
 function LiveClassSidebar() {
   const pathname = usePathname();
+  const { recordClass } = useVirtualClass();
+
   const { isLiveClass, selectedAction, setSelectedAction, toggleScreenShare, toggleVideo, muteAll, toggleWhiteboardState } =
     useLiveClassStore();
   // get live-class state
@@ -243,12 +250,13 @@ function LiveClassSidebar() {
       title: "Record",
       icon: MonitorRecorder,
       action: "record",
+      fn: recordClass,
     },
     {
       title: "Whiteboard",
       icon: Magicpen,
       action: "whiteboard",
-      fn: toggleWhiteboardState
+      fn: toggleWhiteboardState,
     },
   ];
   return (

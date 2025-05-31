@@ -1,196 +1,190 @@
 "use client";
 
+import { TEACHER_RECORD_VIRTUAL_CLASSROOM } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
+import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-live-class-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
+import { useMutation } from "@apollo/client";
 import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
-import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+
+// Types
+interface ChatLog {
+  username: string;
+  message: string;
+}
 
 interface VirtualClassContextType {
   chatRoomId: string;
-  logs: { username: string; message: string }[];
-  setLogs: React.Dispatch<React.SetStateAction<VirtualClassContextType["logs"]>>;
+  logs: ChatLog[];
+  setLogs: React.Dispatch<React.SetStateAction<ChatLog[]>>;
   chatClient: AgoraChatType.Connection | null;
   handleChatLogin: (token: string) => void;
   handleSendChatMessage: (message: string) => Promise<void>;
+  recordClass: VoidFunction;
 }
 
+// Constants
+const CHAT_EVENT_HANDLER = "connection&message";
+
+// Context
 const VirtualClassContext = createContext<VirtualClassContextType | undefined>(undefined);
 
-// const roomId = "280690207817730";
-
 export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
+  // Hooks and State
   const user = useUserInfo();
+  const chatClient = useRef<AgoraChatType.Connection | null>(null);
+  const [logs, setLogs] = useState<ChatLog[]>([]);
+
+  const { videoRoomInfo, setWhiteboardInstance, RTMClient } = useLiveClassStore();
+  const { videoRoomInfo: studentVideoRoomInfo } = useStudentLiveClassStore();
+
+  // Derived values
   const userId = user?.userId || "";
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
-  const chatClient = useRef<AgoraChatType.Connection | null>(null);
+  const isStudent = user?.role === "student";
+  const roomID = isStudent ? studentVideoRoomInfo?.roomUUID : videoRoomInfo?.roomUUID;
+  const chatRoomAuthUUID = isStudent ? studentVideoRoomInfo?.chatroomUUID : videoRoomInfo?.chatroomUUID;
 
-  const { sendMessage, videoRoomInfo, setWhiteboardInstance } = useLiveClassStore();
-  const [logs, setLogs] = useState<{ username: string; message: string }[]>([]);
+  // Chat handlers
+  const initializeChatClient = () => {
+    if (!appId) return;
 
-  // uncomment
-  // const roomId = videoRoomInfo.chatroomUUID || "";
+    chatClient.current = new AgoraChat.connection({
+      appKey: process.env.NEXT_PUBLIC_AGORA_CHAT_APP_ID!,
+    });
 
-  // Setup chat
-  useEffect(() => {
-    // Initializes the Web client.
-    if (appId) {
-      chatClient.current = new AgoraChat.connection({
-        appKey: process.env.NEXT_PUBLIC_AGORA_CHAT_APP_ID!,
-      });
-      chatClient.current.addEventHandler("connection&message", {
-        // Occurs when the app is connected to Agora Chat.
-        onConnected: () => {
-          console.log(`User ${userId} Connect success !`);
-        },
-        // Occurs when the app is disconnected from Agora Chat.
-        onDisconnected: () => {
-          console.log(`User Logout!`);
-        },
-        // Occurs when a text message is received.
-        onTextMessage: (message: any) => {
-          console.log("received text message", { message });
-          setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
-          toast.info(message.from, {
-            description: message.msg,
-            dismissible: true,
-            position: "bottom-right",
-          });
-        },
-        // Occurs when the token is about to expire.
-        onTokenWillExpire: () => {
-          console.log("Token is about to expire");
-        },
-        // Occurs when the token has expired.
-        onTokenExpired: () => {
-          console.log("Token has expired");
-        },
-        onError: (error: any) => {
-          console.log(`on error: ${error.message}`);
-        },
-      });
-      // handleLogin();
+    const eventHandlers = {
+      onConnected: () => console.log(`User ${userId} Connect success !`),
+      onDisconnected: () => console.log(`User Logout!`),
+      onTextMessage: (message: any) => {
+        setLogs((prev) => [...prev, { username: message.from, message: message.msg }]);
+        toast.info(message.from, {
+          description: message.msg,
+          dismissible: true,
+          position: "bottom-right",
+        });
+      },
+      onTokenWillExpire: () => console.log("Token is about to expire"),
+      onTokenExpired: () => console.log("Token has expired"),
+      onError: (error: any) => console.log(`on error: ${error.message}`),
+    };
+
+    chatClient.current.addEventHandler(CHAT_EVENT_HANDLER, eventHandlers);
+  };
+
+  const handleLogin = (token: string) => {
+    if (!chatClient.current || !chatRoomAuthUUID) {
+      throw Error("Error joining room. Client or Room ID not found");
     }
+
+    const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
+
+    chatClient.current
+      .open({
+        user: uid,
+        accessToken: token,
+      })
+      .then(() => {
+        return chatClient.current?.joinChatRoom({
+          roomId: chatRoomAuthUUID,
+          message: "reason",
+        });
+      })
+      .catch((error: any) => console.error("Error in chat login process:", error.message));
+  };
+
+  const handleSendChatMessage = async (message: string) => {
+    if (!message.trim() || !chatClient.current || !chatRoomAuthUUID) {
+      toast.error("Unable to send message");
+      return;
+    }
+
+    const username = user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`;
+    
+    try {
+      const msg = AgoraChat.message.create({
+        chatType: "chatRoom",
+        type: "txt",
+        to: chatRoomAuthUUID,
+        msg: message,
+        from: username,
+      });
+
+      await chatClient.current.send(msg);
+      setLogs((prev) => [...prev, { username, message }]);
+    } catch (error: any) {
+      toast.error(`Failed to send message: ${error.message}`);
+    }
+  };
+
+  // Recording
+  const [startRecording] = useMutation(TEACHER_RECORD_VIRTUAL_CLASSROOM, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_recordVirtualClassroom.message);
+      RTMClient.publish(roomID, JSON.stringify({
+        text: JSON.stringify({ type: "recordingStarted" }),
+        messageType: "ACTION",
+      }));
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const recordClass = () => {
+    startRecording({
+      variables: {
+        quality: "780p",
+        roomUuid: videoRoomInfo.roomUUID,
+      },
+    });
+  };
+
+  // Effects
+  useEffect(() => {
+    initializeChatClient();
   }, [userId, appId]);
 
-  // login to chat room
-  const handleLogin = (token: string) => {
-    if (chatClient && chatClient.current) {
-      if (!videoRoomInfo.chatroomUUID) throw Error("Error joining room. Room ID not found");
-
-      const options = {
-        roomId: videoRoomInfo.chatroomUUID || "",
-        message: "reason",
-      };
-
-      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-
-      console.log({ uid, options });
-      chatClient.current.open({
-        user: uid, // Agora Chat requires a string without hyphens
-        accessToken: token, //user token
-      });
-
-      if (userId) {
-        chatClient.current
-          .joinChatRoom(options)
-          .then((res: any) => console.log({ login: res }))
-          .catch((error: any) => console.log("Error joining chat room", error.message));
-      } else {
-        console.log("Please enter userId and token");
-      }
-    } else {
-      throw Error("Error joining chat room");
-    }
-  };
-
-  // send message to chat room
-  const handleSendChatMessage = async (message: string) => {
-    console.log("sending message");
-    if (message.trim() && chatClient.current && videoRoomInfo.chatroomUUID) {
-      try {
-        const options: AgoraChatType.CreateMsgType = {
-          chatType: "chatRoom", // Sets the chat type as a one-to-one chat.
-          type: "txt", // Sets the message type.
-          to: videoRoomInfo.chatroomUUID, // Sets the recipient which is the chat room.
-          msg: message, // Sets the message content.
-          from: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`,
-        };
-        const msg = AgoraChat.message.create(options);
-
-        await chatClient.current.send(msg);
-        console.log(`Message send to  ${message}`);
-        setLogs((prev) => [
-          ...prev,
-          { username: user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`, message },
-        ]);
-      } catch (error: any) {
-        console.log(`Message send failed: ${error.message}`);
-      }
-    } else {
-      toast.error("Please enter message content");
-      console.log("Please enter message content");
-    }
-  };
-
-  // setup whiteboard
   useEffect(() => {
-    let mounted = true;
-    if (typeof window !== "undefined") {
-      const initializeWhiteboard = async () => {
-        console.log("calling", user?.userId?.split("-").join(""));
-        try {
-          const WhiteWebSdk = window.WhiteWebSdk;
-          if (!WhiteWebSdk) {
-            throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
-          }
-          console.log({ WhiteWebSdk });
+    if (typeof window === "undefined" || isStudent) return;
 
-          const sdk = new WhiteWebSdk({
-            appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
-            region: "us-sv",
-            preloadDynamicPPT: false,
-          });
-          setWhiteboardInstance(sdk);
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : String(error);
-          console.log("Error initializing WhiteWebSDK:", errorMessage);
-          console.log("Error initializing WhiteWebSDK:", error);
-        }
-      };
-      if (user && user?.role !== "student") {
-        initializeWhiteboard();
+    const initializeWhiteboard = async () => {
+      try {
+        const WhiteWebSdk = window.WhiteWebSdk;
+        if (!WhiteWebSdk) throw new Error("WhiteWebSdk not found");
+
+        const sdk = new WhiteWebSdk({
+          appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
+          region: "us-sv",
+          preloadDynamicPPT: false,
+        });
+        setWhiteboardInstance(sdk);
+      } catch (error) {
+        console.error("Whiteboard initialization error:", error);
       }
-    }
-    return () => {
-      mounted = false;
     };
+
+    initializeWhiteboard();
   }, [user]);
 
-  // function joinWhiteboardRoom() {
-  //   if (whiteboardRoom) {
-  //     whiteboardRoom.join();
-  //   } else {
-  //     console.error("Whiteboard room is not initialized");
-  //   }
-  // }
-
-  const value = {
-    logs,
-    setLogs,
-    chatClient: chatClient.current,
-    handleChatLogin: handleLogin,
-    handleSendChatMessage: handleSendChatMessage,
-    chatRoomId: videoRoomInfo.chatroomUUID || "",
-  };
-
-  return <VirtualClassContext.Provider value={value}>{children} </VirtualClassContext.Provider>;
+  return (
+    <VirtualClassContext.Provider value={{
+      logs,
+      setLogs,
+      chatClient: chatClient.current,
+      handleChatLogin: handleLogin,
+      handleSendChatMessage,
+      chatRoomId: chatRoomAuthUUID || "",
+      recordClass,
+    }}>
+      {children}
+    </VirtualClassContext.Provider>
+  );
 };
 
-// Custom hook to use the virtual class context
 export const useVirtualClass = () => {
   const context = useContext(VirtualClassContext);
-  if (context === undefined) {
+  if (!context) {
     throw new Error("useVirtualClass must be used within a VirtualClassProvider");
   }
   return context;
