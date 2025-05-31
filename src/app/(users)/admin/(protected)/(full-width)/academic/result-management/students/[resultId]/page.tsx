@@ -34,7 +34,9 @@ const Student = () => {
 
   console.log(params?.resultId);
 
-  const {data,loading} = useAdminGetStudentResultDetail({resultId:"123"})
+  const {data,loading} = useAdminGetStudentResultDetail({resultId:params?.resultId})
+
+
 
   return (
     <section className="max-w-[90%] mx-auto space-y-8">
@@ -49,7 +51,7 @@ const Student = () => {
         <StudentResult classLevelId={data?.student?.classLevel || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
       </div>
       <div className="">
-       <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId="123" />
+       <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId={data?.student?.id || "" } />
       </div>
     </section>
   );

@@ -34,7 +34,7 @@ const Page = () => {
 
   console.log(params?.classId);
 
-  const { data, loading } = useAdminGetClassResultDetail({ classLevelId: "1", termId: term?.termId || "" });
+  const { data, loading } = useAdminGetClassResultDetail({ classLevelId: params?.classId, termId: term?.termId || "" });
 
   const mockClassInfo = {
     name: "JSS 2 - GOLD",
@@ -59,7 +59,7 @@ const Page = () => {
             <InfoCircle size={16} color="#E51A1A" className="mt-1" />
             <div className="flex flex-col gap-1">
               <p className="font-bold text-base text-em-black">Result disapproved</p>
-              <span className="inline-block">Ahmad doesn’t have C.A results for Maths</span>
+              <span className="inline-block">Ahmad doesn&#39;t have C.A results for Maths</span>
             </div>
           </div>
           <div className="flex gap-2">
