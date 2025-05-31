@@ -8,13 +8,14 @@ import { ImportCurve, SearchNormal } from "iconsax-react";
 import React, { FC } from "react";
 import { TableColumn } from "react-data-table-component";
 import StudentResultStats from "./StudentResultStats";
-import StudentAttributes from "./StudentAttributes";
+
 import Remarks from "./Remarks";
 import useDocumentDownload from "@/hooks/useDocumentDownload";
 import NoResultsYet from "./NoResultsYet";
 import { AttendanceStatistics, SubjectResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
 import { useMemo } from "react";
 import { ResultSummary,CumulativeResultStats } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
+import AdminStudentAttributes from "./AdminStudentAttributes";
 
 type TableData = {
   subject: string;
@@ -194,8 +195,8 @@ const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumu
         </div>
       </div>
       <div>
-       {/* <StudentAttributes /> */}
-       <Remarks classLevelId={classLevelId} studentId={studentId} />
+        <AdminStudentAttributes classLevelId={classLevelId} studentId={studentId} />
+        <Remarks classLevelId={classLevelId} studentId={studentId} />
       </div>
     </div>
   );

@@ -1,24 +1,29 @@
-import { Badge } from "@/components/ui/badge";
-import { PenAdd } from "iconsax-react";
-import React, { FC, useState, useRef, useEffect } from "react";
 import AddSignature from "@/components/teacher/portal/result-management/AddSignature";
-import { useMutation } from "@apollo/client";
 import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutations/teacher/result-management/mutation";
-import { toast } from "sonner";
 import useTermSession from "@/store/attendance-store";
+import { useMutation } from "@apollo/client";
+import React, { FC, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface AddRemarkProp {
-  role: "admin"
-  classLevelId: string
-  studentId: string
-  initialRemark?: string // Add this to pass existing remark if any
+  role: "admin";
+  classLevelId: string;
+  studentId: string;
+  initialRemark?: string; // Add this to pass existing remark if any
 }
 
 const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRemark = "" }) => {
+  console.log(initialRemark);
+
   const [remark, setRemark] = useState(initialRemark);
   const [isEditing, setIsEditing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Update remark if initialRemark changes (e.g., after async fetch)
+  useEffect(() => {
+    setRemark(initialRemark);
+  }, [initialRemark]);
 
   const [updateStudentBehaviour, { loading }] = useMutation(TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT, {
     onCompleted: (data) => {
@@ -60,15 +65,15 @@ const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRe
 
   const handleSave = async () => {
     if (!studentId || !classLevelId) return;
-    
+
     await updateStudentBehaviour({
       variables: {
         input: {
           classLevelId: classLevelId,
           studentId: studentId,
           termId: term?.termId,
-          adminRemarks: remark
-        }
+          adminRemarks: remark,
+        },
       },
     });
   };
@@ -84,7 +89,7 @@ const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRe
       <main className="px-4 py-4 flex flex-col gap-1">
         <div className="flex flex-col gap-1 relative">
           <label className="text-grey-500 text-xs font-medium">Write a remark</label>
-          
+
           {/* Container for textarea and buttons */}
           <div className="relative">
             <textarea
@@ -96,10 +101,10 @@ const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRe
               className="border focus:outline-none h-[56px] w-full rounded-[5px] border-grey-300 px-2 py-[14px] pr-20"
               placeholder="Enter your remark here..."
             />
-            
+
             {/* Edit button - show when not editing and no changes */}
             {!showButtons && remark && (
-               <button
+              <button
                 onClick={handleEdit}
                 className="absolute right-2 top-1/2 transform rounded-[8px] -translate-y-1/2 text-primary-blue-300 bg-[#EDF8FF] px-4 py-1 text-sm font-medium"
               >

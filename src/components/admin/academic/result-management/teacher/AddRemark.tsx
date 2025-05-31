@@ -10,9 +10,10 @@ interface AddRemarkProp {
   classLevelId:string
   studentId:string
   initialRemark?: string
+  teacherSignatureUrl?: string;
 }
 
-const AddRemark:FC<AddRemarkProp> = ({classLevelId,studentId,initialRemark=""}) => {
+const AddRemark:FC<AddRemarkProp> = ({classLevelId,studentId,initialRemark="",teacherSignatureUrl}) => {
 
    const [remark, setRemark] = useState(initialRemark);
     const [isEditing, setIsEditing] = useState(false);
@@ -66,7 +67,7 @@ const AddRemark:FC<AddRemarkProp> = ({classLevelId,studentId,initialRemark=""}) 
             classLevelId: classLevelId,
             studentId: studentId,
             termId: term?.termId,
-            adminRemarks: remark // Pass the remark state here
+            teacherRemarks: remark // Pass the remark state here
           }
         },
       });
@@ -92,7 +93,7 @@ const AddRemark:FC<AddRemarkProp> = ({classLevelId,studentId,initialRemark=""}) 
               value={remark}
               onChange={handleRemarkChange}
               onFocus={() => setIsEditing(true)}
-              className="border focus:outline-none h-[56px] w-full rounded-[5px] border-grey-300 px-2 py-[14px] pr-20"
+              className="border focus:outline-none h-[56px] w-full rounded-[5px] font-normal border-grey-300 px-2 py-[14px] pr-20"
               placeholder="Enter your remark here..."
             />
             

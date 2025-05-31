@@ -32,7 +32,7 @@ const Student = () => {
 
   const params = useParams<{ resultId: string }>();
 
-  console.log(params?.resultId);
+
 
   const {data,loading} = useAdminGetStudentResultDetail({resultId:params?.resultId})
 
@@ -48,7 +48,7 @@ const Student = () => {
         <SubjectPerformance subjectPerformance={data?.performanceChart || mockStudentResultPerformanceSummary} />
       </div>
       <div>
-        <StudentResult classLevelId={data?.student?.classLevel || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
+        <StudentResult classLevelId={data?.student?.classLevelId || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
       </div>
       <div className="">
        <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId={data?.student?.id || "" } />

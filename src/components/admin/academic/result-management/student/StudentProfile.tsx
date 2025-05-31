@@ -7,6 +7,7 @@ import { capitalizeFirstLetter, getOrdinalSuffix } from "@/lib/utils";
 import Image from "next/image";
 import { FC } from "react";
 import PositionTrophy from "../PositionTrophy";
+import { humanizeEnum } from "@/lib/utils";
 
 interface StudentProfileProps {
   grade: string;
@@ -57,19 +58,19 @@ const StudentProfile: FC<StudentProfileProps> = ({
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Class Result Status</p>
             <div>
               <Badge
-                className={`py-1 flex justify-center rounded-[5px] font-medium text-base tracking-[0%] min-w-[130px] bg-transparent ${
+                className={`py-1 px-2 flex justify-center rounded-[5px] font-medium text-base tracking-[0%] min-w-[130px] bg-transparent ${
                   status === "APPROVED"
                     ? " text-[#4BB543] bg-[#E4F4E3]"
                     : status === "PENDING"
                       ? " text-warning-yellow bg-[#FEEDCE]"
-                      : status === "NOT_SUBMITTED"
+                      : ["NOT_SUBMITTED","AWAITING_FEEDBACK"].includes(status)
                         ? "text-warning-yellow bg-[#FEEDCE]"
                         : status === "REJECTED  bg-[#FADCD8]"
                           ? "text-error-red"
                           : ""
                 }`}
               >
-                {capitalizeFirstLetter(status)}
+                {humanizeEnum(status)}
               </Badge>
             </div>
           </div>

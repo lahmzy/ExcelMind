@@ -1,6 +1,8 @@
 import React,{FC} from 'react'
 import TeachersRemark from './TeachersRemark'
 import AddRemark from './AddRemark'
+import useAdminGetStudentResultDetail from '@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail'
+import { useParams } from 'next/navigation'
 
 interface RemarksProp {
   classLevelId: string
@@ -8,10 +10,15 @@ interface RemarksProp {
 }
 
 const Remarks:FC<RemarksProp> = ({classLevelId,studentId}) => {
+
+  const params = useParams<{ resultId: string }>()
+  const { data, loading } = useAdminGetStudentResultDetail({ resultId: params?.resultId })
+
+
   return (
     <div className='flex gap-4 mt-4'>
-      <TeachersRemark disabled />
-      <AddRemark role="admin" classLevelId={classLevelId} studentId={studentId} />
+      <TeachersRemark teacherSignatureUrl={data?.teacherRemark?.signature} initialRemark={data?.teacherRemark?.remark || "Good behaviour"} disabled />
+      <AddRemark role="admin" classLevelId={classLevelId} studentId={studentId} initialRemark={data?.adminRemark?.remark || ""} />
     </div>
   )
 }

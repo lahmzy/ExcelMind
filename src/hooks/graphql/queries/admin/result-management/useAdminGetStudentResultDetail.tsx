@@ -36,6 +36,7 @@ export interface ProfileInfo {
   admissionNumber?: string;
   avatarUrl?: string;
   classLevel?: string;
+  classLevelId?:string
   dateOfBirth?: string;
   gender?: string;
   session?: string;
@@ -150,6 +151,7 @@ const  ADMIN_GET_STUDENT_RESULT_DETAIL = gql`
         admissionNumber
         avatarUrl
         classLevel
+        classLevelId
         dateOfBirth
         fullName
         gender

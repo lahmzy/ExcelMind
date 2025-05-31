@@ -104,6 +104,10 @@ interface StudentResult {
   student: StudentUserType;
   subjectResults: AssessmentSubjectResult[];
   totalStudentsInClass?: number;
+  adminRemarks: string;
+  adminSignatureUrl: string;
+  teacherRemarks: string;
+  teacherSignatureUrl: string;
 }
 
 interface TeacherGetStudentResult {
@@ -127,6 +131,10 @@ const TEACHER_GET_STUDENT_RESULT = gql`
       status
       message
       data {
+        adminSignatureUrl
+        adminRemarks
+        teacherRemarks
+        teacherSignatureUrl
         age
         gender
         club
