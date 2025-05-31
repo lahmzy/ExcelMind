@@ -13,6 +13,7 @@ export interface User {
   schoolName: string;
   state: string;
   userId: string;
+  classLevelId?: string
 }
 
 export interface GetCurrentUserResponse {
@@ -22,6 +23,7 @@ export interface GetCurrentUserResponse {
 export const GET_CURRENT_USER = gql`
   query GetCurrentUser {
     getCurrentUser {
+     classLevelId
       avatarUrl
       country
       domain
@@ -40,6 +42,8 @@ export const GET_CURRENT_USER = gql`
 
 export function useCurrentUser() {
   const { data, loading, error, refetch } = useQuery<GetCurrentUserResponse>(GET_CURRENT_USER);
+
+  
 
   return {
     user: data?.getCurrentUser,

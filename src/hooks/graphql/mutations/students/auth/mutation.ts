@@ -45,12 +45,12 @@ export const VERIFY_ORG_USER_OTP = gql`
 `;
 
 export const RESEND_ORG_USER_VERIFICATION_OTP = gql`
-  mutation ResendOrgOwnerVerificationOtp($resendOtpInput: OTPRequestInput!) {
-    resendOrgOwnerVerificationOtp(resendOtpInput: $resendOtpInput) {
-      message
-      status
-    }
+ mutation ResendOrgUserVerificationOtp($resendOtpInput: OTPRequestInput!) {
+  resendOrgUserVerificationOtp(resendOtpInput: $resendOtpInput) {
+    message
+    status
   }
+}
 `;
 
 export const UPDATE_STUDENT_PASSWORD = gql`

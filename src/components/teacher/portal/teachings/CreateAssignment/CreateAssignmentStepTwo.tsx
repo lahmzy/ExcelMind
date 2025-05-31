@@ -10,7 +10,7 @@ import moment from "moment";
 import Image from "next/image";
 import { v4 as uuidv4 } from "uuid";
 
-import React, { useState } from "react";
+import React from "react";
 import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { AssignmentFormType } from "./AssignmentMain";
@@ -51,6 +51,8 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
   const totalPoints = form.watch("points");
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
+  //  const assigneeIds = form.watch("assigneeIds") || [];
+  const classArmIds = form.watch("classArmIds") || [];
 
   const questionForm = useForm<QuestionFormType>({
     defaultValues: {
@@ -75,7 +77,8 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
 
   const questionSelector = questionForm.watch("questionType");
 
-  console.log(questionForm.getValues(), { mainFields });
+  // console.log(assessmentName,dueDate,totalPoints,assigneeIds,classLevelIds)
+  // console.log(questionForm.getValues(), { mainFields });
 
   return (
     <div className="flex gap-4">
@@ -164,47 +167,49 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                   />
                   {questionSelector === "MULTIPLE_CHOICE" && (
                     <div className="grid grid-cols-2 gap-x-3 gap-y-6">
-                      {fields.map((field, index) => (
-                        <div className="flex items-center" key={field.id}>
-                          <div className="flex flex-col gap-2 ">
-                            <InputField
-                              control={questionForm.control}
-                              name={`options.${index}.text`}
-                              label={`Option ${index + 1}`}
-                              placeholder="E.g. Option"
-                            />
-                            <Label className="flex text-xs text-[#000] gap-2 items-center">
-                              <Input
-                                type="radio"
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    console.log("called");
-                                    questionForm.setValue(`correctAnswer`, {
-                                      id: field.id,
-                                      text: questionForm.watch(`options.${index}.text`),
-                                    });
-                                  }
-                                }}
-                                // checked={questionForm.watch(`options.${index}.id`) === questionForm.watch("correctAnswer")?.id}
-                                className="size-3"
-                                name="correctAnswer"
-                                id={`option${index + 1}`}
+                      {fields.map((field, index) => {
+                        const allOptions = questionForm.getValues("options");
+                        const thisOption = allOptions?.[index];
+
+                        return (
+                          <div className="flex items-center" key={field.id}>
+                            <div className="flex flex-col gap-2 ">
+                              <InputField
+                                control={questionForm.control}
+                                name={`options.${index}.text`}
+                                label={`Option ${index + 1}`}
+                                placeholder="E.g. Option"
                               />
-                              <span className="">Mark as correct answer</span>
-                            </Label>
+                              <Label className="flex text-xs text-[#000] gap-2 items-center">
+                                <Input
+                                  type="radio"
+                                  onChange={(e) => {
+                                    questionForm.setValue("correctAnswer", {
+                                      id: thisOption?.id||"",
+                                      text: thisOption?.text||"",
+                                    });
+                                  }}
+                                  // checked={questionForm.watch(`options.${index}.id`) === questionForm.watch("correctAnswer")?.id}
+                                  className="size-3"
+                                  name="correctAnswer"
+                                  id={`option${index + 1}`}
+                                />
+                                <span className="">Mark as correct answer</span>
+                              </Label>
+                            </div>
+                            {fields.length > 1 && (
+                              <Trash
+                                size={16}
+                                color="#F48C06"
+                                className="cursor-pointer"
+                                onClick={() => {
+                                  remove(index);
+                                }}
+                              />
+                            )}
                           </div>
-                          {fields.length > 1 && (
-                            <Trash
-                              size={16}
-                              color="#F48C06"
-                              className="cursor-pointer"
-                              onClick={() => {
-                                remove(index);
-                              }}
-                            />
-                          )}
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

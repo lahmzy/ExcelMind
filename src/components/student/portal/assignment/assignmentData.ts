@@ -3,6 +3,7 @@ import { StudentAssignmentQuestionType } from "@/hooks/graphql/queries/student/a
 export interface QuestionWithSolution extends Omit<StudentAssignmentQuestionType, "questionType"> {
   questionType: "mcq";
   correct: string;
+  selected: string
 }
 
 export const subjects = [
@@ -85,15 +86,10 @@ export const assignmentQuestions: StudentAssignmentQuestionType[] = [
     id: "3",
     mediaType: undefined,
     mediaUrl: undefined,
-    name: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
-    options: [
-      { text: "40°", id: "a" },
-      { text: "60°", id: "b" },
-      { text: "80°", id: "c" },
-      { text: "100°", id: "d" },
-    ],
-    orderIndex: 3,
-    questionType: "mcq",
+    name: "Describe how photosynthesis in plants converts light energy into chemical energy.",
+    options: [],
+    orderIndex: 5,
+    questionType: "essay",
   },
   {
     id: "4",
@@ -108,10 +104,15 @@ export const assignmentQuestions: StudentAssignmentQuestionType[] = [
     id: "5",
     mediaType: undefined,
     mediaUrl: undefined,
-    name: "Describe how photosynthesis in plants converts light energy into chemical energy.",
-    options: [],
-    orderIndex: 5,
-    questionType: "essay",
+    name: "The angles of a triangle are in the ratio 2 : 3 : 4. What is the measure of the largest angle?",
+    options: [
+      { text: "40°", id: "a" },
+      { text: "60°", id: "b" },
+      { text: "80°", id: "c" },
+      { text: "100°", id: "d" },
+    ],
+    orderIndex: 3,
+    questionType: "mcq",
   },
 ];
 
@@ -132,6 +133,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 1,
     questionType: "mcq",
     correct: "a",
+    selected: "a"
   },
   {
     id: "2",
@@ -147,6 +149,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 2,
     questionType: "mcq",
     correct: "a",
+    selected: "a"
   },
   {
     id: "3",
@@ -162,6 +165,7 @@ export const questionsWithSolutions: QuestionWithSolution[] = [
     orderIndex: 3,
     questionType: "mcq",
     correct: "c",
+    selected: "a"
   },
 ];
 

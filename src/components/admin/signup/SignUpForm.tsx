@@ -21,6 +21,7 @@ const FormSchema = z.object({
 });
 
 type FormType = z.infer<typeof FormSchema>;
+
 const SignUpForm = () => {
   const { addUser, updateStep, data } = useAdminAuthStore();
   const [country, setCountry] = useState("");

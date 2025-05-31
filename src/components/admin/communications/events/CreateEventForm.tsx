@@ -42,7 +42,7 @@ export const FormSchema = z.object({
   ]),
   description: z.string().nonempty({ message: "Description should not be empty" }),
   endTime: z.string().nonempty({ message: "Please enter a valid end time" }),
-  eventBannerUrl: z.instanceof(File).nullish(),
+  eventBannerUrl:  typeof window === 'undefined' ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
   id: z.string().optional(),
   isRecurring: z.boolean(),
   location: z.string().optional(),

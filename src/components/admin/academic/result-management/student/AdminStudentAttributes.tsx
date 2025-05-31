@@ -1,8 +1,23 @@
-import React,{useState} from 'react'
+import React,{useState,FC,useEffect} from 'react'
 import RatingIndices from './RatingIndices'
 import RatingsTable from './RatingsTable';
+import { useParams } from 'next/navigation';
+import useAdminGetStudentResultDetail from '@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail';
 
-const StudentAttributes = () => {
+interface StudentAttributesProps{
+  classLevelId:string
+  studentId:string
+}
+
+const AdminStudentAttributes:FC<StudentAttributesProps> = ({classLevelId,studentId}) => {
+
+
+  const params = useParams<{ resultId: string }>();
+  
+  
+  
+    const {data,loading} = useAdminGetStudentResultDetail({resultId:params?.resultId})
+  
 
     const affectiveSubcategories = [
         "Honesty",
@@ -35,6 +50,32 @@ const StudentAttributes = () => {
         "Public Speaking":null,
         "Sport/Games": null,
       });
+
+
+      useEffect(() => {
+    const rating = data?.rating
+
+    if (rating?.affective?.length) {
+      const updatedAffective: Record<string, number | null> = {}
+      rating.affective.forEach((item: any) => {
+        updatedAffective[item.trait] = item.rating
+      })
+      setAffectiveRatings(prev => ({ ...prev, ...updatedAffective }))
+    }
+
+    if (rating?.psychomotor?.length) {
+      const updatedPsychomotor: Record<string, number | null> = {}
+      rating.psychomotor.forEach((item: any) => {
+        // Match 'Drawing and Painting' to 'Drawing/Painting'
+        const mappedTrait =
+          item.trait === 'Drawing and Painting' ? 'Drawing/Painting' :
+          item.trait === 'Sport and Games' ? 'Sport/Games' :
+          item.trait
+        updatedPsychomotor[mappedTrait] = item.rating
+      })
+      setPsychomotorRatings(prev => ({ ...prev, ...updatedPsychomotor }))
+    }
+  }, [data])
     
       const handleAffectiveChange = (subcategory:string, rating:number) => {
         setAffectiveRatings((prev) => ({
@@ -57,18 +98,18 @@ const StudentAttributes = () => {
         attributeName="Affective"
         subCategories={affectiveSubcategories}
         ratings={affectiveRatings}
-        onChange={handleAffectiveChange}
+        onChange={() => {}}
       />
 
       <RatingsTable
         attributeName="Psychomotor"
         subCategories={psychomotorSubcategories}
         ratings={psychomotorRatings}
-        onChange={handlePsychomotorChange}
+         onChange={() => {}}
       />
    
     </div>
   )
 }
 
-export default StudentAttributes
+export default AdminStudentAttributes

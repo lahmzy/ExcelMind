@@ -29,14 +29,16 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 };
 
 interface AssignmentCompletedProp {
-   questionType?:"mcq" | "essay" | "file"
+   questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
+   solution?:boolean
 }
 
-const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType}) => {
+const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution}) => {
 
+  console.log(solution)
   const pathname = usePathname()
 
-  const essay = questionType === "file" || questionType === "essay"
+  const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER"
 
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">
@@ -63,7 +65,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType}) => {
         </section>
       </main>
       <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">  
-          <Link className={`${essay ? "hidden" : "block"}`} href={`${pathname}/solution`}>
+          <Link className={`${essay ? "hidden" : !solution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
           <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] bg-background">
             <span className="text-base text-[#094989] font-bold inline-block">Solutions</span>
             <ArrowRight2 size={20} color="#094989" />

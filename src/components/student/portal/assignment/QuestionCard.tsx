@@ -8,7 +8,7 @@ interface QuestionCardProp {
   id: string;
   questionTitle: string;
   options: { text: string; id: string }[];
-  questionType: "mcq" | "essay" | "file";
+  questionType: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
   solution?: boolean;
   currentIndex: number;
   totalQuestions: number;
@@ -33,11 +33,13 @@ const QuestionCard: FC<QuestionCardProp> = ({
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 
+  console.log(results)
+
   // Find the existing submission entry for this question
   const submission = submissions.find((s) => s.questionId === id);
 
   // Determine the selected option for MCQ
-  const selectedOption = questionType === "mcq" ? submission?.answerId || "" : "";
+  const selectedOption = questionType === "MULTIPLE_CHOICE" ? submission?.answerId || "" : "";
 
   // For essay and file types, you’d use submission.answerText or submission.answerFileUrl
 
@@ -55,8 +57,9 @@ const QuestionCard: FC<QuestionCardProp> = ({
     upsertSubmission(entry);
   };
 
+  console.log(solution)
   return (
-    <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4 relative">
+    <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
       <h2 className="font-medium text-base text-foreground">{questionTitle}</h2>
 
       <main className="flex flex-col gap-[15px]">
@@ -64,6 +67,8 @@ const QuestionCard: FC<QuestionCardProp> = ({
           let ring = "border-grey-200 bg-white text-em-black";
           let Icon = Record;
           let iconProps = { size: 18, color: "#AFBDCA" };
+
+          
 
           if (!solution) {
             if (opt.id === selectedOption) {
@@ -73,7 +78,11 @@ const QuestionCard: FC<QuestionCardProp> = ({
             }
           } else {
             const result = results.find((r) => r.questionId === id);
+
+            console.log(result)
             const correct = result?.correct;
+
+            console.log(opt?.id, selectedOption)
             if (opt.id === correct) {
               ring = "border-success-green bg-[#4BB5431A] text-green-700";
               Icon = RecordCircle;
@@ -88,7 +97,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
           return (
             <div
               key={idx}
-              onClick={() => questionType === "mcq" && handleSelect(opt.id)}
+              onClick={() => questionType === 'MULTIPLE_CHOICE' && handleSelect(opt.id)}
               className={`flex justify-between items-center text-sm border rounded-[12px] p-5 ${ring} ${solution ? "cursor-default" : "cursor-pointer"}`}
             >
               <p>{opt.text}</p>
@@ -104,7 +113,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
           {!isLast ? (
             <Button
               onClick={onNext}
-              disabled={questionType === "mcq" ? !selectedOption : false}
+              disabled={questionType === "MULTIPLE_CHOICE" ? !selectedOption : false}
               className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
             >
               Next Question
@@ -131,7 +140,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted questionType={questionType} />
+          <AssignmentCompleted solution={solution} questionType={questionType} />
         </div>
       )}
     </div>

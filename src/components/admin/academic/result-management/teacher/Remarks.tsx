@@ -1,12 +1,21 @@
-import React from "react";
+import React, { FC } from "react";
 import AddRemark from "./AddRemark";
 import PrincipalRemark from "./PrincipalRemark";
 
-const Remarks = () => {
+interface RemarksProp {
+  classLevelId: string
+  studentId:string
+  adminRemarks?: string;
+  adminSignatureUrl?: string;
+  teacherRemarks?: string;
+  teacherSignatureUrl?: string;
+}
+
+const Remarks:FC<RemarksProp> = ({classLevelId,studentId,adminRemarks,teacherSignatureUrl,adminSignatureUrl,teacherRemarks}) => {
   return (
     <div className="flex gap-4 mt-4">
-      <AddRemark />
-      <PrincipalRemark />
+      <AddRemark classLevelId={classLevelId} studentId={studentId} initialRemark={teacherRemarks} teacherSignatureUrl={teacherSignatureUrl} />
+      <PrincipalRemark adminSignatureUrl={adminSignatureUrl} adminRemarks={adminRemarks} />
     </div>
   );
 };

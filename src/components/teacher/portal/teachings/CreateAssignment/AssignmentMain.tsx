@@ -5,12 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "iconsax-react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 import CreateAssignmentStepOne from "./CreateAssignmentStepOne";
 import CreateAssignmentStepTwo from "./CreateAssignmentStepTwo";
 import ScheduleAssignment from "./ScheduleAssignment";
+import { toast } from "sonner";
+import useTermSession from "@/store/attendance-store";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
+import { AssessmentType } from "@/types/assessment";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
@@ -19,11 +24,11 @@ export const AssignmentFormSchema = z.object({
       z.object({
         id: z.string(),
         fullName: z.string(),
-        classLevel: z.object({ className: z.string(), classArmName: z.string() }).nullish(),
+        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(),id:z.string() }).nullish(),
       }),
     )
     .optional(),
-  classLevelIds: z.array(z.string()).optional(),
+  classArmIds: z.array(z.string()).optional(),
   dueDate: z
     .date()
     .transform((val) => new Date(val).toISOString())
@@ -62,7 +67,10 @@ export const AssignmentFormSchema = z.object({
       questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
     }),
   ),
-  scheduledPublishDate: z.string().optional(),
+  scheduledPublishDate: z
+  .date()
+  .transform((val) => new Date(val).toISOString())
+  .optional(),
   scheduledPublishTime: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
@@ -76,32 +84,106 @@ const AssignmentMain = () => {
     defaultValue: "1",
   });
 
-  const params = useParams();
+  const params = useParams<{subjectId:string,classsId:string}>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
+
+  const { createOrUpdateAssessment, loading } = useAssessmentManagement();
 
   const form = useForm<AssignmentFormType>({
     defaultValues: {
-
-      assigneeIds: [],
-      classLevelIds: [],
+      // assigneeIds: [],
+      classArmIds: [],
       dueDate: "",
       isDraft: false,
       name: "",
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
-      scheduledPublishDate: "",
-      scheduledPublishTime: "",
+      // scheduledPublishDate: "",
+      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
     resolver: zodResolver(AssignmentFormSchema),
   });
 
+  const totalPoints = form.watch("points");
+  const assessmentName = form.watch("name");
+  const dueDate = form.watch("dueDate");
+
   console.log(form.formState.errors);
 
-  function submitAssignment(val: AssignmentFormType) {
-    console.log({ val });
+  const { setTerm, term } = useTermSession();
+  
+  const { terms:schoolTerm } = useTeacherTerms();
+
+  useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      console.log(currentTerm)
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+      }
+    }
+   
+  }, [schoolTerm, setTerm]);
+
+  async function submitAssignment(val: AssignmentFormType) {
+    console.log(val);
+
+    try {
+      // We don't need to send student IDs to the backend
+      // If we wanted to send them, we would need to filter by selected classes
+      // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
+
+      const formattedData = {
+        id: null, 
+        name: val.name || '',
+        type: AssessmentType.ASSIGNMENT, 
+        subjectId: params.subjectId,
+        termId: term?.termId || '',
+        dueDate: val.dueDate || new Date().toISOString(),
+        classArmIds: val.classArmIds || [],
+        // Don't send assigneeIds as they're not needed
+        // assigneeIds: studentIds,
+        points: Number(val.points),
+        isDraft: val.isDraft,
+        notificationChannels: val.notificationChannels || ["IN_APP"],
+        questions: val.questions.map((q, index) => ({
+          name: q.name,
+          questionType: q.questionType,
+          orderIndex: index,
+          mediaType: q.mediaType || null,
+          mediaUrl: q.medialUrl || null,
+          points: Number(val.points) / val.questions.length, 
+          options: q.options || [],
+          correctAnswer: q.correctAnswer || null,
+        })),
+      };
+
+      const settings = {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: false,
+        stopAcceptingSubmissions: false,
+      };
+
+      const result = await createOrUpdateAssessment(
+        formattedData,
+        AssessmentType.ASSIGNMENT,
+        params.subjectId,
+        term?.termId || '',
+        val.isDraft,
+        settings
+      );
+
+      if (result?.status === 'success') {
+        toast.success(result.message);
+        router.push(`/teacher/teachings/${params.subjectId}/assignments`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to create assignment');
+    }
   }
 
   return (
@@ -127,7 +209,7 @@ const AssignmentMain = () => {
                   />
                 </div>
                 <FormButton
-                  // isLoading={loading}
+                  isLoading={loading}
                   type="submit"
                   className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
                 >

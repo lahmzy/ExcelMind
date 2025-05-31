@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
         hostname: "assets.avancier.org",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "i.pravatar.cc",
+        pathname: "/**",
+      }
     ],
   },
   webpack: (config, { isServer }) => {

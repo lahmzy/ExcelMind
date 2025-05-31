@@ -4,9 +4,52 @@ import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import React from "react";
+import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
+import useTermSession from "@/store/attendance-store";
+import { useMutation } from "@apollo/client";
+import React, { FC, useState } from "react";
+import { toast } from "sonner";
 
-const DisapproveResult = () => {
+interface DisapproveResultProp {
+  classDisplayName: string;
+  classLevelId: string;
+}
+
+const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLevelId }) => {
+  const [disapproveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
+    onCompleted: (data) => {
+      toast.success(data.admin_reviewClassResult.message);
+      // Refresh the page after successful disapproval
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const { term } = useTermSession();
+
+  const [comment, setComment] = useState<string>("");
+
+  const handleUpdateAdminComment = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!comment) {
+      toast.error("please input a comment");
+      return;
+    }
+
+    await disapproveResult({
+      variables: {
+        input: {
+          classLevelId: classLevelId,
+          termId: term?.termId,
+          comment: comment,
+          action: "DISAPPROVE",
+        },
+      },
+    });
+  };
+
   return (
     <Dialog>
       <DialogTrigger className="rounded-[5px] bg-[#FAD1D1] text-[#E51A1A] border border-error-red py-[10px] px-4 text-sm tracking-[0%]">
@@ -18,10 +61,10 @@ const DisapproveResult = () => {
           <Separator />
           <div className="rounded-[5px] py-3 px-4 bg-grey-200">
             <p className="font-normal text-base tracking-[0%] text-black">
-              Your comments will be sent to the class teacher of the JSS 1 - GOLD
+              Your comments will be sent to the class teacher of {classDisplayName}
             </p>
           </div>
-          <form>
+          <form onSubmit={handleUpdateAdminComment}>
             <div className="space-y-2">
               <Label className="text-grey-500 text-base font-medium tracking-[0%] leading-[21.6px]">
                 Reasons for disapproval
@@ -30,6 +73,8 @@ const DisapproveResult = () => {
                 className="p-4 placeholder:font-medium placeholder:tracking-[0%] placeholder:text-grey-400 border-grey-200 rounded-5px"
                 placeholder="e.g. Matthew doesn’t have C.A scores for Mathematics "
                 rows={4}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
               />
             </div>
             <div className="flex justify-end gap-[10px] mt-6">
@@ -37,7 +82,11 @@ const DisapproveResult = () => {
                 Cancel
               </DialogClose>
               <div className="w-fit">
-                <FormButton className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4">
+                <FormButton
+                  isLoading={loading}
+                  type="submit"
+                  className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                >
                   Send to class teacher
                 </FormButton>
               </div>

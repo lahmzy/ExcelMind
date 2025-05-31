@@ -37,9 +37,13 @@ export const GET_CURRENT_ACADEMIC_SESSION = gql`
 
 export function useCurrentAcademicSession() {
   const user = useUserInfo();
+
+  
   const { data, loading, error, refetch } = useQuery<GetAcademicSessionResponse>(GET_CURRENT_ACADEMIC_SESSION, {
     skip: user?.role !== "owner" && user?.role !== "admin",
   });
+
+  console.log(data)
   return {
     academicYear: data?.getAcademicSession.data,
     message: data?.getAcademicSession.message,

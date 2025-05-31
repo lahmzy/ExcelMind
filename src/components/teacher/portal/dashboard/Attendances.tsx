@@ -64,14 +64,19 @@ const Attendances = () => {
 
   const { classesWithArms } = useTeacherClassWithArms();
 
-
   useEffect(() => {
     if (classesWithArms.length) {
       setClassArmId(classesWithArms[0].armId);
     }
   }, [classesWithArms]);
 
-  const { data: studentList, loading } = useClassAttendanceSummary({ classLevelId: classArmId, attendanceDate: currentDay });
+  const { data: studentList, loading, refetch } = useClassAttendanceSummary({ classLevelId: classArmId, attendanceDate: currentDay });
+
+  useEffect(() => {
+    if (classArmId && currentDay) {
+      refetch();
+    }
+  }, [classArmId, currentDay, refetch]);
 
   const counts = summarizeAttendance(studentList?.data || [])
 

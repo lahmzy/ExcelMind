@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuizStore } from "@/store/quiz-store";
 import { usePathname } from "next/navigation";
 import AssignmentCompletedProgress from "@/components/student/portal/assignment/AssignmentCompletedProgress";
+import { useEffect } from "react";
 
 
 
@@ -16,14 +17,24 @@ const Page = () => {
 const [currentIdx, setCurrentIdx] = useState(0);
 const [completed,setCompleted] = useState(false);
 
-const [questionType,setQuestionType] = useState<"mcq" | "essay" | "file" | "">("mcq")
+const [questionType,setQuestionType] = useState<"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD">("MULTIPLE_CHOICE")
 
-
+const {setResults} = useQuizStore()
 const totalQuestions = questionsWithSolutions.length;
 const question = questionsWithSolutions[currentIdx]
 
 
-const answers = useQuizStore((s) => s.answers);
+useEffect(() => {
+
+const results =  questionsWithSolutions.map((item) => ({
+    questionId:item.id,
+    selected:item.selected,
+    correct:item.correct
+  }))
+    setResults(results)
+  }, []);
+
+const answers = useQuizStore((s) => s.results);
 const allAnswered = answers.length >= totalQuestions;
 
 
@@ -33,7 +44,7 @@ const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1
 
 const handleFinish = () => {
   setCompleted(true)
-  console.log("Final answers:", useQuizStore.getState().answers);
+  console.log("Final answers:", useQuizStore.getState().results);
 
 }
 
@@ -45,7 +56,7 @@ const handleFinish = () => {
       <main className="w-full mt-7">
       <QuestionCard
           id={question.id}
-          questionTitle={question.title}
+          questionTitle={question.name}
           options={question.options}
           solution={true}
           currentIndex={currentIdx}
@@ -54,10 +65,11 @@ const handleFinish = () => {
           onNext={handleNext}
           onFinish={handleFinish}
           completed={completed}
+          questionType={questionType}
         />
         
       </main>
-      {questionType === "mcq" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
+      {questionType === "MULTIPLE_CHOICE" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
     </div>
   );
 };

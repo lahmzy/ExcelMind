@@ -8,7 +8,7 @@ export const resultsData = [
     subText: "ANS/07019/078",
     email: "michalle.niora@example.com",
     phone: "(270) 555-0117",
-    subjectTaken: "Mathematics",
+    subjectTaken: 15,
     overallScore: "88%",
     grade: "A",
     position: "1st",

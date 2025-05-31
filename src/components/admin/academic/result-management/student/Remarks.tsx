@@ -1,12 +1,24 @@
-import React from 'react'
+import React,{FC} from 'react'
 import TeachersRemark from './TeachersRemark'
 import AddRemark from './AddRemark'
+import useAdminGetStudentResultDetail from '@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail'
+import { useParams } from 'next/navigation'
 
-const Remarks = () => {
+interface RemarksProp {
+  classLevelId: string
+  studentId:string
+}
+
+const Remarks:FC<RemarksProp> = ({classLevelId,studentId}) => {
+
+  const params = useParams<{ resultId: string }>()
+  const { data, loading } = useAdminGetStudentResultDetail({ resultId: params?.resultId })
+
+
   return (
     <div className='flex gap-4 mt-4'>
-      <TeachersRemark />
-      <AddRemark />
+      <TeachersRemark teacherSignatureUrl={data?.teacherRemark?.signature} initialRemark={data?.teacherRemark?.remark || "Good behaviour"} disabled />
+      <AddRemark role="admin" classLevelId={classLevelId} studentId={studentId} initialRemark={data?.adminRemark?.remark || ""} />
     </div>
   )
 }

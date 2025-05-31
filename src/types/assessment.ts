@@ -11,14 +11,31 @@ type CompulsorySubject = {
   passMark: number;
 };
 
-type AssessmentType = {
+type AssessmentStructure = {
   assessmentType: string;
   totalScore: number;
   classLevelIds: string[];
 };
 
+export enum AssessmentType {
+  CA = 'CA',
+  EXAM = 'EXAM',
+  TEST = 'TEST',
+  ASSIGNMENT = 'ASSIGNMENT',
+  QUIZ = 'QUIZ',
+  OTHER = 'OTHER',
+}
+
+export type AssessmentEntryType =
+  | 'CA'
+  | 'EXAM'
+  | 'TEST'
+  | 'ASSIGNMENT'
+  | 'QUIZ'
+  | 'OTHER';
+
 export type AssessmentFormData = {
-  assessmentStructures: AssessmentType[];
+  assessmentStructures: AssessmentStructure[];
   gradingScales: GradingScale[];
   compulsorySubjects: CompulsorySubject[];
 };

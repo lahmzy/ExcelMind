@@ -13,7 +13,7 @@ interface QuestionCardProp {
     onNext: () => void;
     onFinish: () => void;
     completed:boolean
-    questionType: "mcq" | "essay" | "file";
+    questionType: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD";
     solution?:boolean
   }
 
@@ -23,7 +23,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
 
   const submission = submissions.find((s) => s.questionId === id);
 
-  const answeredText = questionType === "essay" ? submission?.answerText || "" : "";
+  const answeredText = questionType === "SHORT_ANSWER" ? submission?.answerText || "" : "";
 
    // Preload existing answerText if present
    useEffect(() => {
@@ -39,17 +39,17 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
   const [answerText, setAnswerText] = useState(answeredText||"");
 
   const saveAndNext = () => {
-    upsertSubmission({ questionId: id, questionType: "essay", answerText });
+    upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onNext();
   };
 
   const saveAndFinish = () => {
-    upsertSubmission({ questionId: id, questionType: "essay", answerText });
+    upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onFinish();
   };
 
   return (
-    <div className="w-full bg-background rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4">
+    <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
     <h2>{questionTitle}</h2>
     <main className="flex flex-col gap-[15px]">
      <textarea disabled={solution} value={answerText} onChange={(e) => setAnswerText(e.target.value)} placeholder='Type out your answer' className='w-full px-5 pt-[22px] text-[#0E3147] font-medium text-sm min-h-[371px] rounded-[25px] bg-[#F2F5F8] placeholder:text-grey-400 placeholder:text-xs placeholder:italic '/>
@@ -86,7 +86,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
     </footer>
     {completed && (
       <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-        <AssignmentCompleted questionType='essay' />
+        <AssignmentCompleted questionType="MULTIPLE_CHOICE" />
       </div>
     )}
   </div>

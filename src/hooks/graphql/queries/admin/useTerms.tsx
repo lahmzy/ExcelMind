@@ -7,6 +7,7 @@ export interface Term {
   id: string;
   startDate: string;
   termPlacementPosition: number;
+  isActive?:boolean
 }
 
 interface TermsResponse {
@@ -28,6 +29,7 @@ export const GET_SCHOOL_TERMS = gql`
         id
         startDate
         termPlacementPosition
+        isActive
       }
       message
       status

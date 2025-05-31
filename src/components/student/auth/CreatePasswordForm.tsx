@@ -24,7 +24,7 @@ const FormSchema = z
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: "Passwords don't match",
-    path: ["confirmPassword"],
+    path: ["confirmNewPassword"],
   });
 
 type FormType = z.infer<typeof FormSchema>;

@@ -7,6 +7,7 @@ import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import client from "./apollo-client";
 import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
+import { Term } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -137,6 +138,12 @@ export function getTodayDate(iso?: boolean): string {
 export const capitalizeFirstLetter = (text: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 };
+
+export const humanizeEnum = (value: string): string =>
+  value
+    .split("_")                      // ["NO", "SUBMISSION"]
+    .map((word) => capitalizeFirstLetter(word))
+    .join(" ");   
 
 export function getDateRangeLabels(startDateStr?: string, endDateStr?: string) {
   if (!startDateStr || !endDateStr) return [];
@@ -362,4 +369,69 @@ export function getLiveUserInfo(uid?: string) {
   const userId = parts[2] || "";
   const userType = parts[3];
   return { userId, userType, firstName, lastName };
+}
+
+export function toCamelCase(str: string) {
+  return str
+    .toLowerCase()
+    .replace(/[^a-zA-Z0-9 ]/g, '')
+    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) =>
+      index === 0 ? word.toLowerCase() : word.toUpperCase()
+    )
+    .replace(/\s+/g, '');
+}
+
+export function getOrdinalSuffix(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+export function getNextTermStartDate(terms: Term[]): string {
+  if (!terms || terms.length === 0) {
+    return "End of Academic Session";
+  }
+
+  const currentTermIndex = terms.findIndex(term => term.isActive);
+  
+  if (currentTermIndex === -1 || currentTermIndex === terms.length - 1) {
+    return "End of Academic Session";
+  }
+
+  const nextTerm = terms[currentTermIndex + 1];
+  
+  try {
+    return moment(nextTerm.startDate).format('DD,MMM YYYY');
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return "Invalid date format";
+  }
+}
+
+export function countGrades(gradeArray: string[]): { grade: string; amount: number }[] {
+  const tally: Record<string, number> = {};
+
+  gradeArray.forEach((g) => {
+    // Add Grade if it doesnt start with Grade e.g A becomes Grade A
+    const normalizedGrade = g.startsWith("Grade") ? g : `Grade ${g}`;
+    tally[normalizedGrade] = (tally[normalizedGrade] || 0) + 1;
+  });
+
+  return Object.entries(tally).map(([grade, count]) => ({
+    grade,
+    amount: count,
+  }));
+}
+
+export function getDaysUntilDate(isoString?: string): string {
+  if (!isoString || !moment(isoString, moment.ISO_8601, true).isValid()) {
+    return "0";
+  }
+
+  const now = moment();
+  const dueDate = moment(isoString);
+
+  const diffInDays = dueDate.diff(now, "days");
+
+  return diffInDays > 0 ? diffInDays.toString() : "0";
 }
