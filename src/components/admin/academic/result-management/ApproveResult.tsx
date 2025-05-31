@@ -2,46 +2,46 @@ import FormButton from "@/components/form/FormButton";
 import Modal from "@/components/modal/Modal";
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { Like, Like1, LikeDislike } from "iconsax-react";
-import React, { FC } from "react";
-import { toast } from "sonner";
 import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
+import { Like1, LikeDislike } from "iconsax-react";
+import { FC } from "react";
+import { toast } from "sonner";
 // import { formatAcademicSession } from "@/lib/utils";
 
 interface ApproveResultProp {
-  classDisplayName: string
-  classLevelId: string
+  classDisplayName: string;
+  classLevelId: string;
 }
 
-const ApproveResult:FC<ApproveResultProp> = ({classDisplayName,classLevelId}) => {
-
+const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId }) => {
   const [approveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
-     onCompleted: (data) => {
-       toast.success(data.admin_reviewClassResult.message);
-     },
-     onError: (error) => {
-       toast.error(error.message);
-     },
-   });
+    onCompleted: (data) => {
+      toast.success(data.admin_reviewClassResult.message);
+      // Refresh the page after successful approval
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
-   const {academicYear} = useCurrentAcademicSession()
-   const {term} = useTermSession()
+  const { academicYear } = useCurrentAcademicSession();
+  const { term } = useTermSession();
 
-   const handleUpdateAdminApproval = async () => {   
-    //   await approveResult({
-    //    variables: {
-    //      input: {
-    //        classLevelId: classLevelId,
-    //        termId: term?.termId,
-    //        action:"APPROVE"
-    //      },
-    //    },
-    //  });
-   }
+  const handleUpdateAdminApproval = async () => {
+    await approveResult({
+      variables: {
+        input: {
+          classLevelId: classLevelId,
+          termId: term?.termId,
+          action: "APPROVE",
+        },
+      },
+    });
+  };
 
   return (
     <Dialog>
@@ -52,7 +52,9 @@ const ApproveResult:FC<ApproveResultProp> = ({classDisplayName,classLevelId}) =>
         <div className="space-y-6">
           <DialogTitle className="font-bold text-xl tracking-[0%] text-black">Approve Result</DialogTitle>
           <Separator />
-          <p className="">This will approve the results for {classDisplayName} for {academicYear?.sessionYear || ""} - {term?.termLabel}</p>
+          <p className="">
+            This will approve the results for {classDisplayName} for {academicYear?.sessionYear || ""} - {term?.termLabel}
+          </p>
           <div>
             <div className="rounded-[5px] py-3 px-4 bg-primary-teal-100 space-y-3">
               <div className="flex gap-3 ">
@@ -73,7 +75,11 @@ const ApproveResult:FC<ApproveResultProp> = ({classDisplayName,classLevelId}) =>
                 Cancel
               </DialogClose>
               <div className="w-fit">
-                <FormButton onClick={handleUpdateAdminApproval} isLoading={loading} className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4">
+                <FormButton
+                  onClick={handleUpdateAdminApproval}
+                  isLoading={loading}
+                  className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                >
                   Approve
                 </FormButton>
               </div>

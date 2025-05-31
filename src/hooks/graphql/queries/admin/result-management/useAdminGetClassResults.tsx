@@ -99,6 +99,8 @@ interface Options {
 }
 
 const useAdminGetClassResults = ({classLevelId,termId,pagination,sortOrder,sortBy,resultStatus}:Options) => {
+
+  console.log(resultStatus)
    const { data, loading, error, refetch } = useQuery<AdminGetClassLevelResultResponse>(ADMIN_GET_CLASS_RESULT, {
       variables: {
        input:{

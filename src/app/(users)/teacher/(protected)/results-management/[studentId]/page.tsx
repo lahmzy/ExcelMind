@@ -190,7 +190,7 @@ console.log(studentResult?.student?.id)
 
         <div>
           <StudentAttributes studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
-          <Remarks studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
+          <Remarks adminRemarks={studentResult?.adminRemarks} adminSignatureUrl={studentResult?.adminSignatureUrl} teacherSignatureUrl={studentResult?.teacherSignatureUrl} teacherRemarks={studentResult?.teacherRemarks} studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
         </div>
 
         <div className="grow bg-background border border-grey-200 rounded-lg  pb-8">

@@ -65,7 +65,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution}
         </section>
       </main>
       <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">  
-          <Link className={`${essay ? "hidden" : solution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
+          <Link className={`${essay ? "hidden" : !solution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
           <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] bg-background">
             <span className="text-base text-[#094989] font-bold inline-block">Solutions</span>
             <ArrowRight2 size={20} color="#094989" />

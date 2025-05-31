@@ -36,6 +36,7 @@ export interface ProfileInfo {
   admissionNumber?: string;
   avatarUrl?: string;
   classLevel?: string;
+  classLevelId?:string
   dateOfBirth?: string;
   gender?: string;
   session?: string;
@@ -60,8 +61,8 @@ export type AssessmentResultStatus =
   | "AWAITING_FEEDBACK"
   | "NOT_SUBMITTED"
   | "PENDING"
-  | "REJECTED";
-
+  | "REJECTED"
+  | "DISAPPROVED"
 
 export interface ResultSummary {
   grade: string;
@@ -146,18 +147,37 @@ const  ADMIN_GET_STUDENT_RESULT_DETAIL = gql`
         totalPresent
         totalSchoolOpened
       }
+      student {
+        admissionNumber
+        avatarUrl
+        classLevel
+        classLevelId
+        dateOfBirth
+        fullName
+        gender
+        id
+        session
+      }
+      summary {
+        grade
+        overallScore
+        position
+        totalStudents
+        status
+        totalSubjects
+      }
+      stats {
+        averageScore
+        grade
+        totalMarksObtainable
+        totalMarksObtained
+        verdict
+      }
       leaderboard {
         overallScore
         position
-        studentName
         studentId
-      }
-      performanceChart {
-        gradeBands {
-          count
-          grade
-          percentage
-        }
+        studentName
       }
       rating {
         affective {
@@ -169,22 +189,12 @@ const  ADMIN_GET_STUDENT_RESULT_DETAIL = gql`
           trait
         }
       }
-      stats {
-        averageScore
-        grade
-        totalMarksObtainable
-        totalMarksObtained
-        verdict
-      }
-      student {
-        admissionNumber
-        avatarUrl
-        classLevel
-        dateOfBirth
-        fullName
-        gender
-        id
-        session
+      performanceChart {
+        gradeBands {
+          count
+          grade
+          percentage
+        }
       }
       subjects {
         additionalScores
@@ -198,13 +208,6 @@ const  ADMIN_GET_STUDENT_RESULT_DETAIL = gql`
         subject
         teacherComment
         total
-      }
-      summary {
-        grade
-        overallScore
-        position
-        totalStudents
-        totalSubjects
       }
       teacherRemark {
         date

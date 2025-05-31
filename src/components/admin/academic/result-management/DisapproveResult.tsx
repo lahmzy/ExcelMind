@@ -4,52 +4,51 @@ import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import React, { FC, useState } from "react";
 import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
-import { useMutation } from "@apollo/client";
-import { toast } from "sonner";
 import useTermSession from "@/store/attendance-store";
+import { useMutation } from "@apollo/client";
+import React, { FC, useState } from "react";
+import { toast } from "sonner";
 
 interface DisapproveResultProp {
-  classDisplayName: string
-  classLevelId: string
+  classDisplayName: string;
+  classLevelId: string;
 }
 
-const DisapproveResult:FC<DisapproveResultProp> = ({classDisplayName}) => {
-
+const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLevelId }) => {
   const [disapproveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
-     onCompleted: (data) => {
-       toast.success(data.admin_reviewClassResult.message);
-     },
-     onError: (error) => {
-       toast.error(error.message);
-     },
-   });
+    onCompleted: (data) => {
+      toast.success(data.admin_reviewClassResult.message);
+      // Refresh the page after successful disapproval
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
-   const {term} = useTermSession()
+  const { term } = useTermSession();
 
-   const [comment,setComment] = useState<string>("")
- 
-   const handleUpdateAdminComment = async (e: React.FormEvent<HTMLFormElement>) => {
-   
-    e.preventDefault()
-    if(!comment){
-      toast.error("please input a comment")
-      return
+  const [comment, setComment] = useState<string>("");
+
+  const handleUpdateAdminComment = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!comment) {
+      toast.error("please input a comment");
+      return;
     }
 
-    
-    //   await disapproveResult({
-    //    variables: {
-    //      input: {
-    //        classLevelId: "1",
-    //        termId: term?.termId,
-    //        comment:comment,
-    //        action:"DISAPPROVE"
-    //      },
-    //    },
-    //  });
-   }
+    await disapproveResult({
+      variables: {
+        input: {
+          classLevelId: classLevelId,
+          termId: term?.termId,
+          comment: comment,
+          action: "DISAPPROVE",
+        },
+      },
+    });
+  };
 
   return (
     <Dialog>
@@ -83,7 +82,11 @@ const DisapproveResult:FC<DisapproveResultProp> = ({classDisplayName}) => {
                 Cancel
               </DialogClose>
               <div className="w-fit">
-                <FormButton isLoading={loading} type="submit" className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4">
+                <FormButton
+                  isLoading={loading}
+                  type="submit"
+                  className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                >
                   Send to class teacher
                 </FormButton>
               </div>

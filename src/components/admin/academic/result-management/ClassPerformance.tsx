@@ -47,6 +47,7 @@ const FALLBACK_COLORS = [
 ] as const;
 
 
+
 function mapToDonutData(
   summary?: ClassPerformanceSummary
 ): DonutDatum[] {
@@ -56,30 +57,47 @@ function mapToDonutData(
     // explicit config first
     const override = config[band.label as keyof typeof config];
 
+    console.log(band?.range)
     // pick from FALLBACK_COLORS by index
     const fallback = FALLBACK_COLORS[i % FALLBACK_COLORS.length];
 
     return {
       remark:        band.label,
       value:         band.count,
-      score:         band.range,
+      score:         roundRangeString(band.range),
       totalSubjects: String(band.subjectCount),
       color:         override?.color ?? fallback,
     };
   });
 }
 
+
+function roundRangeString(rangeStr: string): string {
+  // Handles "75.00-100.00" format
+  const parts = rangeStr.split("-");
+  if (parts.length !== 2) return rangeStr; // fallback if not in expected format
+
+  const min = Math.round(parseFloat(parts[0]));
+  const max = Math.round(parseFloat(parts[1]));
+
+  return `${min} - ${max}%`;
+}
+
+
 interface ClassPerformanceProps {
   classPerformanceSummary?: ClassPerformanceSummary
 }
 
 const ClassPerformance:FC<ClassPerformanceProps> = ({classPerformanceSummary}) => {
+
+  console.log(classPerformanceSummary)
    
   const data = mapToDonutData(classPerformanceSummary);
   const centeredText = classPerformanceSummary
     ? `${classPerformanceSummary.averageScore}%`
     : "";
 
+ 
 
   return (
     <Card className="rounded-[10px] border border-grey-200">
@@ -92,13 +110,13 @@ const ClassPerformance:FC<ClassPerformanceProps> = ({classPerformanceSummary}) =
           <div className="flex-1">
             <Donut chartConfig={config} data={data} centeredText={centeredText} centeredLabel="Average Score">
               <div className="flex gap-8">
-                <div className="space-y-3 grid gap-x-4 grid-cols-2">
+                <div className="space-y-3 grid gap-x-10 grid-cols-2">
                   {data.map((item, i) => (
                     <div className="flex items-center gap-[9px] py-1" key={i}>
                       <div className="size-3" style={{ background: item.color }}></div>
                       <div className="">
                         <div className="text-sm tracking-[0%] font-medium text-black mb-1">
-                          {item.remark} ({item.score})
+                          {item.remark} {item.score}
                         </div>
                         <p className="text-sm font-medium text-black tracking-[0%]">{item.totalSubjects} subjects</p>
                       </div>
