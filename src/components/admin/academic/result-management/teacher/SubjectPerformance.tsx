@@ -3,72 +3,60 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
-import { countGrades } from "@/lib/utils";
+import { PerformanceSummary } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
 import { FC } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
-import useTermSession from "@/store/attendance-store";
-
-
-// for static UI Data Before Integration, also doubles as definition terms below the bar chart
+import { Bar, BarChart, CartesianGrid, Cell, Label, LabelList, XAxis, YAxis } from "recharts";
 
 const chartData = [
-  { grade: "Grade A", amount: 18, color: "#4BB543" },
-  { grade: "Grade B", amount: 14, color: "#298ECE" },
-  { grade: "Grade C", amount: 4, color: "#F29E0D" },
-  { grade: "Grade D", amount: 3, color: "#EB6449" },
-  { grade: "Grade F", amount: 7, color: "#DB4A35" },
+  { grade: "Grade A", value: 186, color: "#4BB543" },
+  { grade: "Grade B", value: 305, color: "#298ECE" },
+  { grade: "Grade C", value: 237, color: "#F29E0D" },
+  { grade: "Grade D", value: 173, color: "#EB6449" },
 ];
 
 const chartConfig = {
   desktop: {
-    label: "Desktop",
+    label: "value",
     color: "hsl(var(--chart-1))",
   },
 } satisfies ChartConfig;
 
+const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#1ABC9C", "#9B59B6", "#EB6449"];
 
-interface SubjectCardProp{
-  grades:string[]
+interface SubjectChartProps {
+  performanceSummary?: PerformanceSummary;
 }
 
-function SubjectChart({grades}:SubjectCardProp) {
-
-  const rawData = countGrades(grades);
-
-  
-  const colorMap: Record<string,string> = {
-  "Grade A":"#4BB543","Grade B":"#298ECE",
-  "Grade C":"#F29E0D","Grade D":"#EB6449","Grade F":"#DB4A35",
-};
-
-
-  const coloredData = rawData.map(d => ({
-  ...d,
-  color: colorMap[d.grade],
-}));
-
+function SubjectChart({ performanceSummary }: SubjectChartProps) {
+  const chartData =
+    performanceSummary?.gradeBands.map((band, index) => ({
+      grade: band.grade,
+      value: band.count,
+      color: COLORS[index % COLORS.length],
+    })) || [];
 
   return (
     <ChartContainer config={chartConfig}>
       <BarChart
         accessibilityLayer
-        data={coloredData}
+        data={chartData}
         margin={{
           top: 20,
         }}
       >
         <CartesianGrid vertical={false} />
         <XAxis
-          label={{
-            value: "Grades",
-            position: "Bottom", // you can also do 'insideBottom', 'insideBottomRight', etc.
-            offset: 0, // tweak as needed to move it up/down
-          }}
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
+          dataKey="grade"
+          tick={false} // hides the ticks and labels
           axisLine={false}
-        />
+        >
+          <Label
+            value="Grades"
+            position="insideBottom"
+            offset={0} // or adjust as needed
+            
+          />
+        </XAxis>
         <YAxis
           label={{
             value: "Subjects",
@@ -80,8 +68,8 @@ function SubjectChart({grades}:SubjectCardProp) {
           domain={[0, 20]}
         />
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-        <Bar dataKey="amount" fill="#8884d8" radius={[100, 100, 0, 0]}>
-          {coloredData.map((entry, index) => (
+        <Bar dataKey="value" fill="#8884d8" radius={[100, 100, 0, 0]}>
+          {chartData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
           <LabelList position="insideTop" className="fill-foreground font-medium text-base text-[#000]" fontSize={12} />
@@ -91,51 +79,31 @@ function SubjectChart({grades}:SubjectCardProp) {
   );
 }
 
-interface SubjectPerformanceProp{
-  grades:string[]
+interface SubjectPerformanceProp {
+  subjectPerformance?: PerformanceSummary;
 }
 
-
-const SubjectPerformance:FC<SubjectPerformanceProp> = ({grades}) => {
-
-  console.log(grades)
-
-  const {term} = useTermSession()
-
-  // To be used when Data is Available
-  
+const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) => {
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
         <CardTitle className="text-center font-bold text-base tracking-[0%] text-black mb-4">
-          {term?.termLabel === "Term 1" ? "First term" : term?.termLabel === "Term 2" ? "Second Term" : term?.termLabel === "Term 3" ? "Third Term" : ""} student’s performance result summary
+          Subjects performance summary
         </CardTitle>
         <Separator />
       </CardHeader>
-      <CardContent className="flex flex-col h-full w-full px-0">
-        <div className="gap-6 w-full">
-          <div className="">
-            <SubjectChart grades={grades} />
+      <CardContent className="">
+        <div className="gap-6 items-center">
+          <div className="flex-1">
+            <SubjectChart performanceSummary={subjectPerformance} />
           </div>
-          <div className="grid grid-cols-2 px-6 mt-8">
-            {chartData.map((item, i) => (
+          <div className="grid grid-cols-2 mt-10">
+            {subjectPerformance?.gradeBands.map((band, i) => (
               <div className="flex items-center gap-[9px] py-1" key={i}>
-                <div className="size-2" style={{ background: item.color }}></div>
-                {item.grade === "Grade A" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade A <span className="font-normal">(70% - 100%)</span>
-                </p>}
-                {item.grade === "Grade B" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade B <span className="font-normal">(60% - 69%)</span>
-                </p>}
-                {item.grade === "Grade C" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade C <span className="font-normal">(50% - 59%)</span>
-                </p>}
-                {item.grade === "Grade D" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade D <span className="font-normal">(40% - 49%)</span>
-                </p>}
-                {item.grade === "Grade F" && <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade F <span className="font-normal">(0% - 39%)</span>
-                </p>}
+                <div className="size-2" style={{ background: COLORS[i % COLORS.length] }}></div>
+                <p className="text-xs tracking-[0%] font-medium text-black">
+                  Grade {band.grade} <span className="font-normal">({band.percentage}%)</span>
+                </p>
               </div>
             ))}
           </div>

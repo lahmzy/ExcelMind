@@ -93,7 +93,7 @@ const Page = () => {
 
   return (
     <div>
-      <header>
+      <header className="">
         <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{myClassName}</h1>
       </header>
       <div className="flex flex-col xl:flex-row items-start gap-4 mt-6">

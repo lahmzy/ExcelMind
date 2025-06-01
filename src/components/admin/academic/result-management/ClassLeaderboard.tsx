@@ -17,7 +17,7 @@ function transformLeaderboard(
   classLeaderBoard: ClassLevelResult[]
 ): TableData[] {
   return classLeaderBoard.map((entry) => ({
-    id: entry.id,
+    id: entry.student?.id,
     classPosition: entry.classPosition,
     overallScore: entry.overallScore,
     student: entry.student,

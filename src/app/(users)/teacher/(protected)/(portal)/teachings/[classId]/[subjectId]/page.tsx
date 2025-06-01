@@ -27,7 +27,7 @@ const Page = () => {
         <div className="space-y-[38px]">
           <div className="space-y-2">
             <div className="flex flex-wrap gap-6 justify-between items-center">
-              <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{myClassName}</h1>
+              <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{myClassName}1</h1>
             </div>
           </div>
         </div>
