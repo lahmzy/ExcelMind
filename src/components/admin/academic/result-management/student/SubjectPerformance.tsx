@@ -21,7 +21,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#EB6449", "#9B59B6", "#1ABC9C"];
+const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#1ABC9C", "#9B59B6", "#EB6449"];
 
 interface SubjectChartProps {
   performanceSummary?: PerformanceSummary;

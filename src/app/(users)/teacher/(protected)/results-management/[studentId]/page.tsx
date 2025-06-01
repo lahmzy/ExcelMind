@@ -175,7 +175,7 @@ console.log(studentResult?.student?.id)
         <div className="grid grid-cols-3 gap-6">
           <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
           <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
-          <SubjectPerformance grades={studentResult?.subjectResults?.map(item => item.grade)  || mockGradeArray} />
+          <SubjectPerformance subjectPerformance={studentResult?.performanceChart} />
         </div>
 
         <div className="">

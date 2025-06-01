@@ -8,7 +8,7 @@ export interface PerformanceSummary {
 export interface GradeBand {
   count: number;
   grade: string;
-  percentage: number;
+  percentage: string;
 }
 
 interface Rating {

@@ -38,16 +38,16 @@ const StudentProfile: FC<StudentProfileProps> = ({ overallScore, attendanceRate,
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Attendance</p>
             <p className="font-sm font-medium text-black tracking-[0%]">{attendanceRate}%</p>
           </div>
-          <div className="space-y-2 rounded-lg bg-grey-100 p-4">
+          <div className="space-y-2 rounded-lg bg-grey-100 py-4 px-2">
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Result Status</p>
             <div>
               <Badge
-                className={`py-1 px-0 rounded-[5px] font-medium text-base tracking-[0%] bg-transparent ${
+                className={`py-1 px-0 rounded-[5px] flex flex-wrap  font-medium text-base tracking-[0%] bg-transparent ${
                   resultStatus === "APPROVED"
                     ? " text-[#4BB543]"
                     : resultStatus === "PENDING"
                       ? " text-warning-yellow"
-                      : resultStatus === "NOT_SUBMITTED"
+                      : ["NOT_SUBMITTED","AWAITING_FEEDBACK"].includes(resultStatus)
                         ? "text-warning-yellow"
                         : resultStatus === "REJECTED"
                           ? "text-error-red"
