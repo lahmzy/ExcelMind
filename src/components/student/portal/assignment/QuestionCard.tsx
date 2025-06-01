@@ -16,7 +16,9 @@ interface QuestionCardProp {
   onNext: () => void;
   onFinish: () => void;
   completed: boolean;
+   assignmentResult?: { score: number; totalQuestions: number; type: string } | null;
 }
+
 
 const QuestionCard: FC<QuestionCardProp> = ({
   id,
@@ -30,6 +32,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
   onNext,
   onFinish,
   completed,
+  assignmentResult
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 
@@ -140,7 +143,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solution={solution} questionType={questionType} />
+          <AssignmentCompleted  assignmentResult={assignmentResult} solution={solution} questionType={questionType} />
         </div>
       )}
     </div>

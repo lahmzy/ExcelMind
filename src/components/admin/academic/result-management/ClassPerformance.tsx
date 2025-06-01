@@ -28,7 +28,6 @@ const config = {
   },
 } satisfies ChartConfig;
 
-
 type DonutDatum = {
   remark: string;
   value: number;
@@ -40,37 +39,32 @@ type DonutDatum = {
 const FALLBACK_COLORS = [
   "#4BB543", // green
   "#F29E0D", // orange
-  "#EB6449", // red
+  "#10B981 ", // red
   "#3B82F6", // blue
   "#A855F7", // purple
-  "#10B981", // teal
+  "#EB6449", // teal
 ] as const;
 
-
-
-function mapToDonutData(
-  summary?: ClassPerformanceSummary
-): DonutDatum[] {
+function mapToDonutData(summary?: ClassPerformanceSummary): DonutDatum[] {
   if (!summary) return [];
 
   return summary.gradeBands.map((band, i) => {
     // explicit config first
     const override = config[band.label as keyof typeof config];
 
-    console.log(band?.range)
+    console.log(band?.range);
     // pick from FALLBACK_COLORS by index
     const fallback = FALLBACK_COLORS[i % FALLBACK_COLORS.length];
 
     return {
-      remark:        band.label,
-      value:         band.count,
-      score:         roundRangeString(band.range),
+      remark: band.label,
+      value: band.count,
+      score: roundRangeString(band.range),
       totalSubjects: String(band.subjectCount),
-      color:         override?.color ?? fallback,
+      color: override?.color ?? fallback,
     };
   });
 }
-
 
 function roundRangeString(rangeStr: string): string {
   // Handles "75.00-100.00" format
@@ -83,21 +77,16 @@ function roundRangeString(rangeStr: string): string {
   return `${min} - ${max}%`;
 }
 
-
 interface ClassPerformanceProps {
-  classPerformanceSummary?: ClassPerformanceSummary
+  classPerformanceSummary?: ClassPerformanceSummary;
+  isLoading: boolean;
 }
 
-const ClassPerformance:FC<ClassPerformanceProps> = ({classPerformanceSummary}) => {
+const ClassPerformance: FC<ClassPerformanceProps> = ({ classPerformanceSummary }) => {
+  console.log(classPerformanceSummary);
 
-  console.log(classPerformanceSummary)
-   
   const data = mapToDonutData(classPerformanceSummary);
-  const centeredText = classPerformanceSummary
-    ? `${classPerformanceSummary.averageScore}%`
-    : "";
-
- 
+  const centeredText = classPerformanceSummary ? `${classPerformanceSummary.averageScore}%` : "";
 
   return (
     <Card className="rounded-[10px] border border-grey-200">
@@ -116,7 +105,7 @@ const ClassPerformance:FC<ClassPerformanceProps> = ({classPerformanceSummary}) =
                       <div className="size-3" style={{ background: item.color }}></div>
                       <div className="">
                         <div className="text-sm tracking-[0%] font-medium text-black mb-1">
-                          {item.remark} {item.score}
+                          {item.remark} ({item.score})
                         </div>
                         <p className="text-sm font-medium text-black tracking-[0%]">{item.totalSubjects} subjects</p>
                       </div>

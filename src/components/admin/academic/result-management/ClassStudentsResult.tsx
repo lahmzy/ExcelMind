@@ -21,9 +21,10 @@ interface ClassStudentsResultProp {
  studentClassResult: StudentClassResult []
  classDisplayName:string
  classLevelId:string
+ isLoading?:boolean
 }
 
-const ClassStudentsResult:FC<ClassStudentsResultProp> = ({studentClassResult,classDisplayName,classLevelId}) => {
+const ClassStudentsResult:FC<ClassStudentsResultProp> = ({studentClassResult,classDisplayName,classLevelId,isLoading}) => {
 
  //  full list of subjects from backend data:
   const subjectList = useMemo(() => {
@@ -193,7 +194,7 @@ const ClassStudentsResult:FC<ClassStudentsResultProp> = ({studentClassResult,cla
         {tableData?.length ? (
           <Table columns={columns} data={tableData} customStyles={customStyles} />
         ) : (
-          <NoResultsYet headers={headers} />
+          <NoResultsYet headers={headers} isLoading={isLoading} />
         )}
       </div>
     </div>

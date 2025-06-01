@@ -1,40 +1,44 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { Slider } from "@/components/ui/slider";
+import FileCard from "@/components/student/portal/assignment/FileCard";
 import QuestionCard from "@/components/student/portal/assignment/QuestionCard";
 import TheoryQuestionCard from "@/components/student/portal/assignment/TheoryQuestionCard";
-import FileCard from "@/components/student/portal/assignment/FileCard";
+import { Slider } from "@/components/ui/slider";
+import { STUDENT_CREATE_UPDATE_ASSIGNMENT_SUBMISSION } from "@/hooks/graphql/mutations/assignment/mutation";
+import useStudentGetAssessment, { AssessmentQuestionDto } from "@/hooks/graphql/queries/student/useStudentGetAssessment";
 import { useQuizStore } from "@/store/quiz-store";
-import useStudentGetAssessment from "@/hooks/graphql/queries/student/useStudentGetAssessment";
+import { useMutation } from "@apollo/client";
 import { useParams } from "next/navigation";
-import { AssessmentQuestionDto } from "@/hooks/graphql/queries/student/useStudentGetAssessment";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type OptionDto = {
   id: string;
   text: string;
 };
 
-
-
 const Page = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
+  
+  // Local state for assignment result summary
+  const [assignmentResult, setAssignmentResult] = useState<{
+    score: number;
+    totalQuestions: number;
+    type: string;
+  } | null>(null);
 
   const params = useParams<{ assessmentId: string }>();
   const { data, loading } = useStudentGetAssessment({
     assessmentId: params?.assessmentId,
   });
 
-  const questions: AssessmentQuestionDto[] = useMemo(
-    () => data?.questions ?? [],
-    [data]
-  );
+  const questions: AssessmentQuestionDto[] = useMemo(() => data?.questions ?? [], [data]);
 
   const totalQuestions = questions.length;
   const question = questions[currentIdx];
 
-  const upsertSubmission = useQuizStore((s) => s.upsertSubmission);
+  const { upsertSubmission, submissions } = useQuizStore();
 
   useEffect(() => {
     if (!questions.length) return;
@@ -61,21 +65,37 @@ const Page = () => {
     });
   }, [questions, upsertSubmission]);
 
+  const [submitAssignment, { loading: submitLoading }] = useMutation(STUDENT_CREATE_UPDATE_ASSIGNMENT_SUBMISSION, {
+    onCompleted: (data) => {
+      toast.success(data.student_createUpdateAssignmentSubmission.message);
+      setCompleted(true);
+      // Save the assignment result summary from the API response
+      setAssignmentResult(data.student_createUpdateAssignmentSubmission.data?.result || null);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
   const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
   const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
-  const handleFinish = () => setCompleted(true);
+
+  const handleFinish = async () => {
+    await submitAssignment({
+      variables: {
+        input: {
+          entries: submissions,
+          assessmentId: params?.assessmentId,
+        },
+      },
+    });
+  };
 
   if (loading) return <div>Loading assessment…</div>;
   if (!questions.length) return <div>No questions found.</div>;
 
   return (
     <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5 z-10 relative">
-      <Slider
-        value={[((currentIdx + 1) / totalQuestions) * 100]}
-        max={100}
-        step={1}
-        className="w-full"
-      />
+      <Slider value={[((currentIdx + 1) / totalQuestions) * 100]} max={100} step={1} className="w-full" />
       <main className="w-full mt-7 relative">
         {question.questionType === "MULTIPLE_CHOICE" && (
           <QuestionCard
@@ -90,7 +110,7 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="MULTIPLE_CHOICE"
-           
+            assignmentResult={assignmentResult}
           />
         )}
 
@@ -105,6 +125,7 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
+            // assignmentResult={assignmentResult}
           />
         )}
 
@@ -117,6 +138,7 @@ const Page = () => {
             question={question.name}
             // mediaType={question.mediaType}
             // mediaUrl={question.mediaUrl}
+            // assignmentResult={assignmentResult}
           />
         )}
       </main>
