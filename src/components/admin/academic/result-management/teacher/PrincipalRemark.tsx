@@ -26,7 +26,7 @@ const PrincipalRemark: FC<PrincipalRemarkProp> = ({ adminRemarks, adminSignature
           <label className="text-sm font-medium text-grey-500">Principal&apos;s Signature</label>
           <p className="px-3 py-[14px]">
             <Image
-              className="w-[89.9px] h-[17.99px]"
+              className="w-[89.9px] h-[17.99px] object-cover"
               alt="teahcers signature"
               width={90}
               height={18}

@@ -85,7 +85,7 @@ const TeachersRemark:FC<TeacherRemarkProp> = ({disabled,initialRemark,teacherSig
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-grey-500">Teachers Signature</label>
           <p className="px-3 py-[14px]">
-            <Image className="w-[89.9px] h-[17.99px]" width={89} height={18} alt="teahcers signature" src={teacherSignatureUrl || teacherSignature} />
+            <Image className="w-[89.9px] h-[17.99px] object-cover" width={89} height={18} alt="teahcers signature" src={teacherSignatureUrl || teacherSignature} />
           </p>
         </div>
       </main>

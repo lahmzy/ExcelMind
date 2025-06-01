@@ -81,9 +81,10 @@ function SubjectChart({ performanceSummary }: SubjectChartProps) {
 
 interface SubjectPerformanceProp {
   subjectPerformance?: PerformanceSummary;
+  isLoading:boolean
 }
 
-const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) => {
+const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance,isLoading }) => {
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
@@ -97,16 +98,16 @@ const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) 
           <div className="flex-1">
             <SubjectChart performanceSummary={subjectPerformance} />
           </div>
-          <div className="grid grid-cols-2 mt-10">
+         {isLoading ? <p className="font-medium text-em-black">Loading.. performance legends</p> : <div className="grid grid-cols-2 mt-20 gap-2">
             {subjectPerformance?.gradeBands.map((band, i) => (
               <div className="flex items-center gap-[9px] py-1" key={i}>
                 <div className="size-2" style={{ background: COLORS[i % COLORS.length] }}></div>
-                <p className="text-xs tracking-[0%] font-medium text-black">
-                  Grade {band.grade} <span className="font-normal">({band.percentage}%)</span>
+                <p className="text-[10px] tracking-[0%] font-medium text-black">
+                  Grade {band.grade} <span className="font-medium">({band.percentage}%)</span>
                 </p>
               </div>
             ))}
-          </div>
+          </div>}
         </div>
       </CardContent>
     </Card>

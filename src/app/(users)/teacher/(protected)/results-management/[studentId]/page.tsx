@@ -68,7 +68,7 @@ const Page = () => {
 
   const { terms: schoolTerm } = useTeacherTerms();
 
-  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
+  const {data: studentResult,loading} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
 
   console.log(term.termId,teacherClass?.armId)
 
@@ -174,8 +174,8 @@ console.log(studentResult?.student?.id)
       <main id="student-result-container" ref={resultContainerRef} className="flex gap-6 flex-col overflow-hidden">
         <div className="grid grid-cols-3 gap-6">
           <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
-          <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
-          <SubjectPerformance subjectPerformance={studentResult?.performanceChart} />
+          <StudentProfile classPosition={studentResult?.classPosition || 0} totalStudentsInClass={studentResult?.totalStudentsInClass || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
+          <SubjectPerformance subjectPerformance={studentResult?.performanceChart} isLoading={loading} />
         </div>
 
         <div className="">
@@ -186,7 +186,7 @@ console.log(studentResult?.student?.id)
             overallScore={studentResult?.overallScore}
           />
         </div>
-        <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
+        <StudentResults isLoading={loading} assessmentSubjectResult={studentResult?.subjectResults || []} />
 
         <div>
           <StudentAttributes studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
@@ -208,7 +208,7 @@ console.log(studentResult?.student?.id)
           </main>
         </div>
 
-        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
+        <ClassLeaderboard isLoading={loading} classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
       </main>
     </section>
   );

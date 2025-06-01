@@ -44,11 +44,11 @@ const Student = () => {
         <ResultHeader title="Student Result" />
       </div>
       <div className="grid grid-cols-2 gap-6">
-        <StudentProfile status={data?.summary?.status || "APPROVED"} totalSubjects={data?.summary?.totalSubjects||5} overallScore={data?.summary?.overallScore || 78} totalStudents={data?.summary?.totalStudents || 30} fullName={data?.student?.fullName || "Adam Johnson"} avatarUrl={data?.student?.avatarUrl || ""} grade={data?.summary?.grade || "A"} position={data?.summary.position} classLevel={data?.student?.classLevel || ""} />
-        <SubjectPerformance subjectPerformance={data?.performanceChart || mockStudentResultPerformanceSummary} />
+        <StudentProfile status={data?.summary?.status || "APPROVED"} totalSubjects={data?.summary?.totalSubjects||0} overallScore={data?.summary?.overallScore || 0} totalStudents={data?.summary?.totalStudents || 0} fullName={data?.student?.fullName || "Adam Johnson"} avatarUrl={data?.student?.avatarUrl || ""} grade={data?.summary?.grade || "A"} position={data?.summary.position} classLevel={data?.student?.classLevel || ""} />
+        <SubjectPerformance subjectPerformance={data?.performanceChart} isLoading={loading} />
       </div>
       <div>
-        <StudentResult classLevelId={data?.student?.classLevelId || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || mockSubjectResults} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
+        <StudentResult isLoading={loading} classLevelId={data?.student?.classLevelId || ""} studentId={data?.student?.id || ""} subjectResult={data?.subjects || []} attendanceStats={data?.attendance} cumulativeResult={data?.stats} resultSummary={data?.summary} />
       </div>
       <div className="">
        <AdminStudentDetailResultLeaderboard entries={data?.leaderboard||entries} studentId={data?.student?.id || "" } />

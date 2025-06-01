@@ -143,9 +143,10 @@ interface StudentResultProp {
  resultSummary?:ResultSummary
  classLevelId: string
  studentId:string
+ isLoading:boolean
 }
 
-const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumulativeResult,resultSummary,classLevelId,studentId}) => {
+const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumulativeResult,resultSummary,classLevelId,studentId,isLoading}) => {
   const { downloadAsCSV } = useDocumentDownload();
 
   const headers = ["Subject", "CA(40)", "Exam(60)", "Total(100)", "Grade", "Class Position", "Remark", "Class Average"];
@@ -189,7 +190,7 @@ const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumu
         </div>
       </div>
       <div className="">
-        {tableData?.length ? <Table columns={column} data={rows} customStyles={customStyles} /> : <NoResultsYet headers={headers} />}
+        {subjectResult?.length ? <Table columns={column} data={rows} customStyles={customStyles} /> : <NoResultsYet headers={headers} isLoading={isLoading} />}
         <div className="border border-t-0 rounded-b-[10px]">
           <StudentResultStats attendanceStats={attendanceStats} cummulativeResult={cumulativeResult} resultSummary={resultSummary} />
         </div>
