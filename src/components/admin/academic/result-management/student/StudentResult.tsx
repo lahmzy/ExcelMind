@@ -160,7 +160,7 @@ const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumu
         grade:        sr.grade,
         classPosition: sr.classPosition               ?? "-",
         remark:        sr.remark                      ?? "-",
-        classAverage:  sr.additionalScores?.classAverage?.toString() ?? "-",
+        classAverage:  sr.classAvg?.toString() ?? "-",
       })),
     [subjectResult]
   );
