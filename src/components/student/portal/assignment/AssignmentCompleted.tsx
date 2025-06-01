@@ -31,9 +31,10 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 interface AssignmentCompletedProp {
    questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
    solution?:boolean
+    assignmentResult?: { score: number; totalQuestions: number; type: string } | null;
 }
 
-const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution}) => {
+const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution,assignmentResult}) => {
 
   console.log(solution)
   const pathname = usePathname()
@@ -59,8 +60,8 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution}
         <section className={`flex flex-col items-center gap-2 ${essay ? "mt-[81.33px]" : "" }`}>
           <h3 className="text-lg font-medium text-[#666666]"> {essay? "summary" : "Here is your result "} :</h3>
           <div className="flex gap-4 justify-center mt-2">
-            <SummaryCard title="Total Question" desc={36} />
-            <SummaryCard title = {essay ? "Essay" : "Assignment Score"} desc={87} />
+            <SummaryCard title="Total Question" desc={assignmentResult?.totalQuestions ?? 0} />
+            <SummaryCard title = {essay ? "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
           </div>
         </section>
       </main>
