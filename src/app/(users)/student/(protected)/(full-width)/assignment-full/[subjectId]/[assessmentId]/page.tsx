@@ -20,6 +20,7 @@ type OptionDto = {
 const Page = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
+  
 
   // Local state for assignment result summary
   const [assignmentResult, setAssignmentResult] = useState<{
@@ -83,6 +84,7 @@ const Page = () => {
     },
   });
 
+ 
   const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
   const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
 
