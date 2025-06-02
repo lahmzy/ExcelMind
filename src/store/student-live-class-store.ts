@@ -93,6 +93,7 @@ interface StoreAction {
   setRTMClient: (val: any) => void;
   muteAll: VoidFunction;
   toggleHandRaise: (sender: string) => void;
+  forceMuteAudio: VoidFunction;
   initializeWhiteboard: (roomOptions: any) => void;
   setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
   setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
@@ -217,6 +218,19 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
           // If audio is being disabled, unpublish the audio track
           await client.unpublish([localTracks.audioTrack]);
         }
+      }
+    },
+    forceMuteAudio: async () => {
+      const { localTracks, localUser, isVirtualClass } = get();
+      if (!localTracks.audioTrack) return;
+      await localTracks.audioTrack.setEnabled(false);
+      if (!localUser) return;
+      set((state) => ({
+        localUserControls: { ...state.localUserControls, isAudioEnabled: false },
+        localUser: { ...localUser, hasAudio: false },
+      }));
+      if (isVirtualClass) {
+        await client.unpublish([localTracks.audioTrack]);
       }
     },
 

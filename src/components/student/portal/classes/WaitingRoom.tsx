@@ -71,7 +71,7 @@ const WaitingRoom = () => {
     setRemoteUsers,
     remoteUsers,
     localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
-    setLocalUserControls,
+    forceMuteAudio,
     toggleAudio,
     toggleVideo,
     leave,
@@ -421,6 +421,9 @@ const WaitingRoom = () => {
               return;
             }
 
+            if (messageData.type === "MUTE_ALL") {
+              forceMuteAudio();
+            }
             if (messageData.type === "whiteboardActive") {
               setWhiteboard({ showWhiteboard: true });
               return;

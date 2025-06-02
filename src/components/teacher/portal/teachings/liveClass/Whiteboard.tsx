@@ -1,6 +1,7 @@
 "use client";
 
 import useUserInfo from "@/hooks/useUserInfo";
+import { getLiveUserInfo } from "@/lib/utils";
 import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-live-class-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
@@ -121,7 +122,7 @@ const Whiteboard = () => {
 
         const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
         roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-        roomInstance.setMemberState({
+      roomInstance.setMemberState({
           currentApplianceName: "rectangle",
           strokeColor: [255, 182, 193],
           strokeWidth: 12,
@@ -145,11 +146,11 @@ const Whiteboard = () => {
         console.error("Failed to join whiteboard room:", err);
       }
     }
-    if (whiteboardInstance) {
-      console.log("joining whiteboard")
+    if (whiteboardInstance && user?.firstName) {
+      console.log("joining whiteboard");
       joinWhiteboard();
     }
-  }, [whiteboardInstance]);
+  }, [whiteboardInstance, user]);
 
   const loclUser = studentLocalUser || localUser;
   const others = studentRemoteUsers || remoteUsers;
@@ -159,15 +160,19 @@ const Whiteboard = () => {
       {/* Top row with other participants */}
 
       <div className="flex w-full overflow-x-auto gap-2 p-2  rounded-lg mb-2 min-h-[196px]">
-        {[loclUser, ...others].map((user) => (
-          <div key={user?.uid} className="flex-shrink-0 w-40 h-24 md:w-48 md:h-28">
+        {[loclUser, ...others].map((item) => (
+          <div key={item?.uid} className="flex-shrink-0 w-40 h-24 md:w-48 md:h-28">
             <VideoTile
-              videoTrack={user?.videoTrack as IRemoteVideoTrack}
-              audioTrack={user?.audioTrack as IRemoteAudioTrack}
-              userName={`User ${user?.uid}`}
-              isLocal={false}
-              isVideoEnabled={!!user?.videoTrack}
-              isAudioEnabled={!!user?.audioTrack}
+              videoTrack={item?.videoTrack as IRemoteVideoTrack}
+              audioTrack={item?.audioTrack as IRemoteAudioTrack}
+              userName={
+                item?.uid === localUser?.uid
+                  ? `${user?.firstName} ${user?.lastName} - You`
+                  : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
+              }
+              isLocal={item?.uid === localUser?.uid}
+              isVideoEnabled={!!item?.videoTrack}
+              isAudioEnabled={!!item?.audioTrack}
               isScreenShare={false}
             />
           </div>

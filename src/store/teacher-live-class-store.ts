@@ -254,6 +254,19 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       );
       setSelectedAction(whiteboardState ? "live-class" : "whiteboard");
     },
+
+    muteAllUsers: () => {
+      const { RTMClient, messagingChannelName } = get();
+      RTMClient.publish(
+        messagingChannelName,
+        JSON.stringify({
+          text: JSON.stringify({
+            type: "MUTE_ALL",
+          }),
+          messageType: "ACTION",
+        }),
+      );
+    },
   };
 
   // Session management methods
