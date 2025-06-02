@@ -9,19 +9,19 @@ export const CREATE_OR_EDIT_ASSIGNMENT = gql`
   }
 `;
 
-export const STUDENT_CREATE_UPDATE_ASSIGNMENT_SUBMISSION = gql `
- mutation Student_createUpdateAssignmentSubmission($input: AssessmentSubmissionInput!) {
-  student_createUpdateAssignmentSubmission(input: $input) {
-    message
+export const STUDENT_CREATE_UPDATE_ASSESSMENT_SUBMISSION = gql `
+ mutation Student_createUpdateAssessmentSubmission($input: AssessmentSubmissionInput!) {
+  student_createUpdateAssessmentSubmission(input: $input) {
     status
+    message
     data {
-      result {
-        type
-        totalQuestions
-        score
-      }
       status
       state
+      result {
+        score
+        totalQuestions
+        type
+      }
       progress
     }
   }

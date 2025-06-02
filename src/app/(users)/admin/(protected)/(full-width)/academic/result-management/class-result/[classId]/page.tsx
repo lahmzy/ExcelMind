@@ -53,7 +53,7 @@ const Page = () => {
         <ClassProfile classInfo={data?.classInfo} isLoading={loading} />
         <ClassPerformance isLoading={loading} classPerformanceSummary={data?.performanceSummary ?? mockPerformanceSummary} />
       </div>
-      {data?.classInfo?.status === "DISAPPROVE" && (
+      {data?.classInfo?.status === "AWAITING_FEEDBACK" && (
         <div className="flex flex-col gap-8 rounded-[10px] bg-[#D4F4F7] p-4">
           <div className="flex gap-2">
             <InfoCircle size={16} color="#E51A1A" className="mt-1" />

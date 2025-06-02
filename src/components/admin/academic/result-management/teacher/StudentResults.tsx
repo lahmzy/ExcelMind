@@ -170,7 +170,7 @@ const pdfCustomStyles = {
 
 interface StudentResultsProps {
   assessmentSubjectResult?: AssessmentSubjectResult[];
-  forPDF?: boolean; // 
+  forPDF?: boolean;
   isLoading?: boolean;
 }
 

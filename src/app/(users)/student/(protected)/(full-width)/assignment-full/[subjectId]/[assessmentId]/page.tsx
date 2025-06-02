@@ -4,7 +4,7 @@ import FileCard from "@/components/student/portal/assignment/FileCard";
 import QuestionCard from "@/components/student/portal/assignment/QuestionCard";
 import TheoryQuestionCard from "@/components/student/portal/assignment/TheoryQuestionCard";
 import { Slider } from "@/components/ui/slider";
-import { STUDENT_CREATE_UPDATE_ASSIGNMENT_SUBMISSION } from "@/hooks/graphql/mutations/assignment/mutation";
+import { STUDENT_CREATE_UPDATE_ASSESSMENT_SUBMISSION } from "@/hooks/graphql/mutations/assignment/mutation";
 import useStudentGetAssessment, { AssessmentQuestionDto } from "@/hooks/graphql/queries/student/useStudentGetAssessment";
 import { useQuizStore } from "@/store/quiz-store";
 import { useMutation } from "@apollo/client";
@@ -23,6 +23,7 @@ const Page = () => {
 
   // Local state for assignment result summary
   const [assignmentResult, setAssignmentResult] = useState<{
+    progress: number;
     score: number;
     totalQuestions: number;
     type: string;
@@ -38,13 +39,14 @@ const Page = () => {
   const totalQuestions = questions.length;
   const question = questions[currentIdx];
 
-  const { upsertSubmission, submissions,resetQuiz } = useQuizStore();
+  const { upsertSubmission, submissions, resetQuiz } = useQuizStore();
 
   useEffect(() => {
     if (!questions.length) return;
-    resetQuiz()
+    resetQuiz();
 
-    questions.forEach((q) => {
+    // Use question.id as key to ensure uniqueness
+    questions.forEach((q, index) => {
       const base = { questionId: q.id, questionType: q.questionType as any };
       let entry = null;
 
@@ -64,36 +66,44 @@ const Page = () => {
         upsertSubmission(entry);
       }
     });
-  }, [questions, upsertSubmission]);
+  }, [questions, upsertSubmission, resetQuiz]);
 
-  const [submitAssignment, { loading: submitLoading }] = useMutation(STUDENT_CREATE_UPDATE_ASSIGNMENT_SUBMISSION, {
+  const [submitAssignment, { loading: submitLoading }] = useMutation(STUDENT_CREATE_UPDATE_ASSESSMENT_SUBMISSION, {
     onCompleted: (data) => {
-      toast.success(data.student_createUpdateAssignmentSubmission.message);
+      toast.success(data.student_createUpdateAssessmentSubmission.message);
       setCompleted(true);
       // Save the assignment result summary from the API response
-      setAssignmentResult(data.student_createUpdateAssignmentSubmission.data?.result || null);
+      setAssignmentResult({
+        ...(data.student_createUpdateAssessmentSubmission.data?.result || {}),
+        progress: data.student_createUpdateAssessmentSubmission.data?.progress ?? null,
+      });
     },
     onError: (error) => {
       toast.error(error.message);
     },
   });
+
   const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
   const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
 
   const handleFinish = async () => {
+    const payloadEntries = submissions.map(({ questionType, ...rest }) => rest);
     await submitAssignment({
       variables: {
         input: {
-          entries: submissions,
+          entries: payloadEntries,
           assessmentId: params?.assessmentId,
+          type: "ASSIGNMENT",
         },
       },
     });
-  
   };
 
   if (loading) return <div>Loading assessment…</div>;
   if (!questions.length) return <div>No questions found.</div>;
+
+  // Add safety check for question existence
+  if (!question) return <div>Question not found.</div>;
 
   return (
     <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5 z-10 relative">
@@ -101,9 +111,10 @@ const Page = () => {
       <main className="w-full mt-7 relative">
         {question.questionType === "MULTIPLE_CHOICE" && (
           <QuestionCard
+            key={question.id} // Add key prop for React optimization
             id={question.id}
             questionTitle={question.name}
-            options={question.options}
+            options={question.options || []} // Ensure options is always an array
             solution={false}
             currentIndex={currentIdx}
             totalQuestions={totalQuestions}
@@ -119,6 +130,7 @@ const Page = () => {
 
         {question.questionType === "SHORT_ANSWER" && (
           <TheoryQuestionCard
+            key={question.id} // Add key prop for React optimization
             id={question.id}
             questionTitle={question.name}
             currentIndex={currentIdx}
@@ -134,6 +146,7 @@ const Page = () => {
 
         {question.questionType === "FILE_UPLOAD" && (
           <FileCard
+            key={question.id} // Add key prop for React optimization
             id={question.id}
             title={question.name}
             onFinish={handleFinish}

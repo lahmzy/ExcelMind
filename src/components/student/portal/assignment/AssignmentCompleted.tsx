@@ -31,7 +31,7 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 interface AssignmentCompletedProp {
    questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
    solution?:boolean
-    assignmentResult?: { score: number; totalQuestions: number; type: string } | null;
+  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number } | null;
 }
 
 const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution,assignmentResult}) => {
@@ -51,7 +51,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution,
         <h1 className="font-bold text-2xl">Mathematics</h1>
         <div className="flex flex-col gap-4 items-center">
           <p className={`text-[#6F66DA] font-bold text-base ${essay ? "hidden" : "block"}`}>Overall Progress</p>
-          {!essay ? <AssignmentCompletedProgress correctAnswer={28} totalQuestion={36} /> :
+          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress||0} correctAnswer={assignmentResult?.score||0} totalQuestion={assignmentResult?.totalQuestions||0} /> :
            <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
             Your Teacher would review your work and get mark to you
            </p>

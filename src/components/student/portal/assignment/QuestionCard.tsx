@@ -17,7 +17,7 @@ interface QuestionCardProp {
   onNext: () => void;
   onFinish: () => void;
   completed: boolean;
-   assignmentResult?: { score: number; totalQuestions: number; type: string } | null;
+   assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number } | null;
   submitLoading?:boolean
 }
 
@@ -39,7 +39,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 
-  console.log(results)
+  console.log(options)
 
   // Find the existing submission entry for this question
   const submission = submissions.find((s) => s.questionId === id);
@@ -102,7 +102,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
           return (
             <div
-              key={idx}
+              key={`${id}::${opt.id}::${idx}`}
               onClick={() => questionType === 'MULTIPLE_CHOICE' && handleSelect(opt.id)}
               className={`flex justify-between items-center text-sm border rounded-[12px] p-5 ${ring} ${solution ? "cursor-default" : "cursor-pointer"}`}
             >
@@ -148,7 +148,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
           <AssignmentCompleted  assignmentResult={assignmentResult} solution={solution} questionType={questionType} />
         </div>
-      )}
+      )} 
     </div>
   );
 };

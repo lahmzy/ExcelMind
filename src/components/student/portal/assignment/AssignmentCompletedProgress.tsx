@@ -7,9 +7,10 @@ interface CompletedProgressProps{
     totalQuestion: number
     className?: string
     solution?: boolean
+    progress?: number
 }
 
-const AssignmentCompletedProgress:FC<CompletedProgressProps> = ({correctAnswer,totalQuestion,className,solution}) => {
+const AssignmentCompletedProgress:FC<CompletedProgressProps> = ({correctAnswer,totalQuestion,className,solution,progress}) => {
 
   const percentCorrect = ((28 / 36) * 100);
   const percentRemaining = 100 - percentCorrect
@@ -47,7 +48,7 @@ const AssignmentCompletedProgress:FC<CompletedProgressProps> = ({correctAnswer,t
     </ResponsiveContainer>
 
     <div className={`absolute text-center px-1 ${solution && "mt-6"}`}>
-      <p className={`font-bold text-black ${solution ? "text-[14.84]" : "text-2xl"}`}>87%</p>
+      <p className={`font-bold text-black ${solution ? "text-[14.84]" : "text-2xl"}`}>{progress}%</p>
     <p className={`text-[#666666] ${solution ? "text-[9.89px]" : "text-base"} font-medium`}>{`${correctAnswer}/${totalQuestion}`}</p>
     </div>
     

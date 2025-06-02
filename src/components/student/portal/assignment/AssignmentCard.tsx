@@ -25,7 +25,7 @@ const AssignmentCard:FC<AssignmentCardProp> = ({title,daysLeft,isCompleted,quest
           <span className='inline-block text-error-red font-bold'>{daysLeft} days Left</span>
         </div>
       </div>
-      {isCompleted ? <CheckCircle size={15} color='#00BF71' /> : <Link href={`/student/assignment/${subjectId}/${assessmentId}`}>
+      {isCompleted ? <CheckCircle size={15} color='#00BF71' /> : <Link href={`/student/assignment-full/${subjectId}/${assessmentId}`}>
       <ArrowRight2 size={16} color="#094989" />
       </Link> }
     </div>
