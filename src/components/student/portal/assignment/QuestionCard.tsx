@@ -3,6 +3,7 @@ import { ArrowLeft2, Record, RecordCircle, CloseCircle } from "iconsax-react";
 import { FC } from "react";
 import AssignmentCompleted from "./AssignmentCompleted";
 import { useQuizStore, QuizSubmissionEntry } from "@/store/quiz-store";
+import { Loader } from "lucide-react";
 
 interface QuestionCardProp {
   id: string;
@@ -17,6 +18,7 @@ interface QuestionCardProp {
   onFinish: () => void;
   completed: boolean;
    assignmentResult?: { score: number; totalQuestions: number; type: string } | null;
+  submitLoading?:boolean
 }
 
 
@@ -32,7 +34,8 @@ const QuestionCard: FC<QuestionCardProp> = ({
   onNext,
   onFinish,
   completed,
-  assignmentResult
+  assignmentResult,
+  submitLoading
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 
@@ -127,7 +130,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
               disabled={!allAnswered}
               className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
             >
-              Finish
+              {submitLoading ? <Loader className="animate-spin" /> : "Finish"}
             </Button>
           )}
           <Button

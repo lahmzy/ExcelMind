@@ -20,7 +20,7 @@ type OptionDto = {
 const Page = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
-  
+
   // Local state for assignment result summary
   const [assignmentResult, setAssignmentResult] = useState<{
     score: number;
@@ -38,10 +38,11 @@ const Page = () => {
   const totalQuestions = questions.length;
   const question = questions[currentIdx];
 
-  const { upsertSubmission, submissions } = useQuizStore();
+  const { upsertSubmission, submissions,resetQuiz } = useQuizStore();
 
   useEffect(() => {
     if (!questions.length) return;
+    resetQuiz()
 
     questions.forEach((q) => {
       const base = { questionId: q.id, questionType: q.questionType as any };
@@ -88,6 +89,7 @@ const Page = () => {
         },
       },
     });
+  
   };
 
   if (loading) return <div>Loading assessment…</div>;
@@ -111,6 +113,7 @@ const Page = () => {
             completed={completed}
             questionType="MULTIPLE_CHOICE"
             assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
           />
         )}
 

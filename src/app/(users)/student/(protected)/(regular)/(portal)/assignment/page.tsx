@@ -72,7 +72,7 @@ const Page = () => {
             {studentSubject.map((item, index) => {
               return (
                 <div
-                  key={index}
+                  key={item?.id}
                   className={`bg-background border ${subject?.id === item.id ? "border-[#094989]" : "border-[#E1E9F1]"}  rounded-[12px] p-[22px]`}
                 >
                   <div className="flex justify-between">
@@ -127,7 +127,7 @@ const Page = () => {
                 questionsNumber={5}
                 daysLeft={getDaysUntilDate(item?.dueDate)}
                 isCompleted={false}
-                key={index}
+                key={item?.id}
                 assessmentId={item?.id || ""}
                 subjectId={item?.subject?.id || ""}
               />
