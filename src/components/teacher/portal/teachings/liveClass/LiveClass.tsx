@@ -340,7 +340,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         hasAudio: audioTrack.enabled,
         hasVideo: videoTrack.enabled,
         isLocal: true,
-        name: "Anonymous",
+        name: `${user?.firstName || ""} ${user?.lastName || ""}`,
       });
     } catch (error) {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");

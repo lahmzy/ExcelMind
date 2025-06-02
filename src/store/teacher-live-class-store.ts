@@ -218,7 +218,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
     toggleScreenShare: async () => {
       const { localTracks, localUserControls, localUser } = get();
-      console.log(localUser);
+      console.log({ localUser });
       if (localUserControls.isScreenSharing) {
         await handleStopScreenSharing(localTracks, set, get);
       } else {

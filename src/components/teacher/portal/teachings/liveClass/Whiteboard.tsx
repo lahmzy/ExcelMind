@@ -122,7 +122,7 @@ const Whiteboard = () => {
 
         const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
         roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-      roomInstance.setMemberState({
+        roomInstance.setMemberState({
           currentApplianceName: "rectangle",
           strokeColor: [255, 182, 193],
           strokeWidth: 12,
@@ -149,6 +149,56 @@ const Whiteboard = () => {
     if (whiteboardInstance && user?.firstName) {
       console.log("joining whiteboard");
       joinWhiteboard();
+    } else {
+      if (user?.role !== "student") {
+        const initializeWhiteboard = async () => {
+          try {
+            const WhiteWebSdk = window.WhiteWebSdk;
+            if (!WhiteWebSdk) throw new Error("WhiteWebSdk not found");
+
+            const sdk = new WhiteWebSdk({
+              appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
+              region: "us-sv",
+              preloadDynamicPPT: false,
+            });
+            const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
+
+            const joinRoomParams = {
+              uuid: user?.role !== "student" ? videoRoomInfo.whiteboardRoomUUID : studentVideoRoomInfo?.whiteboardRoomUUID,
+              uid,
+              roomToken: user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken,
+            };
+
+            const roomInstance = await sdk.joinRoom(joinRoomParams);
+            roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
+            roomInstance.setMemberState({
+              currentApplianceName: "rectangle",
+              strokeColor: [255, 182, 193],
+              strokeWidth: 12,
+            });
+
+            setWhiteboardRoom(roomInstance);
+
+            if (user?.role !== "student") {
+              sendMessage(
+                JSON.stringify({
+                  text: JSON.stringify({
+                    type: "whiteboardActive",
+                  }),
+                  messageType: "ACTION",
+                }),
+              );
+            }
+          } catch (err) {
+            console.error("Whiteboard initialization error:", err);
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            toast.error(`WhiteWebSdk ${errorMessage}`);
+            console.error("Failed to join whiteboard room:", err);
+          }
+        };
+
+        initializeWhiteboard();
+      }
     }
   }, [whiteboardInstance, user]);
 

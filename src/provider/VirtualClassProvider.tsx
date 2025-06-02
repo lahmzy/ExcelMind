@@ -196,6 +196,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
           region: "us-sv",
           preloadDynamicPPT: false,
         });
+        console.log("instance", sdk);
         setWhiteboardInstance(sdk);
       } catch (error) {
         console.error("Whiteboard initialization error:", error);
