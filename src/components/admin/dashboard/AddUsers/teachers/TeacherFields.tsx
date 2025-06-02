@@ -141,8 +141,8 @@ function SubjectClassFields({ index, control, form }: Omit<Props, "remove">) {
   const { data, isLoading } = useSchoolSubjects();
 
   const subjects = data?.map((subject) => ({
-    value: subject.id,
-    title: subject.subjectName,
+    value: subject?.id,
+    title: subject?.subjectName,
   }));
 
   return (

@@ -1,6 +1,9 @@
+import FormButton from "@/components/form/FormButton";
+import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import moment from "moment";
 import React from "react";
 
@@ -39,6 +42,11 @@ const RescheduleClass = () => {
           </div>
         </div>
       </CardContent>
+      <Separator />
+      <CardFooter className="flex justify-end py-2">
+        <Button className="h-auto font-medium text-[#094989] py-2.5 px-4 border-none bg-transparent rounded-[5px]">Cancel</Button>
+        <FormButton className="w-fit h-auto py-2.5">Save</FormButton>
+      </CardFooter>
     </Card>
   );
 };
