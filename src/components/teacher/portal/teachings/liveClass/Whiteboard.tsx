@@ -106,6 +106,7 @@ const Whiteboard = () => {
   // }, [user]);
 
   useEffect(() => {
+    console.log({ whiteboardInstance });
     async function joinWhiteboard() {
       try {
         const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
@@ -115,6 +116,8 @@ const Whiteboard = () => {
           uid,
           roomToken: user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken,
         };
+
+        console.log({ joinRoomParams });
 
         const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
         roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
@@ -143,6 +146,7 @@ const Whiteboard = () => {
       }
     }
     if (whiteboardInstance) {
+      console.log("joining whiteboard")
       joinWhiteboard();
     }
   }, [whiteboardInstance]);

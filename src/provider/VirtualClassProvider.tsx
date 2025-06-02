@@ -1,6 +1,9 @@
 "use client";
 
-import { TEACHER_RECORD_VIRTUAL_CLASSROOM } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
+import {
+  TEACHER_END_RECORD_VIRTUAL_CLASSROOM,
+  TEACHER_RECORD_VIRTUAL_CLASSROOM,
+} from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
 import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-live-class-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
@@ -23,6 +26,7 @@ interface VirtualClassContextType {
   handleChatLogin: (token: string) => void;
   handleSendChatMessage: (message: string) => Promise<void>;
   recordClass: VoidFunction;
+  stopRecordClass: VoidFunction;
 }
 
 // Constants
@@ -37,7 +41,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
   const [logs, setLogs] = useState<ChatLog[]>([]);
 
-  const { videoRoomInfo, setWhiteboardInstance, RTMClient } = useLiveClassStore();
+  const { videoRoomInfo, setWhiteboardInstance, RTMClient, isRecording, setIsRecording } = useLiveClassStore();
   const { videoRoomInfo: studentVideoRoomInfo } = useStudentLiveClassStore();
 
   // Derived values
@@ -102,7 +106,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const username = user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`;
-    
+
     try {
       const msg = AgoraChat.message.create({
         chatType: "chatRoom",
@@ -123,18 +127,52 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const [startRecording] = useMutation(TEACHER_RECORD_VIRTUAL_CLASSROOM, {
     onCompleted: (data) => {
       toast.success(data.teacher_recordVirtualClassroom.message);
-      RTMClient.publish(roomID, JSON.stringify({
-        text: JSON.stringify({ type: "recordingStarted" }),
-        messageType: "ACTION",
-      }));
+      setIsRecording(true);
+      RTMClient.publish(
+        roomID,
+        JSON.stringify({
+          text: JSON.stringify({ type: "recordingStarted" }),
+          messageType: "ACTION",
+        }),
+      );
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  // Recording
+  const [stopRecording] = useMutation(TEACHER_END_RECORD_VIRTUAL_CLASSROOM, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_stopRecordingVirtualClassroom.message);
+      setIsRecording(false);
+      RTMClient.publish(
+        roomID,
+        JSON.stringify({
+          text: JSON.stringify({ type: "recordingEnded" }),
+          messageType: "ACTION",
+        }),
+      );
     },
     onError: (error) => toast.error(error.message),
   });
 
   const recordClass = () => {
-    startRecording({
+    if (isRecording) {
+      stopRecording({
+        variables: {
+          roomUuid: videoRoomInfo.roomUUID,
+        },
+      });
+    } else {
+      startRecording({
+        variables: {
+          quality: "780p",
+          roomUuid: videoRoomInfo.roomUUID,
+        },
+      });
+    }
+  };
+  const stopRecordClass = () => {
+    stopRecording({
       variables: {
-        quality: "780p",
         roomUuid: videoRoomInfo.roomUUID,
       },
     });
@@ -168,15 +206,18 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   return (
-    <VirtualClassContext.Provider value={{
-      logs,
-      setLogs,
-      chatClient: chatClient.current,
-      handleChatLogin: handleLogin,
-      handleSendChatMessage,
-      chatRoomId: chatRoomAuthUUID || "",
-      recordClass,
-    }}>
+    <VirtualClassContext.Provider
+      value={{
+        logs,
+        setLogs,
+        chatClient: chatClient.current,
+        handleChatLogin: handleLogin,
+        handleSendChatMessage,
+        chatRoomId: chatRoomAuthUUID || "",
+        recordClass,
+        stopRecordClass,
+      }}
+    >
       {children}
     </VirtualClassContext.Provider>
   );

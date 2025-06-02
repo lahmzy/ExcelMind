@@ -219,3 +219,11 @@ export const TEACHER_RECORD_VIRTUAL_CLASSROOM = gql`
     }
   }
 `;
+export const TEACHER_END_RECORD_VIRTUAL_CLASSROOM = gql`
+  mutation Teacher_stopRecordingVirtualClassroom($roomUuid: String!) {
+    teacher_stopRecordingVirtualClassroom(roomUUID: $roomUuid) {
+      message
+      status
+    }
+  }
+`;

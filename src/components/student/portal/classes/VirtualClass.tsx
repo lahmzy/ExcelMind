@@ -31,7 +31,6 @@ const VirtualClass = () => {
   return (
     <div className="w-full flex gap-4">
       <div className="flex gap-6 w-full">
-        {/* {selectedAction === "whiteboard" && <WhiteboardToolbar isVertical />} */}
         <div className="flex bg-white w-full gap-6">
           <Card className="rounded-lg min-h-[75vh] bg-white w-full flex flex-col border-none">
             <CardHeader className="border-b">

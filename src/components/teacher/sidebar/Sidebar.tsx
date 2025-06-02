@@ -210,8 +210,16 @@ function LiveClassSidebar() {
   const pathname = usePathname();
   const { recordClass } = useVirtualClass();
 
-  const { isLiveClass, selectedAction, setSelectedAction, toggleScreenShare, toggleVideo, muteAll, toggleWhiteboardState } =
-    useLiveClassStore();
+  const {
+    isLiveClass,
+    selectedAction,
+    isRecording,
+    setSelectedAction,
+    toggleScreenShare,
+    toggleVideo,
+    muteAll,
+    toggleWhiteboardState,
+  } = useLiveClassStore();
   // get live-class state
 
   const navItems = [
@@ -267,6 +275,7 @@ function LiveClassSidebar() {
       fn: toggleWhiteboardState,
     },
   ];
+
   return (
     <Sidebar className="bg-white">
       <SidebarHeader className="mb-6">

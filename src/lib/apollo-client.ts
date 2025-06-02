@@ -5,7 +5,6 @@ import { getCookie } from "cookies-next";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 
-
 const httpLink = createHttpLink({
   uri: "https://ql4svvx1-8081.uks1.devtunnels.ms/graphql",
   // credentials: "include",

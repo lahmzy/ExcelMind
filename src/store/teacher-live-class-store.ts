@@ -69,9 +69,11 @@ interface StoreData {
     whiteboardToken: string | null;
     whiteboardRoomUUID: string | null;
   };
+  isRecording: boolean;
 }
 
 interface StoreAction {
+  setIsRecording: (val: boolean) => void;
   setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
   setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
   setIsVirtualClass: (isLiveClass: boolean) => void;
@@ -99,6 +101,7 @@ interface StoreAction {
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    isRecording: false,
     chatInfo: {
       userId: "",
       roomId: "",
@@ -164,6 +167,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     setRTMClient: (val: any) => set({ RTMClient: val }),
     setShowRightBar: () => set((prev) => ({ showRightBar: !prev.showRightBar })),
     setChatInfo: (val: Partial<StoreData["chatInfo"]>) => set((prev) => ({ chatInfo: { ...prev.chatInfo, ...val } })),
+    setIsRecording: (val: boolean) => set({ isRecording: val }),
   };
 
   // Media control methods
@@ -214,6 +218,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
     toggleScreenShare: async () => {
       const { localTracks, localUserControls, localUser } = get();
+      console.log(localUser);
       if (localUserControls.isScreenSharing) {
         await handleStopScreenSharing(localTracks, set, get);
       } else {
