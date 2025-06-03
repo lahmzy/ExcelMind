@@ -46,6 +46,14 @@ interface RemoteUser {
 }
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
+// const userId = "7e18749eafcd42439809f9269b66cf6a";
+
+// const rtmToken =
+//   "007eJxSYHhpW5L5c/8NoW/2W+P8/A5wXdI40xv8ZenURaE+Mc/uFN5WYEg2NLMwNbK0MDQwNjYxMjRISksyTkpMNTYyNksxNk81Z7WzzHCYwMRgkBHJyMTAyADCID4LmORkcM5ILIkvys/PVWAwTzW0MDexTE1MS04xMTIxtrQwsEyzNDKzTDIzS04zSwRphWgmrBYQAAD//wLhNK0=";
+// const rtcToken =
+//   "007eJxTYLhpxNErw7WFP8a/cqu/ZPuhba3F7m9aggNMdk/VWWyr6KvAkGxoZmFqZGlhaGBsbGJkaJCUlmSclJhqbGRslmJsnmp+wtoyoyGQkWHlMj9GRgYIBPFZGTyz80vyGRgAa/UcdA==";
+// const chatRoomUserToken =
+//   "007eJxTYAiZnea15om0pMjvoLc3DQI79v7QUbaYmrt3qZZf87KMSakKDMmGZhamRpYWhgbGxiZGhgZJaUnGSYmpxkbGZinG5qnmG6wtMxoCGRkmumiwMDKwMjACIYivwmBsZm6aYpBqoGucYpCma2iYZqCbaGmSoptsaWFiamxgZJpobgEA1Yck1g==";
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
@@ -382,10 +390,20 @@ const WaitingRoom = () => {
               }
 
               if (messageData.action === "handRaised") {
+                const localUser = `${user?.firstName} ${user?.lastName}`
+                if(localUser === messageData.user){
+                  showNotification("Hand raised", "");
+                  return
+                }
                 showNotification("Hand raised", `${messageData.user} raised their hand`, "info");
                 return;
               }
               if (messageData.action === "handLowered") {
+                const localUser = `${user?.firstName} ${user?.lastName}`
+                if(localUser === messageData.user){
+                  showNotification("Hand lowered", "");
+                  return
+                }
                 showNotification("Hand lowered", `${messageData.user} lowered their hand`, "info");
                 return;
               }
@@ -393,10 +411,7 @@ const WaitingRoom = () => {
                 showNotification("Class Ended", "The teacher has ended the class", "info");
                 setTimeout(() => {
                   leave();
-                  if (typeof window !== 'undefined') {
-                    window.location.replace("/student/dashboard");
-                  }
-                  
+                  window.location.href = "/student/dashboard";
                 }, 3000);
               }
 
