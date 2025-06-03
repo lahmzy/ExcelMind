@@ -1,0 +1,6 @@
+onlyBuiltDependencies:
+  - agora-electron-sdk
+  - core-js
+  - electron
+  - protobufjs
+  - sharp

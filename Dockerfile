@@ -7,8 +7,16 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 COPY package.json pnpm-lock.yaml* ./
-RUN [ -f pnpm-lock.yaml ] && pnpm install --frozen-lockfile || \
-    (echo "pnpm-lock.yaml not found" && exit 1)
+
+RUN ls -la
+
+RUN if [ -f pnpm-lock.yaml ]; then \
+        echo "Found pnpm-lock.yaml, installing with frozen lockfile" && \
+        pnpm install --frozen-lockfile; \
+    else \
+        echo "pnpm-lock.yaml not found, generating new lockfile" && \
+        pnpm install; \
+    fi
 
 FROM node:20-alpine@sha256:c0a3badbd8a0a760de903e00cedbca94588e609299820557e72cba2a53dbaa2c AS builder
 WORKDIR /app

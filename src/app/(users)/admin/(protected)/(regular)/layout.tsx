@@ -31,7 +31,7 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
       <SidebarInset>
         <div className="flex h-full flex-1 flex-col">
           <Header />
-          <main className="flex flex-1 flex-col overflow-y-auto">
+          <main className="flex flex-1 flex-col">
             <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
           </main>
         </div>

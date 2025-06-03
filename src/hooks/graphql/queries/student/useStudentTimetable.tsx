@@ -15,11 +15,28 @@ export const GET_STUDENT_TIMETABLE = gql`
     student_getClassTimetable {
       data {
         academicSessionId
+        classLevelId
         days {
           day
           id
           periods {
+            conflictMeta {
+              alternativeDay
+              alternativePeriodId
+              alternativeTime
+              conflictingPeriods {
+                endTime
+                id
+                startTime
+                subjectId
+                teacherId
+              }
+              reasonForUnavailability
+              rejected
+              rejectionReason
+            }
             endTime
+            hasConflict
             id
             isFreePeriod
             startTime
@@ -46,53 +63,50 @@ export const GET_STUDENT_TIMETABLE = gql`
             subjectId
             teacher {
               admissionNumber
-              assignedClasses {
-                classArmName
-                className
-              }
               avatarUrl
-              classLevel {
-                classArmName
-                className
-              }
-              classTeacherFor {
-                classArmName
-                className
-              }
-              country
+
               firstName
               fullName
               id
               lastName
               phoneNumber
               state
-              subjects {
-                code
-                description
-                id
-                isCompulsory
-                passMark
-                subjectName
-                teachers {
-                  admissionNumber
-                  avatarUrl
-                  country
-                  firstName
-                  fullName
-                  isHRComplete
-                  lastName
-                  phoneNumber
-                  state
-                  timeZone
-                }
-              }
-              timeZone
+            }
+            virtualClassroom {
+              chatroomUUID
+              description
+              id
+              isActive
+              isRecurring
+              name
+              recurringDay
+              recurringEndTime
+              recurringStartTime
+              roomUUID
+              whiteboardRoomUUID
             }
           }
         }
         id
         isForAllArms
         status
+        structure {
+          assemblyDays
+          assemblyEndTime
+          assemblyStartTime
+          breakPeriods {
+            endTime
+            name
+            startTime
+          }
+          classLevelId
+          id
+          isDefault
+          schoolActivitiesEndTime
+          schoolActivitiesStartTime
+          schoolDays
+          totalPeriodsPerDay
+        }
       }
       message
       status
