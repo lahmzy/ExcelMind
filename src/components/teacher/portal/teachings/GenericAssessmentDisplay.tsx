@@ -98,15 +98,25 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
     ) || 0;
   };
 
-  // Derive estimated submission and graded counts
+  // Get the submission count from the actual submissions data
   const getSubmissionCount = (assessment: any) => {
-    const assignedCount = getAssignedCount(assessment);
-    return Math.floor(assignedCount * 0.8);
+    // If submissions array is available, use its length
+    if (assessment.submissions && Array.isArray(assessment.submissions)) {
+      return assessment.submissions.length;
+    }
+    
+    // Return zero if submissions data is not available
+    return 0;
   };
 
   const getGradedCount = (assessment: any) => {
-    const assignedCount = getAssignedCount(assessment);
-    return Math.floor(assignedCount * 0.5);
+    // If submissions array is available, use its length
+    if (assessment.submissions && Array.isArray(assessment.submissions)) {
+      return assessment.submissions.length;
+    }
+
+    // Return zero if submissions data is not available
+    return 0;
   };
 
   // Loading skeleton component

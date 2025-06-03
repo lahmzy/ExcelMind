@@ -7,25 +7,62 @@ import { Button } from "@/components/ui/button";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dispatch, SetStateAction } from "react";
 import { Form, useFormContext } from "react-hook-form";
-import { QuizFormType } from "./QuizMain";
-import AssignmentAssignees from "../CreateAssignment/AssignmentAssignees"; // Reusing the assignees component
+import AssignmentAssignees from "../CreateAssignment/AssignmentAssignees";
+import { AssignmentFormType } from "../CreateAssignment/AssignmentMain";
+import RecipientSelector from "../../announcement/RecipientSelector";
 
 const CreateQuizStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetStateAction<string>> }) => {
-  const form = useFormContext<QuizFormType>();
+  const form = useFormContext<AssignmentFormType>();
 
-  async function submit(val: QuizFormType) {
+  async function submit(val: AssignmentFormType) {
     console.log(val);
   }
-  
   const selectedUsers = form.watch("assigneeIds") || [];
+
+  console.log(form.formState?.errors?.assigneeIds)
+  // console.log(selectedUsers);
 
   return (
     <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
       <div className="">
         <Form {...form}>
-          <form className="" id="createQuizForm" onSubmit={form.handleSubmit(submit)}>
+          <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
             <div className="space-y-4">
-              <InputField control={form.control} name="name" label="Quiz Name" placeholder="Enter quiz name" />
+              {/* <div className="space-y-2">
+                <label className="mb-3 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
+                <div className="flex gap-2">
+                  {[
+                    {
+                      type: "SHORT_ANSWER",
+                      icon: Note,
+                      label: "Short answer",
+                    },
+                    {
+                      type: "MULTIPLE_CHOICE",
+                      icon: TaskSquare,
+                      label: "MCQ",
+                    },
+                  ].map((item) => (
+                    <button
+                      key={item.type}
+                      type="button"
+                      onClick={() => {
+                        form.setValue("assessmentType", item.type as "ESSAY" | "MIXED" | "MULTIPLE_CHOICE" | "SHORT_ANSWER");
+                      }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${
+                        assessmentType !== item.type
+                          ? "bg-white text-[#566676] border-[#CDDBEA] shadow-sm" // Inactive style (using gray as per image)
+                          : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opacity
+                      }`}
+                    >
+                      <item.icon size={16} color={assessmentType === item.type ? "#F48C06" : "#CDDBEA"} />
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div> */}
+
+              <InputField control={form.control} name="name" label="Assignment Name" placeholder="Enter assignment name" />
 
               <div className="flex flex-col gap-2">
                 <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>
@@ -43,7 +80,6 @@ const CreateQuizStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetSta
                   </FormItem>
                 )}
               />
-              
               {selectedUsers && selectedUsers.length > 0 && (
                 <div className="flex gap-2 overflow-x-auto">
                   {selectedUsers?.map((user) => {
@@ -67,29 +103,23 @@ const CreateQuizStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetSta
                 </div>
               )}
 
-              <div className="flex flex-col gap-2">
-                <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Total Points</label>
-                <InputField
-                  control={form.control}
-                  name="points"
-                  placeholder="Enter total points"
-                  type="number"
-                  className="flex-1 border-grey-200 rounded-[5px] text-sm"
-                />
-              </div>
+              <InputField
+                control={form.control}
+                name="points"
+                label="Total Points"
+                placeholder="100"
+                type="number"
+                otherProps={{ min: 0, max: 100 }}
+              />
 
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-[10px]">
                 <FormButton
+                  //   isLoading={loading}
                   type="button"
-                  className="bg-primary-blue-300 rounded-[5px] font-medium text-sm text-white py-[14px] px-[22px]"
-                  onClick={async () => {
-                    const isValid = await form.trigger(["name", "dueDate", "classArmIds", "points"]);
-                    if (isValid) {
-                      setCurrentStep("2");
-                    }
-                  }}
+                  className=" px-[44.5px] w-fit py-2.5 h-auto bg-button font-medium text-sm text-white"
+                  onClick={() => setCurrentStep("2")}
                 >
-                  Continue
+                  Next
                 </FormButton>
               </div>
             </div>

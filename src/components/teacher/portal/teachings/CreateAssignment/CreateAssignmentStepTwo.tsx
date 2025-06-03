@@ -54,7 +54,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
   //  const assigneeIds = form.watch("assigneeIds") || [];
   const classArmIds = form.watch("classArmIds") || [];
 
-  const questionForm = useForm<QuestionFormType>({
+ const questionForm = useForm<QuestionFormType>({
     defaultValues: {
       correctAnswer: {
         id: "",

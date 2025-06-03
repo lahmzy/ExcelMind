@@ -4,14 +4,15 @@ import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
 import Events from "@/components/teacher/portal/dashboard/Events";
 import Messages from "@/components/teacher/portal/dashboard/Messages";
 import TeachingSubjectCard, { TeachingSubjectCardProps } from "@/components/teacher/portal/teachings/TeachingSubjectCard";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
-import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { useParams } from "next/navigation";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { usePathname } from "next/navigation";
 import useTermSession from "@/store/attendance-store";
-import { useParams, usePathname } from "next/navigation";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import { useEffect } from "react";
+import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Page = () => {
   const { classArms } = useTeacherAssignedClass();
@@ -22,29 +23,29 @@ const Page = () => {
   const { setTerm, term } = useTermSession();
 
   const { terms: schoolTerm } = useTeacherTerms();
-
+  
   // Find the class details to get classLevelId
-  const currentClass = classArms
-    ?.flatMap((item) =>
-      item.classArms.map((arm) => ({
-        id: arm.id,
-        name: `${item.className}-${arm.classArmName}`,
-        classLevelId: item.id, // classLevelId corresponds to the parent class's id
-      })),
-    )
-    .find((c) => c.id === classId);
+  const currentClass = classArms?.flatMap(item => 
+    item.classArms.map(arm => ({
+      id: arm.id,
+      name: `${item.className}-${arm.classArmName}`,
+      classLevelId: item.id // classLevelId corresponds to the parent class's id
+    }))
+  ).find(c => c.id === classId);
 
   // Use the new hook to fetch subjects data
-  const { subjects, isLoading, error } = useTeacherGetAllSubjects(currentClass?.id || "");
+  const { subjects, isLoading, error } = useTeacherGetAllSubjects(
+    currentClass?.id || ""
+  );
 
   const myTeachingClasses = classArms?.flatMap((item) =>
     item.classArms.flatMap((arm) => ({ name: `${item.className}-${arm.classArmName}`, id: arm.id })),
   );
 
   const myClassName = myTeachingClasses?.find((item) => item.id === classId)?.name || "";
-
-  const { data: schoolSubjects } = useSchoolSubjects();
-
+  
+  const {data: schoolSubjects} = useSchoolSubjects();
+  
   const subjectNames = schoolSubjects?.map((s) => s.subjectName) ?? [];
 
   useEffect(() => {
@@ -52,7 +53,7 @@ const Page = () => {
       const currentTerm = schoolTerm.find((term) => term.isActive);
 
       if (currentTerm) {
-        setTerm({ termId: currentTerm?.id, termLabel: currentTerm.name });
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
       }
     }
   }, [schoolTerm, setTerm]);
@@ -60,17 +61,17 @@ const Page = () => {
   // Map the subjects data to TeachingSubjectCard props
   const mappedSubjects: TeachingSubjectCardProps[] = subjects.map((subject, index) => {
     // Map assessments to the format expected by TeachingSubjectCard
-    const assessments = subject.assessments.map((assessment) => ({
+    const assessments = subject.assessments.map(assessment => ({
       type: assessment.type,
-      count: assessment.count.toString(),
+      count: assessment.count.toString()
     }));
-
+    
     return {
       subjectName: subject.subjectName,
       studentEnrolled: subject.studentEnrolled,
       assessments,
       index,
-      subjectId: subject.id,
+      subjectId: subject.id
     };
   });
 
@@ -92,7 +93,7 @@ const Page = () => {
 
   return (
     <div>
-      <header>
+      <header className="">
         <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{myClassName}</h1>
       </header>
       <div className="flex flex-col xl:flex-row items-start gap-4 mt-6">
@@ -112,10 +113,14 @@ const Page = () => {
               </div>
             ) : mappedSubjects.length === 0 ? (
               // Show a message if no subjects found
-              <div className="p-4 border border-gray-300 bg-gray-50 rounded-lg">No subjects found for this class.</div>
+              <div className="p-4 border border-gray-300 bg-gray-50 rounded-lg">
+                No subjects found for this class.
+              </div>
             ) : (
               // Display actual subjects
-              mappedSubjects.map((item, index) => <TeachingSubjectCard {...item} key={index} />)
+              mappedSubjects.map((item, index) => (
+                <TeachingSubjectCard {...item} key={index} />
+              ))
             )}
           </main>
         </div>

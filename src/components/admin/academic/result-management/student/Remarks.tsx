@@ -18,7 +18,7 @@ const Remarks:FC<RemarksProp> = ({classLevelId,studentId}) => {
   return (
     <div className='flex gap-4 mt-4'>
       <TeachersRemark teacherSignatureUrl={data?.teacherRemark?.signature} initialRemark={data?.teacherRemark?.remark || "Good behaviour"} disabled />
-      <AddRemark role="admin" classLevelId={classLevelId} studentId={studentId} initialRemark={data?.adminRemark?.remark || ""} />
+      <AddRemark adminSignature={data?.adminRemark?.signature||""} role="admin" classLevelId={classLevelId} studentId={studentId} initialRemark={data?.adminRemark?.remark || ""} />
     </div>
   )
 }

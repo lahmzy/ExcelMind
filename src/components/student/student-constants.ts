@@ -1,15 +1,4 @@
-import {
-  Book,
-  Buildings,
-  Calendar2,
-  Category2,
-  MessageText,
-  People,
-  Polygon,
-  Setting2,
-  Teacher,
-  VolumeHigh,
-} from "iconsax-react";
+import { Book, Calendar2, Category2, People, Polygon, Teacher, VolumeHigh } from "iconsax-react";
 import { NavItems } from "../layout/Sidebar";
 
 export const SIDEBAR_LIST: NavItems[] = [
@@ -27,7 +16,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
   {
     title: "Test",
-    url: "/student/attendance",
+    url: "/student/test",
     icon: Teacher,
     isActive: false,
   },
@@ -38,10 +27,21 @@ export const SIDEBAR_LIST: NavItems[] = [
     isActive: false,
   },
   {
+    title: "Quiz",
+    url: "/student/quiz",
+    icon: Book,
+    isActive: false,
+  },
+  {
+    title: "CA",
+    url: "/student/ca",
+    icon: Polygon,
+    isActive: false,
+  },
+  {
     title: "E-Library",
     url: "/student/calendar",
     icon: Calendar2,
     isActive: false,
   },
-  
 ];

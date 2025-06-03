@@ -37,10 +37,10 @@ const Page = () => {
   const { data, loading } = useAdminGetClassResultDetail({ classLevelId: params?.classId, termId: term?.termId || "" });
 
   const mockClassInfo = {
-    name: "JSS 2 - GOLD",
+    name: "",
     resultCompletionPercentage: 78,
-    status: "APPROVED" as const,
-    teacher: { id: "1", fullName: "Jacob Jones", avatarUrl: "" },
+    status: "" ,
+    teacher: { id: "1", fullName: "", avatarUrl: "" },
     totalStudents: 20,
   };
 
@@ -50,16 +50,16 @@ const Page = () => {
         <ResultHeader title="Class Result" />
       </div>
       <div className="grid grid-cols-2 gap-6">
-        <ClassProfile classInfo={data?.classInfo || mockClassInfo} />
-        <ClassPerformance classPerformanceSummary={data?.performanceSummary ?? mockPerformanceSummary} />
+        <ClassProfile classInfo={data?.classInfo} isLoading={loading} />
+        <ClassPerformance isLoading={loading} classPerformanceSummary={data?.performanceSummary} />
       </div>
-      {data?.classInfo?.status === "DISAPPROVE" && (
+      {data?.classInfo?.status === "AWAITING_FEEDBACK" && (
         <div className="flex flex-col gap-8 rounded-[10px] bg-[#D4F4F7] p-4">
           <div className="flex gap-2">
             <InfoCircle size={16} color="#E51A1A" className="mt-1" />
             <div className="flex flex-col gap-1">
               <p className="font-bold text-base text-em-black">Result disapproved</p>
-              <span className="inline-block">Ahmad doesn&#39;t have C.A results for Maths</span>
+              <span className="inline-block">Poor C.A results for Maths</span>
             </div>
           </div>
           <div className="flex gap-2">
@@ -75,11 +75,12 @@ const Page = () => {
         <ClassStudentsResult
           classDisplayName={data?.classInfo?.name || ""}
           classLevelId={params.classId || ""}
-          studentClassResult={data?.studentsResults || mockStudentClassResult}
+          studentClassResult={data?.studentsResults || []}
+          isLoading={loading}
         />
       </div>
       <div className="">
-        <AdminClassLeaderboard classLeaderBoard={data?.classLeaderboard || []} studentId="" />
+        <AdminClassLeaderboard isLoading={loading} classLeaderBoard={data?.classLeaderboard || []} studentId="" />
       </div>
     </section>
   );

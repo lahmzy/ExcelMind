@@ -69,10 +69,10 @@ const Page = () => {
           <h2 className="text-em-black font-bold text-base">Subjects</h2>
           {loading && <p>Loading... students subjects</p>}
           <div className="flex flex-col gap-[15px]">
-            {studentSubject.map((item, index) => {
+            {studentSubject.map((item) => {
               return (
                 <div
-                  key={index}
+                  key={item.id} // Use item.id instead of index
                   className={`bg-background border ${subject?.id === item.id ? "border-[#094989]" : "border-[#E1E9F1]"}  rounded-[12px] p-[22px]`}
                 >
                   <div className="flex justify-between">
@@ -108,7 +108,7 @@ const Page = () => {
               <TabsList className="w-full flex justify-start bg-tranparent gap-[15px] px-0">
                 {studentSubject.map((item) => (
                   <TabsTrigger
-                    key={item.id}
+                    key={item.id} // Use item.id instead of implicit index
                     value={item.id}
                     onClick={() => setSubject({ id: item.id, subjectName: item.subjectName })}
                     className=" data-[state=active]:border-[#094989] data-[state=active]:shadow-none py-2 my-0
@@ -121,15 +121,16 @@ const Page = () => {
             </Tabs>
           </header>
           <main className="flex flex-col gap-[23px]">
-            { isLoading ? <div>Loading... Assignments</div>  : !studentAssessment?.length ? <p className="min-h-200 flex  items-center text-em-balck">No Assignment for this subject</p> : studentAssessment.map((item, index) => (
+            { isLoading ? <div>Loading... Assignments</div>  : !studentAssessment?.length ? <p className="min-h-200 flex  items-center text-em-balck">No Assignment for this subject</p> : studentAssessment.map((item,index) => (
               <AssignmentCard
                 title={item?.name}
                 questionsNumber={5}
                 daysLeft={getDaysUntilDate(item?.dueDate)}
                 isCompleted={false}
-                key={index}
+         key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
                 assessmentId={item?.id || ""}
                 subjectId={item?.subject?.id || ""}
+                link={`/student/assignment-full/${item?.subject?.id}/${item?.id}`}
               />
             ))}
           </main>

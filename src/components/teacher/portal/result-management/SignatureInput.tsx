@@ -54,7 +54,7 @@ export default function SignatureInput({handleClose,handleUseSignature,isLoading
         ctx.scale(ratio, ratio);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 4;
         ctx.strokeStyle = color;
         ctx.drawImage(img, 0, 0, canvas.width / ratio, canvas.height / ratio);
       };

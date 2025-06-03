@@ -23,6 +23,7 @@ import Grades from "./grades/Grades";
 import { gradeCards } from "./grades/gradesData";
 import { ChevronRight } from "lucide-react";
 import { useTeacherGetSubject } from "@/hooks/graphql/queries/teacher/useTeacherGetSubject";
+import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/useTeacherGetSubjectById";
 
 type BreadcrumbItem = {
   label: string;
@@ -72,23 +73,25 @@ const ClassInfo = () => {
 
   // Get class name and subject data for breadcrumb
   const { classArms, isLoading, refetch: refetchClasses } = useTeacherAssignedClass();
-  const { subject, isLoading: isSubjectLoading, refetch: refetchSubject } = useTeacherGetSubject(subjectId);
+
+  const {data,isLoading:isSubjectLoading} = useTeacherGetSubjectById({subjectId})
   
   // Re-fetch data when params change
-  useEffect(() => {
-    if (subjectId) {
-      refetchSubject({
-        subjectId
-      });
-    }
-  }, [subjectId, refetchSubject]);
+
+  // useEffect(() => {
+  //   if (subjectId) {
+  //     refetchSubject({
+  //       subjectId
+  //     });
+  //   }
+  // }, [subjectId, refetchSubject]);
   
   // Debug subject data
-  useEffect(() => {
-    if (subject) {
-      console.log('Subject data loaded:', subject);
-    }
-  }, [subject]);
+  // useEffect(() => {
+  //   if (subject) {
+  //     console.log('Subject data loaded:', subject);
+  //   }
+  // }, [subject]);
 
   // Find the current class from the list of assigned classes
   const currentClass = classArms
@@ -100,27 +103,29 @@ const ClassInfo = () => {
     )
     .find((item) => item.id === classId);
 
-  const subjectName = subject?.subjectName;
+  const subjectName = data?.subjectName;
 
-  const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
-    const pathParts = pathname
-      .split("/")
-      .filter((part) => part)
-      .filter((item) => item !== "teacher");
 
-    return pathParts.map((part, index) => {
-      const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
-      return {
-        label: part.charAt(0).toUpperCase() + part.slice(1),
-        path,
-        isActive: index === pathParts.length - 1,
-      };
-    });
-  };
+
+  // const generateBreadcrumbs = (pathname: string): BreadcrumbItem[] => {
+  //   const pathParts = pathname
+  //     .split("/")
+  //     .filter((part) => part)
+  //     .filter((item) => item !== "teacher");
+
+  //   return pathParts.map((part, index) => {
+  //     const path = `/teacher/${pathParts.slice(0, index + 1).join("/")}`;
+  //     return {
+  //       label: part.charAt(0).toUpperCase() + part.slice(1),
+  //       path,
+  //       isActive: index === pathParts.length - 1,
+  //     };
+  //   });
+  // };
 
   const pathname = usePathname();
 
-  const breadcrumbs = generateBreadcrumbs(pathname);
+  // const breadcrumbs = generateBreadcrumbs(pathname);
 
   const [viewSubmissions, setViewSubmissions] = useState(false);
 
@@ -219,7 +224,7 @@ const ClassInfo = () => {
           <div className="flex items-center gap-2 py-2 text-sm">
             <Link href="/teacher/teachings" className="text-gray-500 hover:text-gray-700">Teaching</Link>
             <ChevronRight size={16} className="text-gray-400" />
-            <Link href="/teacher/teachings" className="text-gray-500 hover:text-gray-700">Subject</Link>
+            <Link href={`/teacher/teachings/${classId}`}  className="text-gray-500 hover:text-gray-700">Subject</Link>
             <ChevronRight size={16} className="text-gray-400" />
             {isSubjectLoading ? (
               <span className="text-gray-500">Loading...</span>
