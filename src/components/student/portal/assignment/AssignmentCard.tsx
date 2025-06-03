@@ -12,9 +12,10 @@ interface AssignmentCardProp {
  isCompleted?:boolean
  subjectId: string
  assessmentId:string
+ link:string
 }
 
-const AssignmentCard:FC<AssignmentCardProp> = ({title,daysLeft,isCompleted,questionsNumber,subjectId,assessmentId}) => {
+const AssignmentCard:FC<AssignmentCardProp> = ({title,daysLeft,isCompleted,questionsNumber,link}) => {
   return (
     <div style={{ boxShadow: "0px 0px 8px 0px rgba(69, 69, 69, 0.12)" }} className='flex justify-between pt-4 pr-7 h-[127px] pl-2 rounded-[24px]'>
       <div className='flex item-center gap-[5px]'>
@@ -25,7 +26,7 @@ const AssignmentCard:FC<AssignmentCardProp> = ({title,daysLeft,isCompleted,quest
           <span className='inline-block text-error-red font-bold'>{daysLeft} days Left</span>
         </div>
       </div>
-      {isCompleted ? <CheckCircle size={15} color='#00BF71' /> : <Link href={`/student/assignment-full/${subjectId}/${assessmentId}`}>
+      {isCompleted ? <CheckCircle size={15} color='#00BF71' /> : <Link href={link}>
       <ArrowRight2 size={16} color="#094989" />
       </Link> }
     </div>

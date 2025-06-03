@@ -130,6 +130,7 @@ const Page = () => {
          key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
                 assessmentId={item?.id || ""}
                 subjectId={item?.subject?.id || ""}
+                link={`/student/assignment-full/${item?.subject?.id}/${item?.id}`}
               />
             ))}
           </main>

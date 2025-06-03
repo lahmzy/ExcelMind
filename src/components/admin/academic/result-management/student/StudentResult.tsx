@@ -15,7 +15,9 @@ import NoResultsYet from "./NoResultsYet";
 import { AttendanceStatistics, SubjectResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
 import { useMemo } from "react";
 import { ResultSummary,CumulativeResultStats } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
+import DisapproveResult from "../DisapproveResult";
 import AdminStudentAttributes from "./AdminStudentAttributes";
+import ApproveResult from "../ApproveResult";
 
 type TableData = {
   subject: string;
@@ -144,9 +146,11 @@ interface StudentResultProp {
  classLevelId: string
  studentId:string
  isLoading:boolean
+ classDisplayName:string
+ resultId:string
 }
 
-const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumulativeResult,resultSummary,classLevelId,studentId,isLoading}) => {
+const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumulativeResult,resultSummary,classLevelId,studentId,isLoading,resultId,classDisplayName}) => {
   const { downloadAsCSV } = useDocumentDownload();
 
   const headers = ["Subject", "CA(40)", "Exam(60)", "Total(100)", "Grade", "Class Position", "Remark", "Class Average"];
@@ -168,7 +172,13 @@ const StudentResult:FC<StudentResultProp> = ({subjectResult,attendanceStats,cumu
 
   return (
     <div>
-      <h3 className="mb-6 font-bold text-lg tracking-[0%] text-black">Subject Result</h3>
+       <div className="flex justify-between items-center mb-6">
+        <h3 className=" font-bold text-lg tracking-[0%] text-black">Subject Result</h3>
+        <div className="flex gap-3">
+          <DisapproveResult adminReviewStudentResult classDisplayName={classDisplayName} resultId={resultId} />
+          <ApproveResult adminReviewStudentResult resultId={resultId} classDisplayName={classDisplayName} />
+        </div>
+      </div>
       <div className="flex justify-between gap-6 mb-4">
         <div className="flex gap-3">
           <CustomSelect label="Grade" options={[{ label: "All", value: "all" }]} />
