@@ -4,25 +4,14 @@ import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-live-class-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
+import { createFastboard } from "@netless/fastboard";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
-import React, { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useRef, useState } from "react";
 import VideoTile from "./VideoTile";
-
-// const whiteboardResults = {
-//   uuid: "53a62850345811f09949d1b0d0c623f5",
-//   teamUUID: "dd3WUBWNEfCa-0PUNpTmGw",
-//   appUUID: "BukuriWkR8YhHA",
-//   isRecord: false,
-//   isBan: false,
-//   createdAt: "2025-05-25T21:44:25.740Z",
-//   limit: 0,
-//   roomToken:
-//     "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZleHBpcmVBdD0xNzQ4NDk1MjE3OTYxJm5vbmNlPTE3NDg0OTE2MTc5NjEwMCZyb2xlPTAmc2lnPTMwMTExZGEyZTVkZDZlMGE3MzY2NzBkY2Y5MjI0YjM4NTNiZTg2ZWEwYjA3MGQwMDAyZDNhM2U5OWMxMzNjNjImdXVpZD01M2E2Mjg1MDM0NTgxMWYwOTk0OWQxYjBkMGM2MjNmNQ",
-// };
 
 const Whiteboard = () => {
   const { remoteUsers, localUser, videoRoomInfo, whiteboardInstance, sendMessage, setWhiteboardRoom } = useLiveClassStore();
+  const [app, setApp] = useState<any>(null);
 
   const {
     remoteUsers: studentRemoteUsers,
@@ -31,176 +20,109 @@ const Whiteboard = () => {
   } = useStudentLiveClassStore();
 
   const user = useUserInfo();
-
-  console.log({ videoRoomInfo });
-  // useEffect(() => {
-  //   let mounted = true;
-  //   if (typeof window !== "undefined") {
-  //     if (mounted) {
-  //       const initializeWhiteboard = async () => {
-  //         try {
-  //           // if (mounted) {
-  //           const WhiteWebSdk = window.WhiteWebSdk;
-  //           // if (!WhiteWebSdk) {
-  //           //   throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
-  //           // }
-  //           console.log({ WhiteWebSdk });
-
-  //           const sdk = new WhiteWebSdk({
-  //             appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
-  //             region: "us-sv",
-  //             preloadDynamicPPT: false,
-  //           });
-
-  //           // setWhiteWebSdkInstance(sdk);
-  //           setWhiteboardInstance(sdk);
-
-  //           if (!sdk || !user) return;
-
-  //           try {
-  //             const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-
-  //             const joinRoomParams = {
-  //               uuid: videoRoomInfo.whiteboardRoomUUID,
-  //               uid,
-  //               roomToken: videoRoomInfo.whiteboardToken,
-  //             };
-
-  //             const roomInstance = await sdk.joinRoom(joinRoomParams);
-  //             roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-  //             roomInstance.setMemberState({
-  //               currentApplianceName: "rectangle",
-  //               strokeColor: [255, 182, 193],
-  //               strokeWidth: 12,
-  //             });
-
-  //             setWhiteboardRoom(roomInstance);
-
-  //             if (user?.role !== "student") {
-  //               sendMessage(
-  //                 JSON.stringify({
-  //                   text: JSON.stringify({
-  //                     type: "whiteboardActive",
-  //                   }),
-  //                   messageType: "ACTION",
-  //                 }),
-  //               );
-  //             }
-  //           } catch (err) {
-  //             const errorMessage = err instanceof Error ? err.message : String(err);
-  //             toast.error(`WhiteWebSdk ${errorMessage}`);
-  //             console.error("Failed to join whiteboard room:", err);
-  //           }
-  //           // }
-  //         } catch (error) {
-  //           const errorMessage = error instanceof Error ? error.message : String(error);
-  //           console.log("Error initializing WhiteWebSDK:", errorMessage);
-  //           console.log("Error initializing WhiteWebSDK:", error);
-  //         }
-  //       };
-  //       initializeWhiteboard();
-  //     }
-  //   }
-  //   return () => {
-  //     mounted = false;
-  //   };
-  // }, [user]);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    console.log({ whiteboardInstance });
-    async function joinWhiteboard() {
+    const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
+
+    const uuid = user?.role !== "student" ? videoRoomInfo.whiteboardRoomUUID : studentVideoRoomInfo?.whiteboardRoomUUID;
+    const roomToken = user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken;
+
+    //     if (user?.role !== "student") {
+    //       sendMessage(
+    //         JSON.stringify({
+    //           text: JSON.stringify({
+    //             type: "whiteboardActive",
+    //           }),
+    //           messageType: "ACTION",
+    //         }),
+    //       );
+    //     }
+
+    let mounted = true;
+
+    if (!uuid || !roomToken) {
+      throw new Error("Missing whiteboard room information");
+    }
+
+    if (!process.env.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER) {
+      throw new Error("Missing variables");
+    }
+
+    const joinRoomParams = {
+      uuid,
+      uid,
+      roomToken,
+    };
+
+    // const joinRoomParams = {
+    //   uuid: "d0be5880404211f09b8b575a734c19ed",
+    //   uid,
+    //   roomToken:
+    //     "NETLESSROOM_YWs9UTNhQnI3X1VKSmI4Mm53biZleHBpcmVBdD0xNzQ4OTM1MjY5MzcxJm5vbmNlPTE3NDg5MzE2NjkzNzEwMCZyb2xlPTAmc2lnPTU1NTMxZjYwNTY3NTBjODEwNjRlNmQ0MWFhNTFmYWM4MDQxYTNkM2M3MmE0YWI5MzI2NTRhZDIzOTIxMTU3MmEmdXVpZD1kMGJlNTg4MDQwNDIxMWYwOWI4YjU3NWE3MzRjMTllZCUwQQ",
+    // };
+
+    // const initwhiteboard = async () => {
+    //   try {
+    //     var whiteWebSdk = new WhiteWebSdk({
+    //       // Pass in your App Identifier.
+    //       // Set the data center as Silicon Valley, US.
+    //       region: "us-sv",
+    //     });
+    //     const roomInstance = await whiteWebSdk.joinRoom(joinRoomParams);
+    //     roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
+    //     roomInstance.setMemberState({
+    //       currentApplianceName: "rectangle" as ApplianceNames,
+    //       strokeColor: [255, 182, 193],
+    //       strokeWidth: 12,
+    //     });
+    //   } catch (err) {
+    //     if (mounted) {
+    //       // setError(err);
+    //       console.error("Fastboard error:", err);
+    //     }
+    //   }
+    // };
+
+    const initFastboard = async () => {
       try {
-        const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-
-        const joinRoomParams = {
-          uuid: user?.role !== "student" ? videoRoomInfo.whiteboardRoomUUID : studentVideoRoomInfo?.whiteboardRoomUUID,
-          uid,
-          roomToken: user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken,
-        };
-
-        console.log({ joinRoomParams });
-
-        const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
-        roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-        roomInstance.setMemberState({
-          currentApplianceName: "rectangle",
-          strokeColor: [255, 182, 193],
-          strokeWidth: 12,
+        const fastboardApp = await createFastboard({
+          sdkConfig: {
+            appIdentifier: process.env.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER || "",
+            region: "us-sv",
+          },
+          joinRoom: joinRoomParams,
+          managerConfig: {
+            cursor: true,
+          },
         });
 
-        setWhiteboardRoom(roomInstance);
-
-        if (user?.role !== "student") {
-          sendMessage(
-            JSON.stringify({
-              text: JSON.stringify({
-                type: "whiteboardActive",
-              }),
-              messageType: "ACTION",
-            }),
-          );
+        if (mounted && containerRef.current) {
+          fastboardApp.bindContainer(containerRef.current);
+          setApp(fastboardApp);
+        } else if (fastboardApp) {
+          fastboardApp.destroy();
         }
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
-        toast.error(`WhiteWebSdk ${errorMessage}`);
-        console.error("Failed to join whiteboard room:", err);
+        if (mounted) {
+          // setError(err);
+          console.error("Fastboard error:", err);
+        }
       }
+    };
+
+    // Only run on client side
+    if (typeof window !== "undefined") {
+      initFastboard();
     }
-    if (whiteboardInstance && user?.firstName) {
-      console.log("joining whiteboard");
-      joinWhiteboard();
-    } else {
-      if (user?.role !== "student") {
-        const initializeWhiteboard = async () => {
-          try {
-            const WhiteWebSdk = window.WhiteWebSdk;
-            if (!WhiteWebSdk) throw new Error("WhiteWebSdk not found");
 
-            const sdk = new WhiteWebSdk({
-              appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
-              region: "us-sv",
-              preloadDynamicPPT: false,
-            });
-            const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-
-            const joinRoomParams = {
-              uuid: user?.role !== "student" ? videoRoomInfo.whiteboardRoomUUID : studentVideoRoomInfo?.whiteboardRoomUUID,
-              uid,
-              roomToken: user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken,
-            };
-
-            const roomInstance = await sdk.joinRoom(joinRoomParams);
-            roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-            roomInstance.setMemberState({
-              currentApplianceName: "rectangle",
-              strokeColor: [255, 182, 193],
-              strokeWidth: 12,
-            });
-
-            setWhiteboardRoom(roomInstance);
-
-            if (user?.role !== "student") {
-              sendMessage(
-                JSON.stringify({
-                  text: JSON.stringify({
-                    type: "whiteboardActive",
-                  }),
-                  messageType: "ACTION",
-                }),
-              );
-            }
-          } catch (err) {
-            console.error("Whiteboard initialization error:", err);
-            const errorMessage = err instanceof Error ? err.message : String(err);
-            toast.error(`WhiteWebSdk ${errorMessage}`);
-            console.error("Failed to join whiteboard room:", err);
-          }
-        };
-
-        initializeWhiteboard();
+    return () => {
+      mounted = false;
+      if (app) {
+        app.destroy();
       }
-    }
-  }, [whiteboardInstance, user]);
+    };
+  }, [whiteboardInstance, videoRoomInfo, user]);
 
   const loclUser = studentLocalUser || localUser;
   const others = studentRemoteUsers || remoteUsers;
@@ -228,7 +150,7 @@ const Whiteboard = () => {
           </div>
         ))}
       </div>
-      <div className="flex-1 border  min-h-[400px]" id="whiteboard"></div>
+      <div className="flex-1 border  min-h-[400px]" id="whiteboard" ref={containerRef}></div>
     </div>
   );
 };

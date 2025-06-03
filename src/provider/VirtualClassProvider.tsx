@@ -11,6 +11,8 @@ import { useMutation } from "@apollo/client";
 import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { createFastboard, mount } from "@netless/fastboard";
+
 
 // Types
 interface ChatLog {
@@ -182,29 +184,6 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     initializeChatClient();
   }, [userId, appId]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || isStudent) return;
-
-    const initializeWhiteboard = async () => {
-      try {
-        const WhiteWebSdk = window.WhiteWebSdk;
-        if (!WhiteWebSdk) throw new Error("WhiteWebSdk not found");
-
-        const sdk = new WhiteWebSdk({
-          appIdentifier: "dd3WUBWNEfCa-0PUNpTmGw/BukuriWkR8YhHA",
-          region: "us-sv",
-          preloadDynamicPPT: false,
-        });
-        console.log("instance", sdk);
-        setWhiteboardInstance(sdk);
-      } catch (error) {
-        console.error("Whiteboard initialization error:", error);
-      }
-    };
-
-    initializeWhiteboard();
-  }, [user]);
 
   return (
     <VirtualClassContext.Provider
