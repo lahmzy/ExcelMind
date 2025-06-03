@@ -1,17 +1,18 @@
 import { Button } from "@/components/ui/button";
+import useSubjectStore from "@/store/subject-store";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FC } from "react";
 import book from "../../../../../public/images/book.png";
 import bookQuestion from "../../../../../public/images/bookQustion.png";
 import flame from "../../../../../public/images/flame.png";
 import AssignmentCompletedProgress from "./AssignmentCompletedProgress";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 interface SummaryCardProp {
   title: string;
-  desc: string|number;
+  desc: string | number;
 }
 
 const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
@@ -19,64 +20,77 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
     <div className="flex gap-2 px-4 py-4 rounded-[12px] shadow-[0px_0px_8px_0px_rgba(69,69,69,0.07)] w-[180px]">
       <Image className="w-[18px] h-[19.76px]" src={title === "Total Question" ? bookQuestion : flame} alt="icon" />
       <div className="flex flex-col gap-1">
-        <p className="text-em-black text-xs font-normal">
-          {title}
-        </p>
-        <span className="text-em-black font-bold text-sm">{title === "Assignment Score" ?`${desc}%` : desc}</span>
+        <p className="text-em-black text-xs font-normal">{title}</p>
+        <span className="text-em-black font-bold text-sm">{title === "Assignment Score" ? `${desc}%` : desc}</span>
       </div>
     </div>
   );
 };
 
 interface AssignmentCompletedProp {
-   questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
-   solution?:boolean
-  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number } | null;
+  questionType?: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD";
+  solution?: boolean;
+  assignmentResult?: { score: number; totalQuestions: number; type: string; progress: number } | null;
 }
 
-const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,solution,assignmentResult}) => {
+const AssignmentCompleted: FC<AssignmentCompletedProp> = ({ questionType, solution, assignmentResult }) => {
+  console.log(solution);
+  const pathname = usePathname();
 
-  console.log(solution)
-  const pathname = usePathname()
+  const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER";
 
-  const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER"
+  const { subject, setSubject } = useSubjectStore();
 
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">
       <header className="flex flex-col items-center gap-[9px]">
         <Image src={book} alt="book" className="w-[150px] h-[150px]" />
-        <p className="text-lg font-medium text-foreground">You have completed Assignment One</p>
+        <p className="text-lg font-medium text-foreground">Assessment Completed</p>
       </header>
       <main className="flex flex-col items-center">
-        <h1 className="font-bold text-2xl">Mathematics</h1>
+        <h1 className="font-bold text-2xl">{subject?.subjectName || "Chemistry"}</h1>
         <div className="flex flex-col gap-4 items-center">
           <p className={`text-[#6F66DA] font-bold text-base ${essay ? "hidden" : "block"}`}>Overall Progress</p>
-          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress||0} correctAnswer={assignmentResult?.score||0} totalQuestion={assignmentResult?.totalQuestions||0} /> :
-           <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
-            Your Teacher would review your work and get mark to you
-           </p>
-          }
+          {!essay ? (
+            <AssignmentCompletedProgress
+              progress={assignmentResult?.progress || 0}
+              correctAnswer={assignmentResult?.score || 0}
+              totalQuestion={assignmentResult?.totalQuestions || 0}
+            />
+          ) : (
+            <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
+              Your Teacher would review your work and get mark to you
+            </p>
+          )}
         </div>
-        <section className={`flex flex-col items-center gap-2 ${essay ? "mt-[81.33px]" : "" }`}>
-          <h3 className="text-lg font-medium text-[#666666]"> {essay? "summary" : "Here is your result "} :</h3>
+        <section className={`flex flex-col items-center gap-2 ${essay ? "mt-[81.33px]" : ""}`}>
+          <h3 className="text-lg font-medium text-[#666666]"> {essay ? "summary" : "Here is your result "} :</h3>
           <div className="flex gap-4 justify-center mt-2">
             <SummaryCard title="Total Question" desc={assignmentResult?.totalQuestions ?? 0} />
-            <SummaryCard title = {essay ? "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
+            <SummaryCard title={essay ? "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
           </div>
         </section>
       </main>
-      <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">  
-          <Link className={`${essay ? "hidden" : !solution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
+      <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">
+        <Link className={`${essay ? "hidden" : !solution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
           <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] bg-background">
             <span className="text-base text-[#094989] font-bold inline-block">Solutions</span>
             <ArrowRight2 size={20} color="#094989" />
           </Button>
-          </Link>
-         <Link className="block grow" href="/student/assignment">
-         <Button className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px]">
-            Got to Homepage
-          </Button>
-         </Link>
+        </Link>
+        {(() => {
+          let homepage = "/student/assignment";
+          if (pathname.includes("ca")) homepage = "/student/ca";
+          else if (pathname.includes("quiz")) homepage = "/student/quiz";
+          else if (pathname.includes("test")) homepage = "/student/test";
+          return (
+            <Link className="block grow" href={homepage}>
+              <Button className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px]">
+                Got to Homepage
+              </Button>
+            </Link>
+          );
+        })()}
       </footer>
     </div>
   );

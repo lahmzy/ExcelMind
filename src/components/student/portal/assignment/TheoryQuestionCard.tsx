@@ -39,11 +39,14 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
   const [answerText, setAnswerText] = useState(answeredText||"");
 
   const saveAndNext = () => {
+
+    console.log(answerText)
     upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onNext();
   };
 
   const saveAndFinish = () => {
+     console.log(answerText)
     upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onFinish();
   };
