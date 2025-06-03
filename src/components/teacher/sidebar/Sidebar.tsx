@@ -263,7 +263,7 @@ function LiveClassSidebar() {
       fn: toggleVideo,
     },
     {
-      title: "Record",
+      title: isRecording ? "Stop Recording" : "Record",
       icon: MonitorRecorder,
       action: "record",
       fn: recordClass,
