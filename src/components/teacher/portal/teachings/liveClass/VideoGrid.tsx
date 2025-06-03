@@ -9,7 +9,6 @@ declare global {
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useRef, useState } from "react";
-// import { DeviceType, RenderEngine, ScreenType } from "white-web-sdk";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import VideoTile from "./VideoTile";
