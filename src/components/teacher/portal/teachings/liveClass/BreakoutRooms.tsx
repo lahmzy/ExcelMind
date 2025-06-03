@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import AgoraRTM from "agora-rtm-sdk";
 import { ArrowLeft, LogIn, PlusCircle, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -29,7 +28,7 @@ export default function BreakoutRooms({ mainRoomName, userName, uid, appId }: Br
   const [rtmClient, setRtmClient] = useState<any>(null);
   const [rtmChannel, setRtmChannel] = useState<any>(null);
 
-  const { RTM } = AgoraRTM;
+  // const { RTM } = AgoraRTM;
   // Initialize RTM client for breakout room management
   useEffect(() => {
     if (!appId) {
@@ -37,49 +36,49 @@ export default function BreakoutRooms({ mainRoomName, userName, uid, appId }: Br
       return;
     }
 
-    const initRtm = async () => {
-      try {
-        console.log("Initializing RTM with App ID:", appId.substring(0, 5) + "...");
-        const client = new RTM(appId, uid.toString());
+    // const initRtm = async () => {
+    //   try {
+    //     console.log("Initializing RTM with App ID:", appId.substring(0, 5) + "...");
+    //     const client = new RTM(appId, uid.toString());
 
-        await client.login({ token: uid.toString() });
+    //     await client.login({ token: uid.toString() });
 
-        const channel = client.createStreamChannel(`${mainRoomName}_breakout_control`);
-        await channel.join();
+    //     const channel = client.createStreamChannel(`${mainRoomName}_breakout_control`);
+    //     await channel.join();
 
-        // Listen for channel messages to sync room list
-        channel.on("ChannelMessage", (message: any, memberId: string) => {
-          try {
-            const data = JSON.parse(message.text);
-            if (data.type === "ROOM_LIST_UPDATE") {
-              setRooms(data.rooms);
-            }
-          } catch (e) {
-            console.error("Error parsing message:", e);
-          }
-        });
+    //     // Listen for channel messages to sync room list
+    //     channel.on("ChannelMessage", (message: any, memberId: string) => {
+    //       try {
+    //         const data = JSON.parse(message.text);
+    //         if (data.type === "ROOM_LIST_UPDATE") {
+    //           setRooms(data.rooms);
+    //         }
+    //       } catch (e) {
+    //         console.error("Error parsing message:", e);
+    //       }
+    //     });
 
-        setRtmClient(client);
-        setRtmChannel(channel);
+    //     setRtmClient(client);
+    //     setRtmChannel(channel);
 
-        // Request current room list
-        channel.sendMessage({ text: JSON.stringify({ type: "REQUEST_ROOM_LIST" }) });
+    //     // Request current room list
+    //     channel.sendMessage({ text: JSON.stringify({ type: "REQUEST_ROOM_LIST" }) });
 
-        return () => {
-          channel.leave();
-          client.logout();
-        };
-      } catch (error) {
-        console.error("Error initializing RTM:", error);
-        // toast({
-        //   title: "Error",
-        //   description: "Failed to initialize breakout rooms",
-        //   variant: "destructive",
-        // });
-      }
-    };
+    //     return () => {
+    //       channel.leave();
+    //       client.logout();
+    //     };
+    //   } catch (error) {
+    //     console.error("Error initializing RTM:", error);
+    //     // toast({
+    //     //   title: "Error",
+    //     //   description: "Failed to initialize breakout rooms",
+    //     //   variant: "destructive",
+    //     // });
+    //   }
+    // };
 
-    initRtm();
+    // initRtm();
 
     // Initialize with some demo rooms if none exist
     if (rooms.length === 0) {
