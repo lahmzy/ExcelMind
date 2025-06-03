@@ -266,7 +266,9 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         await cleanupTracks(localTracks);
         await client.leave();
         resetState(set);
-        window.location.href = "/student/classes";
+        if (typeof window !== "undefined") {
+          window.location.href = "/student/classes";
+        }
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");
