@@ -3,7 +3,6 @@ import ApolloClientProvider from "@/provider/ApolloProvider";
 import TenantThemeProvider from "@/provider/TenantThemeProvider";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
@@ -99,13 +98,6 @@ export default function RootLayout({
         </ApolloClientProvider>
         {/* <Script src="https://download.agora.io/edu-apaas/release/edu_sdk@2.9.40.bundle.js" strategy="lazyOnload"></Script>
         <Script src="https://download.agora.io/edu-apaas/release/edu_widget@2.9.40.bundle.js" strategy="lazyOnload"></Script> */}
-        {/* <Script
-          src="https://sdk.netless.link/white-web-sdk/2.15.16.js"
-          strategy="lazyOnload"
-          // onLoad={handleScriptLoad}
-          // onError={() => console.log("error loading script")}
-          id="white-web-sdk"
-        /> */}
       </body>
     </html>
   );

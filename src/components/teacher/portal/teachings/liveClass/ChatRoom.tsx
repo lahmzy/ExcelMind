@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import useUserInfo from "@/hooks/useUserInfo";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
-import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
 import { Send } from "iconsax-react";
 import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 interface Props {
   roomId: string;
@@ -27,25 +26,25 @@ const ChatRoom = ({ roomId, userId, authToken }: Props) => {
   const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID;
   // get user temp and app temp from dashboard
 
-  // const handleLogin = () => {
-  //   const options = {
-  //     roomId: roomId,
-  //     message: "reason",
-  //   };
+  const handleLogin = () => {
+    const options = {
+      roomId: roomId,
+      message: "reason",
+    };
 
-  //   chatClient?.open({
-  //     user: userId,
-  //     // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
-  //     accessToken: authToken,
-  //   });
+    chatClient?.open({
+      user: userId,
+      // Use agoraToken for v1.2.1 and earlier, but accessToken for 1.2.2 and later.
+      accessToken: authToken,
+    });
 
-  //   if (userId) {
-  //     chatClient?.joinChatRoom(options).then((res: any) => console.log({ login: res }));
-  //     setIsLoggedIn(true);
-  //   } else {
-  //     console.log("Please enter userId and token");
-  //   }
-  // };
+    if (userId) {
+      chatClient?.joinChatRoom(options).then((res: any) => console.log({ login: res }));
+      setIsLoggedIn(true);
+    } else {
+      console.log("Please enter userId and token");
+    }
+  };
 
   // const handleLogout = () => {
   //   chatClient?.close();

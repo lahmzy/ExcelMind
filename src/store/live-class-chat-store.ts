@@ -1,12 +1,5 @@
 import { create } from "zustand";
 
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
-import AgoraRTC, {
-  IAgoraRTCRemoteUser,
-  type ICameraVideoTrack,
-  type ILocalVideoTrack,
-  type IMicrophoneAudioTrack,
-} from "agora-rtc-sdk-ng";
 
 import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
 

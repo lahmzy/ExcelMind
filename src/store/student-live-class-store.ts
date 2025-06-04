@@ -8,7 +8,6 @@ import AgoraRTC, {
   type IMicrophoneAudioTrack,
 } from "agora-rtc-sdk-ng";
 
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
