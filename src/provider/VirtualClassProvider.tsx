@@ -234,7 +234,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       if (room) {
         // Disconnect from the room if needed
-        // room.disconnect();
+        room.disconnect();
       }
     };
   }, [isSDKLoaded]);
