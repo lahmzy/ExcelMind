@@ -59,7 +59,7 @@
 
 // const WaitingRoom = () => {
 //   const [isJoining, setIsJoining] = useState(false);
-//   const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
+//   // const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
 //   const {
 //     isVirtualClass,
@@ -528,7 +528,7 @@
 //       setIsJoining(true);
 //       await initAgoraRTC();
 //       await joinChannel();
-//       handleChatLogin(chatRoomUserToken);
+//       // handleChatLogin(chatRoomUserToken);
 //       setIsVirtualClass(true);
 //     } catch (error) {
 //       console.error("Error starting class:", error);
