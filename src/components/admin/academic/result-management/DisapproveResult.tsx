@@ -4,7 +4,7 @@ import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
+import { ADMIN_REVIEW_CLASS_RESULT,ADMIN_REVIEW_STUDENT_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
 import React, { FC, useState } from "react";
@@ -12,11 +12,26 @@ import { toast } from "sonner";
 
 interface DisapproveResultProp {
   classDisplayName: string;
-  classLevelId: string;
+  classLevelId?: string;
+  adminReviewStudentResult?:boolean
+  resultId?: string
 }
 
-const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLevelId }) => {
+const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLevelId,adminReviewStudentResult,resultId }) => {
   const [disapproveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
+    onCompleted: (data) => {
+      toast.success(data?.admin_reviewClassResult?.message);
+      // Refresh the page after successful disapproval
+      window.location.reload();
+    },
+    onError: (error) => {
+
+      console.log(error)
+      toast.error(error?.message);
+    },
+  });
+
+   const [disapproveStudentResult, { loading:studentLoading }] = useMutation(ADMIN_REVIEW_STUDENT_RESULT, {
     onCompleted: (data) => {
       toast.success(data.admin_reviewClassResult.message);
       // Refresh the page after successful disapproval
@@ -38,7 +53,18 @@ const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLev
       return;
     }
 
-    await disapproveResult({
+    if(adminReviewStudentResult){
+     await disapproveStudentResult({
+      variables: {
+        input: {
+          resultId: resultId,
+          comment: comment,
+          action: "DISAPPROVE",
+        },
+      },
+    });
+    }else {
+      await disapproveResult({
       variables: {
         input: {
           classLevelId: classLevelId,
@@ -48,6 +74,7 @@ const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLev
         },
       },
     });
+    }
   };
 
   return (
@@ -83,7 +110,7 @@ const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLev
               </DialogClose>
               <div className="w-fit">
                 <FormButton
-                  isLoading={loading}
+                  isLoading={loading || studentLoading}
                   type="submit"
                   className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
                 >

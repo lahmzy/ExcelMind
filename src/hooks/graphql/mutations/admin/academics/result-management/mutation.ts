@@ -17,3 +17,24 @@ export const ADMIN_REVIEW_CLASS_RESULT = gql`
   }
 }
 `;
+
+export const ADMIN_REVIEW_STUDENT_RESULT = gql`
+mutation Admin_reviewStudentResult($input: AdminStudentResultReviewInput!) {
+  admin_reviewStudentResult(input: $input) {
+    status
+    message
+    result {
+      adminRemark
+      affectiveSummary
+      avatarUrl
+      disapprovalComment
+      fullName
+      feedback
+      grade
+      teacherRemark
+      teacherSignatureUrl
+      status
+    }
+  }
+}
+`

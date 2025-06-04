@@ -12,33 +12,11 @@ import { v4 as uuidv4 } from "uuid";
 
 import React from "react";
 import { useFieldArray, useForm, useFormContext } from "react-hook-form";
-import { z } from "zod";
 import { AssignmentFormType } from "./AssignmentMain";
 import QuestionFile from "./QuestionFile";
+import { QuestionForm, QuestionFormType } from "@/types/forms/questionForm";
 
-const QuestionForm = z.object({
-  correctAnswer: z
-    .object({
-      id: z.string(),
-      text: z.string(),
-    })
-    .nullish(),
-  mediaType: z.enum(["AUDIO", "DOCUMENT", "IMAGE", "VIDEO"]).optional(),
-  mediaUrl: z.string().optional(),
-  medialFile: z.instanceof(File).nullish(),
-  question: z.string().min(1, "Question is required"),
-  questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
-  options: z
-    .array(
-      z.object({
-        id: z.string(),
-        text: z.string(),
-      }),
-    )
-    .nullish(),
-});
 
-export type QuestionFormType = z.infer<typeof QuestionForm>;
 
 const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
@@ -54,7 +32,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
   //  const assigneeIds = form.watch("assigneeIds") || [];
   const classArmIds = form.watch("classArmIds") || [];
 
-  const questionForm = useForm<QuestionFormType>({
+ const questionForm = useForm<QuestionFormType>({
     defaultValues: {
       correctAnswer: {
         id: "",

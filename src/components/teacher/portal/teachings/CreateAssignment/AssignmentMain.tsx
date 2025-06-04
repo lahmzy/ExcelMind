@@ -84,7 +84,7 @@ const AssignmentMain = () => {
     defaultValue: "1",
   });
 
-  const params = useParams<{subjectId:string,classsId:string}>();
+  const params = useParams<{subjectId:string,classId:string}>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
 
   const { createOrUpdateAssessment, loading } = useAssessmentManagement();
@@ -179,7 +179,7 @@ const AssignmentMain = () => {
 
       if (result?.status === 'success') {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.subjectId}/assignments`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
       }
     } catch (error: any) {
       toast.error(error.message || 'Failed to create assignment');

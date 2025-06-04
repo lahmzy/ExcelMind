@@ -2,7 +2,7 @@ import FormButton from "@/components/form/FormButton";
 import Modal from "@/components/modal/Modal";
 import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
+import { ADMIN_REVIEW_CLASS_RESULT,ADMIN_REVIEW_STUDENT_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
@@ -13,13 +13,26 @@ import { toast } from "sonner";
 
 interface ApproveResultProp {
   classDisplayName: string;
-  classLevelId: string;
+  classLevelId?: string;
+  adminReviewStudentResult?:boolean
+  resultId?: string
 }
 
-const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId }) => {
+const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId,resultId,adminReviewStudentResult }) => {
   const [approveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
     onCompleted: (data) => {
       toast.success(data.admin_reviewClassResult.message);
+      // Refresh the page after successful approval
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const [approveStudentResult, { loading:studentLoading }] = useMutation(ADMIN_REVIEW_STUDENT_RESULT, {
+    onCompleted: (data) => {
+      toast.success(data.admin_reviewStudentResult.message);
       // Refresh the page after successful approval
       window.location.reload();
     },
@@ -32,6 +45,16 @@ const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId }
   const { term } = useTermSession();
 
   const handleUpdateAdminApproval = async () => {
+   if(adminReviewStudentResult){
+     await approveStudentResult({
+      variables: {
+        input: {
+          resultId: resultId,
+          action: "APPROVE",
+        },
+      },
+    });
+   }else {
     await approveResult({
       variables: {
         input: {
@@ -41,6 +64,7 @@ const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId }
         },
       },
     });
+   }
   };
 
   return (
@@ -77,7 +101,7 @@ const ApproveResult: FC<ApproveResultProp> = ({ classDisplayName, classLevelId }
               <div className="w-fit">
                 <FormButton
                   onClick={handleUpdateAdminApproval}
-                  isLoading={loading}
+                  isLoading={loading || studentLoading}
                   className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
                 >
                   Approve

@@ -2,6 +2,7 @@ import AddSignature from "@/components/teacher/portal/result-management/AddSigna
 import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutations/teacher/result-management/mutation";
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
+import  Image  from "next/image";
 import React, { FC, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,9 +11,10 @@ interface AddRemarkProp {
   classLevelId: string;
   studentId: string;
   initialRemark?: string; // Add this to pass existing remark if any
+  adminSignature?: string;
 }
 
-const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRemark = "" }) => {
+const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRemark = "", adminSignature }) => {
   console.log(initialRemark);
 
   const [remark, setRemark] = useState(initialRemark);
@@ -134,10 +136,17 @@ const AddRemark: FC<AddRemarkProp> = ({ role, classLevelId, studentId, initialRe
           )}
         </div>
 
-        <div>
+        <div className="">
           <label className="text-grey-500 text-xs font-medium">Add a signature</label>
-          <div className="border h-[68px] max-w-[677px] flex flex-col rounded-[5px] border-grey-300 px-2 py-[14px]">
+          <div className="border h-[68px] max-w-[677px] flex justify-between items-center  rounded-[5px] border-grey-300 px-2 py-[14px]">
             <AddSignature role={role} classLevelId={classLevelId} studentId={studentId} />
+             <Image
+            className="w-[89.9px] h-[17.99px] object-cover"
+            alt="teahcers signature"
+            width={90}
+            height={18}
+            src={adminSignature || ""}
+          />
           </div>
         </div>
       </main>

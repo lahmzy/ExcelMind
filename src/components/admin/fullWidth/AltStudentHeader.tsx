@@ -52,8 +52,8 @@ export default function AltStudentHeader({ breadcrumbs }: AltHeaderProps) {
       <div className="flex text-sm items-center gap-1 lg:gap-2 text-gray-400 font-medium">
         <BuildingIcon />
         <ChevronRight className="h-5 w-4 font-bold" />
-        {crumbsToRender.map((item) => (
-          <React.Fragment key={item.path}>
+        {crumbsToRender.map((item,idx) => (
+          <React.Fragment key={`${item.path}::${idx}`}>
             {item.isActive ? (
               <h1 className="text-black">{item.label}</h1>
             ) : (

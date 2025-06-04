@@ -44,6 +44,7 @@ const Page = () => {
   //     </div>
   //   );
   // }
+
   return <ClassInfo />;
 };
 

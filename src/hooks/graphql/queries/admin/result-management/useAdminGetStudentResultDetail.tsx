@@ -8,7 +8,7 @@ export interface PerformanceSummary {
 export interface GradeBand {
   count: number;
   grade: string;
-  percentage: number;
+  percentage: string;
 }
 
 interface Rating {
@@ -54,6 +54,7 @@ export interface SubjectResult {
   classPosition?: string;
   remark?: string;
   teacherComment?: string;
+  classAvg?: number;
 }
 
 export type AssessmentResultStatus =
@@ -208,6 +209,7 @@ const  ADMIN_GET_STUDENT_RESULT_DETAIL = gql`
         subject
         teacherComment
         total
+        classAvg
       }
       teacherRemark {
         date

@@ -21,7 +21,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#EB6449", "#9B59B6", "#1ABC9C"];
+const COLORS = ["#4BB543", "#298ECE", "#F29E0D", "#1ABC9C", "#9B59B6", "#EB6449"];
 
 interface SubjectChartProps {
   performanceSummary?: PerformanceSummary;
@@ -81,9 +81,10 @@ function SubjectChart({ performanceSummary }: SubjectChartProps) {
 
 interface SubjectPerformanceProp {
   subjectPerformance?: PerformanceSummary;
+  isLoading:boolean
 }
 
-const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) => {
+const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance,isLoading }) => {
   return (
     <Card className="rounded-[10px] border border-grey-200">
       <CardHeader>
@@ -93,7 +94,7 @@ const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) 
         <Separator />
       </CardHeader>
       <CardContent className="">
-        <div className="flex gap-6 items-center">
+       {isLoading ? <p>Loading performance chart</p> :  <div className="flex gap-6 items-center">
           <div className="flex-1">
             <SubjectChart performanceSummary={subjectPerformance} />
           </div>
@@ -107,7 +108,7 @@ const SubjectPerformance: FC<SubjectPerformanceProp> = ({ subjectPerformance }) 
               </div>
             ))}
           </div>
-        </div>
+        </div>}
       </CardContent>
     </Card>
   );

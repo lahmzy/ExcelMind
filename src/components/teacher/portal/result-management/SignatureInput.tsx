@@ -25,7 +25,6 @@ export default function SignatureInput({ handleClose, handleUseSignature, isLoad
     if (typeof window !== "undefined") {
       const canvas = canvasRef.current;
       const ratio = Math.max(window.devicePixelRatio || 1, 1);
-
       // Set canvas dimensions with higher resolution for crisp drawing
       canvas.width = canvas.offsetWidth * ratio;
       canvas.height = canvas.offsetHeight * ratio;
@@ -55,7 +54,7 @@ export default function SignatureInput({ handleClose, handleUseSignature, isLoad
           ctx.scale(ratio, ratio);
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 4;
           ctx.strokeStyle = color;
           ctx.drawImage(img, 0, 0, canvas.width / ratio, canvas.height / ratio);
         };
@@ -67,6 +66,7 @@ export default function SignatureInput({ handleClose, handleUseSignature, isLoad
 
       return () => {
         window.removeEventListener("resize", handleResize);
+
       };
     }
   }, [color]);
