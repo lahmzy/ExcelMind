@@ -43,8 +43,8 @@ const uploadMaterialSchema = z
     topic: z.string().min(1, "Topic is required"),
     materialType: z.enum(["Article", "Video", "Link"]),
     linkUrl: z.string().optional(),
-    articleFile: z.instanceof(File).optional(),
-    videoFile: z.instanceof(File).optional(), // Keep this name for backward compatibility
+    articleFile: typeof window === 'undefined' ? z.any() : z.instanceof(File).optional(),
+    videoFile: typeof window === 'undefined' ? z.any() : z.instanceof(File).optional(), // Keep this name for backward compatibility
   })
   .superRefine((data, ctx) => {
     // Validate based on material type
@@ -512,9 +512,9 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                 )}
               </div>
               {materialType === "Article" && errors.articleFile && (
-                <p className="text-sm text-red-500">{errors.articleFile.message}</p>
+                <p className="text-sm text-red-500">{errors.articleFile.message?.toString()}</p>
               )}
-              {materialType === "Video" && errors.videoFile && <p className="text-sm text-red-500">{errors.videoFile.message}</p>}
+              {materialType === "Video" && errors.videoFile && <p className="text-sm text-red-500">{errors.videoFile.message?.toString()}</p>}
             </div>
           )}
 

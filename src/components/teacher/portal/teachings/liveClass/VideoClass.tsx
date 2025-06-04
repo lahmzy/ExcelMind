@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { Call, Messages, Microphone, MicrophoneSlash, People, Video, VideoSlash } from "iconsax-react";
 import ChatRoom from "./ChatRoom";
-import { client } from "./LiveClass";
+// import { client } from "./LiveClass";
 import Quizzes from "./Quizzes";
 import SideParticipants from "./SideParticipants";
 import VideoComp from "./VideoComp";
@@ -55,7 +55,7 @@ const VideoClass = () => {
     },
   ];
 
-  console.log({ clientRemoteUsers: client.remoteUsers });
+  // console.log({ clientRemoteUsers: client.remoteUsers });
   return (
     <div className="overflow-x-hidden flex gap-4 w-full h-full ">
       <div className="flex gap-6 flex-1 ">
@@ -101,9 +101,6 @@ const VideoClass = () => {
                       <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
                         Raise Hand
                       </DropdownMenuItem>
-                      {/* <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
-                        Breakout rooms
-                      </DropdownMenuItem> */}
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>

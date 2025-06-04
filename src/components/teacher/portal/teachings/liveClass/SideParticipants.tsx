@@ -10,7 +10,6 @@ const SideParticipants = () => {
   const [search, setSearch] = useState("");
   const { localUser, remoteUsers } = useLiveClassStore();
 
-  console.log({remoteUsers})
   const user = useUserInfo();
 
   const getAllParticipants = () => {
@@ -28,7 +27,7 @@ const SideParticipants = () => {
       });
     }
 
-    // Add remote users
+    // // Add remote users
     remoteUsers.forEach((user) => {
       participants.push({
         userName: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,

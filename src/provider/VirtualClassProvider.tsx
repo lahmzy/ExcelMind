@@ -9,10 +9,9 @@ import { useLiveClassStore as useStudentLiveClassStore } from "@/store/student-l
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { useMutation } from "@apollo/client";
 import AgoraChat, { type AgoraChat as AgoraChatType } from "agora-chat";
+import Script from "next/script";
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { createFastboard, mount } from "@netless/fastboard";
-
 
 // Types
 interface ChatLog {
@@ -43,8 +42,9 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
   const [logs, setLogs] = useState<ChatLog[]>([]);
 
-  const { videoRoomInfo, setWhiteboardInstance, RTMClient, isRecording, setIsRecording } = useLiveClassStore();
-  const { videoRoomInfo: studentVideoRoomInfo } = useStudentLiveClassStore();
+  const { videoRoomInfo, setWhiteboardInstance, RTMClient, isRecording, sendMessage, setIsRecording } = useLiveClassStore();
+  const { videoRoomInfo: studentVideoRoomInfo, setWhiteboardInstance: setStudentStudentWhiteboardInstance } =
+    useStudentLiveClassStore();
 
   // Derived values
   const userId = user?.userId || "";
@@ -185,6 +185,60 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     initializeChatClient();
   }, [userId, appId]);
 
+  const [isSDKLoaded, setIsSDKLoaded] = useState(false);
+  const [room, setRoom] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>("Loading SDK...");
+
+  // Handle script load
+  const handleScriptLoad = () => {
+    setIsSDKLoaded(true);
+    setStatus("SDK loaded. Initializing whiteboard...");
+  };
+
+  // Initialize whiteboard after SDK is loaded
+  useEffect(() => {
+    if (!isSDKLoaded) return;
+
+    if (typeof window !== "undefined") {
+      const initializeWhiteboard = async () => {
+        try {
+          // Access the SDK from the window object
+          const WhiteWebSdk = (window as any).WhiteWebSdk;
+
+          if (!WhiteWebSdk) {
+            throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
+          }
+
+          // Initialize the SDK
+          const whiteWebSdk = new WhiteWebSdk({
+            appIdentifier: process.env.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER || "",
+            region: "us-sv",
+          });
+
+          setWhiteboardInstance(whiteWebSdk);
+          setStudentStudentWhiteboardInstance(whiteWebSdk);
+          // setRoom(roomInstance);
+          setStatus("Whiteboard ready");
+        } catch (err: any) {
+          console.error("Failed to initialize whiteboard:", err);
+          setError(err.message || "Failed to initialize whiteboard");
+          setStatus("Error initializing whiteboard");
+        }
+      };
+
+      initializeWhiteboard();
+    }
+
+    // Cleanup function
+    return () => {
+      if (room) {
+        // Disconnect from the room if needed
+        // room.disconnect();
+      }
+    };
+  }, [isSDKLoaded]);
+
   return (
     <VirtualClassContext.Provider
       value={{
@@ -198,6 +252,13 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         stopRecordClass,
       }}
     >
+      <Script
+        src="https://sdk.netless.link/white-web-sdk/2.15.16.js"
+        strategy="lazyOnload"
+        onLoad={handleScriptLoad}
+        onError={() => console.log("error loading script")}
+        id="white-web-sdk"
+      />
       {children}
     </VirtualClassContext.Provider>
   );

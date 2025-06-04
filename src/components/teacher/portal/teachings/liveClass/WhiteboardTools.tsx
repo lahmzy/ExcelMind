@@ -116,15 +116,15 @@ const WhiteboardToolbar = ({ isVertical = false }: WhiteboardToolbarProps) => {
 
   // Handle undo/redo
   const handleUndo = () => {
-    if (room && room.undo) {
-      room.undo();
-    }
+      if (room && room.undo) {
+        room.undo();
+      }
   };
 
   const handleRedo = () => {
-    if (room && room.redo) {
-      room.redo();
-    }
+      if (room && room.redo) {
+        room.redo();
+      }
   };
 
   // Handle clear all
