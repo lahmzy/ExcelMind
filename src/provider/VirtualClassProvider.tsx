@@ -36,7 +36,15 @@ const CHAT_EVENT_HANDLER = "connection&message";
 // Context
 const VirtualClassContext = createContext<VirtualClassContextType | undefined>(undefined);
 
-export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
+export const useVirtualClass = () => {
+  const context = useContext(VirtualClassContext);
+  if (!context) {
+    throw new Error("useVirtualClass must be used within a VirtualClassProvider");
+  }
+  return context;
+};
+
+const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
   // Hooks and State
   const user = useUserInfo();
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
@@ -44,7 +52,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
 
   const { videoRoomInfo, setWhiteboardInstance, RTMClient, isRecording, sendMessage, setIsRecording } = useLiveClassStore();
   const { videoRoomInfo: studentVideoRoomInfo, setWhiteboardInstance: setStudentStudentWhiteboardInstance } =
-    useStudentLiveClassStore();
+  useStudentLiveClassStore();
 
   // Derived values
   const userId = user?.userId || "";
@@ -84,9 +92,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     if (!chatClient.current || !chatRoomAuthUUID) {
       throw Error("Error joining room. Client or Room ID not found");
     }
-
     const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-
     chatClient.current
       .open({
         user: uid,
@@ -106,9 +112,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
       toast.error("Unable to send message");
       return;
     }
-
     const username = user?.role === "teacher" ? "Teacher" : `${user?.firstName} ${user?.lastName}`;
-
     try {
       const msg = AgoraChat.message.create({
         chatType: "chatRoom",
@@ -117,7 +121,6 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         msg: message,
         from: username,
       });
-
       await chatClient.current.send(msg);
       setLogs((prev) => [...prev, { username, message }]);
     } catch (error: any) {
@@ -185,9 +188,9 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     initializeChatClient();
   }, [userId, appId]);
 
-  const [isSDKLoaded, setIsSDKLoaded] = useState(false);
   const [room, setRoom] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSDKLoaded, setIsSDKLoaded] = useState(false);
   const [status, setStatus] = useState<string>("Loading SDK...");
 
   // Handle script load
@@ -199,25 +202,21 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // Initialize whiteboard after SDK is loaded
   useEffect(() => {
     if (!isSDKLoaded) return;
-
     if (typeof window !== "undefined") {
       const initializeWhiteboard = async () => {
         try {
           // Access the SDK from the window object
           const WhiteWebSdk = (window as any).WhiteWebSdk;
-
           if (!WhiteWebSdk) {
             throw new Error("WhiteWebSdk not found. Script might not have loaded correctly.");
           }
-
           // Initialize the SDK
           const whiteWebSdk = new WhiteWebSdk({
             appIdentifier: process.env.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER || "",
             region: "us-sv",
           });
-
-          setWhiteboardInstance(whiteWebSdk);
-          setStudentStudentWhiteboardInstance(whiteWebSdk);
+          // setWhiteboardInstance(whiteWebSdk);
+          // setStudentStudentWhiteboardInstance(whiteWebSdk);
           // setRoom(roomInstance);
           setStatus("Whiteboard ready");
         } catch (err: any) {
@@ -226,10 +225,8 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
           setStatus("Error initializing whiteboard");
         }
       };
-
       initializeWhiteboard();
     }
-
     // Cleanup function
     return () => {
       if (room) {
@@ -247,9 +244,10 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         chatClient: chatClient.current,
         handleChatLogin: handleLogin,
         handleSendChatMessage,
-        chatRoomId: chatRoomAuthUUID || "",
+        // chatRoomId: chatRoomAuthUUID || "",
         recordClass,
         stopRecordClass,
+        chatRoomId: "",
       }}
     >
       <Script
@@ -264,10 +262,42 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useVirtualClass = () => {
-  const context = useContext(VirtualClassContext);
-  if (!context) {
-    throw new Error("useVirtualClass must be used within a VirtualClassProvider");
-  }
-  return context;
+export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
+  const chatClient = useRef<AgoraChatType.Connection | null>(null);
+  const [logs, setLogs] = useState<ChatLog[]>([]);
+
+  function handleLogin(token: string) {}
+
+  async function handleSendChatMessage(message: string) {}
+
+  function recordClass() {}
+
+  function stopRecordClass() {}
+
+  function handleScriptLoad() {}
+
+  return (
+    <VirtualClassContext.Provider
+      value={{
+        logs,
+        setLogs,
+        chatClient: chatClient.current,
+        handleChatLogin: handleLogin,
+        handleSendChatMessage,
+        // chatRoomId: chatRoomAuthUUID || "",
+        recordClass,
+        stopRecordClass,
+        chatRoomId: "",
+      }}
+    >
+      <Script
+        src="https://sdk.netless.link/white-web-sdk/2.15.16.js"
+        strategy="lazyOnload"
+        onLoad={handleScriptLoad}
+        onError={() => console.log("error loading script")}
+        id="white-web-sdk"
+      />
+      {children}
+    </VirtualClassContext.Provider>
+  );
 };

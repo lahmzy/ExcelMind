@@ -28,6 +28,8 @@ const VirtualClass = () => {
   
   const user = useUserInfo();
 
+  // quiz created
+
   return (
     <div className="w-full flex gap-4">
       <div className="flex gap-6 w-full">
@@ -35,7 +37,7 @@ const VirtualClass = () => {
           <Card className="rounded-lg min-h-[75vh] bg-white w-full flex flex-col border-none">
             <CardHeader className="border-b">
               <CardTitle className=" font-bold text-lg">
-                Physics <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
+                Class <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="py-4 flex-1">
