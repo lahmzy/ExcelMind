@@ -12,12 +12,13 @@ import { AssessmentResultStatus } from "@/hooks/graphql/queries/teacher/useTeach
 import jacob from "../../../../../public/images/jacobJones.png"
 import { leaderBoardmockData } from "./teacher/teacherData";
 import { getOrdinalSuffix } from "@/lib/utils";
+import NoResultsYet from "./student/NoResultsYet";
 
 function transformLeaderboard(
   classLeaderBoard: ClassLevelResult[]
 ): TableData[] {
   return classLeaderBoard.map((entry) => ({
-    id: entry.id,
+    id: entry.student?.id,
     classPosition: entry.classPosition,
     overallScore: entry.overallScore,
     student: entry.student,
@@ -74,10 +75,11 @@ interface ClassLeaderboard {
  parentClass?: string
  studentId?:string 
  classLeaderBoard?: ClassLevelResult []
+ isLoading:boolean
 }
 
 
-const ClassLeaderboard:FC<ClassLeaderboard> = ({ parentClass,studentId,classLeaderBoard }) => {
+const ClassLeaderboard:FC<ClassLeaderboard> = ({ parentClass,studentId,classLeaderBoard,isLoading}) => {
 
 const highlightStyle = {
   when: (row: TableData) => row.id === studentId,
@@ -86,6 +88,8 @@ const highlightStyle = {
     color:"#ffffff"
   },
 };
+
+const headers = ["Student","Overall Score","Position In Class"]
 
   return (
     <Card className={`max-w-[604px] border-none rounded-[20px] ${parentClass}`}>
@@ -97,7 +101,7 @@ const highlightStyle = {
       </CardHeader>
       <CardContent className="p-0">
         <div>
-          <Table columns={columns} data={ classLeaderBoard?.length ? transformLeaderboard(classLeaderBoard) :  leaderBoardmockData} customStyles={customStyles} conditionalRowStyles={[highlightStyle]} />
+         {classLeaderBoard?.length ? <Table columns={columns} data={transformLeaderboard(classLeaderBoard)} customStyles={customStyles} conditionalRowStyles={[highlightStyle]} /> : <NoResultsYet headers={headers} isLoading={isLoading} />}
         </div>
       </CardContent>
     </Card>

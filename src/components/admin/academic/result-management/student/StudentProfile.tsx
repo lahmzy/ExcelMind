@@ -62,11 +62,11 @@ const StudentProfile: FC<StudentProfileProps> = ({
                   status === "APPROVED"
                     ? " text-[#4BB543] bg-[#E4F4E3]"
                     : status === "PENDING"
-                      ? " text-warning-yellow bg-[#FEEDCE]"
+                      ? "text-warning-yellow bg-[#FEEDCE]"
                       : ["NOT_SUBMITTED","AWAITING_FEEDBACK"].includes(status)
                         ? "text-warning-yellow bg-[#FEEDCE]"
-                        : status === "REJECTED  bg-[#FADCD8]"
-                          ? "text-error-red"
+                        : status === "REJECTED"
+                          ? "text-error-red  bg-[#FADCD8]"
                           : ""
                 }`}
               >

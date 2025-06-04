@@ -1,11 +1,5 @@
 "use client";
 
-declare global {
-  interface Window {
-    WhiteWebSdk: any;
-  }
-}
-
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useRef, useState } from "react";

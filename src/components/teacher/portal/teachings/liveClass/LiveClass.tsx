@@ -11,17 +11,25 @@ import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { useMutation } from "@apollo/client";
-import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
-import AgoraRTM from "agora-rtm-sdk";
+import { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
+// import AgoraRTM from "agora-rtm-sdk";
 import { Calendar2, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
 import VideoClass from "./VideoClass";
 
-export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
-const { RTM } = AgoraRTM;
+let AgoraRTC: any;
+let AgoraRTM: any;
+let RTM: any;
+
+if (typeof window !== "undefined") {
+  AgoraRTC = require("agora-rtc-sdk-ng").default;
+  AgoraRTM = require("agora-rtm-sdk").default;
+  RTM = AgoraRTM.RTM;
+}
+export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 interface VideoRoomProps {
   channelName: string;
   uid: string;
@@ -257,8 +265,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     client.on("user-joined", handleUserJoined);
     client.on("user-left", handleUserLeft);
 
-    initAudioVideo();
-    initializeRTM();
+    if (typeof window !== "undefined") {
+      initAudioVideo();
+      initializeRTM();
+    }
 
     return () => {
       client.off("user-published", handleUserPublished);
@@ -396,7 +406,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
-      rtmClient.addEventListener("message", (event) => {
+      rtmClient.addEventListener("message", (event:any) => {
         console.log("Message received:", event);
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
@@ -433,7 +443,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         }
       });
 
-      rtmClient.addEventListener("presence", (event) => {
+      rtmClient.addEventListener("presence", (event:any) => {
         console.log("PRESENCE EVENT,", event);
         if (event.eventType === "SNAPSHOT") {
           // Initial snapshot of all users in the room
@@ -480,7 +490,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         }
       });
 
-      rtmClient.addEventListener("status", (event) => {
+      rtmClient.addEventListener("status", (event:any) => {
         console.log("RTM status changed:", event);
       });
     } catch (error: any) {

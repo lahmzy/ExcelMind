@@ -42,7 +42,7 @@ interface AssessmentClass {
 
 // Assessment item interface
 export interface AssessmentItem {
-  assigneeIds: any;
+  assigneeIds: string[];
   author: AssessmentAuthor;
   dueDate: string;
   id: string;
@@ -52,6 +52,12 @@ export interface AssessmentItem {
   points: number;
   subject: AssessmentSubject;
   applicableClasses: AssessmentClass[];
+  submissions?: {
+    assessmentId: string;
+    id: string;
+    score: number;
+    studentId: string;
+  }[];
 }
 
 // Pagination metadata interface
@@ -156,6 +162,12 @@ export const GET_TEACHER_ASSESSMENTS_BY_TYPE = gql`
             }
             className
             id
+          }
+          submissions {
+            assessmentId
+            id
+            score
+            studentId
           }
         }
       }
