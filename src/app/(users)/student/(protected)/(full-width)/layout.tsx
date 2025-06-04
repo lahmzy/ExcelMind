@@ -17,7 +17,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const { data: assessmentData, loading } = useStudentGetAssessment({
     assessmentId: params.assessmentId!,
   });
-  const assignmentName = assessmentData?.name ?? "";
+  const assessmentName = assessmentData?.name ?? "";
 
   let mainLabel = "Assignment";
   let mainPath = "/student/assignment";
@@ -30,13 +30,16 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   } else if (pathname.includes("test")) {
     mainLabel = "Test";
     mainPath = "/student/test";
+  } else if (pathname.includes("exam")) {
+    mainLabel = "Exam";
+    mainPath = "/student/exam";
   }
 
   const breadcrumbs: BreadcrumbItem[] = [
     { label: mainLabel, path: mainPath, isActive: false },
     { label: subject?.subjectName || "Subject", path: mainPath, isActive: false },
     {
-      label: assignmentName || mainLabel,
+      label: assessmentName || mainLabel,
       path: `${mainPath}/${params?.assessmentId}`,
       isActive: true,
     },

@@ -29,7 +29,7 @@ const Page = () => {
   const { subject, setSubject } = useSubjectStore();
   const [value, setValue] = useState("all");
 
-  const [newAssignment, setNewAssignment] = useState(true);
+  const [newAssignment, setNewAssignment] = useState(false);
 
   const { user } = useCurrentUser();
 

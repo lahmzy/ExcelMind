@@ -57,7 +57,7 @@ const Page = () => {
       </header>
       {newAssignment && (
         <div className="relative flex mt-4 mb-2 items-center justify-between px-4 py-2  bg-[#FBE4BB]">
-          <p className="text-sm text-em-black font-medium">You have a new assignment</p>
+          <p className="text-sm text-em-black font-medium">You have a new Ca</p>
           <span className="block absolute bg-[#F8A60A] h-full left-0 w-1"></span>
           <Button className="border border-primary-blue-300 bg-transparent font-medium text-sm rounded-[5px] hover:cursor-pointer px-4 h-7 text-primary-blue-300">
             View
@@ -100,7 +100,7 @@ const Page = () => {
           {/* DesktopTabs */}
           <header className="sm:flex items-center justify-between hidden">
             <CustomRadio assignmentRadio data={assignmentTabsLabel} setValue={setValue} value={value} />
-            <h2 className="text-black font-medium text-base">3 new assignments</h2>
+            <h2 className="text-black font-medium text-base">3 new Ca</h2>
           </header>
           {/* Mobile */}
           <header className="sm:hidden">
