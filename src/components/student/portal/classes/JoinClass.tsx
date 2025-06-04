@@ -1,3 +1,5 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -9,13 +11,22 @@ import { X } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClassroom }: ITimetableDay["periods"][0]) => {
   const router = useRouter();
   const { setRoomInfo } = useLiveClassStore();
   const user = useUserInfo();
-  console.log({ virtualClassroom });
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    // Signal that this code is now running on the client
+    setIsMounted(true);
+  }, []);
+
+  // Prevent SSR rendering this part until it's mounted
+  if (!isMounted || !user) return null;
+
   return (
     <Dialog>
       <DialogTrigger asChild>
