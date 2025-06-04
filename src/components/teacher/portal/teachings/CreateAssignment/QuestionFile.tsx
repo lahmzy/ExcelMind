@@ -1,6 +1,5 @@
 import FileUpload from "@/components/form/FileUpload";
 import FormButton from "@/components/form/FormButton";
-import Modal from "@/components/modal/Modal";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,17 +11,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import useFileUpload from "@/hooks/useFileUpload";
 import { DocumentUpload } from "iconsax-react";
 import React, { useState } from "react";
-import { useFormContext, UseFormReturn } from "react-hook-form";
+import { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
-import { QuestionFormType } from "./CreateAssignmentStepTwo";
+import { QuestionFormType } from "@/types/forms/questionForm";
 
 interface Props {
-  form: UseFormReturn<QuestionFormType, any, undefined>;
+  form: UseFormReturn<QuestionFormType>;
 }
+
 const QuestionFile = ({ form }: Props) => {
   const [open, setOpen] = useState(false);
   const { initiateFileUpload, loading: isFileUploading } = useFileUpload();

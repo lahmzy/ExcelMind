@@ -359,6 +359,18 @@ export function summarizeAttendance(list: TeacherAttendanceStudentSummary[]): At
   );
 }
 
+export function getLiveUserInfo(uid?: string) {
+  if (!uid) return;
+  const parts = uid.split("_");
+  if (parts.length < 2) return null;
+
+  const firstName = parts[0];
+  const lastName = parts[1];
+  const userId = parts[2] || "";
+  const userType = parts[3];
+  return { userId, userType, firstName, lastName };
+}
+
 export function toCamelCase(str: string) {
   return str
     .toLowerCase()

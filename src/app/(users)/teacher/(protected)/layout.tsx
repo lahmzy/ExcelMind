@@ -2,6 +2,7 @@ import DashboardNotifications from "@/components/teacher/TeacherDashboardNotific
 import Header from "@/components/teacher/portal/Header";
 import TeacherSidebar from "@/components/teacher/sidebar/Sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { VirtualClassProvider } from "@/provider/VirtualClassProvider";
 import { Metadata } from "next";
 import React, { PropsWithChildren, Suspense } from "react";
 
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 const Layout = ({ children }: PropsWithChildren) => {
   return (
     <SidebarProvider>
-      <TeacherSidebar />
+      {/* <VirtualClassProvider> */}
+        <TeacherSidebar />
+      {/* </VirtualClassProvider> */}
       <SidebarInset>
         <Header />
         <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">

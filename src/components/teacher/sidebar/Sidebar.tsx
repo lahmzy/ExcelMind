@@ -20,7 +20,10 @@ import {
 } from "@/components/ui/sidebar";
 import { ClassLevel } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { useLiveClassStore } from "@/store/teacher-live-class-store";
+// import { useVirtualClass } from "@/provider/VirtualClassProvider";
+// import { useLiveClassStore } from "@/store/teacher-live-class-store";
+// import { useVirtualClass, VirtualClassProvider } from "@/provider/VirtualClassProvider";
+// import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import {
   Book,
   Buildings,
@@ -49,16 +52,16 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 
 function TeacherSidebar() {
-  const { isLiveClass } = useLiveClassStore();
+  // const { isLiveClass } = useLiveClassStore();
 
-  if (isLiveClass) {
-    return <LiveClassSidebar />;
-  }
+  // if (isLiveClass) {
+  //   return <LiveClassSidebar />;
+  // }
   return <DashboardSidebar />;
 }
 
 const DashboardSidebar = () => {
-  const { isLiveClass } = useLiveClassStore();
+  // const { isLiveClass } = useLiveClassStore();
   const [list, setList] = useState([
     {
       title: "Class Teacher Dashboard",
@@ -203,7 +206,18 @@ const DashboardSidebar = () => {
 
 function LiveClassSidebar() {
   const pathname = usePathname();
-  const { isLiveClass, selectedAction, setSelectedAction } = useLiveClassStore();
+  // const { recordClass } = useVirtualClass();
+
+  // const {
+  //   isLiveClass,
+  //   selectedAction,
+  //   isRecording,
+  //   setSelectedAction,
+  //   toggleScreenShare,
+  //   toggleVideo,
+  //   muteAll,
+  //   toggleWhiteboardState,
+  // } = useLiveClassStore();
   // get live-class state
 
   const navItems = [
@@ -227,6 +241,7 @@ function LiveClassSidebar() {
       title: "Share Screen",
       icon: Share,
       action: "share-screen",
+      // fn: toggleScreenShare,
     },
     {
       title: "Quiz",
@@ -237,23 +252,29 @@ function LiveClassSidebar() {
       title: "Mute All",
       icon: MicrophoneSlash,
       action: "mute-all",
+      // fn: muteAll,
     },
     {
       title: "Start Video",
       icon: VideoSlash,
       action: "start-video",
+      // fn: toggleVideo,
     },
     {
       title: "Record",
+      // title: isRecording ? "Stop Recording" : "Record",
       icon: MonitorRecorder,
       action: "record",
+      // fn: recordClass,
     },
     {
       title: "Whiteboard",
       icon: Magicpen,
       action: "whiteboard",
+      // fn: toggleWhiteboardState,
     },
   ];
+
   return (
     <Sidebar className="bg-white">
       <SidebarHeader className="mb-6">
@@ -263,7 +284,8 @@ function LiveClassSidebar() {
         <SidebarGroup>
           <SidebarMenu className="space-y-4">
             {navItems.map((item, index) => {
-              const isActive = selectedAction === item.action;
+              const isActive = false;
+              // const isActive = selectedAction === item.action;
               return (
                 <React.Fragment key={index}>
                   {item.isCollapsible ? (
@@ -303,7 +325,12 @@ function LiveClassSidebar() {
                       <SidebarMenuButton
                         className="text-grey-500 font-medium flex rounded-lg data-[active=true]:bg-primary-blue-300 data-[active=true]:text-white"
                         isActive={isActive}
-                        onClick={() => setSelectedAction(item.action || "live-class")}
+                        onClick={() => {
+                          // setSelectedAction(item.action || "live-class");
+                          // if (item.fn) {
+                          //   item.fn();
+                          // }
+                        }}
                       >
                         {item.icon && <item.icon size={24} color={isActive ? "#fff" : "#566676"} />}
                         <span className="text-sm">{item.title}</span>
