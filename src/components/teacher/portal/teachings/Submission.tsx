@@ -19,6 +19,9 @@ const Submission = ({
   const [showAnswersImmediately, setShowAnswersImmediately] = useState(false);
   const [showAnswersOnlyAfterGrading, setShowAnswersOnlyAfterGrading] = useState(false);
   const [stopAcceptingSubmissions, setStopAcceptingSubmissions] = useState(false);
+
+
+ 
   return (
     <div className="p-4 py-8 flex flex-col gap-6 max-w-[1000px]">
       <div className="flex items-center gap-2 justify-between">
@@ -72,7 +75,7 @@ const Submission = ({
           />
         </div>
 
-        <div className="flex items-center gap-2 bg-custom-blue h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm text-white">
+        <div className="flex items-center cursor-pointer gap-2 bg-custom-blue h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm text-white">
           Publish Answers
         </div>
       </div>
@@ -86,10 +89,11 @@ const Submission = ({
           publishDate="10 Nov, 2024, 11:59PM"
           dueDate="10 Nov, 2024, 11:59PM"
           assignedCount={14}
+          setViewSubmissions={setViewSubmissions}
         />
       </div>
 
-      <SubmissionTable />
+      <SubmissionTable setViewSubmissions={setViewSubmissions}  />
     </div>
   );
 };

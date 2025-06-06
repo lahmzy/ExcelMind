@@ -14,6 +14,7 @@ interface UpcomingAssignmentCardProps {
   assignedCount: number;
   submissionCount: number;
   gradedCount: number;
+  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
@@ -24,6 +25,7 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
   assignedCount,
   submissionCount,
   gradedCount,
+  setViewSubmissions
 }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">
@@ -110,7 +112,7 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
             </Button>
 
             <Button
-              // onClick={() => setOpen(true)}
+              onClick={() => setViewSubmissions(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               View Submissions
