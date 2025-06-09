@@ -1,11 +1,9 @@
-
-import CreateEvent from "@/components/admin/communications/events/CreateEvent";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 import { More } from "iconsax-react";
-import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import React from "react";
-import SendReminder from "./SendReminder";
 interface UpcomingAssignmentCardProps {
   title: string;
   points: number;
@@ -15,6 +13,8 @@ interface UpcomingAssignmentCardProps {
   submissionCount: number;
   gradedCount: number;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  assessmentId: string;
+  showMoreButton?: boolean;
 }
 
 const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
@@ -25,8 +25,21 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
   assignedCount,
   submissionCount,
   gradedCount,
-  setViewSubmissions
+  setViewSubmissions,
+  assessmentId,
+  showMoreButton=true,
 }) => {
+  const { setAssessmentId } = useAssessmentActionStore();
+
+  const pathName = usePathname();
+  const router = useRouter();
+
+  const handleViewSubmission = (assessmentId: string) => {
+    setAssessmentId(assessmentId);
+    setViewSubmissions(true);
+    router.push(`${pathName}?tab=assignments&assessmentId=${assessmentId}`);
+  };
+
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">
       {/* Left section with icon and title */}
@@ -97,35 +110,36 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="h-14 w-px bg-[#F8A60A] mx-4"></div>
-
-        <Popover>
-          <PopoverTrigger>
-            <More className="rotate-90" color="#566676" size={20} />
-          </PopoverTrigger>
-          <PopoverContent className="sm:w-[300px] space-y-4">
-            <Button
+        <div className={`h-14 w-px bg-[#F8A60A] mx-4 ${showMoreButton ? "block" : "hidden"}`}></div>
+        {showMoreButton && (
+          <Popover>
+            <PopoverTrigger>
+              <More className="rotate-90" color="#566676" size={20} />
+            </PopoverTrigger>
+            <PopoverContent className="sm:w-[300px] space-y-4">
+              {/* <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               Edit
-            </Button>
+            </Button> */}
 
-            <Button
-              onClick={() => setViewSubmissions(true)}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
-            >
-              View Submissions
-            </Button>
+              <Button
+                onClick={() => handleViewSubmission(assessmentId)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
+              >
+                View Submissions
+              </Button>
 
-            <Button
-              // onClick={() => setOpen(true)}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
-            >
-              Delete
-            </Button>
-          </PopoverContent>
-        </Popover>
+              <Button
+                // onClick={() => setOpen(true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
+              >
+                Delete
+              </Button>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
     </div>
   );

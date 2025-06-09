@@ -4,6 +4,7 @@ import { StaticImageData } from 'next/image'
 import  Image  from 'next/image'
 import jacob from "../../../../../public/images/jacobJones.png"
 import { useAssessmentActionStore } from '@/store/teacher-assessment-store'
+import { usePathname, useRouter } from 'next/navigation'
 
 
 interface SubmissionCardProp {
@@ -11,12 +12,16 @@ interface SubmissionCardProp {
   avatarUrl:string | StaticImageData
   status:string 
   studentEmail:string 
-  score?:string | null
+  score?:number
   isGraded:boolean
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  totalQuestions:number
+  studentId:string
+  state: "SUBMITTED" | "NOT_SUBMITTED"
+  submissionId:string
 }
 
-const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarUrl,status,score,isGraded,setViewSubmissions}) => {
+const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarUrl,status,score,isGraded,setViewSubmissions,state,submissionId}) => {
 
   // Get status styling
   const getStatusStyle = (status:string) => {
@@ -31,9 +36,12 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
   };
 
   const {setAssessmentAction} = useAssessmentActionStore()
+  const pathname = usePathname()
+  const router = useRouter()
 
   const handleShowAssesentAction = (actionType:"Review" | "Grade", id:string) => {
    setViewSubmissions(false)
+   router.push(`${pathname}?tab=assignments&submissionId=${id}`)
    setAssessmentAction(actionType,id)
   }
 
@@ -58,8 +66,8 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
         {/* Column 2: Status */}
         <div className="flex items-center space-x-2">
           <Note color="#302F37" size={16}/>
-          <span className={`${getStatusStyle(status)}`}>
-            {status === 'SUBMITTED' ? 'SUBMITTED' : 'NOT SUBMITTED'}
+          <span className={`${getStatusStyle(state)}`}>
+            {state === 'SUBMITTED' ? 'SUBMITTED' : 'NOT SUBMITTED'}
           </span>
         </div>
         
@@ -72,11 +80,11 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
         
         {/* Column 4: Action */}
         <div className="flex justify-end">
-          {status === 'SUBMITTED' && (
+          {state === 'SUBMITTED' && (
             <button className="text-blue-600 hover:text-blue-800 text-sm font-semibold">
               {isGraded ? (
                 <div className='flex gap-2 items-center'>
-                  <span onClick={() => handleShowAssesentAction("Review","1")}>Review</span>
+                  <span onClick={() => handleShowAssesentAction("Review",submissionId)}>Review</span>
                   <ArrowRight2 size={16} color="#0000EE" />
                 </div>
               ) : (

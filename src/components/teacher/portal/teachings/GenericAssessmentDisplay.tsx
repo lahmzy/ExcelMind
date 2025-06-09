@@ -229,6 +229,7 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     submissionCount={getSubmissionCount(assessment)}
                     gradedCount={getGradedCount(assessment)}
                     setViewSubmissions={setViewSubmissions}
+                    assessmentId={assessment?.id}
                   />
                 ))}
               </div>

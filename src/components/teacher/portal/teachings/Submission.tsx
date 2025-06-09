@@ -8,6 +8,12 @@ import { ArrowLeft } from "lucide-react";
 import React, { useState } from "react";
 import ScheduledAssignmentCard from "./ScheduledAssignmentCard";
 import SubmissionTable from "./SubmissionTable";
+import { useSearchParams } from "next/navigation";
+import useTeacherGetAssessmentSubmissions from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmissions";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
+import moment from "moment";
+import UpcomingAssignmentCard from "./UpcomingAssignmentCard";
+import { sampleSubmissions } from "./data";
 
 const Submission = ({
   viewSubmissions,
@@ -21,6 +27,16 @@ const Submission = ({
   const [stopAcceptingSubmissions, setStopAcceptingSubmissions] = useState(false);
 
 
+  const searchParams = useSearchParams()
+
+  const paramsAssessmentId = searchParams.get("assessmetId")|| ""
+  const {assessmentId:storeAssesmentId} = useAssessmentActionStore()
+
+  const {data,loading} = useTeacherGetAssessmentSubmissions({assessmentId:paramsAssessmentId ||storeAssesmentId,filters:{assessmentType:"ASSIGNMENT"},paginationArgs:{page:1,pageSize:10}})
+
+
+
+ const gradedCount = data?.submissions?.items?.filter((item) => item?.status === "GRADED")
  
   return (
     <div className="p-4 py-8 flex flex-col gap-6 max-w-[1000px]">
@@ -82,18 +98,21 @@ const Submission = ({
 
       {/* assignment card */}
       <div className="">
-        <ScheduledAssignmentCard
-          title="Opium and Analgesic"
-          points={30}
-          status="OPEN"
-          publishDate="10 Nov, 2024, 11:59PM"
-          dueDate="10 Nov, 2024, 11:59PM"
-          assignedCount={14}
+        <UpcomingAssignmentCard
+          title={data?.assessment?.name || ""}
+          points={data?.assessment?.points || 0}
+          status={data?.assessment?.mode || ""}
+          dueDate= {moment(data?.assessment?.dueDate).format('D MMM, YYYY, h:mma').toUpperCase()}
+          assignedCount={data?.assessment?.assigneeIds?.length || 0}
           setViewSubmissions={setViewSubmissions}
+          assessmentId={data?.assessment?.id || ""}
+          submissionCount={data?.submissions?.items?.length || 0}
+          gradedCount={gradedCount?.length || 0}
+          showMoreButton={false}
         />
       </div>
 
-      <SubmissionTable setViewSubmissions={setViewSubmissions}  />
+      <SubmissionTable isLoading={loading} baseAssessmentSubmission={data?.submissions?.items || []} setViewSubmissions={setViewSubmissions}  />
     </div>
   );
 };
