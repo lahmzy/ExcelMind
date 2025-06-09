@@ -23,6 +23,7 @@ interface StoreData {
     chatInstance?: typeof AgoraChat;
   };
   messagingChannelName: string;
+  isScreenShare: boolean;
   isVirtualClass: boolean;
   isLiveClass: boolean;
   selectedAction: string;
@@ -102,6 +103,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
   // Initial state
   const initialState: StoreData = {
     isRecording: false,
+    isScreenShare: false,
     chatInfo: {
       userId: "",
       roomId: "",
@@ -384,6 +386,7 @@ const handleStopScreenSharing = async (
     set((state) => ({
       localTracks: { ...state.localTracks, screenTrack: null },
       localUserControls: { ...state.localUserControls, isScreenSharing: false },
+      isScreenShare: false
     }));
   } catch (error) {
     console.error("Error stopping screen sharing:", error);
@@ -443,6 +446,7 @@ const handleStartScreenSharing = async (
     set((state: ScreenShareState) => ({
       localTracks: { ...state.localTracks, screenTrack },
       localUserControls: { ...state.localUserControls, isScreenSharing: true },
+      isScreenShare: true,
     }));
   } catch (error: any) {
     console.error("Error sharing screen:", error);

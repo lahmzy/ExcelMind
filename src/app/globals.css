@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide Next.js error overlay */
+#__nextjs-error-overlay,
+#__next-route-announcer {
+  display: none !important;
+}
+.nextjs-toast, .nextjs-toast-errors-parent {
+  display: none !important;
+}
 :root {
   --font-satoshi: "Satoshi", sans-serif;
   --bluish: #cfe5fc;
@@ -224,4 +232,40 @@ p {
 }
 .fcr-h-screen {
   height: 100% !important;
+}
+
+
+div[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Alternative selector */
+.__next-dev-overlay-container__ {
+  display: none !important;
+}
+
+.nextjs-toast-errors-parent{
+  display: none !important;
+}
+
+div[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Next.js 15 error overlay selectors */
+[data-nextjs-toast] {
+  display: none !important;
+}
+
+[data-nextjs-dialog] {
+  display: none !important;
+}
+
+[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Alternative approach - target the root container */
+#__next-build-watcher {
+  display: none !important;
 }

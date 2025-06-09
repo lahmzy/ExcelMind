@@ -124,7 +124,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
 
   const hasInitialized = useRef(false);
-  
+
   useEffect(() => {
     if (roomInfo?.roomToken && roomInfo.periodId && !hasInitialized.current) {
       hasInitialized.current = true;
@@ -338,7 +338,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       });
 
       setLocalUser({
-        uid: user?.userId || "anonymous",
+        uid: `${user?.firstName || ""}_${user?.lastName || ""}` || "anonymous",
         audioTrack,
         videoTrack,
         hasAudio: audioTrack.enabled,

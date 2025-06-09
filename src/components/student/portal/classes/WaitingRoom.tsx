@@ -6,26 +6,19 @@ import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 // import { useVirtualClass } from "@/provider/VirtualClassProvider";
+import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { useMutation } from "@apollo/client";
+import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
+import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import VirtualClass from "./VirtualClass";
-import { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 
-// Dynamically import Agora SDK on client-side only
-let AgoraRTC: any;
-let AgoraRTM: any;
-let RTM: any;
-
-if (typeof window !== "undefined") {
-  AgoraRTC = require("agora-rtc-sdk-ng").default;
-  AgoraRTM = require("agora-rtm-sdk").default;
-  RTM = AgoraRTM.RTM;
-}
+const { RTM } = AgoraRTM;
 
 // Display notification messages
 const showNotification = (title: string, message: string, type: "success" | "error" | "info" = "info") => {
@@ -59,7 +52,7 @@ const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
-  // const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
+  const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
   const {
     isVirtualClass,
@@ -87,6 +80,7 @@ const WaitingRoom = () => {
     roomInfo,
   } = useLiveClassStore();
 
+  console.log({ videoRoomInfo, roomInfo });
   const user = useUserInfo();
   const uid = user?.userId || "";
   const videoRef = useRef<HTMLDivElement>(null);
@@ -382,7 +376,7 @@ const WaitingRoom = () => {
       const rtmClient = new RTM(appId, userId);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
-      rtmClient.addEventListener("message", (event:any) => {
+      rtmClient.addEventListener("message", (event: any) => {
         console.log("Message received:", event);
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
@@ -452,7 +446,7 @@ const WaitingRoom = () => {
         }
       });
 
-      rtmClient.addEventListener("presence", (event:any) => {
+      rtmClient.addEventListener("presence", (event: any) => {
         console.log("PRESENCE EVENT,", event);
         if (event.eventType === "SNAPSHOT") {
           // Initial snapshot of all users in the room
@@ -499,7 +493,7 @@ const WaitingRoom = () => {
         }
       });
 
-      rtmClient.addEventListener("status", (event:any) => {
+      rtmClient.addEventListener("status", (event: any) => {
         console.log("RTM status changed:", event);
       });
     } catch (error: any) {
@@ -528,7 +522,7 @@ const WaitingRoom = () => {
       setIsJoining(true);
       await initAgoraRTC();
       await joinChannel();
-      // handleChatLogin(chatRoomUserToken);
+      handleChatLogin(chatRoomUserToken);
       setIsVirtualClass(true);
     } catch (error) {
       console.error("Error starting class:", error);
@@ -565,11 +559,11 @@ const WaitingRoom = () => {
                   {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
                 </Button>
               </div>
-              <div className="bg-black">
+              <div className="bg-transparent">
                 <Button
                   disabled={isJoining || isGettingVirtualClassTokens}
                   onClick={startClass}
-                  className="bg-transparent w-full"
+                  className="bg-primary-blue-300 text-white w-full"
                 >
                   {isJoining ? "Joining" : "Join"}
                 </Button>

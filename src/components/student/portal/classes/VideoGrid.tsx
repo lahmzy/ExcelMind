@@ -39,34 +39,34 @@ export default function VideoGrid() {
 
   const users = [localUser, ...remoteUsers];
 
-  console.log({ localUser, screenShareUser });
+  console.log({ localUser, screenShareUser, remoteUsers, users });
   return (
     <>
       {whiteboard?.showWhiteboard ? (
         <Whiteboard />
       ) : (
-        <div className={cn(screenShareUser && "grid grid-cols-2")}>
-          {screenShareUser && users
-            ?.filter((user) => user?.uid.toString().split("_")[2] === screenShareUser)
-            .map((item) => (
-              <VideoTile
-                key={item ? item.uid : ""}
-                videoTrack={item?.videoTrack ?? null}
-                audioTrack={item?.audioTrack ?? null}
-                userName={
-                  item?.uid === localUser?.uid
-                    ? `${user?.firstName} ${user?.lastName} - You`
-                    : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
-                }
-                isLocal={item?.uid === localUser?.uid}
-                isVideoEnabled={item?.hasVideo ? true : false}
-                isAudioEnabled={item?.hasAudio ? true : false}
-                isScreenShare={true}
-              />
-            ))}
+        <div className={cn(screenShareUser && "grid gap-2 h-full grid-cols-2")}>
+          {screenShareUser &&
+            users
+              ?.filter((user) => user?.uid === screenShareUser?.toLowerCase())
+              .map((item) => (
+                <VideoTile
+                  key={item ? item.uid : ""}
+                  videoTrack={item?.videoTrack ?? null}
+                  audioTrack={item?.audioTrack ?? null}
+                  userName={
+                    item?.uid === localUser?.uid
+                      ? `${user?.firstName} ${user?.lastName} - You`
+                      : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
+                  }
+                  isLocal={item?.uid?.toString()?.toLowerCase() === localUser?.uid}
+                  isVideoEnabled={item?.hasVideo ? true : false}
+                  isAudioEnabled={item?.hasAudio ? true : false}
+                  isScreenShare={false}
+                />
+              ))}
           <div className={`grid ${getGridClass(users?.length || 1)} gap-4 h-full auto-rows-fr`}>
-           
-            {screenShareUser !== localUser?.uid && (
+            {screenShareUser?.toLowerCase() !== localUser?.uid && (
               <div>
                 <VideoTile
                   key={localUser ? localUser.uid : ""}
@@ -81,7 +81,7 @@ export default function VideoGrid() {
               </div>
             )}
             {remoteUsers
-              .filter((item) => item.uid.toString().split("_")[2] !== screenShareUser)
+              .filter((item) => item.uid !== screenShareUser?.toLowerCase())
               .map((user) => (
                 <div key={user.uid}>
                   <VideoTile

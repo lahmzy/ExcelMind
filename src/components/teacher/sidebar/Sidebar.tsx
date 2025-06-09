@@ -210,6 +210,7 @@ function LiveClassSidebar() {
     isLiveClass,
     selectedAction,
     isRecording,
+    isScreenShare,
     setSelectedAction,
     toggleScreenShare,
     toggleVideo,
@@ -236,7 +237,7 @@ function LiveClassSidebar() {
       ],
     },
     {
-      title: "Share Screen",
+      title: isScreenShare ? "Stop Screen Share" : "Share Screen",
       icon: Share,
       action: "share-screen",
       fn: toggleScreenShare,

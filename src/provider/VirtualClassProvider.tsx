@@ -44,7 +44,7 @@ export const useVirtualClass = () => {
   return context;
 };
 
-const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
+export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // Hooks and State
   const user = useUserInfo();
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
@@ -52,7 +52,7 @@ const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
 
   const { videoRoomInfo, setWhiteboardInstance, RTMClient, isRecording, sendMessage, setIsRecording } = useLiveClassStore();
   const { videoRoomInfo: studentVideoRoomInfo, setWhiteboardInstance: setStudentStudentWhiteboardInstance } =
-  useStudentLiveClassStore();
+    useStudentLiveClassStore();
 
   // Derived values
   const userId = user?.userId || "";
@@ -160,6 +160,7 @@ const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
   });
 
   const recordClass = () => {
+    console.log("RECORDING STARTED");
     if (isRecording) {
       stopRecording({
         variables: {
@@ -215,8 +216,8 @@ const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
             appIdentifier: process.env.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER || "",
             region: "us-sv",
           });
-          // setWhiteboardInstance(whiteWebSdk);
-          // setStudentStudentWhiteboardInstance(whiteWebSdk);
+          setWhiteboardInstance(whiteWebSdk);
+          setStudentStudentWhiteboardInstance(whiteWebSdk);
           // setRoom(roomInstance);
           setStatus("Whiteboard ready");
         } catch (err: any) {
@@ -262,42 +263,42 @@ const VirtualClassProvideeer = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
-  const chatClient = useRef<AgoraChatType.Connection | null>(null);
-  const [logs, setLogs] = useState<ChatLog[]>([]);
+// export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
+//   const chatClient = useRef<AgoraChatType.Connection | null>(null);
+//   const [logs, setLogs] = useState<ChatLog[]>([]);
 
-  function handleLogin(token: string) {}
+//   function handleLogin(token: string) {}
 
-  async function handleSendChatMessage(message: string) {}
+//   async function handleSendChatMessage(message: string) {}
 
-  function recordClass() {}
+//   function recordClass() {}
 
-  function stopRecordClass() {}
+//   function stopRecordClass() {}
 
-  function handleScriptLoad() {}
+//   function handleScriptLoad() {}
 
-  return (
-    <VirtualClassContext.Provider
-      value={{
-        logs,
-        setLogs,
-        chatClient: chatClient.current,
-        handleChatLogin: handleLogin,
-        handleSendChatMessage,
-        // chatRoomId: chatRoomAuthUUID || "",
-        recordClass,
-        stopRecordClass,
-        chatRoomId: "",
-      }}
-    >
-      <Script
-        src="https://sdk.netless.link/white-web-sdk/2.15.16.js"
-        strategy="lazyOnload"
-        onLoad={handleScriptLoad}
-        onError={() => console.log("error loading script")}
-        id="white-web-sdk"
-      />
-      {children}
-    </VirtualClassContext.Provider>
-  );
-};
+//   return (
+//     <VirtualClassContext.Provider
+//       value={{
+//         logs,
+//         setLogs,
+//         chatClient: chatClient.current,
+//         handleChatLogin: handleLogin,
+//         handleSendChatMessage,
+//         // chatRoomId: chatRoomAuthUUID || "",
+//         recordClass,
+//         stopRecordClass,
+//         chatRoomId: "",
+//       }}
+//     >
+//       <Script
+//         src="https://sdk.netless.link/white-web-sdk/2.15.16.js"
+//         strategy="lazyOnload"
+//         onLoad={handleScriptLoad}
+//         onError={() => console.log("error loading script")}
+//         id="white-web-sdk"
+//       />
+//       {children}
+//     </VirtualClassContext.Provider>
+//   );
+// };
