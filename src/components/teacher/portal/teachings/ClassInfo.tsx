@@ -17,8 +17,9 @@ import { Add } from "iconsax-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
-import React, { useEffect } from "react";
-import { useState } from "react";
+import React, { useEffect,useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Grades from "./grades/Grades";
 import { gradeCards } from "./grades/gradesData";
 import { ChevronRight } from "lucide-react";
@@ -72,6 +73,10 @@ const ClassInfo = () => {
   const subjectId = params.subjectId as string;
   const [activeKey, setActiveKey] = useQueryState("tab", { defaultValue: tabHeader[0].value });
 
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   // Get class name and subject data for breadcrumb
   const { classArms, isLoading, refetch: refetchClasses } = useTeacherAssignedClass();
 
@@ -124,7 +129,6 @@ const ClassInfo = () => {
   //   });
   // };
 
-  const pathname = usePathname();
 
   // const breadcrumbs = generateBreadcrumbs(pathname);
 
@@ -166,6 +170,10 @@ const ClassInfo = () => {
   ];
 
   const {assessmentAction} = useAssessmentActionStore()
+
+  const handleValueChange = (value: string) => {
+    setViewSubmissions(false);
+  };
  
 
   return (
@@ -242,7 +250,7 @@ const ClassInfo = () => {
 
       <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="w-full">
-          <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
+          <CustomTabs handleValueChange={handleValueChange} activeKey={activeKey} buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
 
         {!viewSubmissions && !assessmentAction && !["timetable", "grades"].includes(activeKey) && (

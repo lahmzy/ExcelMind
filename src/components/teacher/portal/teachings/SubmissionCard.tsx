@@ -4,7 +4,7 @@ import { StaticImageData } from 'next/image'
 import  Image  from 'next/image'
 import jacob from "../../../../../public/images/jacobJones.png"
 import { useAssessmentActionStore } from '@/store/teacher-assessment-store'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 
 interface SubmissionCardProp {
@@ -38,10 +38,11 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
   const {setAssessmentAction} = useAssessmentActionStore()
   const pathname = usePathname()
   const router = useRouter()
+  const searchParams = useSearchParams()
 
   const handleShowAssesentAction = (actionType:"Review" | "Grade", id:string) => {
    setViewSubmissions(false)
-   router.push(`${pathname}?tab=assignments&submissionId=${id}`)
+   router.push(`${pathname}?tab=${searchParams?.get("tab")}&submissionId=${id}`)
    setAssessmentAction(actionType,id)
   }
 
@@ -80,7 +81,7 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
         
         {/* Column 4: Action */}
         <div className="flex justify-end">
-          {state === 'SUBMITTED' && (
+          {['SUBMITTED',"PENDING_REVIEW"].includes(status) && (
             <button className="text-blue-600 hover:text-blue-800 text-sm font-semibold">
               {isGraded ? (
                 <div className='flex gap-2 items-center'>
@@ -89,7 +90,7 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
                 </div>
               ) : (
                 <div className='flex gap-2 items-center'>
-                  <span>Grade</span>
+                  <span onClick={() => handleShowAssesentAction("Grade",submissionId)}>Grade</span>
                   <ArrowRight2 size={16} color="#0000EE" />
                 </div>
               )}

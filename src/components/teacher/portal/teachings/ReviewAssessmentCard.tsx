@@ -1,17 +1,60 @@
 import { Button } from "@/components/ui/button";
+import { TEACHER_REVIEW_ASSESSMENT_SUBMISSION } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
+import { OptionType, StandardAssessmentSubmissionEntry } from "@/hooks/graphql/queries/teacher/useTeacherGetAssignmentSubmission";
+import { useMutation } from "@apollo/client";
 import { CloseCircle, TickCircle } from "iconsax-react";
-import { FC } from "react";
-import { StandardAssessmentSubmissionEntry,OptionType } from "@/hooks/graphql/queries/teacher/useTeacherGetAssignmentSubmission";
-
+import { FC, useState } from "react";
+import { toast } from "sonner";
 
 interface ReviewAssessmentCardProps {
   entries: StandardAssessmentSubmissionEntry[];
+  submissionId?: string;
 }
 
-const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
+type ReviewEntryInput = {
+  questionId: string;
+  score: string;
+};
+
+const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEnteries, submissionId }) => {
+  const [inputs, setInputs] = useState<ReviewEntryInput[]>([]);
+
+  const [reviewAssessment, { loading }] = useMutation(TEACHER_REVIEW_ASSESSMENT_SUBMISSION, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_reviewAssessmentSubmission.message);
+
+      // window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleTeacherAssessmentReview = async () => {
+    // await reviewAssessment({
+    //   variables: {
+    //     input: {
+    //       submissionId: submissionId,
+    //       approveGrading: true,
+    //       entries: inputs.map((i) => ({
+    //         questionId: i.questionId,
+    //         score: parseFloat(i.score),
+    //       })),
+    //     },
+    //   },
+    // });
+  };
+
+  const handleScoreChange = (questionId: string, score: string) => {
+    setInputs((prev) => {
+      const others = prev.filter((x) => x.questionId !== questionId);
+      return [...others, { questionId, score }];
+    });
+  };
+
   return (
     <div className="space-y-6">
-      {entries.map((entry, index) => {
+      {reviewEnteries.map((entry, index) => {
         const { question, answer, earnedPoints, maxPossiblePoints, isAnswerCorrect } = entry;
 
         if (question.questionType === "MULTIPLE_CHOICE") {
@@ -24,10 +67,10 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
               </div>
 
               <ul className="max-w-[68%] grid grid-cols-2 gap-y-3">
-                {question.options.map((opt: OptionType,index) => (
+                {question.options.map((opt: OptionType, index) => (
                   <li key={opt.id}>
                     <div className="flex items-center gap-2 w-full text-em-black font-normal">
-                      <span className="font-semibold">{opt?.id}.</span>
+                      <span className="font-semibold">{index + 1}.</span>
                       <span>{opt.text}</span>
                     </div>
                   </li>
@@ -37,25 +80,21 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
               <footer className="flex justify-between mt-4">
                 <div className="text-sm">
                   <span className="text-grey-500 font-normal text-sm">
-                    Correct answer:{" "}
-                    <strong className="text-em-black font-semibold">
-                      {question.correctAnswer.id}
-                    </strong>
+                    Correct answer: <strong className="text-em-black font-semibold">{question.correctAnswer.id}</strong>
                   </span>
                   <div className="flex gap-2">
                     <span className="text-grey-500 font-normal text-sm">
-                      Student response:{" "}
-                      <strong className="text-em-black font-semibold">
-                        {answer?.text}
-                      </strong>
+                      Student response: <strong className="text-em-black font-semibold">{answer?.text}</strong>
                     </span>
                     {isAnswerCorrect ? (
                       <p className="flex gap-1">
-                        <TickCircle size={20} color="#4BB543" /> <span className="text-sm text-success-green font-normal">Correct</span>
+                        <TickCircle size={20} color="#4BB543" />{" "}
+                        <span className="text-sm text-success-green font-normal">Correct</span>
                       </p>
                     ) : (
                       <p className="flex gap-1">
-                        <CloseCircle color="#E8503A" size={20} /> <span className="text-error-red text-sm font-normal">Wrong</span>
+                        <CloseCircle color="#E8503A" size={20} />{" "}
+                        <span className="text-error-red text-sm font-normal">Wrong</span>
                       </p>
                     )}
                   </div>
@@ -68,6 +107,8 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
           );
         } else {
           // SHORT_ANSWER
+
+          const override = inputs.find((i) => i.questionId === question.id);
           return (
             <div key={question.id} className="p-4 border-b border-b-grey-200 bg-white">
               <div className="mb-2">
@@ -77,15 +118,14 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
               </div>
 
               <div className="mb-2">
-                <p className="text-em-black font-normal ml-4">
-                  {answer.text}
-                </p>
+                <p className="text-em-black font-normal ml-4">{answer.text}</p>
               </div>
 
               <div className="flex gap-2 items-center justify-end">
                 <span>Points</span>
                 <input
-                  defaultValue={earnedPoints}
+                  value={override?.score ?? earnedPoints.toString()}
+                  onChange={(e) => handleScoreChange(question.id, e.target.value)}
                   className="inline-block text-center text-base text-grey-400 font-medium focus:outline-none rounded-[5px] w-[61px] h-[42px] border border-grey-200"
                 />
               </div>
@@ -95,7 +135,7 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries }) => {
       })}
 
       <div className="flex justify-end mr-[14px]">
-        <Button className="ml-auto bg-primary-blue-300">Submit</Button>
+        <Button onClick={handleTeacherAssessmentReview} className="ml-auto bg-primary-blue-300">{loading ? "Submitting..." : "Submit"}</Button>
       </div>
     </div>
   );

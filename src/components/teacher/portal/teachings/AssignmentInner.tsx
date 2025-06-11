@@ -84,6 +84,7 @@ const AssignmentInner = ({
                         (acc, cls) => acc + cls.classArms.length,
                         0
                       )}
+                      setViewSubmissions={setViewSubmissions}
                     />
                   ))}
                 </div>
@@ -100,12 +101,14 @@ const AssignmentInner = ({
                       key={assignment.id}
                       title={assignment.name}
                       points={assignment.points}
+                      assessmentId=""
                       status={assignment.mode}
                       dueDate={formatDate(assignment.dueDate)}
                       assignedCount={assignment.applicableClasses.reduce(
                         (acc, cls) => acc + cls.classArms.length,
                         0
                       )}
+                      setViewSubmissions={setViewSubmissions}
                       // These values would ideally come from additional API data
                       // For now, using placeholders based on assigned count
                       submissionCount={Math.floor(assignment.applicableClasses.reduce(

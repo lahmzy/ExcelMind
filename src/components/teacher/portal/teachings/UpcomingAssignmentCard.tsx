@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 import { More } from "iconsax-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 interface UpcomingAssignmentCardProps {
   title: string;
@@ -13,7 +13,7 @@ interface UpcomingAssignmentCardProps {
   submissionCount: number;
   gradedCount: number;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
-  assessmentId: string;
+  assessmentId?: string;
   showMoreButton?: boolean;
 }
 
@@ -33,11 +33,12 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
 
   const pathName = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams()
 
   const handleViewSubmission = (assessmentId: string) => {
     setAssessmentId(assessmentId);
     setViewSubmissions(true);
-    router.push(`${pathName}?tab=assignments&assessmentId=${assessmentId}`);
+    router.push(`${pathName}?tab=${searchParams?.get("tab")}&assessmentId=${assessmentId}`);
   };
 
   return (
@@ -125,7 +126,7 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
             </Button> */}
 
               <Button
-                onClick={() => handleViewSubmission(assessmentId)}
+                onClick={() => handleViewSubmission(assessmentId||"")}
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
               >
                 View Submissions

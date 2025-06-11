@@ -15,11 +15,13 @@ interface Props {
   total?: string;
   setActiveKey?: (key: string) => void;
   buttonClassName?: string;
+  activeKey?:string
+  handleValueChange?: (value: string) => void;
 }
 
-const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey, buttonClassName }: Props) => {
+const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey, buttonClassName,activeKey,handleValueChange }: Props) => {
   return (
-    <Tabs defaultValue={tabHeader[0].value} className="w-full">
+    <Tabs defaultValue={activeKey||tabHeader[0].value} onValueChange={handleValueChange} className="w-full">
       <div className="flex gap-3 flex-wrap justify-between items-center max-w-[826px]">
         <div className="flex gap-4">
           <TabsList className="flex w-full rounded-[100px] p-[2px] border border-grey-200 bg-[#FBFDFE]">
