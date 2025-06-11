@@ -28,40 +28,6 @@ const CreateCAStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetState
         <Form {...form}>
           <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
             <div className="space-y-4">
-              {/* <div className="space-y-2">
-                <label className="mb-3 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
-                <div className="flex gap-2">
-                  {[
-                    {
-                      type: "SHORT_ANSWER",
-                      icon: Note,
-                      label: "Short answer",
-                    },
-                    {
-                      type: "MULTIPLE_CHOICE",
-                      icon: TaskSquare,
-                      label: "MCQ",
-                    },
-                  ].map((item) => (
-                    <button
-                      key={item.type}
-                      type="button"
-                      onClick={() => {
-                        form.setValue("assessmentType", item.type as "ESSAY" | "MIXED" | "MULTIPLE_CHOICE" | "SHORT_ANSWER");
-                      }}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${
-                        assessmentType !== item.type
-                          ? "bg-white text-[#566676] border-[#CDDBEA] shadow-sm" // Inactive style (using gray as per image)
-                          : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opacity
-                      }`}
-                    >
-                      <item.icon size={16} color={assessmentType === item.type ? "#F48C06" : "#CDDBEA"} />
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div> */}
-
               <InputField control={form.control} name="name" label="Assignment Name" placeholder="Enter assignment name" />
 
               <div className="flex flex-col gap-2">

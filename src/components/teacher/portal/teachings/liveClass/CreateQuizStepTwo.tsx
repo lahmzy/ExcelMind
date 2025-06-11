@@ -18,7 +18,7 @@ import QuestionFile from "../CreateAssignment/QuestionFile";
 import { QuestionForm, QuestionFormType } from "@/types/forms/questionForm";
 
 
-const CreateCAStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
+const CreateQuizStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
 
   const { fields: mainFields, append: addToQuestionsList } = useFieldArray({
@@ -341,4 +341,4 @@ const CreateCAStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<Re
   );
 };
 
-export default CreateCAStepTwo;
+export default CreateQuizStepTwo;

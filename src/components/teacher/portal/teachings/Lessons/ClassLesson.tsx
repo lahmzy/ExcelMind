@@ -261,10 +261,11 @@ function Lesson({ day, periods }: ITimetableDay) {
     <AccordionItem value="item-1" className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
       <AccordionTrigger>
         <div className="text-start">
+          {/* TODO: replace this after lesson note and curriculum have been implemented  */}
           <p className="text-base text-black font-medium mb-1">
             Week 1 ({moment().format("DD/MM/YYYY")}) - ({moment().format("DD/MM/YYYY")})
           </p>
-          <p className="font-medium text-xs text-grey-500">{day}</p>
+          <p className="font-medium text-xs text-grey-500 capitalize">{day}</p>
         </div>
       </AccordionTrigger>
       <AccordionContent>
@@ -306,16 +307,20 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
           <Button className="text-white bg-white py-2 border-[0.5px] border-primary-blue-300 text-primary-blue-300">
             <Plus color="#094989" /> Add Contact
           </Button>
+
           <Button
             className="text-white py-2 bg-primary-blue-300"
             onClick={() => {
-              setRoomInfo({
-                roomToken: virtualClassroom?.roomUUID,
-                classArmId: selectedSubjectClassId as string,
-                periodId: id,
-              });
-              setIsLiveClass(true);
+              if (virtualClassroom?.roomUUID) {
+                setRoomInfo({
+                  roomToken: virtualClassroom?.roomUUID,
+                  classArmId: selectedSubjectClassId as string,
+                  periodId: id,
+                });
+                setIsLiveClass(true);
+              }
             }}
+            disabled={!virtualClassroom?.roomUUID}
           >
             <Video className="" color="white" />
             Start Class
