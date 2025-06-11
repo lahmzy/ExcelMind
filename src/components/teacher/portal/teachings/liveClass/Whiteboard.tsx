@@ -13,18 +13,22 @@ const Whiteboard = () => {
   const { remoteUsers, localUser, videoRoomInfo, whiteboardInstance, sendMessage, setWhiteboardRoom } = useLiveClassStore();
   const [app, setApp] = useState<any>(null);
 
+  console.log("runign");
   const {
     remoteUsers: studentRemoteUsers,
     localUser: studentLocalUser,
     videoRoomInfo: studentVideoRoomInfo,
     whiteboardInstance: studentWhiteboardInstance,
+    setWhiteboardRoom: setStudentWhiteboardRoom,
   } = useStudentLiveClassStore();
 
   const user = useUserInfo();
   const containerRef = useRef<HTMLDivElement>(null);
 
+  console.log({ whiteboardInstance, studentWhiteboardInstance, user });
+  
   useEffect(() => {
-    if (whiteboardInstance || studentWhiteboardInstance) {
+    if (whiteboardInstance || studentWhiteboardInstance || user) {
       const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
       const uuid = user?.role !== "student" ? videoRoomInfo.whiteboardRoomUUID : studentVideoRoomInfo?.whiteboardRoomUUID;
       const roomToken = user?.role !== "student" ? videoRoomInfo.whiteboardToken : studentVideoRoomInfo?.whiteboardToken;
@@ -42,10 +46,12 @@ const Whiteboard = () => {
 
           // Join the room
           let roomInstance;
+          console.log({ user: user?.role, joinRoomParams });
+
           if (user?.role !== "student") {
             roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
           } else {
-            await studentWhiteboardInstance.joinRoom(joinRoomParams);
+            roomInstance = await studentWhiteboardInstance.joinRoom(joinRoomParams);
           }
           // Bind the room to the HTML element
           roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
@@ -54,7 +60,9 @@ const Whiteboard = () => {
             strokeColor: [255, 182, 193],
             strokeWidth: 6,
           });
+
           setWhiteboardRoom(roomInstance);
+          setStudentWhiteboardRoom(roomInstance);
 
           if (user?.role !== "student") {
             sendMessage(
@@ -73,7 +81,7 @@ const Whiteboard = () => {
 
       joinRoom();
     }
-  }, [whiteboardInstance, studentWhiteboardInstance]);
+  }, [whiteboardInstance, studentWhiteboardInstance, user]);
 
   // useEffect(() => {
   //   const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;

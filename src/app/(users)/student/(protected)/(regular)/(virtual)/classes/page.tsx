@@ -1,6 +1,6 @@
 "use client";
 
-// import Classes from "@/components/student/portal/classes/Classes";
+import Classes from "@/components/student/portal/classes/Classes";
 
 // const Classes = dynamic(() => import("@/components/student/portal/classes/Classes"), {
 //   loading: () => (
@@ -14,7 +14,7 @@
 const page = () => {
   return (
     <div>
-      {/* <Classes /> */}
+      <Classes />
     </div>
   );
 };

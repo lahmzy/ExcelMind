@@ -13,18 +13,18 @@ export const metadata: Metadata = {
 
 const Layout = ({ children }: PropsWithChildren) => {
   return (
-    <SidebarProvider>
-      {/* <VirtualClassProvider> */}
+    <VirtualClassProvider>
+      <SidebarProvider>
         <TeacherSidebar />
-      {/* </VirtualClassProvider> */}
-      <SidebarInset>
-        <Header />
-        <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">
-          <DashboardNotifications />
-          <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+        <SidebarInset>
+          <Header />
+          <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">
+            <DashboardNotifications />
+            <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </VirtualClassProvider>
   );
 };
 

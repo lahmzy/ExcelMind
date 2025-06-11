@@ -38,64 +38,7 @@ const labels = [
   },
 ];
 
-const daysClasses = [
-  {
-    title: "Introduction to Algebra",
-    class: "Grade 3A",
-    subject: "Mathematics",
-    startTime: "07:00 AM",
-    endTime: "10:00 AM",
-  },
-  {
-    title: "Shakespearean Literature",
-    class: "Grade 3B",
-    subject: "English",
-    startTime: "10:15 AM",
-    endTime: "11:15 AM",
-  },
-  {
-    title: "Newton's Laws of Motion",
-    class: "Grade 3C",
-    subject: "Physics",
-    startTime: "11:30 AM",
-    endTime: "12:30 PM",
-  },
-  {
-    title: "Organic Chemistry Basics",
-    class: "Grade 3D",
-    subject: "Chemistry",
-    startTime: "01:00 PM",
-    endTime: "02:00 PM",
-  },
-  {
-    title: "Advanced Calculus",
-    class: "Grade 3E",
-    subject: "Mathematics",
-    startTime: "02:15 PM",
-    endTime: "03:15 PM",
-  },
-  {
-    title: "Modern Poetry",
-    class: "Grade 3F",
-    subject: "English",
-    startTime: "03:30 PM",
-    endTime: "04:30 PM",
-  },
-  {
-    title: "Thermodynamics",
-    class: "Grade 3G",
-    subject: "Physics",
-    startTime: "04:45 PM",
-    endTime: "05:45 PM",
-  },
-  {
-    title: "Chemical Reactions",
-    class: "Grade 3H",
-    subject: "Chemistry",
-    startTime: "06:00 PM",
-    endTime: "07:00 PM",
-  },
-];
+
 
 const Classes = () => {
   const [value, setValue] = useState("all");

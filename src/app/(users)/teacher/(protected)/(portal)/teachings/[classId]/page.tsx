@@ -1,4 +1,4 @@
-"use client";
+  "use client";
 
 import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
 import Events from "@/components/teacher/portal/dashboard/Events";
