@@ -590,37 +590,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
           </div>
         </div>
       </div>
-      {/* <div className="basis-3/12 bg-[#000]/40 rounded-lg p-4">
-        <h3 className="text-white text-lg font-semibold mb-4">Users in Waiting Room</h3>
-        <div className="space-y-4">
-          {[localUser, ...remoteUsers].map((user) => (
-            <div key={user?.uid} className="flex items-center gap-3 text-white">
-              <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
-                  <User size={20} color="white" />
-                </div>
-                <div className="absolute -bottom-1 -right-1">
-                  {user?.hasAudio ? (
-                    <div className="w-4 h-4 rounded-full bg-green-500 flex items-center justify-center">
-                      <Microphone size={12} color="white" />
-                    </div>
-                  ) : (
-                    <div className="w-4 h-4 rounded-full bg-red-500 flex items-center justify-center">
-                      <MicrophoneSlash size={12} color="white" />
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-medium">{`user ${user?.uid}`}</span>
-                <span className="text-sm text-gray-400">{user?.hasVideo ? "Camera on" : "Camera off"}</span>
-              </div>
-            </div>
-          ))}
-
-          {remoteUsers.length === 0 && <p className="text-gray-400 text-sm">No users in the waiting room</p>}
-        </div>
-      </div> */}
+     
       {rescheduleClass && (
         <div className="basis-3/12">
           <RescheduleClass />

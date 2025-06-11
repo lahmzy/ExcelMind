@@ -10,6 +10,7 @@ interface ScheduledAssignmentCardProps {
   publishDate: string;
   dueDate: string;
   assignedCount: number;
+  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ScheduledAssignmentCard: React.FC<ScheduledAssignmentCardProps> = ({
@@ -19,6 +20,7 @@ const ScheduledAssignmentCard: React.FC<ScheduledAssignmentCardProps> = ({
   publishDate,
   dueDate,
   assignedCount,
+  setViewSubmissions
 }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">

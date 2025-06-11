@@ -178,7 +178,7 @@ const AssignmentMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");

@@ -83,6 +83,7 @@ const AssignmentCompleted: FC<AssignmentCompletedProp> = ({ questionType, soluti
           if (pathname.includes("ca")) homepage = "/student/ca";
           else if (pathname.includes("quiz")) homepage = "/student/quiz";
           else if (pathname.includes("test")) homepage = "/student/test";
+          else if (pathname.includes("exam")) homepage = "/student/exam";
           return (
             <Link className="block grow" href={homepage}>
               <Button className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px]">
