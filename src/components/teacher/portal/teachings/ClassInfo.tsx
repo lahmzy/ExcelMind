@@ -24,6 +24,7 @@ import { gradeCards } from "./grades/gradesData";
 import { ChevronRight } from "lucide-react";
 import { useTeacherGetSubject } from "@/hooks/graphql/queries/teacher/useTeacherGetSubject";
 import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/useTeacherGetSubjectById";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 
 type BreadcrumbItem = {
   label: string;
@@ -164,7 +165,7 @@ const ClassInfo = () => {
     },
   ];
 
- 
+  const {assessmentAction} = useAssessmentActionStore()
  
 
   return (
@@ -244,7 +245,7 @@ const ClassInfo = () => {
           <CustomTabs buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
 
-        {!viewSubmissions && !["timetable", "grades"].includes(activeKey) && (
+        {!viewSubmissions && !assessmentAction && !["timetable", "grades"].includes(activeKey) && (
           <div className="space-y-4 w-full lg:w-fit">
             <div className="border">
               <Events />

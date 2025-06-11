@@ -95,7 +95,7 @@ const Page = () => {
         input: {
           entries: payloadEntries,
           assessmentId: params?.assessmentId,
-          type: "ASSIGNMENT",
+          type: "EXAM",
         },
       },
     });

@@ -4,6 +4,9 @@ import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
 import Submission from "./Submission";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useParams } from "next/navigation";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
+import ReviewAssessment from "./ReviewAssessment";
+import GradeAssessment from "./GradeAssessment";
 
 interface AssessmentWrapperProps {
   assessmentType: AssessmentType;
@@ -25,6 +28,7 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
   const params = useParams<{ classId: string; subjectId: string }>();
   const classId = params.classId;
   const subjectId = params.subjectId;
+  const {assessmentAction} = useAssessmentActionStore()
 
   // Create tabs for assessments and drafts (if enabled)
   const tabs = [
@@ -71,8 +75,8 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
   }
 
   return (
-    <main className={`pb-12 bg-background rounded-lg px-1 ${viewSubmissions ? "max-w-[1000px]" : ""}`}>
-      {!viewSubmissions && (
+    <main className={`pb-12 rounded-lg px-1 ${viewSubmissions ? "max-w-[1000px]" : ""}`}>
+      {!viewSubmissions && !assessmentAction && (
         <Tabs className="w-full" defaultValue="published">
           <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
             {tabs.map((tab) => (
@@ -97,6 +101,8 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
       )}
 
       {viewSubmissions && <Submission viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />}
+
+      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment /> : assessmentAction === "Grade" ? <GradeAssessment /> : null }
     </main>
   );
 };

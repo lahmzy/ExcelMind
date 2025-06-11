@@ -206,6 +206,7 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     publishDate={formatDate(assessment.dueDate)}
                     dueDate={formatDate(assessment.dueDate)}
                     assignedCount={getAssignedCount(assessment)}
+                    setViewSubmissions={setViewSubmissions}
                   />
                 ))}
               </div>
@@ -227,6 +228,8 @@ const GenericAssessmentDisplay: React.FC<GenericAssessmentDisplayProps> = ({
                     assignedCount={getAssignedCount(assessment)}
                     submissionCount={getSubmissionCount(assessment)}
                     gradedCount={getGradedCount(assessment)}
+                    setViewSubmissions={setViewSubmissions}
+                    assessmentId={assessment?.id}
                   />
                 ))}
               </div>
