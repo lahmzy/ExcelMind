@@ -40,6 +40,7 @@ const Page = () => {
   useEffect(() => {
     if (studentSubject.length > 0 && subject === null) {
       const first = studentSubject[0];
+
       setSubject({ id: first.id, subjectName: first.subjectName });
     }
   }, [studentSubject, subject, setSubject]);

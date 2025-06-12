@@ -107,7 +107,7 @@ const ReviewAssessment = () => {
           <main>
             <h1 className="font-semibold text-lg text-black mt-4">Questions</h1>
             <div className="mt-4">
-              <ReviewAssessmentCard entries={data?.entries || []} />
+              <ReviewAssessmentCard entries={data?.entries || []} submissionId={paramsSubmissionId||submissionId} />
             </div>
           </main>
         </section>

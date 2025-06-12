@@ -13,8 +13,16 @@ export const TEACHER_UPDATE_CREATE_ASSESSMENT = gql`
 export const TEACHER_UPDATE_ASSESSMENT_SETTINGS = gql`
  mutation Teacher_updateAssessmentSettings($input: UpdateAssessmentSettingsInput!) {
   teacher_updateAssessmentSettings(input: $input) {
-    message
     status
+    message
+  }
+}
+`
+export const TEACHER_REVIEW_ASSESSMENT_SUBMISSION = gql`
+ mutation Teacher_reviewAssessmentSubmission($input: AssessmentSubmissionReviewInput!) {
+  teacher_reviewAssessmentSubmission(input: $input) {
+    status
+    message
   }
 }
 `

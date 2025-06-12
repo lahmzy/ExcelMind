@@ -1,43 +1,55 @@
-import BackButton from "@/components/BackButton";
-import FormButton from "@/components/form/FormButton";
-import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ImportCurve, SearchNormal } from "iconsax-react";
-import { ArrowLeft } from "lucide-react";
-import React, { useState } from "react";
-import ScheduledAssignmentCard from "./ScheduledAssignmentCard";
-import SubmissionTable from "./SubmissionTable";
-import { useSearchParams } from "next/navigation";
+import { TEACHER_UPDATE_ASSESSMENT_SETTINGS } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
 import useTeacherGetAssessmentSubmissions from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmissions";
 import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
+import { useMutation } from "@apollo/client";
+import { ImportCurve } from "iconsax-react";
+import { ArrowLeft } from "lucide-react";
 import moment from "moment";
+import { useSearchParams } from "next/navigation";
+import React, { useState } from "react";
+import { toast } from "sonner";
+import SubmissionTable from "./SubmissionTable";
 import UpcomingAssignmentCard from "./UpcomingAssignmentCard";
-import { sampleSubmissions } from "./data";
+import { AssessmentType } from "@/types/assessment";
 
 const Submission = ({
   viewSubmissions,
   setViewSubmissions,
+  assessmentType,
 }: {
   viewSubmissions: boolean;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  assessmentType: AssessmentType;
 }) => {
   const [showAnswersImmediately, setShowAnswersImmediately] = useState(false);
   const [showAnswersOnlyAfterGrading, setShowAnswersOnlyAfterGrading] = useState(false);
   const [stopAcceptingSubmissions, setStopAcceptingSubmissions] = useState(false);
 
+  console.log("assessmentType", assessmentType);
+  const searchParams = useSearchParams();
 
-  const searchParams = useSearchParams()
+  const paramsAssessmentId = searchParams.get("assessmetId") || "";
+  const { assessmentId: storeAssesmentId } = useAssessmentActionStore();
 
-  const paramsAssessmentId = searchParams.get("assessmetId")|| ""
-  const {assessmentId:storeAssesmentId} = useAssessmentActionStore()
+  const { data, loading } = useTeacherGetAssessmentSubmissions({
+    assessmentId: paramsAssessmentId || storeAssesmentId,
+    filters: { assessmentType: assessmentType === AssessmentType.ASSIGNMENT ? "ASSIGNMENT" : assessmentType === AssessmentType.QUIZ ? "QUIZ" : assessmentType === AssessmentType.TEST ? "TEST" : assessmentType === AssessmentType.EXAM ? "EXAM" : "CA" },
+    paginationArgs: { page: 1, pageSize: 10 },
+  });
 
-  const {data,loading} = useTeacherGetAssessmentSubmissions({assessmentId:paramsAssessmentId ||storeAssesmentId,filters:{assessmentType:"ASSIGNMENT"},paginationArgs:{page:1,pageSize:10}})
+  const gradedCount = data?.submissions?.items?.filter((item) => item?.status === "GRADED");
 
+  const [reviewAssessment, { loading: updateSettingsLoading }] = useMutation(TEACHER_UPDATE_ASSESSMENT_SETTINGS, {
+    onCompleted: (data) => {
+      toast.success(data.teacher_updateAssessmentSettings.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
-
- const gradedCount = data?.submissions?.items?.filter((item) => item?.status === "GRADED")
- 
   return (
     <div className="p-4 py-8 flex flex-col gap-6 max-w-[1000px]">
       <div className="flex items-center gap-2 justify-between">
@@ -56,8 +68,16 @@ const Submission = ({
 
             <Switch
               checked={stopAcceptingSubmissions}
-              onCheckedChange={(checked) => {
+              onCheckedChange={async (checked) => {
                 setStopAcceptingSubmissions(checked);
+                await reviewAssessment({
+                  variables: {
+                    input: {
+                      id: paramsAssessmentId||storeAssesmentId,
+                      stopAcceptingSubmissions: checked,
+                    },
+                  },
+                });
               }}
               className="data-[state=checked]:bg-success-green"
             />
@@ -72,8 +92,16 @@ const Submission = ({
 
           <Switch
             checked={showAnswersImmediately}
-            onCheckedChange={(checked) => {
+            onCheckedChange={ async (checked) => {
               setShowAnswersImmediately(checked);
+              await reviewAssessment({
+                  variables: {
+                    input: {
+                      id: paramsAssessmentId||storeAssesmentId,
+                      showAnswersImmediatelyAfterSelection: checked,
+                    },
+                  },
+                });
             }}
             className="data-[state=checked]:bg-success-green"
           />
@@ -84,8 +112,16 @@ const Submission = ({
 
           <Switch
             checked={showAnswersOnlyAfterGrading}
-            onCheckedChange={(checked) => {
+            onCheckedChange={ async (checked) => {
               setShowAnswersOnlyAfterGrading(checked);
+              await reviewAssessment({
+                  variables: {
+                    input: {
+                      id:storeAssesmentId||paramsAssessmentId,
+                      showAnswersImmediatelyAfterGrading: checked,
+                    },
+                  },
+                });
             }}
             className="data-[state=checked]:bg-success-green"
           />
@@ -102,17 +138,21 @@ const Submission = ({
           title={data?.assessment?.name || ""}
           points={data?.assessment?.points || 0}
           status={data?.assessment?.mode || ""}
-          dueDate= {moment(data?.assessment?.dueDate).format('D MMM, YYYY, h:mma').toUpperCase()}
+          dueDate={moment(data?.assessment?.dueDate).format("D MMM, YYYY, h:mma").toUpperCase()}
           assignedCount={data?.assessment?.assigneeIds?.length || 0}
           setViewSubmissions={setViewSubmissions}
           assessmentId={data?.assessment?.id || ""}
           submissionCount={data?.submissions?.items?.length || 0}
-          gradedCount={gradedCount?.length || 0}
+          gradedCount={gradedCount?.length || data?.stats?.gradedSubmissions || 0}
           showMoreButton={false}
         />
       </div>
 
-      <SubmissionTable isLoading={loading} baseAssessmentSubmission={data?.submissions?.items || []} setViewSubmissions={setViewSubmissions}  />
+      <SubmissionTable
+        isLoading={loading}
+        baseAssessmentSubmission={data?.submissions?.items || []}
+        setViewSubmissions={setViewSubmissions}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+
 import React from "react";
 import { AssessmentType } from "@/types/assessment";
 import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
@@ -100,9 +101,9 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
         </Tabs>
       )}
 
-      {viewSubmissions && <Submission viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />}
+      {viewSubmissions && <Submission assessmentType={assessmentType} viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />}
 
-      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment /> : assessmentAction === "Grade" ? <GradeAssessment /> : null }
+      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment /> : assessmentAction === "Grade" ? <ReviewAssessment /> : null }
     </main>
   );
 };
