@@ -177,10 +177,32 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
             {assessmentFields.map((field, index) => (
               <div key={field.id} className="bg-white mb-3 px-5 relative">
                 <div className="grid grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md w-[95%]">
-                  <InputField
+                  <SelectField
                     name={`assessmentStructures.${index}.assessmentType`}
                     placeholder="e.g. Mid-term Exam"
                     control={form.control}
+                    options={[
+                      {
+                        label: "Exam",
+                        value: "EXAM",
+                      },
+                      {
+                        label: "Assignment",
+                        value: "ASSIGNMENT",
+                      },
+                      {
+                        label: "Continuous Assessment",
+                        value: "CA",
+                      },
+                      {
+                        label: "Test",
+                        value: "TEST",
+                      },
+                      {
+                        label: "Quiz",
+                        value: "QUIZ",
+                      },
+                    ]}
                   />
                   <InputField
                     name={`assessmentStructures.${index}.totalScore`}
