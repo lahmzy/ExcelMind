@@ -1,7 +1,7 @@
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import { Badge } from "@/components/ui/badge";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem,FormMessage,FormLabel } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Building4, Check, DocumentUpload, Link2 } from "iconsax-react";
 import React, { FC } from "react";
@@ -14,9 +14,9 @@ const FormSchema = z.object({
   curriculum: z.array(
     z.object({
       schoolLevel: z.string().min(2, "School Level is required"),
-      title: z.string().min(2, "School Curriculum is required"),
+      title: z.string().min(2, "School Curriculum  Title is required"),
       id: z.string().optional(),
-      description: z.string().min(1, "Curriculum Description Start Time is required"),
+      description: z.string().min(1, "Curriculum Description is required"),
       curriculumUpload: z.union([z.instanceof(File), z.string().min(1, "Curriculum upload is required")]),
       externalLink: z
         .string()
@@ -95,7 +95,7 @@ interface SectionProps {
   form: ReturnType<typeof useForm<FormType>>;
 }
 
-const FormSection = React.memo(({ control, index, form }: SectionProps) => {
+const FormSection = ({ control, index, form }: SectionProps) => {
   const error = form.formState.errors.curriculum?.[index]?.curriculumUpload?.message;
   return (
     <section className="flex flex-col gap-4 px-5">
@@ -133,6 +133,7 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
                   placeholder="Decription"
                 />
               </FormControl>
+                <FormMessage />
             </FormItem>
           )}
         />
@@ -170,9 +171,9 @@ const FormSection = React.memo(({ control, index, form }: SectionProps) => {
       </main>
     </section>
   );
-});
+};
 
-FormSection.displayName = "FormSection";
+
 
 interface AddCurriculumFormProp {
   onSubmit: (data: FormType) => void;
@@ -202,7 +203,13 @@ const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit }) => {
 
   return (
     <Form {...form}>
-      <form id="addCurriculum" onSubmit={form.handleSubmit(onSubmit)} className="border space-y-12 mt-8">
+      <form id="addCurriculum" onSubmit={form.handleSubmit(
+    (values) => onSubmit(values),
+    (errors) => {
+  
+      console.log("Validation Errors:", errors);
+    }
+  )} className="border space-y-12 mt-8">
         <>
           {fields?.map((field, index) => <FormSection key={field.id} index={index} control={form.control} form={form} />)}
           <Badge

@@ -17,6 +17,7 @@ import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teach
 import { AssessmentType } from "@/types/assessment";
 import CreateTestStepOne from "./CreateTestStepOne";
 import CreateTestStepTwo from "./CreateTestStepTwo";
+import ScheduleTest from "./ScheduleTest";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
@@ -205,7 +206,7 @@ const CreateTestMain = () => {
             {currentStep === "2" && (
               <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                 <div className="py-[15.5px] pl-4">
-                  <ScheduleCA />
+                  <ScheduleTest />
                   {/* loading={loading} */}
                 </div>
                 <FormButton

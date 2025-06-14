@@ -38,7 +38,7 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
       label: assessmentType === AssessmentType.ASSIGNMENT ? "Assignments" : 
              assessmentType === AssessmentType.QUIZ ? "Quizzes" :
              assessmentType === AssessmentType.TEST ? "Tests" :
-             assessmentType === AssessmentType.EXAM ? "Exams" : "Assessments",
+             assessmentType === AssessmentType.EXAM ? "Exams" :  assessmentType === AssessmentType.CA ? "CA" :"Assessments",
       component: (
         <GenericAssessmentDisplay
           assessmentType={assessmentType}

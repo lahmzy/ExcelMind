@@ -5,6 +5,8 @@ import useTermSession from "@/store/attendance-store";
 import { useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SchoolCurriculum from "@/components/admin/academic/school-curriculum/admin-curriculum/SchoolCurriculum";
+import { Teacher } from "iconsax-react";
+import TeacherCurriculum from "@/components/admin/academic/school-curriculum/teacher-curriculum/TeacherCurriculum";
 
 const Page = () => {
   const { setTerm, term } = useTermSession();
@@ -14,7 +16,7 @@ const Page = () => {
   const tabs = [
     // { id: "time-table", label: "Time Table", component: <TimeTable />},
     { id: "school-curriculum", label: "School Curriculum", component: <SchoolCurriculum />},
-    { id: "teachers-curriculum", label: "Teachers Curriculum", component: <></> },
+    { id: "teachers-curriculum", label: "Teachers Curriculum", component:<TeacherCurriculum /> },
      { id: "lesson-plan", label: "Lesson Plan", component: <></> },
   ];
 

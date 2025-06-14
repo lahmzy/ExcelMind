@@ -1,0 +1,69 @@
+import { More } from "iconsax-react";
+import { FC } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+interface CurriculumDisplayCardProps {
+  title: string;
+  description: string;
+  uploadedDate: string;
+  fileType: string;
+  content: string;
+}
+
+const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, description, uploadedDate, fileType, content }) => {
+  return (
+    <div className="rounded-[12px] border p-4 max-w-[591px] flex flex-col gap-4 border-[#DBE5F0] bg-background shadow-[0px_4px_20px_rgba(219,229,240,0.4)]">
+      <header className="flex justify-between">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-base font-bold text-em-black">{title}</h2>
+          <p className="text-grey-500 font-medium text-sm">{description}</p>
+        </div>
+        <Popover>
+            <PopoverTrigger>
+                 <More className="transform rotate-90" size={20} color="#292D32" />
+            </PopoverTrigger>
+            <PopoverContent className="sm:w-[300px] space-y-4">
+            <Link href={"/admin/academic/school-curriculum/1"} className="w-full">
+               <Button
+           
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+              >
+                View Curriculum
+              </Button>
+            </Link>
+
+              <Button
+                // onClick={() => setOpen(true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+              >
+                Edit Curriculum
+              </Button>
+               <Button
+                // onClick={() => setOpen(true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+              >
+                Delete Curriculum
+              </Button>
+            </PopoverContent>
+          </Popover>
+      </header>
+      <main className="max-w-[559px] mt-1">
+        <p className="text-sm font-medium text-em-black">{content}</p>
+      </main>
+      <footer className="border-t border-t-[#DBE5F0] pt-4 flex flex-col gap-2 mt-2">
+        <div className="flex justify-between items-center">
+          <span className="inline-block font-medium text-grey-500 text-sm">Upload date:</span>
+          <span className="inline-block text-sm text-em-black font-medium">{uploadedDate}</span>
+        </div>
+        <div className="flex justify-between items-center">
+          <span>File </span>
+          <span className="inline-block text-sm text-em-black font-medium">{fileType}</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default CurriculumDisplayCard;
