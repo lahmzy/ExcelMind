@@ -398,6 +398,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       // TODO: uncomment
       const userId = `${user?.firstName?.toLowerCase()}_${user?.lastName?.toLowerCase()}`;
       const rtmClient = new RTM(appId, userId);
+      console.log("RTMClient created successfully", rtmClient);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event: any) => {
@@ -440,32 +441,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       rtmClient.addEventListener("presence", (event: any) => {
         console.log("PRESENCE EVENT,", event);
         if (event.eventType === "SNAPSHOT") {
-          // Initial snapshot of all users in the room
-          // const initialUsers = [
-          //   {
-          //     uid: uid,
-          //     name: user?.firstName || "You",
-          //     hasAudio: isAudioEnabled,
-          //     hasVideo: isVideoEnabled,
-          //     isLocal: true,
-          //   },
-          // ];
-          // setLocalUser(initialUsers[0]);
-          showNotification("Connected", "You have joined the waiting room", "success");
+          showNotification("Connected", "You have joined the room", "success");
         } else if (event.eventType === "REMOTE_JOIN") {
           // Add new user to the room
           console.log("REMOTE PRESENCE EVENT,", event);
-
-          // setRemoteUsers([
-          //   ...remoteUsers,
-          //   {
-          //     uid: event.publisher,
-          //     name: event.publisher.includes("teacher") ? "Teacher" : `User ${event.publisher}`,
-          //     hasAudio: false,
-          //     hasVideo: false,
-          //     // isLocal: false,
-          //   },
-          // ]);
 
           if (event.publisher.includes("teacher")) {
             showNotification("Teacher Joined", "The teacher has joined the class", "success");
@@ -582,15 +561,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
           {/* button controls */}
           <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
             <Button onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
-              {isAudioEnabled ? <MicrophoneSlash size={24} color="white" /> : <Microphone size={24} color="white" />}
+              {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
             </Button>
             <Button onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
-              {isVideoEnabled ? <VideoSlash size={24} color="white" /> : <Video size={24} color="white" />}
+              {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
             </Button>
           </div>
         </div>
       </div>
-     
+
       {rescheduleClass && (
         <div className="basis-3/12">
           <RescheduleClass />

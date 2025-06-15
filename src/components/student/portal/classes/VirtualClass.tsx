@@ -18,14 +18,16 @@ const VirtualClass = () => {
   const {
     toggleAudio,
     toggleVideo,
-    localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
+    localUserControls: { isAudioEnabled, isVideoEnabled },
     leave,
     toggleHandRaise,
     remoteUsers,
     showRightBar,
     setShowRightBar,
+    totalUnreadMessages,
+    resetTotalUnreadMessages,
   } = useLiveClassStore();
-  
+
   const user = useUserInfo();
 
   // quiz created
@@ -58,10 +60,16 @@ const VirtualClass = () => {
                 <Button
                   onClick={() => {
                     setShowRightBar("chat");
+                    resetTotalUnreadMessages();
                   }}
-                  className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white"
+                  className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white relative"
                 >
                   <Messages size={24} color="#566676" />
+                  {totalUnreadMessages && totalUnreadMessages > 0 && (
+                    <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
+                      {totalUnreadMessages}
+                    </span>
+                  )}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild></DropdownMenuTrigger>
@@ -82,9 +90,6 @@ const VirtualClass = () => {
                       <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
                         Raise Hand
                       </DropdownMenuItem>
-                      {/* <DropdownMenuItem className="p-[9px] font-medium text-base text-grey-500 hover:text-primary-blue-300 hover:bg-primary-blue-100">
-                        Breakout rooms
-                      </DropdownMenuItem> */}
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -103,18 +108,7 @@ const VirtualClass = () => {
           </Card>
         </div>
       </div>
-      {showRightBar && (
-        <div className="bg-white basis-3/12">
-          {showRightBar === "chat" && (
-            <ChatRoom
-              authToken="007eJxTYBDN3TdlSb5sY1/Fx5zQUzs0f5WnPfl/WDjbc7WQgIbGrTAFhmRDMwtTI0sLQwNjYxMjQ4OktCTjpMRUYyNjsxRj81RzVn/zjIZARoZk5TtMjAysDIxACOKrMFikmCempZga6BqbJxrrGhqmGegmmieb6CalmBklmpmbmZonGwIA+poldA=="
-              roomId="282127349383169"
-              userId="36f1d3c97d764a26b80e9fa9771600ac"
-              // userId="9254e4eb85f24a2eb85869d6b722aab8"
-            />
-          )}
-        </div>
-      )}
+      {showRightBar && <div className="bg-white basis-3/12">{showRightBar === "chat" && <ChatRoom />}</div>}
     </div>
   );
 };

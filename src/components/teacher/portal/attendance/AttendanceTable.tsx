@@ -55,6 +55,7 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
 
   const {classesWithArms} = useTeacherClassWithArms()
 
+  console.log({ classesWithArms });
 
 
   const {data:studentList,loading,refetch} = useClassAttendanceSummary({classLevelId:classGrade ? classGrade : "",attendanceDate: date ?? ""})

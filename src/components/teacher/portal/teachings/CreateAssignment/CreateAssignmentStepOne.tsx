@@ -25,8 +25,8 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
   return (
     <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
       <div className="">
-        <Form {...form}>
-          <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}>
+        {/* <Form {...form}>
+          <form className="" id="createEventForm" onSubmit={form.handleSubmit(submit)}> */}
             <div className="space-y-4">
               {/* <div className="space-y-2">
                 <label className="mb-3 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
@@ -123,8 +123,8 @@ const CreateAssignmentStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<
                 </FormButton>
               </div>
             </div>
-          </form>
-        </Form>
+          {/* </form>
+        </Form> */}
       </div>
     </main>
   );

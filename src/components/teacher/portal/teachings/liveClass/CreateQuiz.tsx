@@ -3,6 +3,7 @@
 import FormButton from "@/components/form/FormButton";
 import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import useTermSession from "@/store/attendance-store";
 import { AssessmentType } from "@/types/assessment";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -85,7 +86,7 @@ const AssignmentMain = () => {
   });
 
   const params = useParams<{ subjectId: string; classId: string }>();
-  const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
+  const { sendRTMMessage } = useVirtualClass();
 
   const { createOrUpdateAssessment, loading } = useAssessmentManagement();
 
@@ -99,8 +100,6 @@ const AssignmentMain = () => {
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
-      // scheduledPublishDate: "",
-      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
@@ -139,13 +138,11 @@ const AssignmentMain = () => {
       const formattedData = {
         id: null,
         name: val.name || "",
-        type: AssessmentType.ASSIGNMENT,
+        type: AssessmentType.QUIZ,
         subjectId: params.subjectId,
         termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds: val.classArmIds || [],
-        // Don't send assigneeIds as they're not needed
-        // assigneeIds: studentIds,
+        classArmIds: [params.classId],
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
@@ -162,7 +159,7 @@ const AssignmentMain = () => {
       };
 
       const settings = {
-        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterGrading: true,
         showAnswersImmediatelyAfterSelection: false,
         stopAcceptingSubmissions: false,
       };
@@ -178,7 +175,11 @@ const AssignmentMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
+        const payload = JSON.stringify({
+          text: JSON.stringify({ type: "newQuiz" }),
+          messageType: "ACTION",
+        });
+        sendRTMMessage(payload);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");
@@ -191,22 +192,10 @@ const AssignmentMain = () => {
         <form action="" onSubmit={form.handleSubmit(submitAssignment)}>
           <div className="mb-3 flex items-center gap-2 justify-between">
             <div className="flex items-center gap-2 cursor-pointer">
-              {/* <ArrowLeft
-                size={16}
-                color="#000"
-                onClick={() => {
-                  router.back();
-                }}
-              /> */}
               <h2 className="text-lg font-bold">Create Quiz</h2>
             </div>
             {currentStep === "2" && (
               <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
-                {/* <div className="py-[15.5px] pl-4">
-                  <ScheduleAssignment
-                  // loading={loading}
-                  />
-                </div> */}
                 <FormButton
                   isLoading={loading}
                   type="submit"

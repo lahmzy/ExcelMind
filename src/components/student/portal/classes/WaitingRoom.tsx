@@ -52,7 +52,7 @@ const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
+  const { handleChatLogin } = useVirtualClass();
 
   const {
     isVirtualClass,
@@ -61,8 +61,6 @@ const WaitingRoom = () => {
     setLocalTracks,
     localUser,
     setLocalUser,
-    isJoiningMeeting,
-    setIsJoiningMeeting,
     setRemoteUsers,
     remoteUsers,
     localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
@@ -340,7 +338,6 @@ const WaitingRoom = () => {
       }
 
       const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-      // TODO: uncomment
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, uid);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
@@ -430,8 +427,14 @@ const WaitingRoom = () => {
             if (messageData.type === "MUTE_ALL") {
               forceMuteAudio();
             }
+
             if (messageData.type === "whiteboardActive") {
               setWhiteboard({ showWhiteboard: true });
+              return;
+            }
+
+            if (messageData.type === "newQuiz") {
+              // setWhiteboard({ showWhiteboard: true });
               return;
             }
 

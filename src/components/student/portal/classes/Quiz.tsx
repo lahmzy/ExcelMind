@@ -1,17 +1,16 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import React from "react";
 import FileCard from "@/components/student/portal/assignment/FileCard";
 import QuestionCard from "@/components/student/portal/assignment/QuestionCard";
 import TheoryQuestionCard from "@/components/student/portal/assignment/TheoryQuestionCard";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { STUDENT_CREATE_UPDATE_ASSESSMENT_SUBMISSION } from "@/hooks/graphql/mutations/assignment/mutation";
 import useStudentGetAssessment, { AssessmentQuestionDto } from "@/hooks/graphql/queries/student/useStudentGetAssessment";
 import { useQuizStore } from "@/store/quiz-store";
 import { useMutation } from "@apollo/client";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const Quiz = ({ open, setOpen }: { open: boolean; setOpen: React.Dispatch<React.SetStateAction<boolean>> }) => {
