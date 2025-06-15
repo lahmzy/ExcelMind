@@ -21,27 +21,21 @@ const VideoClass = () => {
   const {
     toggleAudio,
     toggleVideo,
-    localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
-    toggleScreenShare,
+    localUserControls: { isAudioEnabled, isVideoEnabled },
     leave,
-    localTracks,
     remoteUsers,
     selectedAction,
     showRightBar,
     setShowRightBar,
+    totalUnreadMessages,
+    resetTotalUnreadMessages,
   } = useLiveClassStore();
 
   const tabs = [
     {
       label: "Chat Room",
       id: "chatRoom",
-      component: (
-        <ChatRoom
-          userId="bf73c42f5afa4e9b97941ec9e5adafe0"
-          authToken="007eJxTYOj/KST7K6PA5/73s8IW2lqbfKxUL+WtyLN57T3lgpSse5gCQ7KhmYWpkaWFoYGxsYmRoUFSWpJxUmKqsZGxWYqxear5EnvzjIZARoZ7u04wMzKwMjACIYivwpBmZJFsZGppoGuUZm6ua2iYZqCbaGJpomtimJiUbGFhkmqeaAEA1oclqw=="
-          roomId="282127349383169"
-        />
-      ),
+      component: <ChatRoom />,
     },
     {
       label: "Participants",
@@ -106,12 +100,19 @@ const VideoClass = () => {
                 </DropdownMenu>
 
                 <Button
-                  className="p-3 size-12 rounded bg-white border-[0.5px] border-white"
+                  className="p-3 size-12 rounded bg-white border-[0.5px] border-white relative"
                   onClick={() => {
                     setShowRightBar();
+                    resetTotalUnreadMessages();
                   }}
                 >
                   <Messages size={24} color="#566676" />
+                  {/* get latest message */}
+                  {totalUnreadMessages && totalUnreadMessages > 0 && (
+                    <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
+                      {totalUnreadMessages}
+                    </span>
+                  )}
                 </Button>
                 <Button className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#566676" viewBox="0 0 256 256">
