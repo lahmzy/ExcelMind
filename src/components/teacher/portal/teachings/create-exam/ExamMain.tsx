@@ -15,40 +15,46 @@ import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teach
 import { AssessmentType } from "@/types/assessment";
 import CreateExamStepOne from "./CreateExamStepOne";
 import CreateExamStepTwo from "./CreateexamStepTwo";
-import ScheduleQuiz from "./ScheduleQuiz";
+import ScheduleExam from "./ScheduleExam";
 
-export const QuizFormSchema = z.object({
+export const AssignmentFormSchema = z.object({
+  //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
   assigneeIds: z
     .array(
       z.object({
         id: z.string(),
         fullName: z.string(),
-        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(), id: z.string() }).nullish(),
+        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(),id:z.string() }).nullish(),
       }),
     )
     .optional(),
   classArmIds: z.array(z.string()).optional(),
-  dueDate: z.date({
-    required_error: "Due date is required",
-    invalid_type_error: "Please select a valid date",
-  }),
-  isDraft: z.boolean().optional(),
-  name: z.string().min(1, "Quiz name is required"),
-  notificationChannels: z.array(z.string()).optional(),
-  points: z.coerce.number().min(0),
+  dueDate: z
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
+  isDraft: z.boolean(),
+  name: z.string().optional(),
+  notificationChannels: z.array(z.enum(["EMAIL", "SMS", "IN_APP", "PUSH", "SMS", "WHATSAPP"])).optional(),
+  points: z.union([
+    z.string(),
+    z
+      .number()
+      .or(z.string().transform((val) => parseFloat(val)))
+      .refine((val) => !isNaN(val), "'Points' must be a valid number"),
+  ]),
   questions: z.array(
     z.object({
-      name: z.string().min(1, "Question is required"),
-      questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
-      mediaType: z.enum(["AUDIO", "DOCUMENT", "IMAGE", "VIDEO"]).nullish(),
-      medialUrl: z.string().nullish(),
-      medialFile: z.any().nullish(),
       correctAnswer: z
         .object({
-          id: z.string(),
           text: z.string(),
+          id: z.string(),
         })
         .nullish(),
+      id: z.string().optional(),
+      mediaType: z.enum(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT"]).optional(),
+      medialUrl: z.string().optional(),
+      name: z.string(),
       options: z
         .array(
           z.object({
@@ -56,14 +62,21 @@ export const QuizFormSchema = z.object({
             text: z.string(),
           }),
         )
-        .optional(),
+        .nullish(),
+      orderIndex: z.number(),
+      questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
     }),
   ),
-  subjectId: z.string().optional(),
-  termId: z.string().optional(),
+  scheduledPublishDate: z
+  .date()
+  .transform((val) => new Date(val).toISOString())
+  .optional(),
+  scheduledPublishTime: z.string().optional(),
+  subjectId: z.string(),
+  termId: z.string(),
 });
 
-export type QuizFormType = z.infer<typeof QuizFormSchema>;
+export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
 
 const ExamMain = () => {
   const router = useRouter();
@@ -71,29 +84,34 @@ const ExamMain = () => {
     defaultValue: "1",
   });
 
-  const params = useParams<{subjectId:string, classId:string}>();
+  const params = useParams<{subjectId:string,classId:string}>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
 
   const { createOrUpdateAssessment, loading } = useAssessmentManagement();
 
-  const form = useForm<QuizFormType>({
+  const form = useForm<AssignmentFormType>({
     defaultValues: {
+      // assigneeIds: [],
       classArmIds: [],
-      dueDate: new Date(),
+      dueDate: "",
       isDraft: false,
       name: "",
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
+      // scheduledPublishDate: "",
+      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
-    resolver: zodResolver(QuizFormSchema),
+    resolver: zodResolver(AssignmentFormSchema),
   });
 
   const totalPoints = form.watch("points");
-  const quizName = form.watch("name");
+  const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
+
+  console.log(form.formState.errors);
 
   const { setTerm, term } = useTermSession();
   
@@ -103,6 +121,7 @@ const ExamMain = () => {
     if (schoolTerm && schoolTerm.length > 0) {
       const currentTerm = schoolTerm.find((term) => term.isActive);
 
+      console.log(currentTerm)
       if (currentTerm) {
         setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
       }
@@ -110,18 +129,13 @@ const ExamMain = () => {
    
   }, [schoolTerm, setTerm]);
 
-  async function submitQuiz(val: QuizFormType) {
+  async function submitAssignment(val: AssignmentFormType) {
+    console.log(val);
+
     try {
       // We don't need to send student IDs to the backend
       // If we wanted to send them, we would need to filter by selected classes
       // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
-
-      // IMPORTANT: In the frontend we collect classArmIds, but the backend API expects them as classLevelIds
-      // The transformation happens in prepareAssessmentData function where classArmIds → classLevelIds
-      const classArmIds = val.classArmIds || [];
-      
-      // Log for debugging
-      console.log('Submitting quiz with classArmIds (will be sent as classLevelIds):', classArmIds);
 
       const formattedData = {
         id: null, 
@@ -129,47 +143,28 @@ const ExamMain = () => {
         type: AssessmentType.EXAM, 
         subjectId: params.subjectId,
         termId: term?.termId || '',
-        dueDate: val.dueDate.toISOString(),
-        classArmIds: classArmIds, // These will be mapped to classLevelIds in prepareAssessmentData
+        dueDate: val.dueDate || new Date().toISOString(),
+        classArmIds: val.classArmIds || [],
         // Don't send assigneeIds as they're not needed
         // assigneeIds: studentIds,
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
-        questions: val.questions.map((q, index) => {
-          // Ensure options is always an array, even if it's empty
-          const options = q.options || [];
-          
-          // For multiple choice questions, ensure the correct answer is in the options
-          let correctAnswer = q.correctAnswer;
-          if (q.questionType === "MULTIPLE_CHOICE" && correctAnswer) {
-            // Make sure the correctAnswer is a reference to an item in the options array
-            const correctAnswerId = correctAnswer.id;
-            const matchingOption = options.find(opt => opt.id === correctAnswerId);
-            correctAnswer = matchingOption || null;
-            
-            // If no matching option found, log a warning
-            if (!matchingOption) {
-              console.warn(`Correct answer (${correctAnswerId}) not found in options for question ${index + 1}`);
-            }
-          }
-          
-          return {
-            name: q.name,
-            questionType: q.questionType,
-            orderIndex: index,
-            mediaType: q.mediaType || null,
-            mediaUrl: q.medialUrl || null,
-            points: Number(val.points) / val.questions.length,
-            options: options,
-            correctAnswer: correctAnswer,
-          };
-        }),
+        questions: val.questions.map((q, index) => ({
+          name: q.name,
+          questionType: q.questionType,
+          orderIndex: index,
+          mediaType: q.mediaType || null,
+          mediaUrl: q.medialUrl || null,
+          points: Number(val.points) / val.questions.length, 
+          options: q.options || [],
+          correctAnswer: q.correctAnswer || null,
+        })),
       };
 
       const settings = {
-        showAnswersImmediatelyAfterGrading: true,
-        showAnswersImmediatelyAfterSelection: true,
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: false,
         stopAcceptingSubmissions: false,
       };
 
@@ -187,14 +182,14 @@ const ExamMain = () => {
         router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=exams`);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create quiz');
+      toast.error(error.message || 'Failed to exam');
     }
   }
 
   return (
     <div className={`p-4 py-8 flex flex-col gap-6 max-w-${currentStep === "1" ? "1000px" : "full"}`}>
       <FormProvider {...form}>
-        <form action="" onSubmit={form.handleSubmit(submitQuiz)}>
+        <form action="" onSubmit={form.handleSubmit(submitAssignment)}>
           <div className="mb-3 flex items-center gap-2 justify-between">
             <div className="flex items-center gap-2 cursor-pointer">
               <ArrowLeft
@@ -209,12 +204,12 @@ const ExamMain = () => {
             {currentStep === "2" && (
               <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                 <div className="py-[15.5px] pl-4">
-                  <ScheduleQuiz />
+                  <ScheduleExam />
+                  {/* loading={loading} */}
                 </div>
                 <FormButton
                   isLoading={loading}
                   type="submit"
-                  onClick={() => form.setValue("isDraft", false)}
                   className="rounded-none p-1 py-[15.5px] bg-button font-medium text-sm text-white h-auto pr-4"
                 >
                   Publish Exam

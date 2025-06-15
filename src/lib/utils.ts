@@ -435,3 +435,8 @@ export function getDaysUntilDate(isoString?: string): string {
 
   return diffInDays > 0 ? diffInDays.toString() : "0";
 }
+
+export function truncate(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength) + '…';  // you can use '...' if you prefer
+}

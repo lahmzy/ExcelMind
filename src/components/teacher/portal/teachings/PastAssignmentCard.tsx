@@ -105,18 +105,18 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
             <More className="rotate-90" color="#566676" size={20} />
           </PopoverTrigger>
           <PopoverContent className="sm:w-[300px] space-y-4">
-            <Button
+            {/* <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               Duplicate
-            </Button>
-            <Button
+            </Button> */}
+            {/* <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               Reopen Assignment
-            </Button>
+            </Button> */}
             <Button
               onClick={() => setViewSubmissions(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"

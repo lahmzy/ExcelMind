@@ -62,7 +62,7 @@ const CreateExamStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetSta
                 </div>
               </div> */}
 
-              <InputField control={form.control} name="name" label="Exam Name" placeholder="Enter exam name" />
+              <InputField control={form.control} name="name" label="Test Name" placeholder="Enter test name" />
 
               <div className="flex flex-col gap-2">
                 <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>

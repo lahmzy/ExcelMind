@@ -8,7 +8,10 @@ import { useState } from "react";
 const Page = () => {
   const [guideLines, setGuideLines] = useState<boolean>(true);
 
-  const handleSubmit = async (formData: FormType) => {};
+  const handleSubmit = async (formData: FormType) => {
+
+    console.log(formData)
+  };
 
   return (
     <section className="w-full mt-8 px-[54px]">
@@ -28,7 +31,7 @@ const Page = () => {
           <CloseCircle size={16} color="#1F2D3B" onClick={() => setGuideLines(false)} />
         </div>
       )}
-      <StepHeader name="Add Curriculum" formId="attendanceConfiguration" submitText="Save Changes" isSubmitting={false} />
+      <StepHeader name="Add Curriculum" formId="addCurriculum" submitText="Save Changes" isSubmitting={false} />
       <main className="max-w-[956px] flex flex-col justify-center p-8 bg-[#DBE5F0] rounded-[20px] border border-grey-100 mx-auto mt-8">
         <AddCurriculumForm onSubmit={handleSubmit} />
       </main>
