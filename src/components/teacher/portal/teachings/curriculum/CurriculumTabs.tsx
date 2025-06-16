@@ -1,5 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LessonPlans from "./LessonPlans";
 import SchoolCurriculum from "./SchoolCurriculum";
+import TeachingCurriculum from "./TeachingCurriculum";
 
 const tabs = [
   {
@@ -10,12 +12,12 @@ const tabs = [
   {
     id: "2",
     label: "My Teaching Curriculum",
-    component: <p></p>,
+    component: <TeachingCurriculum />,
   },
   {
     id: "3",
     label: "Lesson Plans",
-    component: <p></p>,
+    component: <LessonPlans />,
   },
 ];
 
