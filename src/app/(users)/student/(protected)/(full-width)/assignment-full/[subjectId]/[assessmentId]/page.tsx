@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+
 type OptionDto = {
   id: string;
   text: string;
@@ -67,7 +68,7 @@ const Page = () => {
         upsertSubmission(entry);
       }
     });
-  }, [questions, upsertSubmission, resetQuiz]);
+  }, [questions, resetQuiz]);
 
   const [submitAssignment, { loading: submitLoading }] = useMutation(STUDENT_CREATE_UPDATE_ASSESSMENT_SUBMISSION, {
     onCompleted: (data) => {
@@ -99,7 +100,7 @@ const Page = () => {
         },
       },
     });
-  };
+  }
 
   if (loading) return <div>Loading assessment…</div>;
   if (!questions.length) return <div>No questions found.</div>;

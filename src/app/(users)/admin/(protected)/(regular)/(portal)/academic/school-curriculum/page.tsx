@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SchoolCurriculum from "@/components/admin/academic/school-curriculum/admin-curriculum/SchoolCurriculum";
 import { Teacher } from "iconsax-react";
 import TeacherCurriculum from "@/components/admin/academic/school-curriculum/teacher-curriculum/TeacherCurriculum";
+import LessonPlan from "@/components/admin/academic/school-curriculum/lesson-plan/LessonPlan";
 
 const Page = () => {
   const { setTerm, term } = useTermSession();
@@ -17,7 +18,7 @@ const Page = () => {
     // { id: "time-table", label: "Time Table", component: <TimeTable />},
     { id: "school-curriculum", label: "School Curriculum", component: <SchoolCurriculum />},
     { id: "teachers-curriculum", label: "Teachers Curriculum", component:<TeacherCurriculum /> },
-     { id: "lesson-plan", label: "Lesson Plan", component: <></> },
+     { id: "lesson-plan", label: "Lesson Plan", component: <LessonPlan /> },
   ];
 
   useEffect(() => {

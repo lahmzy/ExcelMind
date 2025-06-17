@@ -1,0 +1,122 @@
+import { Button } from "@/components/ui/button";
+import { DocumentText, More, User } from "iconsax-react";
+import Image from "next/image";
+import { FC,useState } from "react";
+import jacob from "../../../../../../public/images/jacobJones.png";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import ControlledModal from "@/components/modal/ControlledModal";
+import ApproveLessonPlan from "./ApproveLessonPlan";
+import RejectLessonPlan from "./RejectLessonPlan";
+import ViewLessonPlan from "./ViewLessonPlan";
+
+interface LessonPlanCardProps {
+  avatarUrl: string;
+  teacherName: string;
+  lessonPlanTitle: string;
+  subject: string;
+  teacherClass: string;
+  status: string;
+  week: number;
+  uploadedOn: string;
+}
+
+const LessonPlanCard: FC<LessonPlanCardProps> = ({
+  avatarUrl,
+  teacherName,
+  lessonPlanTitle,
+  subject,
+  status,
+  week,
+  uploadedOn,
+  teacherClass,
+}) => {
+
+   const [modals, setModals] = useState({
+        viewLessonPlan: false,
+        approveLessonPlan: false,
+        rejectLessonPlan: false,
+      });
+    
+      const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
+        setModals((prev) => ({
+          viewLessonPlan:false,
+          approveLessonPlan:false,
+          rejectLessonPlan:false,
+          [modal]: state,
+        }));
+      };
+    
+
+
+  return (
+    <div className="border border-grey-300 p-4 rounded-[8px] bg-background">
+      <header className="flex items-center gap-2 border-b border-b-grey-200 pb-2">
+        <div className="flex gap-2 items-center">
+          <User size={16} color="#566676" />
+          <span className="text-grey-500 font-normal text-sm">Uploaded By</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Image src={avatarUrl || jacob} alt="avatarr image" width={24} height={24} className="size-6" />
+          <h2 className="text-sm font-bold text-em-black">{teacherName}</h2>
+        </div>
+      </header>
+      <main className="flex flex-col gap-3 py-2">
+        <section className="flex justify-between">
+          <div className="flex flex-col gap-2">
+            <h2>{lessonPlanTitle}</h2>
+            <div className="flex gap-2 text-grey-500 items-center">
+              <span>{subject}</span>
+              <span className="inline-block rounded-full bg-[#566676] h-1 w-1"></span>
+              <span className="inline-block">{teacherClass}</span>
+            </div>
+            <Button
+              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${status === "Pending Review" ? "text-warning-yellow bg-[#FEEDCE]" : status === "Approved" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
+            >
+              {status}
+            </Button>
+          </div>
+           <div className="self-start">
+            <Popover>
+            <PopoverTrigger>
+                <More className="transform rotate-90 self-start" size={16} color="#292D32" />
+            </PopoverTrigger>
+            <PopoverContent className="sm:w-[300px] space-y-3">
+              <Button
+                onClick={() => handleOpenModal("approveLessonPlan",true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+              >
+                Approve Lesson Plan
+              </Button>
+               <Button
+                onClick={() => handleOpenModal("rejectLessonPlan",true)}
+                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+              >
+                Reject Lesson Plan
+              </Button>
+            </PopoverContent>
+          </Popover>
+           </div>
+        </section>
+        <div className="flex justify-between items-center">
+          <p className="flex items-center gap-1">
+            <DocumentText color="#8999A9" size={16} />
+          <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
+          </p>
+          <p className="text-grey-500 text-xs font-normal">
+            Uploaded on: {uploadedOn}
+          </p>
+        </div>
+      </main>
+      <footer className="flex justify-end">
+        <Button onClick={() => handleOpenModal("viewLessonPlan",true)} className="rounded-[5px] h-[31px] bg-primary-blue-300 px-2">View Details</Button>
+      </footer>
+
+       <ControlledModal open={modals.approveLessonPlan} handleOpen={(state) => handleOpenModal("approveLessonPlan", state)} content={<ApproveLessonPlan />} />
+       <ControlledModal open={modals.rejectLessonPlan} handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)} content={<RejectLessonPlan />} />
+      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan avatarUrl="" curriculumSubject="Introduction To Pain Theory" teacherName="Jacob Jones" uploadDate="24-02-2024" fileSize="1.8Mb" curriculumDescription="Mathematics - Junior Secondary School 1" />} />
+    </div>
+    
+  );
+};
+
+export default LessonPlanCard;

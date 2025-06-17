@@ -6,8 +6,11 @@ import jacob from "../../../../../public/images/jacobJones.png";
 import ReviewAssessmentCard from "./ReviewAssessmentCard";
 import useTeacherGetAssessmentSubmissions from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmissions";
 import useTeacherGetAssessmentSubmission from "@/hooks/graphql/queries/teacher/useTeacherGetAssignmentSubmission";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { StandardAssessmentSubmissionEntry,OptionType } from "@/hooks/graphql/queries/teacher/useTeacherGetAssignmentSubmission";
+import { AssessmentType } from "@/types/assessment";
+import { FC,useState,useEffect } from "react";
+
 
 export const sampleEntries: StandardAssessmentSubmissionEntry[] = [
   // Multiple‐Choice Question
@@ -58,16 +61,64 @@ export const sampleEntries: StandardAssessmentSubmissionEntry[] = [
   },
 ];
 
+interface ReviewAssesmentProp {
+   assessmentType:AssessmentType
+}
 
-const ReviewAssessment = () => {
+
+const ReviewAssessment:FC<ReviewAssesmentProp> = ({assessmentType}) => {
   const { clearAssessmentAction,submissionId } = useAssessmentActionStore();
 
-   const searchParams = useSearchParams()
-  
+     const searchParams = useSearchParams()
+     const router = useRouter()
+     const pathname = usePathname()
+
+   const paramsAssessmentId = searchParams.get("assessmetId") || "";
     const paramsSubmissionId= searchParams.get("submissionId")|| ""
     const {assessmentId:storeAssesmentId} = useAssessmentActionStore()
 
-  const {data,loading} = useTeacherGetAssessmentSubmission({submissionId:submissionId || paramsSubmissionId})
+   const { data:submissionListData, loading:submissionListLoading } = useTeacherGetAssessmentSubmissions({
+    assessmentId: paramsAssessmentId || storeAssesmentId,
+    filters: { assessmentType: assessmentType === AssessmentType.ASSIGNMENT ? "ASSIGNMENT" : assessmentType === AssessmentType.QUIZ ? "QUIZ" : assessmentType === AssessmentType.TEST ? "TEST" : assessmentType === AssessmentType.EXAM ? "EXAM" : "CA" },
+    paginationArgs: { page: 1, pageSize: 10 },
+  });
+  
+
+  const [currentIdx, setCurrentIdx] = useState(0)
+
+
+   
+  
+
+  const currentSubmissionId = submissionId || paramsSubmissionId || ""
+
+  const {data,loading} = useTeacherGetAssessmentSubmission({submissionId:currentSubmissionId})
+
+    const currentQuestionIndex = submissionListData?.submissions?.items.findIndex((item) => item?.id === currentSubmissionId)
+
+ 
+ useEffect(() => {
+    if (!submissionListData?.submissions?.items) return;
+    const idx = submissionListData.submissions.items.findIndex(
+      (it) => it?.id === currentSubmissionId
+    );
+    // clamp to valid range
+    setCurrentIdx(idx >= 0 ? idx : 0);
+  }, [submissionListData, currentSubmissionId]);
+
+    const assessmentId = searchParams?.get("assessmentId") || ""
+
+  // ---- 5. Handlers to go to prev/next submission ----
+  const goToIndex = (newIdx: number) => {
+    const items = submissionListData?.submissions?.items ?? [];
+    if (newIdx < 0 || newIdx >= items.length) return;
+    const newSubmissionId = items[newIdx]?.id;
+    // push a new URL with the updated submissionId param:
+   router.push(`${pathname}?tab=${searchParams?.get("tab")}&assessmentId?=${assessmentId}?submissionId=${newSubmissionId}`)
+  };
+
+  const handlePrev = () => goToIndex(currentIdx - 1);
+  const handleNext = () => goToIndex(currentIdx + 1);
 
 
   return (
@@ -83,7 +134,7 @@ const ReviewAssessment = () => {
           <header className="flex ites-center justify-between">
             <div className="flex items-center gap-2">
               {" "}
-              <ArrowCircleLeft size={42} color="#094989" />
+              <ArrowCircleLeft onClick={handlePrev} size={42} color="#094989" />
               <div className="flex items-center space-x-3">
                 <Image
                   src={data?.student?.avatarUrl || jacob}
@@ -101,7 +152,7 @@ const ReviewAssessment = () => {
             <div className="flex gap-2 items-center">
               <p className="bg-[#FBDDDD] text-em-black font-semibold text-lg rounded-[5px] p-2">{data?.score || 0}/{data?.totalQuestions||0}</p>
 
-              <ArrowCircleRight size={42} color="#094989" />
+              <ArrowCircleRight  onClick={handleNext} size={42} color="#094989" />
             </div>
           </header>
           <main>

@@ -28,7 +28,7 @@ const TeacherCurriculum = () => {
     }));
   };
 
-  console.log(modals)
+
   return (
     <div className="">
       <header className="flex justify-end">
@@ -79,7 +79,6 @@ const TeacherCurriculum = () => {
       </main>
       <ControlledModal open={modals.approveCurriculum} handleOpen={(state) => handleOpenModal("approveCurriculum", state)} content={<ApproveCurriculum />} />
        <ControlledModal open={modals.rejectCurriculum} handleOpen={(state) => handleOpenModal("rejectCurriculum", state)} content={<RejectCurriculum />} />
-      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewCurriculum} handleOpen={(state) => handleOpenModal("viewCurriculum", state)} content={<ViewCurriculum avatarUrl="" curriculumSubject="Mathematics Curriculum" teacherName="Jacob Jones" uploadDate="24-02-2024" fileSize="1.8Mb" curriculumDescription="Mathematics - Junior Secondary School 1" />} />
       <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.requestCurriculum} handleOpen={(state) => handleOpenModal("requestCurriculum", state)} content={<RequestCurriculum handleOpenModal={handleOpenModal} />} />
     </div>
   );

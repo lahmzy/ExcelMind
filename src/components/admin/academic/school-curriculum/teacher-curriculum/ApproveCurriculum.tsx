@@ -6,7 +6,7 @@ const ApproveCurriculum = () => {
     <div className="rounded-[10px] px-6 py-8">
       <header className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-2">
         <h2 className="font-bold text-2xl text-em-black">Approve Curriculum</h2>
-        <p className="text-base font-normal text-grey-500">Your students have access to these</p>
+        <p className="text-base font-normal text-grey-500">You are about to approve curriculum update, Attach a feedback to approval</p>
       </header>
       <div className="flex items-center gap-2 bg-[#DBF0D9] rounded-[5px] p-3">
         <TickCircle size={16} color="#4BB543" />
