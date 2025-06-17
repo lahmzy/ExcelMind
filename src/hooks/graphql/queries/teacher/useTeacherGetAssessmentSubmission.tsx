@@ -99,7 +99,7 @@ interface StandardAssessmentQuestion {
 
 export interface StandardAssessmentSubmissionEntry {
   answer: BaseAssessmentAnswer;
-  earnedPoints: number ;
+  earnedPoints: number;
   isAnswerCorrect: boolean;
   maxPossiblePoints: number;
   question: StandardAssessmentQuestion;
@@ -129,89 +129,116 @@ interface TeacherGetAssessmentSubmissionResponse {
 }
 
 const TEACHER_GET_ASSESSMENT_SUBMISSION = gql`
-  query Teacher_getAssessmentSubmission($submissionId: String!) {
-    teacher_getAssessmentSubmission(submissionId: $submissionId) {
-      status
-      message
-      data {
+      query Teacher_getAssessmentSubmission($submissionId: String!) {
+  teacher_getAssessmentSubmission(submissionId: $submissionId) {
+    status
+    message
+    data {
+      totalQuestions
+      student {
+        avatarUrl
+        email
+        firstName
         id
-        progress
-        score
-        state
-        status
-        totalQuestions
-        student {
-          lastName
-          id
-          firstName
-          email
-          avatarUrl
+        lastName
+      }
+      state
+      score
+      progress
+      isMultipleChoice
+      id
+      entries {
+        answer {
+          selectedOptionId
+          text
         }
-        isMultipleChoice
-        assessment {
-          author {
-            avatarUrl
-            email
-            firstName
-            id
-            lastName
-          }
-          dueDate
+        earnedPoints
+        maxPossiblePoints
+        isAnswerCorrect
+        question {
           id
-          mode
-          assigneeIds
-          applicableClasses {
-            classArms {
-              classArmName
-              id
-            }
-            className
-            id
-          }
+          mediaType
+          mediaUrl
           name
-          notificationChannels
-          points
-          questions {
+          options {
             id
-            mediaType
-            mediaUrl
-            name
-            orderIndex
-            questionType
-            options {
-              text
-              id
-            }
-          }
-        }
-        entries {
-          question {
-            correctAnswer {
-              text
-              id
-            }
-            questionType
-            orderIndex
-            name
-            mediaUrl
-            mediaType
-            id
-            options {
-              text
-              id
-            }
-          }
-          answer {
-            selectedOptionId
             text
           }
-          earnedPoints
-          isAnswerCorrect
-          maxPossiblePoints
+        }
+      }
+      status
+      assessment {
+        author {
+          avatarUrl
+          email
+          firstName
+          id
+          lastName
+        }
+        applicableClasses {
+          classArms {
+            id
+            classArmName
+          }
+          className
+          id
+        }
+        dueDate
+        assigneeIds
+        id
+        mode
+        name
+        notificationChannels
+        points
+        subject {
+          teachers {
+            email
+            fullName
+            fullName
+            id
+          }
+          subjectName
+          passMark
+          isCompulsory
+          id
+          description
+          code
+          applicableClasses {
+            id
+            className
+            classArmName
+          }
+        }
+        term {
+          endDate
+          id
+          isActive
+          name
+          startDate
+          termPlacementPosition
+        }
+        submissions {
+          assessmentId
+          id
+          score
+          studentId
+        }
+        questions {
+          id
+          mediaType
+          mediaUrl
+          name
+          orderIndex
+          questionType
+          options {
+            text
+            id
+          }
         }
       }
     }
   }
+}
 `;
 interface Options {
   submissionId: string;

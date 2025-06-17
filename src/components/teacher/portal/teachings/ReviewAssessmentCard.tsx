@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { TEACHER_REVIEW_ASSESSMENT_SUBMISSION } from "@/hooks/graphql/mutations/teacher/teachings/mutation";
-import { OptionType, StandardAssessmentSubmissionEntry } from "@/hooks/graphql/queries/teacher/useTeacherGetAssignmentSubmission";
+import { OptionType, StandardAssessmentSubmissionEntry } from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmission";
 import { useMutation } from "@apollo/client";
 import { CloseCircle, TickCircle } from "iconsax-react";
 import { FC, useState } from "react";
@@ -135,7 +135,9 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEn
       })}
 
       <div className="flex justify-end mr-[14px]">
-        <Button onClick={handleTeacherAssessmentReview} className="ml-auto bg-primary-blue-300">{loading ? "Submitting..." : "Submit"}</Button>
+        <Button onClick={handleTeacherAssessmentReview} className="ml-auto bg-primary-blue-300">
+          {loading ? "Submitting..." : "Submit"}
+        </Button>
       </div>
     </div>
   );

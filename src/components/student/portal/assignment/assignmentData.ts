@@ -17,15 +17,15 @@ export const subjects = [
 export const assignmentTabsLabel = [
   {
     label: "All",
-    value: "all",
+    value: "ALL",
   },
   {
     label: "New",
-    value: "new",
+    value: "NEW",
   },
   {
     label: "Completed",
-    value: "completed",
+    value: "COMPLETED",
   },
 ];
 

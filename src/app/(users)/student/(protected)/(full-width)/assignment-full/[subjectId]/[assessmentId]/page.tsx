@@ -12,7 +12,6 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-
 type OptionDto = {
   id: string;
   text: string;
@@ -21,7 +20,6 @@ type OptionDto = {
 const Page = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [completed, setCompleted] = useState(false);
-  
 
   // Local state for assignment result summary
   const [assignmentResult, setAssignmentResult] = useState<{
@@ -29,6 +27,9 @@ const Page = () => {
     score: number;
     totalQuestions: number;
     type: string;
+    maxScore: number;
+    scorePercentage: number;
+    answeredQuestions:number
   } | null>(null);
 
   const params = useParams<{ assessmentId: string }>();
@@ -85,7 +86,6 @@ const Page = () => {
     },
   });
 
- 
   const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
   const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
 
@@ -100,7 +100,7 @@ const Page = () => {
         },
       },
     });
-  }
+  };
 
   if (loading) return <div>Loading assessment…</div>;
   if (!questions.length) return <div>No questions found.</div>;

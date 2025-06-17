@@ -3,6 +3,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { More } from "iconsax-react";
 import React from "react";
 import SendReminder from "./SendReminder";
+import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 
 interface PastAssignmentCardProps {
   title: string;
@@ -14,6 +18,7 @@ interface PastAssignmentCardProps {
   gradedCount: number;
   viewSubmissions: boolean;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  assessmentId:string
 }
 
 const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
@@ -26,7 +31,21 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
   gradedCount,
   viewSubmissions,
   setViewSubmissions,
+  assessmentId
 }) => {
+
+    const { setAssessmentId } = useAssessmentActionStore();
+  
+
+  const pathName = usePathname();
+    const router = useRouter();
+    const searchParams = useSearchParams()
+  
+    const handleViewSubmission = (assessmentId: string) => {
+      setAssessmentId(assessmentId);
+      setViewSubmissions(true);
+      router.push(`${pathName}?tab=${searchParams?.get("tab")}&assessmentId=${assessmentId}`);
+    };
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">
       {/* Left section with icon and title */}
@@ -118,7 +137,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
               Reopen Assignment
             </Button> */}
             <Button
-              onClick={() => setViewSubmissions(true)}
+  onClick={() => handleViewSubmission(assessmentId||"")}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               View Submissions

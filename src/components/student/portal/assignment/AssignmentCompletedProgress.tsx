@@ -49,7 +49,7 @@ const AssignmentCompletedProgress:FC<CompletedProgressProps> = ({correctAnswer,t
 
     <div className={`absolute text-center px-1 ${solution && "mt-6"}`}>
       <p className={`font-bold text-black ${solution ? "text-[14.84]" : "text-2xl"}`}>{progress}%</p>
-    {/* <p className={`text-[#666666] ${solution ? "text-[9.89px]" : "text-base"} font-medium`}>{`${correctAnswer}/${totalQuestion}`}</p> */}
+    <p className={`text-[#666666] ${solution ? "text-[9.89px]" : "text-base"} font-medium`}>{`${correctAnswer}/${totalQuestion}`}</p>
     </div>
     
   </div>

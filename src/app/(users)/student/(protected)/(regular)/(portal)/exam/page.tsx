@@ -124,7 +124,7 @@ const Page = () => {
             { isLoading ? <div>Loading... CA</div>  : !studentAssessment?.length ? <p className="min-h-200 flex  items-center text-em-balck">No Exam for this subject</p> : studentAssessment.map((item,index) => (
               <AssignmentCard
                 title={item?.name}
-                questionsNumber={5}
+                questionsNumber={item?.questions?.length}
                 daysLeft={getDaysUntilDate(item?.dueDate)}
                 isCompleted={false}
          key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
