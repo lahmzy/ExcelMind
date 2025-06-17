@@ -1,8 +1,7 @@
-import File from "@/components/student/portal/curriculum/File";
+import CurriculumList from "@/components/student/portal/curriculum/CurriculumList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft2 } from "iconsax-react";
 import Link from "next/link";
-import React from "react";
 
 const Curriculum = () => {
   return (
@@ -29,7 +28,7 @@ const Curriculum = () => {
         </p>
       </div>
 
-      <Card className="shadow-none bg-white">
+      <Card className="shadow-none bg-white border-none">
         <CardHeader className="flex flex-row justify-between items-center">
           <CardTitle>Select Academic Term</CardTitle>
           <select className="py-2 px-4 rounded-xl border border-grey-400 h-[45px]">
@@ -37,12 +36,7 @@ const Curriculum = () => {
           </select>
         </CardHeader>
         <CardContent>
-            <p className="text-lg font-medium text-[#110C11BF] mb-4">Subject Curriculum</p>
-            <div className="grid sm:grid-cols-2 gap-6">
-                <File />
-                <File />
-                <File />
-            </div>
+          <CurriculumList />
         </CardContent>
       </Card>
     </div>
