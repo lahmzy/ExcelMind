@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn, formatFileSize } from "@/lib/utils";
 import { Calendar, CloseCircle, Document, DocumentText, Link1, Message, PresentionChart } from "iconsax-react";
+import { Edit2 } from "lucide-react";
 import { useState } from "react";
 
 function generateIcon(fileType: string) {
@@ -153,10 +154,12 @@ function LessonNoteDetails() {
             </div>
           </div>
           <div className="flex justify-end">
-            <Button></Button>
+            <Button className="w-fit flex gap-2 items-center justify-center">
+              <Edit2 size={14.392} color="#fff" />
+              Edit Lesson Plan
+            </Button>
           </div>
         </div>
-
       </DialogContent>
     </Dialog>
   );
