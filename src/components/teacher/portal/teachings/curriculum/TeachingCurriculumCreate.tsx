@@ -15,6 +15,7 @@ import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeache
 import { GET_TEACHER_CURRICULUM } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import useFileUpload from "@/hooks/useFileUpload";
+import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
@@ -47,8 +48,8 @@ type FormType = z.infer<typeof FormSchema>;
 
 const TeachingCurriculumCreate = () => {
   const [open, setOpen] = useState(false);
-  
-  const { academicYear, isLoading:isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+  const user = useUserInfo();
+  const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
   const form = useForm<FormType>({
     defaultValues: {
       title: "",
@@ -124,8 +125,6 @@ const TeachingCurriculumCreate = () => {
     }
   }
 
-  console.log("academicYear", form.getValues());
-
   const [createCurriculum, { loading }] = useMutation(TEACHER_CREATE_CURRICULUM, {
     onCompleted: (res) => {
       if (res?.teacher_createCurriculum.status !== "success") {
@@ -133,13 +132,25 @@ const TeachingCurriculumCreate = () => {
         return;
       }
       toast.success(res?.teacher_createCurriculum.message);
+      form.reset({
+        classLevel: "",
+        description: "",
+        file: null,
+        link_url: "",
+        resources: [],
+        subjectId: "",
+        title: "",
+      });
+      setOpen(false);
     },
     onError: (err) => toast.error(err.message),
     refetchQueries: [
       {
         query: GET_TEACHER_CURRICULUM,
         variables: {
-          filters: {},
+          filters: {
+            teacherId: user?.userId,
+          },
         },
       },
     ],
@@ -304,7 +315,9 @@ const TeachingCurriculumCreate = () => {
               />
             </div>
             <div className="flex justify-end mt-[46px]">
-              <FormButton  isLoading={loading} className="w-fit text-sm font-medium h-auto py-2.5">Submit For Approval</FormButton>
+              <FormButton isLoading={loading} className="w-fit text-sm font-medium h-auto py-2.5">
+                Submit For Approval
+              </FormButton>
             </div>
           </form>
         </Form>

@@ -64,20 +64,20 @@ export const GET_TEACHER_CURRICULUM = gql`
   }
 `;
 
-interface Curriculum {
+export interface Curriculum {
   academicSession: {
     endDate: string;
     id: string;
     sessionYear: string;
     startDate: string;
   };
-  approvedAt: string;
+  approvedAt: string | null;
   approvedBy: {
     avatarUrl: string;
     email: string;
     fullName: string;
     id: string;
-  };
+  } | null;
   classLevel: string;
   comments: {
     comment: string;
@@ -96,7 +96,7 @@ interface Curriculum {
     email: string;
     fullName: string;
     id: string;
-  };
+  } | null;
   created_at: string;
   description: string;
   id: string;

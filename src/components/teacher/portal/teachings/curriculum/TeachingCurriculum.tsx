@@ -3,7 +3,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import useUserInfo from "@/hooks/useUserInfo";
 import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye } from "iconsax-react";
 import { Options, useQueryState } from "nuqs";
@@ -34,14 +35,14 @@ function EmptyState() {
   );
 }
 
-function TeachingCurriculumCard({
-  setActiveCurriculum,
-}: {
+interface ICurriculumCard extends Curriculum {
   setActiveCurriculum: (
     value: string | ((old: string | null) => string | null) | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
-}) {
+}
+
+function TeachingCurriculumCard({ setActiveCurriculum,  }: ICurriculumCard) {
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-4 ">
@@ -94,32 +95,36 @@ const TeachingCurriculum = () => {
   const user = useUserInfo();
   const { data, isLoading } = useTeacherCurriculum({ teacherId: user?.userId });
 
-  console.log({ data });
-
   return (
     <div>
-      {/* <EmptyState /> */}
-      {/* {activeCurriculum ? (
-        <TeachingCurriculumDetails />
-      ) : ( */}
-      <div className="">
-        <div className="flex items-center justify-between mb-6">
-          {/* back button and title  */}
-          <div className="flex gap-10 items-center">
-            <p className="text-lg font-bold text-black">My Uploaded Curriculum</p>
-          </div>
-          {/* CTAs */}
-          <div className="flex justify-end gap-5">
-            <TeachingCurriculumCreate />
-          </div>
-        </div>
+      {isLoading ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <TeachingCurriculumCard setActiveCurriculum={setActiveCurriculum} />
-          <TeachingCurriculumCard setActiveCurriculum={setActiveCurriculum} />
-          <TeachingCurriculumCard setActiveCurriculum={setActiveCurriculum} />
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
         </div>
-      </div>
-      {/* )} */}
+      ) : (
+        <div className="">
+          <div className="flex items-center justify-between mb-6">
+            {/* back button and title  */}
+            <div className="flex gap-10 items-center">
+              <p className="text-lg font-bold text-black">My Uploaded Curriculum</p>
+            </div>
+            {/* CTAs */}
+            <div className="flex justify-end gap-5">
+              <TeachingCurriculumCreate />
+            </div>
+          </div>
+
+          {data?.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {data?.map((item) => <TeachingCurriculumCard {...item} key={item.id} setActiveCurriculum={setActiveCurriculum} />)}
+            </div>
+          ) : (
+            <EmptyState />
+          )}
+        </div>
+      )}
     </div>
   );
 };
