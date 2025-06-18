@@ -18,6 +18,7 @@ export const STUDENT_LOGIN = gql`
           schoolName
           state
           userId
+          classLevelId
         }
         accessToken
       }
@@ -26,6 +27,7 @@ export const STUDENT_LOGIN = gql`
     }
   }
 `;
+
 export const STUDENT_CHANGE_PASSWORD = gql`
   mutation ChangePassword($changePasswordInput: ChangePasswordInput!) {
     changePassword(changePasswordInput: $changePasswordInput) {

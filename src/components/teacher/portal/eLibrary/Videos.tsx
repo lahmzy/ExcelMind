@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TEACHER_DELETE_LIBRARY_MATERIAL } from "@/hooks/graphql/mutations/eLibrary/delete-material";
-import useTeacherGetLibraryMaterials from "@/hooks/graphql/queries/eLibrary/useTeacherGetLibraryMaterials";
+import useTeacherGetLibraryMaterials from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetLibraryMaterials";
 import { useMutation } from "@apollo/client";
 import { useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
@@ -57,7 +57,7 @@ interface Video {
 
 // Helper function to convert API data to component format
 const convertApiDataToVideoFormat = (apiData: TeacherLibraryMaterial[]) => {
-  return apiData.map(item => ({
+  return apiData.map((item) => ({
     id: item.id,
     title: item.title,
     url: item.fileUrl,
@@ -65,11 +65,15 @@ const convertApiDataToVideoFormat = (apiData: TeacherLibraryMaterial[]) => {
     fileSize: item.fileSize,
     uploadedAt: item.uploadedAt,
     downloadCount: item.downloadCount,
-    viewCount: item.viewCount
+    viewCount: item.viewCount,
   }));
 };
 
-const VideoManagerTabs = () => {
+interface VideoManagerTabsProps {
+  activeTopicId?: string | null;
+}
+
+const VideoManagerTabs = ({ activeTopicId }: VideoManagerTabsProps) => {
   const param = useParams();
   const [selectedVideos, setSelectedVideos] = useState<Set<string>>(new Set());
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -78,10 +82,11 @@ const VideoManagerTabs = () => {
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { loading, error, data, refetch } = useTeacherGetLibraryMaterials({ 
-    page: 1, 
-    pageSize: 20, 
-    subjectId: Array.isArray(param?.subject) ? param.subject[0] : param?.subject 
+  const { loading, error, data, refetch } = useTeacherGetLibraryMaterials({
+    page: 1,
+    pageSize: 20,
+    subjectId: Array.isArray(param?.subject) ? param.subject[0] : param?.subject,
+    topicId: activeTopicId ? activeTopicId : "",
   });
 
   const [deleteMaterial, { loading: deleteMaterialLoading, error: deleteMaterialError }] = useMutation(
@@ -100,36 +105,60 @@ const VideoManagerTabs = () => {
   // Get filtered data based on materialType
   const getFilteredData = (materialType: "VIDEO" | "ARTICLE" | "LINK") => {
     if (!data) return [];
-    
-    const filteredApiData = data?.filter(
-      (item: any) => item.materialType === materialType
-    );
-    
-    const validatedData = filteredApiData.map(item => ({
+
+    const filteredApiData = data?.filter((item: any) => item.materialType === materialType);
+
+    const validatedData = filteredApiData.map((item) => ({
       ...item,
-      materialType: item.materialType as "VIDEO" | "ARTICLE" | "LINK"
+      materialType: item.materialType as "VIDEO" | "ARTICLE" | "LINK",
     }));
-    
+
     return convertApiDataToVideoFormat(validatedData);
   };
 
+  useEffect(() => {
+    if (activeTopicId) {
+      refetch().then(() => {
+        // Reset selections after data refresh
+        setSelectedVideos(new Set());
+        setIsSelectionMode(false);
+      });
+    }
+  }, [activeTopicId, refetch]);
+
   // Get current data based on active tab
   const getCurrentData = () => {
+    if (!data) return [];
+
+    let materialType: "VIDEO" | "ARTICLE" | "LINK";
+
     switch (activeTab) {
       case "links":
-        return getFilteredData("LINK");
+        materialType = "LINK";
+        break;
       case "videos":
-        return getFilteredData("VIDEO");
+        materialType = "VIDEO";
+        break;
       case "articles":
-        return getFilteredData("ARTICLE");
+        materialType = "ARTICLE";
+        break;
       default:
-        return getFilteredData("LINK");
+        materialType = "LINK";
     }
+
+    const filteredApiData = data.filter((item: any) => item.materialType === materialType);
+
+    const validatedData = filteredApiData.map((item) => ({
+      ...item,
+      materialType: item.materialType as "VIDEO" | "ARTICLE" | "LINK",
+    }));
+
+    return convertApiDataToVideoFormat(validatedData);
   };
 
   const handleDelete = async (materialIds: string[]) => {
     console.log("handleDelete called with IDs:", materialIds); // Debug log
-    
+
     if (materialIds.length === 0) {
       console.error("No IDs provided for deletion");
       return;
@@ -187,9 +216,9 @@ const VideoManagerTabs = () => {
 
   const handleSelectAll = () => {
     const currentData = getCurrentData();
-    const allIds = currentData.map(item => item.id);
-    const allSelected = allIds.every(id => selectedVideos.has(id));
-  
+    const allIds = currentData.map((item) => item.id);
+    const allSelected = allIds.every((id) => selectedVideos.has(id));
+
     if (allSelected) {
       // Unselect all
       setSelectedVideos(new Set());
@@ -208,7 +237,7 @@ const VideoManagerTabs = () => {
     console.log("selectedVideos Set:", selectedVideos); // Debug log
     const idsArray = Array.from(selectedVideos);
     console.log("IDs array to delete:", idsArray); // Debug log
-    
+
     if (idsArray.length === 0) {
       toast.error("No items selected for deletion");
       return;
@@ -216,8 +245,8 @@ const VideoManagerTabs = () => {
 
     try {
       await handleDelete(idsArray);
-      toast.success(`Successfully deleted ${idsArray.length} item${idsArray.length > 1 ? 's' : ''}`);
-      
+      toast.success(`Successfully deleted ${idsArray.length} item${idsArray.length > 1 ? "s" : ""}`);
+
       // Clear selection and reset states only after successful deletion
       setSelectedVideos(new Set());
       setIsSelectionMode(false);
@@ -238,6 +267,11 @@ const VideoManagerTabs = () => {
     // Reset selection mode when changing tabs
     setSelectedVideos(new Set());
     setIsSelectionMode(false);
+
+    // Force a small delay to ensure state is updated before rendering
+    setTimeout(() => {
+      // This ensures the tab content re-renders with correct data
+    }, 0);
   };
 
   // Enter selection mode when checkbox is clicked
@@ -253,6 +287,12 @@ const VideoManagerTabs = () => {
     { value: "videos", label: "Media" },
     { value: "articles", label: "Articles" },
   ];
+
+  useEffect(() => {
+    // Reset selections when data changes to prevent inconsistencies
+    setSelectedVideos(new Set());
+    setIsSelectionMode(false);
+  }, [data]);
 
   const tabContentProps = {
     selectedVideos,
@@ -283,21 +323,21 @@ const VideoManagerTabs = () => {
 
   return (
     <div ref={containerRef} className="w-full bg-white p-5 rounded-[16px] ">
-      <Tabs defaultValue="links" className="w-full" onValueChange={handleTabChange}>
+      <Tabs value={activeTab} className="w-full" onValueChange={handleTabChange}>
         <TabsList className="grid max-w-fit rounded-full grid-cols-3 border bg-white space-x-1">
           {tabs?.map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
               className="relative text-[#8999A9]
-                text-xs
-                   data-[state=active]:rounded-full 
-                   data-[state=active]:bg-blue-700 
-                   data-[state=active]:max-w-[60px] 
-                   data-[state=active]:text-white 
-                   bg-gradient-to-r 
-                   data-[state=active]:from-[#2F327D] 
-                   data-[state=active]:to-[#427FFF]"
+          text-xs
+             data-[state=active]:rounded-full 
+             data-[state=active]:bg-blue-700 
+             data-[state=active]:max-w-[60px] 
+             data-[state=active]:text-white 
+             bg-gradient-to-r 
+             data-[state=active]:from-[#2F327D] 
+             data-[state=active]:to-[#427FFF]"
             >
               {tab.label}
             </TabsTrigger>
@@ -305,26 +345,18 @@ const VideoManagerTabs = () => {
         </TabsList>
 
         <TabsContent value="links" className="mt-6">
-          <LinksTabContent 
-            data={getCurrentData()} 
-            contentType="links" 
-            {...tabContentProps} 
-          />
+          <LinksTabContent data={activeTab === "links" ? getCurrentData() : []} contentType="links" {...tabContentProps} />
         </TabsContent>
 
         <TabsContent value="videos" className="mt-6">
-          <VideosTabContent 
-            data={getCurrentData()} 
-            contentType="videos" 
-            {...tabContentProps} 
-          />
+          <VideosTabContent data={activeTab === "videos" ? getCurrentData() : []} contentType="videos" {...tabContentProps} />
         </TabsContent>
 
         <TabsContent value="articles" className="mt-6">
-          <ArticlesTabContent 
-            data={getCurrentData()} 
-            contentType="articles" 
-            {...tabContentProps} 
+          <ArticlesTabContent
+            data={activeTab === "articles" ? getCurrentData() : []}
+            contentType="articles"
+            {...tabContentProps}
           />
         </TabsContent>
       </Tabs>
@@ -334,7 +366,7 @@ const VideoManagerTabs = () => {
         <AlertDialogContent className="sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-semibold">
-              Are You Sure You Want to Delete {selectedVideos.size > 1 ? 'These' : 'This'}{" "}
+              Are You Sure You Want to Delete {selectedVideos.size > 1 ? "These" : "This"}{" "}
               {activeTab === "links" ? "Link" : activeTab === "videos" ? "Video" : "Article"}
               {selectedVideos.size > 1 ? `s (${selectedVideos.size} items)` : ""}?
             </AlertDialogTitle>
@@ -347,17 +379,17 @@ const VideoManagerTabs = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex gap-2 pt-4">
-            <Button 
-              variant="outline" 
-              onClick={() => setShowDeleteModal(false)} 
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteModal(false)}
               className="flex-1"
               disabled={deleteMaterialLoading}
             >
               Cancel
             </Button>
-            <Button 
-              variant="destructive" 
-              onClick={confirmDelete} 
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
               className="flex-1 bg-red-600 hover:bg-red-700"
               disabled={deleteMaterialLoading}
             >

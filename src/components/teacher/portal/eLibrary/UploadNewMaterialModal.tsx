@@ -5,10 +5,11 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TEACHER_CREATE_LIBRARY_MATERIAL } from "@/hooks/graphql/mutations/eLibrary/create-material";
-import useTeacherGetAllSubjects from "@/hooks/graphql/queries/eLibrary/useTeacherGetAllSubjects";
-import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/eLibrary/useTeacherGetLibraryTopics";
-import useTeacherGetSubjectById from "@/hooks/graphql/queries/eLibrary/useTeacherGetSubjectById";
+import useTeacherGetAllSubjects from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetAllSubjects";
+import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetLibraryTopics";
+import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetSubjectById";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useFileUpload from "@/hooks/useFileUpload";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -116,6 +117,10 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
   const { loading: loadingTopics, data: topics } = useTeacherGetLibraryTopics({
     subjectId: Array.isArray(param?.subject) ? param?.subject[0] : param?.subject,
   });
+
+  const {user} = useCurrentUser()
+
+  console.log(user, "skksks")
 
   // const { loading: loadingSubjectById, error, subject: subjects } = useTeacherGetSubjectById(param?.subject);
 
@@ -272,7 +277,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
           input: {
             title: data.title,
             subjectId: data.subject,
-            classLevelIds: teacherClassLevel[0]?.id,
+            classLevelIds: teacherClassLevel.flatMap((item)=> item?.id),
             // organizationId: param?.organizationId,
             fileExtension: data.materialType === "Link" ? "" : fileExtension,
             fileSize: data.materialType === "Link" ? 0 : fileSize,
