@@ -26,7 +26,7 @@ const tabs = [
 
 const Page = () => {
   const { subject, setSubject } = useSubjectStore();
-  const [value, setValue] = useState("all");
+  const [value, setValue] = useState("ALL");
 
   const [newAssignment, setNewAssignment] = useState(true);
 
@@ -36,6 +36,7 @@ const Page = () => {
   const { data: studentAssessment, loading: isLoading } = useStudentGetAssessments({
     subjectId: subject?.id,
     assessmentType: "ASSIGNMENT",
+    statusFilter:value
   });
 
   useEffect(() => {
