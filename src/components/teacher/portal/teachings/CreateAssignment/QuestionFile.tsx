@@ -30,6 +30,8 @@ const QuestionFile = ({ form }: Props) => {
   async function handleUpload(e: React.MouseEvent<HTMLButtonElement>) {
     if (file) {
       const result = await initiateFileUpload(file);
+
+      console.log(file,5)
       if (result) {
         form.setValue("mediaUrl", result);
         const mediaType = file.type.split("/")[0].toUpperCase() as "AUDIO" | "DOCUMENT" | "IMAGE" | "VIDEO";

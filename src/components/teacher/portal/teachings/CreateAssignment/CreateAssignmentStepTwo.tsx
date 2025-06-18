@@ -57,6 +57,8 @@ const CreateAssignmentStepTwo = ({
   const questionMediaType = questionForm.watch("mediaType");
   const questionType = questionForm.watch("questionType");
 
+
+ console.log(questionMedia)
   // options for MCQ
   const {
     fields: optionFields,
@@ -189,8 +191,9 @@ const CreateAssignmentStepTwo = ({
                   onClick={() => {
                     questionForm.setValue("mediaUrl", "");
                     questionForm.setValue("mediaType", undefined);
+                    questionForm.setValue("medialFile", undefined)
                   }}
-                  className="p-0 h-0 shadow-none outline-none absolute top-2 right-2"
+                  className="p-0 bg-transparent hover:bg-transparent shadow-none outline-none absolute -top-4 right-2"
                 >
                   <CloseCircle size={16} color="#000" />
                 </Button>

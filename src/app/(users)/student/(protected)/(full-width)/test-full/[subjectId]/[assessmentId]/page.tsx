@@ -28,6 +28,9 @@ const Page = () => {
     score: number;
     totalQuestions: number;
     type: string;
+    maxScore: number;
+    scorePercentage: number;
+    answeredQuestions:number
   } | null>(null);
 
   const params = useParams<{ assessmentId: string }>();

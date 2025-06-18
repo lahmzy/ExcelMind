@@ -103,7 +103,7 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
 
       {viewSubmissions && <Submission assessmentType={assessmentType} viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />}
 
-      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment /> : assessmentAction === "Grade" ? <ReviewAssessment /> : null }
+      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment assessmentType={assessmentType}  /> : assessmentAction === "Grade" ? <ReviewAssessment assessmentType={assessmentType} /> : null }
     </main>
   );
 };

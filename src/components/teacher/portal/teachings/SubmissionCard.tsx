@@ -39,10 +39,11 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const assessmentId = searchParams?.get("assessmentId") || ""
 
   const handleShowAssesentAction = (actionType:"Review" | "Grade", id:string) => {
    setViewSubmissions(false)
-   router.push(`${pathname}?tab=${searchParams?.get("tab")}&submissionId=${id}`)
+   router.push(`${pathname}?tab=${searchParams?.get("tab")}&assessmentId?=${assessmentId}&submissionId=${id}`)
    setAssessmentAction(actionType,id)
   }
 

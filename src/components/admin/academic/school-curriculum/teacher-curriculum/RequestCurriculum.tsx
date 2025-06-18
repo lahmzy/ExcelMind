@@ -10,14 +10,14 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
-import { Message, Messenger, Mobile, Sms } from "iconsax-react";
+import { ArrowRight2, Message, Messenger, Mobile, Sms } from "iconsax-react";
 import { CalendarIcon, X } from "lucide-react";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { schoolCurriculumOptions } from "../data";
+
 export const SendAsEnum = z.enum(["IN_APP", "WHATS_APP", "SMS", "E_MAIL"]);
-import { ArrowRight2 } from "iconsax-react";
 
 export type SendAsType = z.infer<typeof SendAsEnum>;
 
@@ -154,20 +154,29 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
                       {/* 2a) Selected teacher pills */}
                       <div className="flex flex-wrap gap-2">
                         {selectedTeachers.map((t) => (
-                          <div key={t.id} className="flex items-center space-x-1 bg-gray-100 px-2 py-1 rounded">
-                            <span className="text-sm">{t.name}</span>
-                            <X size={14} className="cursor-pointer" onClick={() => toggleTeacher(t.id)} />
+                          <div
+                            key={t.id}
+                            className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
+                          >
+                            <span className="text-sm inline-block">{t.name}</span>
+                            <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
                           </div>
                         ))}
                       </div>
 
-                   
                       <FormControl>
-                        <DropdownMenu  open={open} onOpenChange={setOpen}>
+                        <DropdownMenu open={open} onOpenChange={setOpen}>
                           <DropdownMenuTrigger className="" asChild>
                             <Button variant="outline" className="mt-2 w-full flex justify-between">
-                             <span className="inline-block"> {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}</span>
-                               <ArrowRight2 size={16} color="#302F37" className={cn(open && "rotate-90 transition-all duration-200")} />
+                              <span className="inline-block">
+                                {" "}
+                                {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}
+                              </span>
+                              <ArrowRight2
+                                size={16}
+                                color="#302F37"
+                                className={cn(open && "rotate-90 transition-all duration-200")}
+                              />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
@@ -282,7 +291,13 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
                     </FormItem>
                   )}
                 />
-                <InputField className="inline-block h-[54px] min-w-[200px]" type="time" control={form.control} name={`time`} label="Time" />
+                <InputField
+                  className="inline-block h-[54px] min-w-[200px]"
+                  type="time"
+                  control={form.control}
+                  name={`time`}
+                  label="Time"
+                />
               </div>
             </div>
           </main>

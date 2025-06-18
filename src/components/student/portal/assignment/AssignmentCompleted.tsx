@@ -30,12 +30,14 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 interface AssignmentCompletedProp {
   questionType?: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD";
   solution?: boolean;
-  assignmentResult?: { score: number; totalQuestions: number; type: string; progress: number } | null;
+  assignmentResult?: { score: number; totalQuestions: number; type: string; progress: number, answeredQuestions:number } | null;
 }
 
 const AssignmentCompleted: FC<AssignmentCompletedProp> = ({ questionType, solution, assignmentResult }) => {
   console.log(solution);
   const pathname = usePathname();
+
+  console.log(assignmentResult?.score)
 
   const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER";
 
@@ -54,7 +56,7 @@ const AssignmentCompleted: FC<AssignmentCompletedProp> = ({ questionType, soluti
           {!essay ? (
             <AssignmentCompletedProgress
               progress={assignmentResult?.progress || 0}
-              correctAnswer={assignmentResult?.score || 0}
+              correctAnswer={assignmentResult?.answeredQuestions || 0}
               totalQuestion={assignmentResult?.totalQuestions || 0}
             />
           ) : (

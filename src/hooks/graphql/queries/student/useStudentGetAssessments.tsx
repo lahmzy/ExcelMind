@@ -14,6 +14,26 @@ export interface ClassLevelDto {
   className: string | null;
 }
 
+export interface OptionDto {
+  id: string;
+  text: string;
+}
+
+export interface BaseAssessmentQuestion {
+  id: string;
+  name: string;
+  questionType: string;
+
+  correctAnswer: OptionDto | null;
+  options: OptionDto[];
+
+  mediaType: string | null;
+  mediaUrl: string | null;
+
+  orderIndex: number | null;
+  points: number | null;
+}
+
 export interface StudentAssignmentSimpleType {
   applicableClasses: ClassLevelDto[];
   dueDate: string;
@@ -22,6 +42,10 @@ export interface StudentAssignmentSimpleType {
   name: string;
   points: number;
   subject: SubjectDto;
+  questions: BaseAssessmentQuestion[]
+  progress:number
+  isCompleted:boolean
+  submissionStatus:string
 
 }
 
@@ -36,42 +60,60 @@ interface StudentGetAssessmentResponse {
 }
 
 const STUDENT_GET_ASSESSMENT = gql`
-  query Student_getAssessments($subjectId: String!, $assessmentType: AssessmentType) {
-    student_getAssessments(subjectId: $subjectId, assessmentType: $assessmentType) {
-      message
-      status
-      data {
-        points
-        name
-        mode
+ query Student_getAssessments($subjectId: String!, $assessmentType: AssessmentType, $statusFilter: AssessmentStatusFilter) {
+  student_getAssessments(subjectId: $subjectId, assessmentType: $assessmentType, statusFilter: $statusFilter) {
+    status
+    message
+    data {
+      questions {
         id
-        dueDate
-        applicableClasses {
-          classArmName
-          className
+        mediaUrl
+        mediaType
+        name
+        options {
           id
+          text
         }
-        subject {
-          code
-          description
-          id
-          subjectName
-        }
+        orderIndex
+        questionType
+      }
+      dueDate
+      id
+      isCompleted
+      mode
+      name
+      points
+      progress
+      subject {
+        subjectName
+        id
+        description
+        code
+      }
+      submissionStatus
+      submittedAt
+      applicableClasses {
+        classArmName
+        className
+        id
       }
     }
   }
+}
 `;
 
 interface Options {
   subjectId?: string;
   assessmentType: "ASSIGNMENT" | "CA" | "EXAM" | "OTHERS" | "QUIZ" | "TEST";
+  statusFilter?: string
 }
 
-const useStudentGetAssessments = ({ subjectId, assessmentType }: Options) => {
+const useStudentGetAssessments = ({ subjectId, assessmentType,statusFilter }: Options) => {
   const { data, loading, error, refetch } = useQuery<StudentGetAssessmentResponse>(STUDENT_GET_ASSESSMENT, {
     variables: {
       subjectId,
       assessmentType,
+      statusFilter
     },
     skip: !subjectId || !assessmentType,
   });
