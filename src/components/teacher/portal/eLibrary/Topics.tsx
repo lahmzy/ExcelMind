@@ -11,7 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
 import { TEACHER_DELETE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/delete-topics";
-import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/eLibrary/useTeacherGetLibraryTopics";
+import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetLibraryTopics";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { Check, Loader, Plus, Trash } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -26,9 +26,14 @@ interface Topic {
   checked: boolean;
 }
 
-export default function Topics() {
+interface TopicsProps {
+  onTopicChange?: (topicId: string | null) => void;
+}
+
+export default function Topics({ onTopicChange }: TopicsProps) {
   const param = useParams();
-  const subject: string = Array.isArray(param?.subject) ? param.subject[0] : param?.subject || ""
+  const subject: string = Array.isArray(param?.subject) ? param.subject[0] : param?.subject || "";
+  const [activeTopic, setActiveTopic] = useState<string | null>(null);
 
   // Get topics from API
   const {
@@ -40,7 +45,6 @@ export default function Topics() {
   });
 
   const client = useApolloClient();
-  
 
   // Delete topic mutation
   const [deleteTopic, { loading: deleteLoading, error: deleteError }] = useMutation(TEACHER_DELETE_LIBRARY_TOPIC, {
@@ -74,12 +78,25 @@ export default function Topics() {
     }
   }, [apiTopics]);
 
+  useEffect(() => {
+    if (topics.length > 0 && !activeTopic) {
+      const firstTopicId = topics[0].id;
+      setActiveTopic(firstTopicId);
+      onTopicChange?.(firstTopicId); // Notify parent on initial load
+    }
+  }, [topics, activeTopic, onTopicChange]);
+
+  const handleTopicSelect = (topicId: string) => {
+    setActiveTopic(topicId);
+    onTopicChange?.(topicId); // Notify parent component
+  };
+
   // Create topic mutation
   const [createTopic, { loading: createLoading, error: createError }] = useMutation(TEACHER_CREATE_LIBRARY_TOPIC, {
     onCompleted: (data) => {
       toast.success(`Topic created: ${data.teacher_createLibraryTopic.name}`);
       client.refetchQueries({
-        include: ["Teacher_getLibraryTopics"] // The operation name from your query
+        include: ["Teacher_getLibraryTopics"], // The operation name from your query
       });
       // Add the new topic to local state
       const newTopic = {
@@ -252,14 +269,26 @@ export default function Topics() {
       {/* Topics List */}
       <div className="space-y-3">
         {topics.length === 0 && !isAddingTopic && !createLoading ? (
-          <div className="text-center text-gray-500 py-8">No topics found. Click &quot;Add Topics&quot; to create your first topic.</div>
+          <div className="text-center text-gray-500 py-8">
+            No topics found. Click &quot;Add Topics&quot; to create your first topic.
+          </div>
         ) : (
           topics.map((topic) => (
-            <div key={topic.id} className="border rounded-[12px] min-h-[56px] p-3 bg-white flex items-center" data-topic-item>
+            <div
+              key={topic.id}
+              className={`border rounded-[12px] min-h-[56px] p-3 bg-white flex items-center cursor-pointer transition-colors ${
+                activeTopic === topic.id ? "border-primary-blue-300 border-2" : "border-gray-200"
+              }`}
+              data-topic-item
+              onClick={() => handleTopicSelect(topic.id)}
+            >
               <Input
                 type="checkbox"
                 checked={topic.checked}
-                onChange={() => handleTopicCheck(topic.id)}
+                onChange={(e) => {
+                  e.stopPropagation(); // Prevent topic selection when clicking checkbox
+                  handleTopicCheck(topic.id);
+                }}
                 className="h-4 w-4 rounded text-green-500 mr-3 border-gray-300"
               />
               <span className="text-[#506375] capitalize">{topic.name}</span>

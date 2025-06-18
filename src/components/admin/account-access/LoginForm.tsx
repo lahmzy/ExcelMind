@@ -36,6 +36,7 @@ const LoginForm = () => {
 
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
+      console.log(data, "dat")
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,

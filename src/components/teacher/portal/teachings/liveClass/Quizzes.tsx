@@ -1,8 +1,15 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Edit2, MagicStar, Note } from "iconsax-react";
-import React from "react";
+import React, { useState } from "react";
+import AssignmentMain from "./CreateQuiz"
 
 const Quizzes = () => {
+  const [createQuiz, setCreateQuiz] = useState(false);
+  if (createQuiz) {
+    return <AssignmentMain />;
+  }
   return (
     <div className="py-4 h-full  space-y-4">
       <div className="h-full grid place-items-center">
@@ -19,7 +26,10 @@ const Quizzes = () => {
             </p>
           </div>
           <div className="space-y-4">
-            <Button className="w-full h-auto py-2.5 font-medium bg-transparent text-sm text-[#094989] flex gap-2 items-center justify-center border-[0.5px] border-[#094989]">
+            <Button
+              onClick={() => setCreateQuiz(true)}
+              className="w-full h-auto py-2.5 font-medium bg-transparent text-sm text-[#094989] flex gap-2 items-center justify-center border-[0.5px] border-[#094989]"
+            >
               <Edit2 size={16} color="#094989" />
               Create Manually
             </Button>

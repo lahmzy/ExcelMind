@@ -1,19 +1,26 @@
+import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
+import { toast } from "sonner";
 import { create } from "zustand";
 
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
-import AgoraRTC, {
-  IAgoraRTCRemoteUser,
-  type ICameraVideoTrack,
-  type ILocalVideoTrack,
-  type IMicrophoneAudioTrack,
-} from "agora-rtc-sdk-ng";
+// Don't initialize client at module level
+let client: any = null;
+let AgoraRTC: any = null;
 
-import { toast } from "sonner";
+// Initialize client only on client-side
+const initializeAgoraClient = async () => {
+  if (typeof window !== "undefined" && !client) {
+    const AgoraRTCModule = await import("agora-rtc-sdk-ng");
+    AgoraRTC = AgoraRTCModule.default;
+    client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+  }
+  return client;
+};
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
   name: string;
   screenShare: boolean;
 }
+
 interface StoreData {
   chatInfo: {
     userId: string;
@@ -69,6 +76,7 @@ interface StoreData {
     whiteboardToken: string | null;
     whiteboardRoomUUID: string | null;
   };
+  totalUnreadMessages: number;
 }
 
 interface StoreAction {
@@ -96,11 +104,15 @@ interface StoreAction {
   initializeWhiteboard: (roomOptions: any) => void;
   setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
   setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
+  initializeClient: () => Promise<any>;
+  incrementTotalUnreadMessages: () => void;
+  resetTotalUnreadMessages: () => void;
 }
 
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    totalUnreadMessages: 0,
     roomInfo: {
       classroomId: "",
       userUUID: "",
@@ -156,6 +168,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
+    resetTotalUnreadMessages: () => set({ totalUnreadMessages: 0 }),
     setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => set((prev) => ({ roomInfo: { ...prev.roomInfo, ...val } })),
     setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) =>
       set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
@@ -174,11 +187,17 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     setShowRightBar: (val?: string) => set((prev) => ({ showRightBar: val ? val : null })),
     setChatInfo: (val: Partial<StoreData["chatInfo"]>) => set((prev) => ({ chatInfo: { ...prev.chatInfo, ...val } })),
     setMessagingChannelName: (val: string) => set({ messagingChannelName: val }),
+    initializeClient: async () => {
+      return await initializeAgoraClient();
+    },
   };
 
   // Media control methods
   const mediaControls = {
     toggleVideo: async () => {
+      const currentClient = await initializeAgoraClient();
+      if (!currentClient) return;
+
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();
       if (!localTracks.videoTrack) return;
       const newState = !localUserControls.isVideoEnabled;
@@ -190,16 +209,17 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       }));
       if (isVirtualClass) {
         if (newState && localTracks.videoTrack) {
-          // If audio is being enabled, publish the audio track
-          await client.publish([localTracks.videoTrack]);
+          await currentClient.publish([localTracks.videoTrack]);
         } else if (!newState && localTracks.videoTrack) {
-          // If audio is being disabled, unpublish the audio track
-          await client.unpublish([localTracks.videoTrack]);
+          await currentClient.unpublish([localTracks.videoTrack]);
         }
       }
     },
 
     toggleAudio: async () => {
+      const currentClient = await initializeAgoraClient();
+      if (!currentClient) return;
+
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();
       if (!localTracks.audioTrack) return;
       const newState = !localUserControls.isAudioEnabled;
@@ -211,15 +231,17 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       }));
       if (isVirtualClass) {
         if (newState && localTracks.audioTrack) {
-          // If audio is being enabled, publish the audio track
-          await client.publish([localTracks.audioTrack]);
+          await currentClient.publish([localTracks.audioTrack]);
         } else if (!newState && localTracks.audioTrack) {
-          // If audio is being disabled, unpublish the audio track
-          await client.unpublish([localTracks.audioTrack]);
+          await currentClient.unpublish([localTracks.audioTrack]);
         }
       }
     },
+
     forceMuteAudio: async () => {
+      const currentClient = await initializeAgoraClient();
+      if (!currentClient) return;
+
       const { localTracks, localUser, isVirtualClass } = get();
       if (!localTracks.audioTrack) return;
       await localTracks.audioTrack.setEnabled(false);
@@ -229,7 +251,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         localUser: { ...localUser, hasAudio: false },
       }));
       if (isVirtualClass) {
-        await client.unpublish([localTracks.audioTrack]);
+        await currentClient.unpublish([localTracks.audioTrack]);
       }
     },
 
@@ -246,8 +268,17 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       const { whiteboardInstance } = get();
       try {
         const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
-        roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-        roomInstance.setMemberState({ currentApplianceName: "rectangle", strokeColor: [255, 182, 193], strokeWidth: 12 });
+        if (typeof window !== "undefined") {
+          const whiteboardElement = document.getElementById("whiteboard") as HTMLDivElement;
+          if (whiteboardElement) {
+            roomInstance.bindHtmlElement(whiteboardElement);
+            roomInstance.setMemberState({
+              currentApplianceName: "rectangle",
+              strokeColor: [255, 182, 193],
+              strokeWidth: 12,
+            });
+          }
+        }
         console.log({ whiteboardInstance, roomInstance });
         set({ whiteboardRoom: roomInstance });
       } catch (err: any) {
@@ -255,19 +286,23 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         toast.error("Failed to join whiteboard room");
       }
     },
+    incrementTotalUnreadMessages: () => {
+      const { totalUnreadMessages } = get();
+      set({ totalUnreadMessages: totalUnreadMessages + 1 });
+    },
   };
 
   // Session management methods
   const sessionControls = {
     leave: async () => {
+      const currentClient = await initializeAgoraClient();
       const { localTracks } = get();
       try {
         await cleanupTracks(localTracks);
-        await client.leave();
-        resetState(set);
-        if (typeof window !== "undefined") {
-          window.location.href = "/student/classes";
+        if (currentClient) {
+          await currentClient.leave();
         }
+        resetState(set);
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");
@@ -355,7 +390,10 @@ const handleStopScreenSharing = async (
   if (!localTracks.screenTrack) return;
 
   try {
-    await client.unpublish(localTracks.screenTrack);
+    const currentClient = await initializeAgoraClient();
+    if (currentClient) {
+      await currentClient.unpublish(localTracks.screenTrack);
+    }
     localTracks.screenTrack.close();
 
     set((state) => ({
@@ -373,14 +411,22 @@ const handleStartScreenSharing = async (
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
   get: () => StoreData & { toggleScreenShare: VoidFunction },
 ) => {
+  if (typeof window === "undefined") return;
+
   try {
+    const currentClient = await initializeAgoraClient();
+    if (!currentClient || !AgoraRTC) return;
+
     if (localTracks.videoTrack) {
-      await client.unpublish(localTracks.videoTrack);
+      await currentClient.unpublish(localTracks.videoTrack);
     }
-    const screenTrackResult = await AgoraRTC.createScreenVideoTrack({ displaySurface: "browser" });
-    // AgoraRTC.createScreenVideoTrack can return an array or a single track
+
+    const screenTrackResult = await AgoraRTC.createScreenVideoTrack({
+      displaySurface: "browser",
+    });
+
     const screenTrack = Array.isArray(screenTrackResult) ? screenTrackResult[0] : screenTrackResult;
-    await client.publish(screenTrack);
+    await currentClient.publish(screenTrack);
 
     screenTrack.on("track-ended", () => {
       const store = get();

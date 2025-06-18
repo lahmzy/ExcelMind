@@ -5,7 +5,7 @@ import ControlledModal from "@/components/modal/ControlledModal";
 import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/UploadMaterialModal";
 import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
 import { Button } from "@/components/ui/button";
-import useTeacherGetAllSubjects from "@/hooks/graphql/queries/eLibrary/useTeacherGetAllSubjects";
+import useTeacherGetAllSubjects from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetAllSubjects";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -40,7 +40,7 @@ const ELibraryPage: React.FC = () => {
 
   const { loading, error, data: subjects, message, status, refetch } = useTeacherGetAllSubjects();
 
-  console.log(error, "e lib")
+  console.log(error, "e lib");
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
@@ -86,7 +86,13 @@ const ELibraryPage: React.FC = () => {
           <Link key={subject.id} href={`/teacher/e-library/${subject.id}`} className="">
             <div className="bg-white flex flex-col justify-between items-center p-4 rounded-[24px] min-h-[224px] overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer">
               <div className="relative overflow-hidden h-40 bg-gray-200 rounded-[24px] w-full">
-                <Image src="/images/mathematics.jpg" alt={subject.subjectName} layout="fill" objectFit="cover" className="h-full w-full" />
+                <Image
+                  src="/images/mathematics.jpg"
+                  alt={subject.subjectName}
+                  layout="fill"
+                  objectFit="cover"
+                  className="h-full w-full"
+                />
               </div>
               <div className="border-gray-100 mt-5">
                 <h3 className="text-center font-medium text-gray-800 text-[18px]">{subject.subjectName}</h3>

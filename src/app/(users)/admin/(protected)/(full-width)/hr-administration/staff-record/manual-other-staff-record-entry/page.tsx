@@ -13,7 +13,7 @@ import { Calendar } from "iconsax-react";
 import Image from "next/image";
 import React from "react";
 import { toast } from "sonner";
-import ronald from "../../../../../../../../public/images/ronald.png";
+// import ronald from "../../../../../../../../public/images/ronald.png";
 import { isToday } from "date-fns";
 
 const Page = () => {
@@ -113,13 +113,13 @@ const Page = () => {
                   return (
                     <TableRow key={index} className="items-center">
                       <TableCell className="flex items-center gap-3 py-4">
-                        <Image
+                        {/* <Image
                           src={staff.avatarUrl || ronald}
                           alt="staff image"
                           width={32}
                           height={32}
                           className="rounded-full"
-                        />
+                        /> */}
                         <div className="flex flex-col gap-1">
                           <p className="font-bold text-em-black text-sm">{staff.fullName || ""}</p>
                         </div>

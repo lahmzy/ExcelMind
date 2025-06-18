@@ -1,28 +1,48 @@
+import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
+import { toast } from "sonner";
 import { create } from "zustand";
 
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
+// Don't import client directly - we'll handle this dynamically
+// import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass"
+let client: any = null;
+let AgoraRTC: any = null;
+let AgoraChat: any = null;
 
-import AgoraRTC, {
-  IAgoraRTCRemoteUser,
-  type ICameraVideoTrack,
-  type ILocalVideoTrack,
-  type IMicrophoneAudioTrack,
-} from "agora-rtc-sdk-ng";
+// Initialize client only on client-side
+const initializeClient = async () => {
+  if (typeof window !== "undefined" && !client) {
+    try {
+      // Import the client from the LiveClass component
+      const LiveClassModule = await import("@/components/teacher/portal/teachings/liveClass/LiveClass");
+      client = LiveClassModule.client;
 
-import { AgoraChat } from "agora-chat";
-import { toast } from "sonner";
+      // Import AgoraRTC
+      const AgoraRTCModule = await import("agora-rtc-sdk-ng");
+      AgoraRTC = AgoraRTCModule.default;
+
+      // Import AgoraChat
+      const AgoraChatModule = await import("agora-chat");
+      AgoraChat = AgoraChatModule.AgoraChat;
+    } catch (error) {
+      console.error("Failed to initialize Agora modules:", error);
+    }
+  }
+  return client;
+};
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
   name: string;
 }
+
 interface StoreData {
   chatInfo: {
     userId: string;
     roomId: string;
     authToken: string;
-    chatInstance?: typeof AgoraChat;
+    chatInstance?: any; // Changed from typeof AgoraChat to any
   };
   messagingChannelName: string;
+  isScreenShare: boolean;
   isVirtualClass: boolean;
   isLiveClass: boolean;
   selectedAction: string;
@@ -70,9 +90,12 @@ interface StoreData {
     whiteboardRoomUUID: string | null;
   };
   isRecording: boolean;
+  totalUnreadMessages: number;
 }
 
 interface StoreAction {
+  incrementTotalUnreadMessages: () => void;
+  resetTotalUnreadMessages: () => void;
   setIsRecording: (val: boolean) => void;
   setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) => void;
   setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => void;
@@ -96,12 +119,15 @@ interface StoreAction {
   initializeWhiteboard: (roomOptions: any) => void;
   sendMessage: (val: string) => void;
   toggleWhiteboardState: VoidFunction;
+  initializeAgoraClient: () => Promise<any>;
 }
 
 export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) => {
   // Initial state
   const initialState: StoreData = {
+    totalUnreadMessages: 0,
     isRecording: false,
+    isScreenShare: false,
     chatInfo: {
       userId: "",
       roomId: "",
@@ -151,6 +177,10 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Basic state setters
   const setters = {
+    initializeAgoraClient: async () => {
+      return await initializeClient();
+    },
+    resetTotalUnreadMessages: () => set({ totalUnreadMessages: 0 }),
     setVideoRoomInfo: (val: Partial<StoreData["videoRoomInfo"]>) =>
       set((prev) => ({ videoRoomInfo: { ...prev.videoRoomInfo, ...val } })),
     setRoomInfo: (val: Partial<StoreData["roomInfo"]>) => set((prev) => ({ roomInfo: { ...prev.roomInfo, ...val } })),
@@ -173,6 +203,9 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
   // Media control methods
   const mediaControls = {
     toggleVideo: async () => {
+      const currentClient = await initializeClient();
+      if (!currentClient) return;
+
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();
       if (!localTracks.videoTrack) return;
       const newState = !localUserControls.isVideoEnabled;
@@ -187,15 +220,18 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       if (isVirtualClass) {
         if (newState && localTracks.videoTrack) {
           // If audio is being enabled, publish the audio track
-          await client.publish([localTracks.videoTrack]);
+          await currentClient.publish([localTracks.videoTrack]);
         } else if (!newState && localTracks.videoTrack) {
           // If audio is being disabled, unpublish the audio track
-          await client.unpublish([localTracks.videoTrack]);
+          await currentClient.unpublish([localTracks.videoTrack]);
         }
       }
     },
 
     toggleAudio: async () => {
+      const currentClient = await initializeClient();
+      if (!currentClient) return;
+
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();
       if (!localTracks.audioTrack) return;
       const newState = !localUserControls.isAudioEnabled;
@@ -208,10 +244,10 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       if (isVirtualClass) {
         if (newState && localTracks.audioTrack) {
           // If audio is being enabled, publish the audio track
-          await client.publish([localTracks.audioTrack]);
+          await currentClient.publish([localTracks.audioTrack]);
         } else if (!newState && localTracks.audioTrack) {
           // If audio is being disabled, unpublish the audio track
-          await client.unpublish([localTracks.audioTrack]);
+          await currentClient.unpublish([localTracks.audioTrack]);
         }
       }
     },
@@ -227,11 +263,20 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
     },
 
     initializeWhiteboard: async (joinRoomParams: any) => {
+      if (typeof window === "undefined") return;
+
       const { whiteboardInstance } = get();
       try {
         const roomInstance = await whiteboardInstance.joinRoom(joinRoomParams);
-        roomInstance.bindHtmlElement(document.getElementById("whiteboard") as HTMLDivElement);
-        roomInstance.setMemberState({ currentApplianceName: "rectangle", strokeColor: [255, 182, 193], strokeWidth: 12 });
+        const whiteboardElement = document.getElementById("whiteboard") as HTMLDivElement;
+        if (whiteboardElement) {
+          roomInstance.bindHtmlElement(whiteboardElement);
+          roomInstance.setMemberState({
+            currentApplianceName: "rectangle",
+            strokeColor: [255, 182, 193],
+            strokeWidth: 12,
+          });
+        }
         console.log({ whiteboardInstance, roomInstance });
         set({ whiteboardRoom: roomInstance });
       } catch (err: any) {
@@ -267,17 +312,29 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         }),
       );
     },
+    
+    incrementTotalUnreadMessages: () => {
+      const { totalUnreadMessages } = get();
+      set({ totalUnreadMessages: totalUnreadMessages + 1 });
+    },
   };
 
   // Session management methods
   const sessionControls = {
     leave: async () => {
+      const currentClient = await initializeClient();
+      if (!currentClient) return;
+
       const { localTracks } = get();
       try {
         await cleanupTracks(localTracks);
-        await client.leave();
+        await currentClient.leave();
         resetState(set);
-        window.location.reload();
+
+        // Use safe window access
+        if (typeof window !== "undefined") {
+          window.location.reload();
+        }
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");
@@ -357,11 +414,14 @@ const handleStopScreenSharing = async (
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
   get: () => StoreData & StoreAction,
 ) => {
+  const currentClient = await initializeClient();
+  if (!currentClient) return;
+
   const { localUser } = get();
   if (!localTracks.screenTrack) return;
 
   try {
-    await client.unpublish(localTracks.screenTrack);
+    await currentClient.unpublish(localTracks.screenTrack);
     localTracks.screenTrack.close();
     const { RTMClient, messagingChannelName } = get();
     try {
@@ -384,6 +444,7 @@ const handleStopScreenSharing = async (
     set((state) => ({
       localTracks: { ...state.localTracks, screenTrack: null },
       localUserControls: { ...state.localUserControls, isScreenSharing: false },
+      isScreenShare: false,
     }));
   } catch (error) {
     console.error("Error stopping screen sharing:", error);
@@ -397,9 +458,14 @@ const handleStartScreenSharing = async (
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
   get: () => StoreData & StoreAction,
 ) => {
+  if (typeof window === "undefined") return;
+
+  const currentClient = await initializeClient();
+  if (!currentClient || !AgoraRTC) return;
+
   try {
     if (localTracks.videoTrack) {
-      await client.unpublish(localTracks.videoTrack);
+      await currentClient.unpublish(localTracks.videoTrack);
     }
     const screenTrackResult = await AgoraRTC.createScreenVideoTrack({
       displaySurface: "browser",
@@ -410,7 +476,7 @@ const handleStartScreenSharing = async (
     // AgoraRTC.createScreenVideoTrack can return an array or a single track
     const screenTrack = Array.isArray(screenTrackResult) ? screenTrackResult[0] : screenTrackResult;
     console.log("Screen track created:", screenTrack);
-    await client.publish(screenTrack);
+    await currentClient.publish(screenTrack);
 
     // send message that user with userId is sharing their screen
     const { RTMClient, messagingChannelName, localUser } = get();
@@ -443,6 +509,7 @@ const handleStartScreenSharing = async (
     set((state: ScreenShareState) => ({
       localTracks: { ...state.localTracks, screenTrack },
       localUserControls: { ...state.localUserControls, isScreenSharing: true },
+      isScreenShare: true,
     }));
   } catch (error: any) {
     console.error("Error sharing screen:", error);
