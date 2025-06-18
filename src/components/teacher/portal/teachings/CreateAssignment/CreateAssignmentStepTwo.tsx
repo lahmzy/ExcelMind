@@ -116,7 +116,7 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                         className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border ${
                           questionSelector !== item.type
                             ? "bg-white text-[#566676] border-[#CDDBEA] shadow-sm" // Inactive style (using gray as per image)
-                            : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opacity
+                            : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]" // Active style (orange) - adjusted opaci
                         }`}
                       >
                         <item.icon size={16} color={questionSelector === item.type ? "#F48C06" : "#CDDBEA"} />
