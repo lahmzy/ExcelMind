@@ -1,21 +1,21 @@
 "use client";
 
 import FormButton from "@/components/form/FormButton";
+import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import useTermSession from "@/store/attendance-store";
+import { AssessmentType } from "@/types/assessment";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "iconsax-react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { z } from "zod";
 import { toast } from "sonner";
-import useTermSession from "@/store/attendance-store";
-import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
-import { useAssessmentManagement } from "@/hooks/graphql/mutations/teacher/teachings/useAssessmentManagement";
-import { AssessmentType } from "@/types/assessment";
-import ScheduleQuiz from "./ScheduleQuiz";
+import { z } from "zod";
 import CreateQuizStepOne from "./CreateQuizStepOne";
 import CreateQuizStepTwo from "./CreateQuizStepTwo";
+import ScheduleQuiz from "./ScheduleQuiz";
 
 export const AssignmentFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
@@ -24,7 +24,7 @@ export const AssignmentFormSchema = z.object({
       z.object({
         id: z.string(),
         fullName: z.string(),
-        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(),id:z.string() }).nullish(),
+        classLevel: z.object({ className: z.string().nullish(), classArmName: z.string().nullish(), id: z.string() }).nullish(),
       }),
     )
     .optional(),
@@ -54,6 +54,7 @@ export const AssignmentFormSchema = z.object({
       id: z.string().optional(),
       mediaType: z.enum(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT"]).optional(),
       medialUrl: z.string().optional(),
+      medialFile: z.any().optional(),
       name: z.string(),
       options: z
         .array(
@@ -68,9 +69,9 @@ export const AssignmentFormSchema = z.object({
     }),
   ),
   scheduledPublishDate: z
-  .date()
-  .transform((val) => new Date(val).toISOString())
-  .optional(),
+    .date()
+    .transform((val) => new Date(val).toISOString())
+    .optional(),
   scheduledPublishTime: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
@@ -84,7 +85,7 @@ const QuizMain = () => {
     defaultValue: "1",
   });
 
-  const params = useParams<{subjectId:string,classId:string}>();
+  const params = useParams<{ subjectId: string; classId: string }>();
   const [questionType, setQuestionType] = useState<"mcq" | "shortAnswer">("mcq");
 
   const { createOrUpdateAssessment, loading } = useAssessmentManagement();
@@ -114,19 +115,18 @@ const QuizMain = () => {
   console.log(form.formState.errors);
 
   const { setTerm, term } = useTermSession();
-  
-  const { terms:schoolTerm } = useTeacherTerms();
+
+  const { terms: schoolTerm } = useTeacherTerms();
 
   useEffect(() => {
     if (schoolTerm && schoolTerm.length > 0) {
       const currentTerm = schoolTerm.find((term) => term.isActive);
 
-      console.log(currentTerm)
+      console.log(currentTerm);
       if (currentTerm) {
-        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+        setTerm({ termId: currentTerm?.id, termLabel: currentTerm.name });
       }
     }
-   
   }, [schoolTerm, setTerm]);
 
   async function submitAssignment(val: AssignmentFormType) {
@@ -138,11 +138,11 @@ const QuizMain = () => {
       // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
 
       const formattedData = {
-        id: null, 
-        name: val.name || '',
-        type: AssessmentType.QUIZ, 
+        id: null,
+        name: val.name || "",
+        type: AssessmentType.QUIZ,
         subjectId: params.subjectId,
-        termId: term?.termId || '',
+        termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
         classArmIds: val.classArmIds || [],
         // Don't send assigneeIds as they're not needed
@@ -156,7 +156,7 @@ const QuizMain = () => {
           orderIndex: index,
           mediaType: q.mediaType || null,
           mediaUrl: q.medialUrl || null,
-          points: Number(val.points) / val.questions.length, 
+          points: Number(val.points) / val.questions.length,
           options: q.options || [],
           correctAnswer: q.correctAnswer || null,
         })),
@@ -172,17 +172,17 @@ const QuizMain = () => {
         formattedData,
         AssessmentType.QUIZ,
         params.subjectId,
-        term?.termId || '',
+        term?.termId || "",
         val.isDraft,
-        settings
+        settings,
       );
 
-      if (result?.status === 'success') {
+      if (result?.status === "success") {
         toast.success(result.message);
         router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
       }
     } catch (error: any) {
-      toast.error(error.message || 'Failed to create assignment');
+      toast.error(error.message || "Failed to create assignment");
     }
   }
 

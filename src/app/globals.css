@@ -227,9 +227,7 @@ p {
   width: 100%;
 }
 
-<<<<<<< HEAD
 
-=======
 .fcr-w-screen {
   width: 100% !important;
 }
@@ -272,4 +270,3 @@ div[data-nextjs-dialog-overlay] {
 #__next-build-watcher {
   display: none !important;
 }
->>>>>>> f90ad864bc529c44e9c18c50c134708000468135

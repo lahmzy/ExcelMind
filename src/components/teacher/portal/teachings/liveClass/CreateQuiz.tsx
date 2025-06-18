@@ -55,6 +55,7 @@ export const AssignmentFormSchema = z.object({
       id: z.string().optional(),
       mediaType: z.enum(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT"]).optional(),
       medialUrl: z.string().optional(),
+      medialFile: z.any().optional(),
       name: z.string(),
       options: z
         .array(

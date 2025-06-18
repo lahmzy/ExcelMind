@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { v4 as uuidv4 } from "uuid";
 import { Trash } from "lucide-react";
-import { QuizFormType } from "../teacher/portal/teachings/CreateQuiz/QuizMain";
+import { AssignmentFormType } from "../teacher/portal/teachings/CreateQuiz/QuizMain";
 import QuestionFile from "../teacher/portal/teachings/CreateAssignment/QuestionFile";
 
 interface QuestionBoxProps {
@@ -15,7 +15,7 @@ interface QuestionBoxProps {
 }
 
 const QuestionBox = ({ questionIndex }: QuestionBoxProps) => {
-  const form = useFormContext<QuizFormType>();
+  const form = useFormContext<AssignmentFormType>();
   const questionType = form.watch(`questions.${questionIndex}.questionType`);
   const mediaUrl = form.watch(`questions.${questionIndex}.medialUrl`);
   
