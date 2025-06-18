@@ -1,5 +1,5 @@
 import { useQuery,gql } from "@apollo/client";
-import { OrganizationSubject } from "./useStudentSubject";
+// import { OrganizationSubject } from "./useStudentSubject";
 
 type NotificationType = 'EMAIL' | 'IN_APP' | 'PUSH' | 'SMS' | 'WHATSAPP';
 
@@ -54,7 +54,7 @@ export interface StudentAssignmentType {
   notificationChannels: NotificationType[];
   points: number;
   questions: StudentAssignmentQuestionType[];
-  subject?: OrganizationSubject;
+  // subject?: OrganizationSubject;
   term?: TermType;
 }
 
@@ -137,6 +137,8 @@ interface Options {
 }
 
 const useStudentGetAssignments = ({subjectId}:Options) => {
+
+  console.log(subjectId)
   const { data, loading, error, refetch } = useQuery<StudentGetAssignmentsResponse>(STUDENT_GET_ASSIGNMENTS, {
          variables: {
            filters: {

@@ -76,8 +76,8 @@ export const mockAssessmentResultSummary: AssessmentResultSummary = {
           ? toOrdinal(subj.subjectClassPosition)
           : "NA",
         remark: subj.remarks,
-        classAverage: subj.subjectClassAverage != null
-          ? String(subj.subjectClassAverage)
+        classAverage: subj.totalAverage != null
+          ? String(subj.totalAverage)
           : "NA",
       };
     });
@@ -170,6 +170,96 @@ export const mockAssessmentResultSummary: AssessmentResultSummary = {
       ],
     },
   ];
+
+
+export const entries = [
+  { studentId: "123", studentName: "Amaka Okafor", overallScore: 40,  position: 1 },
+  { studentId: "124", studentName: "Tunde Adebayo", overallScore: 90,  position: 2 },
+  { studentId: "125", studentName: "Fatima Mohammed", overallScore: 80, position: 3 },
+];
+
+// src/mocks/mockSubjectResults.ts
+
+import { SubjectResult } from "@/hooks/graphql/queries/admin/result-management/useAdminGetStudentResultDetail";
+
+export const mockSubjectResults: SubjectResult[] = [
+  {
+    subject:       "English Language",
+    ca:            20,
+    exam:          50,
+    total:         70,
+    grade:         "A",
+    classPosition: "1st",
+    remark:        "Excellent",
+    additionalScores: {
+      classAverage: 69.6,
+    },
+    teacherComment: "Great work—keep it up!",
+  },
+  {
+    subject:       "Mathematics",
+    ca:            30,
+    exam:          60,
+    total:         90,
+    grade:         "A",
+    classPosition: "1st",
+    remark:        "Excellent",
+    additionalScores: {
+      classAverage: 85.0,
+    },
+    teacherComment: "Outstanding problem-solving skills.",
+  },
+  {
+    subject:       "Economics",
+    ca:            40,
+    exam:          45,
+    total:         85,
+    grade:         "A",
+    classPosition: "4th",
+    remark:        "Good",
+    additionalScores: {
+      classAverage: 78.2,
+    },
+    teacherComment: "Solid understanding of theories.",
+  },
+  {
+    subject:       "Geography",
+    ca:            40,
+    exam:          45,
+    total:         85,
+    grade:         "A",
+    classPosition: "2nd",
+    remark:        "Excellent",
+    additionalScores: {
+      classAverage: 80.3,
+    },
+    teacherComment: "Very detailed map interpretations.",
+  },
+  {
+    subject:       "Physics",
+    ca:            10,
+    exam:          25,
+    total:         35,
+    grade:         "F",
+    classPosition: "36th",
+    remark:        "Fail",
+    additionalScores: {
+      classAverage: 55.4,
+    },
+    teacherComment: "Needs more practice on core concepts.",
+  },
+  {
+    subject:           "Accounting",
+    ca:                10,
+    exam:              30,
+    total:             40,
+    grade:             "B",
+    classPosition:     "5th",
+    remark:            "Good",
+    additionalScores:  { classAverage: 72.5 },
+    teacherComment:    "Good effort, but watch your journal entries.",
+  },
+];
 
 
 
@@ -284,12 +374,12 @@ export const mockGradeArray: string[] = [
 
 export const mockStudentResultPerformanceSummary: PerformanceSummary = {
   gradeBands: [
-    { grade: "Grade A", count: 120, percentage: 85 },
-    { grade: "Grade B", count:  98, percentage: 78 },
-    { grade: "Grade C", count: 75, percentage: 65 },
-    { grade: "Grade D", count: 40, percentage: 50 },
-    { grade: "Grade E", count: 20, percentage: 35 },
-    { grade: "Grade F", count: 5,  percentage: 10 },
+    { grade: "Grade A", count: 120, percentage: "70-100" },
+    { grade: "Grade B", count:  98, percentage: "60-69" },
+    { grade: "Grade C", count: 75, percentage: "50-59" },
+    { grade: "Grade D", count: 40, percentage: "46-50"},
+    { grade: "Grade E", count: 20, percentage: "40-45" },
+    { grade: "Grade F", count: 5,  percentage: "0-39" },
   ] as GradeBand[],
 };
 

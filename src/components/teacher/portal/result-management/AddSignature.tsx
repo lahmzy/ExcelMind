@@ -6,12 +6,18 @@ import { TEACHER_UPDATE_STUDENT_ASSESSMENT_RESULT } from "@/hooks/graphql/mutati
 import useTermSession from "@/store/attendance-store";
 import { useMutation } from "@apollo/client";
 import { PenAdd } from "iconsax-react";
-import { useState } from "react";
+import { FC, useState } from "react";
 import { toast } from "sonner";
 import SignatureInput from "./SignatureInput";
 import SignatureUpload from "./SignatureUpload";
 
-const AddSignature = () => {
+interface AddSignature {
+  role?: "admin" | "teacher";
+  classLevelId: string;
+  studentId: string;
+}
+
+const AddSignature: FC<AddSignature> = ({ role, classLevelId, studentId }) => {
   const [open, setOpen] = useState(false);
   const handleClose = () => setOpen(false);
 
@@ -27,28 +33,42 @@ const AddSignature = () => {
   });
 
   const handleUseSignature = (signature: string) => {
-    updateSignature({
-      variables: {
-        input: {
-          classLevelId: "1",
-          studentId: "1",
-          termId: term?.termId,
-          teacherSignatureUrl: signature,
+    if (role === "admin") {
+      updateSignature({
+        variables: {
+          input: {
+            classLevelId: classLevelId,
+            studentId: studentId,
+            termId: term?.termId,
+            adminSignatureUrl: signature,
+          },
         },
-      },
-    });
+      });
+    } else {
+      updateSignature({
+        variables: {
+          input: {
+            classLevelId: classLevelId,
+            studentId: studentId,
+            termId: term?.termId,
+            teacherSignatureUrl: signature,
+          },
+        },
+      });
+    }
   };
 
+  
   const tabs = [
     {
       id: "input",
       label: "Input",
-      component: <SignatureInput handleUseSignature={handleUseSignature} handleClose={handleClose} />,
+      component: <SignatureInput handleUseSignature={handleUseSignature} isLoading={loading} handleClose={handleClose} />,
     },
     {
       id: "upload",
       label: "Upload",
-      component: <SignatureUpload handleUseSignature={handleUseSignature} handleClose={handleClose} />,
+      component: <SignatureUpload handleUseSignature={handleUseSignature} isLoading={loading} handleClose={handleClose} />,
     },
   ];
   return (

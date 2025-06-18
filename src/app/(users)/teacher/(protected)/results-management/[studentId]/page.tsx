@@ -68,7 +68,9 @@ const Page = () => {
 
   const { terms: schoolTerm } = useTeacherTerms();
 
-  const {data: studentResult} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
+  const {data: studentResult,loading} = useTeacherGetStudentResult({termId:term.termId,studentId:params?.studentId,classLevelId:teacherClass?.armId || "",options:{includeLeaderboard:true,leaderboardLimit:10}})
+
+  console.log(term.termId,teacherClass?.armId)
 
   // Generate the student's full name
   const studentFullName = studentResult?.student ? 
@@ -110,6 +112,8 @@ const present = studentResult?.attendanceSummary?.noOfTimePresent ?? 0;
 const opened = studentResult?.attendanceSummary?.noOfTimeSchoolOpened ?? 0;
 
 const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
+
+console.log(studentResult?.student?.id)
 
   return (
     <section className="flex flex-col gap-[30px]">
@@ -170,8 +174,8 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
       <main id="student-result-container" ref={resultContainerRef} className="flex gap-6 flex-col overflow-hidden">
         <div className="grid grid-cols-3 gap-6">
           <BasicInfo studentInfo={studentResult?.student} age={studentResult?.age} dateOfBirth={studentResult?.dateOfBirth} club={studentResult?.club} gender={studentResult?.gender} house={studentResult?.house} heightWeight={studentResult?.heightWeight}  />
-          <StudentProfile classPosition={studentResult?.classPosition || 5} totalStudentsInClass={studentResult?.classPosition || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
-          <SubjectPerformance grades={studentResult?.subjectResults?.map(item => item.grade)  || mockGradeArray} />
+          <StudentProfile classPosition={studentResult?.classPosition || 0} totalStudentsInClass={studentResult?.totalStudentsInClass || 0} resultStatus={studentResult?.status || "APPROVED"} overallScore={studentResult?.overallScore || 0} grade={studentResult?.resultSummary?.grade || "B+"} attendanceRate={attendanceRate} />
+          <SubjectPerformance subjectPerformance={studentResult?.performanceChart} isLoading={loading} />
         </div>
 
         <div className="">
@@ -182,11 +186,11 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
             overallScore={studentResult?.overallScore}
           />
         </div>
-        <StudentResults assessmentSubjectResult={studentResult?.subjectResults || []} />
+        <StudentResults isLoading={loading} assessmentSubjectResult={studentResult?.subjectResults || []} />
 
         <div>
-          <StudentAttributes />
-          <Remarks />
+          <StudentAttributes studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
+          <Remarks adminRemarks={studentResult?.adminRemarks} adminSignatureUrl={studentResult?.adminSignatureUrl} teacherSignatureUrl={studentResult?.teacherSignatureUrl} teacherRemarks={studentResult?.teacherRemarks} studentId={studentResult?.student?.id || ""} classLevelId={teacherClass?.armId || ""} />
         </div>
 
         <div className="grow bg-background border border-grey-200 rounded-lg  pb-8">
@@ -204,7 +208,7 @@ const attendanceRate = opened === 0 ? 0 : Math.round((present / opened) * 100);
           </main>
         </div>
 
-        <ClassLeaderboard classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
+        <ClassLeaderboard isLoading={loading} classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
       </main>
     </section>
   );

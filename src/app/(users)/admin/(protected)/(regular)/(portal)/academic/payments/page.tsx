@@ -9,6 +9,7 @@ const tabs = [
   { id: "students-payment", label: "Students Payment", component: <StudentsTable /> },
   { id: "transaction-history", label: "Transaction History", component: <History /> },
 ];
+
 const Payment = () => {
   return (
     <section className=" space-y-6">

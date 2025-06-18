@@ -13,7 +13,7 @@ interface QuestionCardProp {
     onNext: () => void;
     onFinish: () => void;
     completed:boolean
-    questionType: "mcq" | "essay" | "file";
+    questionType: "MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD";
     solution?:boolean
   }
 
@@ -23,7 +23,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
 
   const submission = submissions.find((s) => s.questionId === id);
 
-  const answeredText = questionType === "essay" ? submission?.answerText || "" : "";
+  const answeredText = questionType === "SHORT_ANSWER" ? submission?.answerText || "" : "";
 
    // Preload existing answerText if present
    useEffect(() => {
@@ -39,12 +39,15 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
   const [answerText, setAnswerText] = useState(answeredText||"");
 
   const saveAndNext = () => {
-    upsertSubmission({ questionId: id, questionType: "essay", answerText });
+
+    console.log(answerText)
+    upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onNext();
   };
 
   const saveAndFinish = () => {
-    upsertSubmission({ questionId: id, questionType: "essay", answerText });
+     console.log(answerText)
+    upsertSubmission({ questionId: id, questionType: "SHORT_ANSWER", answerText });
     onFinish();
   };
 
@@ -86,7 +89,7 @@ const TheoryQuestionCard:FC<QuestionCardProp> = ({questionTitle,onNext,currentIn
     </footer>
     {completed && (
       <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-        <AssignmentCompleted questionType='essay' />
+        <AssignmentCompleted questionType="MULTIPLE_CHOICE" />
       </div>
     )}
   </div>

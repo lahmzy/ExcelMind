@@ -4,52 +4,78 @@ import { Dialog, DialogClose, DialogTitle, DialogTrigger } from "@/components/ui
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import React, { FC, useState } from "react";
-import { ADMIN_REVIEW_CLASS_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
-import { useMutation } from "@apollo/client";
-import { toast } from "sonner";
+import { ADMIN_REVIEW_CLASS_RESULT,ADMIN_REVIEW_STUDENT_RESULT } from "@/hooks/graphql/mutations/admin/academics/result-management/mutation";
 import useTermSession from "@/store/attendance-store";
+import { useMutation } from "@apollo/client";
+import React, { FC, useState } from "react";
+import { toast } from "sonner";
 
 interface DisapproveResultProp {
-  classDisplayName: string
-  classLevelId: string
+  classDisplayName: string;
+  classLevelId?: string;
+  adminReviewStudentResult?:boolean
+  resultId?: string
 }
 
-const DisapproveResult:FC<DisapproveResultProp> = ({classDisplayName}) => {
-
+const DisapproveResult: FC<DisapproveResultProp> = ({ classDisplayName, classLevelId,adminReviewStudentResult,resultId }) => {
   const [disapproveResult, { loading }] = useMutation(ADMIN_REVIEW_CLASS_RESULT, {
-     onCompleted: (data) => {
-       toast.success(data.admin_reviewClassResult.message);
-     },
-     onError: (error) => {
-       toast.error(error.message);
-     },
-   });
+    onCompleted: (data) => {
+      toast.success(data?.admin_reviewClassResult?.message);
+      // Refresh the page after successful disapproval
+      window.location.reload();
+    },
+    onError: (error) => {
 
-   const {term} = useTermSession()
+      console.log(error)
+      toast.error(error?.message);
+    },
+  });
 
-   const [comment,setComment] = useState<string>("")
- 
-   const handleUpdateAdminComment = async (e: React.FormEvent<HTMLFormElement>) => {
-   
-    e.preventDefault()
-    if(!comment){
-      toast.error("please input a comment")
-      return
+   const [disapproveStudentResult, { loading:studentLoading }] = useMutation(ADMIN_REVIEW_STUDENT_RESULT, {
+    onCompleted: (data) => {
+      toast.success(data.admin_reviewClassResult.message);
+      // Refresh the page after successful disapproval
+      window.location.reload();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const { term } = useTermSession();
+
+  const [comment, setComment] = useState<string>("");
+
+  const handleUpdateAdminComment = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!comment) {
+      toast.error("please input a comment");
+      return;
     }
 
-    
-    //   await disapproveResult({
-    //    variables: {
-    //      input: {
-    //        classLevelId: "1",
-    //        termId: term?.termId,
-    //        comment:comment,
-    //        action:"DISAPPROVE"
-    //      },
-    //    },
-    //  });
-   }
+    if(adminReviewStudentResult){
+     await disapproveStudentResult({
+      variables: {
+        input: {
+          resultId: resultId,
+          comment: comment,
+          action: "DISAPPROVE",
+        },
+      },
+    });
+    }else {
+      await disapproveResult({
+      variables: {
+        input: {
+          classLevelId: classLevelId,
+          termId: term?.termId,
+          comment: comment,
+          action: "DISAPPROVE",
+        },
+      },
+    });
+    }
+  };
 
   return (
     <Dialog>
@@ -83,7 +109,11 @@ const DisapproveResult:FC<DisapproveResultProp> = ({classDisplayName}) => {
                 Cancel
               </DialogClose>
               <div className="w-fit">
-                <FormButton isLoading={loading} type="submit" className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4">
+                <FormButton
+                  isLoading={loading || studentLoading}
+                  type="submit"
+                  className="rounded-[5px] bg-button border border-grey-200 font-medium text-sm text-white h-auto py-[15.5px] px-4"
+                >
                   Send to class teacher
                 </FormButton>
               </div>

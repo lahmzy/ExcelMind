@@ -17,7 +17,7 @@ const UserPopover = () => {
       <PopoverTrigger className="text-start">
         <div className="relative flex items-center  gap-4 rounded-[100px] bg-white border border-grey-200 py-[6px] px-4 cursor-pointer">
           <div className="">
-            <p className="text-[10px] font-bold tracking-[0%] text-[#000]">{`${user?.firstName || ""} ${user?.lastName}`}</p>
+            <p className="text-[10px] font-bold tracking-[0%] text-[#000] whitespace-nowrap ">{`${user?.firstName || ""} ${user?.lastName}`}</p>
             <p className="text-[10px] text-[#B0AFB6] tracking-[0%]">Staff</p>
           </div>
           <div className="flex gap-2 items-center ">

@@ -75,6 +75,17 @@ export interface AssessmentResultAttendanceSummary {
   noOfTimeSchoolOpened: number;
 }
 
+export interface PerformanceSummary {
+  gradeBands: GradeBand[];
+}
+
+
+export interface GradeBand {
+  count: number;
+  grade: string;
+  percentage: string;
+}
+
 interface HistoricalTermResult {
   termId: string;
   termName: string;
@@ -87,6 +98,7 @@ interface StudentResult {
   attendanceSummary: AssessmentResultAttendanceSummary;
   behavioralAttributes?: Record<string, string | number>;
   classLeaderboard?: ClassLevelResult[]; // optional array
+  performanceChart?:PerformanceSummary
   classLevelName?: string;
   classPosition: number;
   club?: string;
@@ -104,6 +116,10 @@ interface StudentResult {
   student: StudentUserType;
   subjectResults: AssessmentSubjectResult[];
   totalStudentsInClass?: number;
+  adminRemarks: string;
+  adminSignatureUrl: string;
+  teacherRemarks: string;
+  teacherSignatureUrl: string;
 }
 
 interface TeacherGetStudentResult {
@@ -127,6 +143,10 @@ const TEACHER_GET_STUDENT_RESULT = gql`
       status
       message
       data {
+        adminSignatureUrl
+        adminRemarks
+        teacherRemarks
+        teacherSignatureUrl
         age
         gender
         club
@@ -146,6 +166,13 @@ const TEACHER_GET_STUDENT_RESULT = gql`
         }
         heightWeight
         sessionName
+        performanceChart {
+        gradeBands {
+          count
+          grade
+          percentage
+        }
+      }
         status
         subjectResults {
           firstTermScore

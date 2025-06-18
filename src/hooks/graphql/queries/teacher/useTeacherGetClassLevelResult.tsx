@@ -1,6 +1,13 @@
 import { gql, useQuery } from "@apollo/client";
 
+
 type AssessmentResultClassVerdict = "CONDITIONAL_PASS" | "FAIL" | "PASS";
+
+type AssessmentResultStatus = "APPROVED" |
+"AWAITING_FEEDBACK" |
+"NOT_SUBMITTED" |
+"PENDING" |
+"REJECTED"
 
 interface StudentUserType {
   admissionNumber?: string;
@@ -16,6 +23,7 @@ interface AssessmentResultSummary {
   compulsorySubjectsPassed: number;
   grade: string;
   totalCompulsorySubjects: number;
+  remarks:string
 }
 
 export interface ClassLevelResult {
@@ -26,6 +34,7 @@ export interface ClassLevelResult {
   resultSummary: AssessmentResultSummary;
   student: StudentUserType;
   totalSubjectsTaken: number;
+  status : AssessmentResultStatus
 }
 
 interface OffsetMetadata {
@@ -39,7 +48,7 @@ interface OffsetMetadata {
 
 interface PaginatedClassResult {
   items: ClassLevelResult[];
-  metaData: OffsetMetadata;
+  metadata: OffsetMetadata;
 }
 
 interface TeacherGetClassLevelResult {
@@ -67,37 +76,27 @@ const TEACHER_GET_CLASS_LEVEL_RESULT = gql`
         totalPages
       }
       items {
+        classPosition
         id
+        grade
         overallScore
         status
         student {
-          lastName
+          admissionNumber
+          avatarUrl
+          email
+          firstName
           id
-          overallScore
-          grade
-          classPosition
-          totalSubjectsTaken
-          resultSummary {
-            classVerdict
-          }
-          student {
-            admissionNumber
-            avatarUrl
-            email
-            firstName
-            id
-            lastName
-          }
+          lastName
         }
-        totalSubjectsTaken
         resultSummary {
+          classVerdict
           compulsorySubjectsPassed
           grade
           remarks
           totalCompulsorySubjects
-          classVerdict
         }
-        classPosition
+        totalSubjectsTaken
       }
     }
   }
@@ -113,6 +112,14 @@ interface Options {
 }
 
 const useTeacherGetClassLevelResult = ({ classLevelId, termId, paginationArgs, search, positionOrder}: Options) => {
+  // Log the query parameters for debugging
+  console.log("useTeacherGetClassLevelResult params:", { classLevelId, termId, paginationArgs, search, positionOrder });
+  
+  const skipQuery = !classLevelId || !termId;
+  console.log("Skipping query?", skipQuery, "Missing:", {
+    classLevelId: !classLevelId,
+    termId: !termId
+  });
   
   const { data, loading, error, refetch } = useQuery<TeacherGetClassLevelResultResponse>(TEACHER_GET_CLASS_LEVEL_RESULT, {
     variables: {
@@ -124,18 +131,22 @@ const useTeacherGetClassLevelResult = ({ classLevelId, termId, paginationArgs, s
       },
       paginationArgs,
     },
-    skip: !classLevelId || !termId,
+    skip: skipQuery,
+    fetchPolicy: "network-only", // Force network request every time
   });
 
-  console.log(data?.teacher_getClassLevelResults?.data)
+  console.log("GraphQL response:", data);
+  if (error) {
+    console.error("GraphQL error:", error);
+  }
 
   return {
     loading,
     refetch,
     error,
     data: data?.teacher_getClassLevelResults?.data,
-    message: data?.teacher_getClassLevelResults.message,
-    status: data?.teacher_getClassLevelResults.status,
+    message: data?.teacher_getClassLevelResults?.message,
+    status: data?.teacher_getClassLevelResults?.status,
   };
 };
 

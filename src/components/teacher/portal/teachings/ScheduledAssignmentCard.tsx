@@ -10,6 +10,7 @@ interface ScheduledAssignmentCardProps {
   publishDate: string;
   dueDate: string;
   assignedCount: number;
+  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ScheduledAssignmentCard: React.FC<ScheduledAssignmentCardProps> = ({
@@ -19,6 +20,7 @@ const ScheduledAssignmentCard: React.FC<ScheduledAssignmentCardProps> = ({
   publishDate,
   dueDate,
   assignedCount,
+  setViewSubmissions
 }) => {
   return (
     <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow-sm border border-[#CDDBEA]">
@@ -99,12 +101,12 @@ const ScheduledAssignmentCard: React.FC<ScheduledAssignmentCardProps> = ({
             <More className="rotate-90" color="#566676" size={20} />
           </PopoverTrigger>
           <PopoverContent className="sm:w-[300px] space-y-4">
-            <Button
+            {/* <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               Edit
-            </Button>
+            </Button> */}
             <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"

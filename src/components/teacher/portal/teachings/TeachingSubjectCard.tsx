@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FC } from "react";
 
+export interface AssessmentType {
+  type: string;
+  count: string;
+}
+
 export interface TeachingSubjectCardProps {
   subjectName: string;
   studentEnrolled: string;
-  assignment: string;
-  test: string;
-  quiz: string;
+  assessments: AssessmentType[];
   index: number;
   subjectId: string;
 }
@@ -18,12 +21,16 @@ const TeachingSubjectCard: FC<TeachingSubjectCardProps> = ({
   index,
   subjectName,
   studentEnrolled,
-  test,
-  quiz,
-  assignment,
+  assessments,
   subjectId,
 }) => {
   const params = useParams<{ classId: string }>();
+  
+  // Format assessment type for display (e.g., "ASSIGNMENT" -> "Assignment")
+  const formatAssessmentType = (type: string) => {
+    return type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
+  };
+
   return (
     <div className="px-3 py-4 bg-background rounded-[10px]">
       <header className="flex gap-[15.68px] items-center border-b border-b-grey-[#CDDBEA] pb-2">
@@ -41,12 +48,12 @@ const TeachingSubjectCard: FC<TeachingSubjectCardProps> = ({
         </div>
       </header>
       <main className="grid grid-cols-4 pt-4">
-        {["Assignment", "Test", "Quiz"].map((item, index) => (
-          <div key={index} className="flex flex-col items-center gap- border-r border-r-grey-[#CDDBEA] last:border-none">
+        {assessments.slice(0, 3).map((assessment, idx) => (
+          <div key={idx} className="flex flex-col items-center gap- border-r border-r-grey-[#CDDBEA] last:border-none">
             <h1 className="text-[13.72px] font-normal text-grey-500">
-              {item === "Assignment" ? assignment : item === "Test" ? test : quiz}
+              {assessment.count}
             </h1>
-            <span className="text-[15.68px] font-medium text-em-black">{item}</span>
+            <span className="text-[15.68px] font-medium text-em-black">{formatAssessmentType(assessment.type)}</span>
           </div>
         ))}
         <Link className="block justify-self-center self-center" href={`/teacher/teachings/${params?.classId}/${subjectId}`}>

@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide Next.js error overlay */
+#__nextjs-error-overlay,
+#__next-route-announcer {
+  display: none !important;
+}
+.nextjs-toast, .nextjs-toast-errors-parent {
+  display: none !important;
+}
 :root {
   --font-satoshi: "Satoshi", sans-serif;
   --bluish: #cfe5fc;
@@ -40,8 +48,11 @@
 
 body {
   font-family: var(--font-satoshi);
+  overflow: auto !important;
 }
-
+p {
+  margin-bottom: 0;
+}
 .default-scroll::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -212,8 +223,53 @@ body {
 .ql-blank {
   min-height: 100px;
   height: 100%;
-  
+
   width: 100%;
 }
 
+<<<<<<< HEAD
 
+=======
+.fcr-w-screen {
+  width: 100% !important;
+}
+.fcr-h-screen {
+  height: 100% !important;
+}
+
+
+div[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Alternative selector */
+.__next-dev-overlay-container__ {
+  display: none !important;
+}
+
+.nextjs-toast-errors-parent{
+  display: none !important;
+}
+
+div[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Next.js 15 error overlay selectors */
+[data-nextjs-toast] {
+  display: none !important;
+}
+
+[data-nextjs-dialog] {
+  display: none !important;
+}
+
+[data-nextjs-dialog-overlay] {
+  display: none !important;
+}
+
+/* Alternative approach - target the root container */
+#__next-build-watcher {
+  display: none !important;
+}
+>>>>>>> f90ad864bc529c44e9c18c50c134708000468135

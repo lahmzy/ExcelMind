@@ -44,29 +44,73 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
   const [open, setOpen] = useState(false);
   const form = useFormContext<AssignmentFormType>();
 
-  const { classLevels, isLoading: isClassLoading } = useClassLevels();
+  const { classLevels: adminClassLevels, isLoading: isClassLoading } = useClassLevels();
   const { classLevels: teacherClasses, isLoading: isTeacherClassLoading } = useTeacherClassLevels();
 
-  const classLevelIds = form.watch("classLevelIds");
-  // const users = form.watch("assigneeIds");
+  const classArmIds = form.watch("classArmIds");
 
-  console.log(classLevelIds, "classLevelIds");
+  console.log(classArmIds, "classArmIds");
   // admin
-  const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classLevelIds || [] });
+  const { data: admin_students, loading: isAdminStudentsLoading } = useStudents({ classLevelIds: classArmIds || [] });
   // teacher
-  const { data, loading: isStudentsLoading } = useTeacherStudents(classLevelIds || []);
+  const { data, loading: isStudentsLoading } = useTeacherStudents(classArmIds || []);
 
   console.log(1, data);
-  console.log(admin_students)
+  console.log(admin_students);
 
-  const classes = useMemo(() => {
-    const combinedClasses = [...teacherClasses, ...classLevels];
-
-    return combinedClasses?.map((item) => ({
-      label: item.className,
-      value: item.id,
-    }));
-  }, [classLevels, teacherClasses]);
+  // Create a flat list of class arms with appropriate labels and IDs
+  const classArmOptions = useMemo(() => {
+    const result = [];
+    
+    // Process teacher classes
+    for (const classLevel of teacherClasses) {
+      if (classLevel.classArms && classLevel.classArms.length > 0) {
+        // Add each class arm as a separate option
+        for (const classArm of classLevel.classArms) {
+          result.push({
+            label: `${CLASS_MATCH[classLevel.className] || classLevel.className} ${classArm.classArmName}`,
+            value: classArm.id, // Use class arm ID which is what we need for assignments
+            classLevelId: classLevel.id,
+            classArmName: classArm.classArmName
+          });
+        }
+      } else {
+        // Fallback for classes without arms
+        result.push({
+          label: CLASS_MATCH[classLevel.className] || classLevel.className,
+          value: classLevel.id,
+          classLevelId: classLevel.id,
+          classArmName: ""
+        });
+      }
+    }
+    
+    // Process admin classes (similar approach)
+    for (const classLevel of adminClassLevels) {
+      if (classLevel.classArms && classLevel.classArms.length > 0) {
+        for (const classArm of classLevel.classArms) {
+          // Check if this class arm is already included (avoid duplicates)
+          if (!result.some(item => item.value === classArm.id)) {
+            result.push({
+              label: `${CLASS_MATCH[classLevel.className] || classLevel.className} ${classArm.classArmName}`,
+              value: classArm.id,
+              classLevelId: classLevel.id,
+              classArmName: classArm.classArmName
+            });
+          }
+        }
+      } else if (!result.some(item => item.value === classLevel.id)) {
+        result.push({
+          label: CLASS_MATCH[classLevel.className] || classLevel.className,
+          value: classLevel.id,
+          classLevelId: classLevel.id,
+          classArmName: ""
+        });
+      }
+    }
+    
+    return result;
+  }, [adminClassLevels, teacherClasses]);
 
   const students = [...admin_students, ...data];
 
@@ -87,7 +131,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
         <div className=" bg-white z-30 px-2 pb-4">
           <FormField
             control={form.control}
-            name="classLevelIds"
+            name="classArmIds"
             render={() => (
               <FormItem>
                 {isClassLoading ? (
@@ -101,7 +145,7 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                     {/* Select all */}
                     <FormField
                       control={form.control}
-                      name="classLevelIds"
+                      name="classArmIds"
                       render={() => {
                         return (
                           <FormItem className="flex flex-row items-start space-x-3 space-y-0 mb-2">
@@ -120,15 +164,18 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                                     }));
 
                                     if (checked) {
+                                      // If all students checkbox is checked, also select all class arms
+                                      const allClassArmIds = classArmOptions.map(option => option.value);
+                                      form.setValue("classArmIds", allClassArmIds);
+                                      
                                       form.setValue(
                                         "assigneeIds",
                                         Array.from(new Set([...(form.getValues("assigneeIds") ?? []), ...allStudents])),
                                       );
                                     } else {
-                                      // const usersWithoutParents = users?.filter(
-                                      //   (item) => !students.some((parent) => parent.id === item.id),
-                                      // );
-                                      // form.setValue("assigneeIds", usersWithoutParents);
+                                      // Clear all selections
+                                      form.setValue("classArmIds", []);
+                                      form.setValue("assigneeIds", []);
                                     }
                                   }}
                                 />
@@ -138,18 +185,18 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                         );
                       }}
                     />
-                    {/* Select Specific */}
-                    {classes.map((item) => (
+                    {/* Select Specific Class Arms */}
+                    {classArmOptions.map((item) => (
                       <FormField
                         key={item.value}
                         control={form.control}
-                        name="classLevelIds"
+                        name="classArmIds"
                         render={({ field }) => {
                           return (
                             <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
                               <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
-                                <span className="flex flex-1  items-center gap-3 min-w-[100px]">
-                                  <span className="text-black font-medium">{CLASS_MATCH[item.label]}</span>
+                                <span className="flex flex-1 items-center gap-3 min-w-[100px]">
+                                  <span className="text-black font-medium">{item.label}</span>
                                 </span>
                                 <FormControl>
                                   <Checkbox
@@ -161,9 +208,35 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                                         const valueExist = currentValues.find((currItem) => currItem === item.value);
                                         if (!valueExist) {
                                           field.onChange([...currentValues, item.value]);
+                                          
+                                          // Also select students from this class arm
+                                          const classArmStudents = students.filter(
+                                            student => student.classLevel?.id === item.classLevelId
+                                          ).map(student => ({
+                                            id: student.id,
+                                            fullName: student.fullName,
+                                            classLevel: student.classLevel,
+                                          }));
+                                          
+                                          if (classArmStudents.length > 0) {
+                                            const currentStudents = form.getValues("assigneeIds") || [];
+                                            form.setValue(
+                                              "assigneeIds",
+                                              Array.from(new Set([...currentStudents, ...classArmStudents])),
+                                            );
+                                          }
                                         }
                                       } else {
                                         field.onChange(currentValues.filter((value) => value !== item.value));
+                                        
+                                        // Optionally remove students from this class arm
+                                        // This is commented out because you might want to keep selected students even if class is deselected
+                                        /*
+                                        const studentsToKeep = form.getValues("assigneeIds").filter(
+                                          student => student.classLevel?.id !== item.classLevelId
+                                        );
+                                        form.setValue("assigneeIds", studentsToKeep);
+                                        */
                                       }
                                     }}
                                   />
@@ -180,66 +253,95 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
               </FormItem>
             )}
           />
-          {/* student list */}
-          <div className="space-y-4  overflow-y-scroll">
-            {isStudentsLoading || isAdminStudentsLoading ? (
-              <div className="space-y-4">
-                <Skeleton className="w-full h-16" />
-                <Skeleton className="w-full h-16" />
-                <Skeleton className="w-full h-16" />
-              </div>
-            ) : students.length > 0 ? (
-              students?.map((item, i) => (
-                <FormField
-                  key={item.id}
-                  control={form.control}
-                  name="assigneeIds"
-                  render={({ field }) => {
-                    return (
-                      <FormItem key={item.id} className="flex flex-row items-start space-x-3 space-y-0 mb-2 ">
-                        <FormLabel
-                          className={cn(
-                            "font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px] w-full",
-                            field.value?.flatMap((item) => item.id).includes(item.id) && "bg-primary-blue-100",
-                          )}
-                        >
-                          <Image
-                            src={item?.avatarUrl || "/images/user.png"}
-                            alt="user profile"
-                            width={40}
-                            height={40}
-                            className="size-10 rounded-full"
-                          />
-                          <div className="">
-                            <p className="font-medium text-black text-sm tracking-[0%] mb-1">{item?.fullName || ""}</p>
-                            <p className="font-medium text-xs tracking-[0%] text-grey-500">{item?.classLevel?.className}</p>
-                          </div>
+          <div className="mt-5">
+            <p className="text-xs font-semibold">Select Student(s)</p>
 
+            {isStudentsLoading ? (
+              <div className="my-3">
+                <div className="flex flex-col gap-3">
+                  <div className="flex gap-3 items-center">
+                    <Skeleton className="size-7 rounded-full" />
+                    <Skeleton className="w-32 h-4" />
+                  </div>
+                  <div className="flex gap-3 items-center">
+                    <Skeleton className="size-7 rounded-full" />
+                    <Skeleton className="w-32 h-4" />
+                  </div>
+                  <div className="flex gap-3 items-center">
+                    <Skeleton className="size-7 rounded-full" />
+                    <Skeleton className="w-32 h-4" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="my-3 space-y-[6px]">
+                {students.length === 0 && (
+                  <div className="flex justify-center items-center py-6">
+                    <p className="text-muted-foreground text-sm">No students found</p>
+                  </div>
+                )}
+                {students.map((user: any) => (
+                  <FormField
+                    key={user.id}
+                    control={form.control}
+                    name="assigneeIds"
+                    render={({ field }) => {
+                      const isSelected = field.value?.some((item: any) => item.id === user.id);
+                      return (
+                        <FormItem key={user.id} className="flex flex-row items-center space-x-3 space-y-0">
                           <FormControl>
                             <Checkbox
-                              className="size-4 ml-auto bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
-                              checked={field.value?.flatMap((item) => item.id).includes(item.id)}
+                              className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
+                              checked={isSelected}
                               onCheckedChange={(checked) => {
-                                const currentValues = [...(field.value || [])];
+                                const currentValues = field.value ?? [];
                                 if (checked) {
-                                  const valueExist = currentValues.find((currItem) => currItem.id === item.id);
+                                  const valueExist = currentValues.find((item: any) => item.id === user.id);
                                   if (!valueExist) {
-                                    field.onChange([...currentValues, item]);
+                                    field.onChange([
+                                      ...currentValues,
+                                      {
+                                        id: user.id,
+                                        fullName: user.fullName,
+                                        classLevel: user.classLevel,
+                                      },
+                                    ]);
                                   }
                                 } else {
-                                  field.onChange(currentValues.filter((value) => value.id !== item.id));
+                                  field.onChange(currentValues.filter((value: any) => value.id !== user.id));
                                 }
                               }}
                             />
                           </FormControl>
-                        </FormLabel>
-                      </FormItem>
-                    );
-                  }}
-                />
-              ))
-            ) : (
-              <p className="text-center text-sm text-black font-medium">No student found</p>
+                          <FormLabel className="flex items-center gap-2 font-normal cursor-pointer">
+                            <div className="size-6 rounded-full overflow-hidden">
+                              {user.avatarUrl ? (
+                                <Image
+                                  src={user.avatarUrl}
+                                  alt={user.firstName}
+                                  width={24}
+                                  height={24}
+                                  className="size-full object-cover"
+                                />
+                              ) : (
+                                <div className="size-full bg-gray-200 flex items-center justify-center">
+                                  <span className="text-[8px] font-medium">{user.firstName?.charAt(0)}</span>
+                                </div>
+                              )}
+                            </div>
+                            <span className="text-grey-700 text-sm">
+                              {user.fullName}{" "}
+                              <span className="text-muted-foreground text-xs font-light">
+                                ({user.classLevel?.className} {user.classLevel?.classArmName})
+                              </span>
+                            </span>
+                          </FormLabel>
+                        </FormItem>
+                      );
+                    }}
+                  />
+                ))}
+              </div>
             )}
           </div>
         </div>

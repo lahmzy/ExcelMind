@@ -96,6 +96,8 @@ export default function RootLayout({
             }}
           />
         </ApolloClientProvider>
+        {/* <Script src="https://download.agora.io/edu-apaas/release/edu_sdk@2.9.40.bundle.js" strategy="lazyOnload"></Script>
+        <Script src="https://download.agora.io/edu-apaas/release/edu_widget@2.9.40.bundle.js" strategy="lazyOnload"></Script> */}
       </body>
     </html>
   );

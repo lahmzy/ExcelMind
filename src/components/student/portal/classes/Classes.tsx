@@ -38,64 +38,8 @@ const labels = [
   },
 ];
 
-const daysClasses = [
-  {
-    title: "Introduction to Algebra",
-    class: "Grade 3A",
-    subject: "Mathematics",
-    startTime: "07:00 AM",
-    endTime: "10:00 AM",
-  },
-  {
-    title: "Shakespearean Literature",
-    class: "Grade 3B",
-    subject: "English",
-    startTime: "10:15 AM",
-    endTime: "11:15 AM",
-  },
-  {
-    title: "Newton's Laws of Motion",
-    class: "Grade 3C",
-    subject: "Physics",
-    startTime: "11:30 AM",
-    endTime: "12:30 PM",
-  },
-  {
-    title: "Organic Chemistry Basics",
-    class: "Grade 3D",
-    subject: "Chemistry",
-    startTime: "01:00 PM",
-    endTime: "02:00 PM",
-  },
-  {
-    title: "Advanced Calculus",
-    class: "Grade 3E",
-    subject: "Mathematics",
-    startTime: "02:15 PM",
-    endTime: "03:15 PM",
-  },
-  {
-    title: "Modern Poetry",
-    class: "Grade 3F",
-    subject: "English",
-    startTime: "03:30 PM",
-    endTime: "04:30 PM",
-  },
-  {
-    title: "Thermodynamics",
-    class: "Grade 3G",
-    subject: "Physics",
-    startTime: "04:45 PM",
-    endTime: "05:45 PM",
-  },
-  {
-    title: "Chemical Reactions",
-    class: "Grade 3H",
-    subject: "Chemistry",
-    startTime: "06:00 PM",
-    endTime: "07:00 PM",
-  },
-];
+
+
 const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
@@ -158,7 +102,7 @@ const Classes = () => {
   );
 };
 
-function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0]) {
+function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["periods"][0]) {
   function generateColor(status: string) {
     switch (status) {
       case "active":
@@ -171,11 +115,12 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
         return { iconColor: "#302F37", bgClr: "", textClr: "text-[#302F37]" };
     }
   }
-  const status = moment().isBetween(moment(startTime, "hh:mm A"), moment(endTime, "hh:mm A"))
+  const status = moment().isBetween(moment(startTime, "HH:mm"), moment(endTime, "HH:mm"))
     ? "active"
-    : moment().isBefore(moment(startTime, "hh:mm A"))
+    : moment().isBefore(moment(startTime, "HH:mm"))
       ? "inactive"
       : "completed";
+
   return (
     <Card className="rounded-[25px] shadow-sm shadow-[#4545451F]">
       <CardHeader className="rounded-[25px] p-[6px]">
@@ -194,7 +139,7 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
           {/* <p className="font-medium text-xs text-black">{studentClass}</p> */}
           <Badge
             className={cn(
-              "font-normal space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] ",
+              "font-normal space-x-[6.5px] rounded-[5.2px] py-[2.6px] px-[5.2px] hover:bg-inherit ",
               generateColor(status).bgClr,
               generateColor(status).textClr,
             )}
@@ -207,7 +152,10 @@ function ClassCard({ subject, startTime, endTime }: ITimetableDay["periods"][0])
             </span>
           </Badge>
         </div>
-        {status === "active" && !subject.subjectName && <JoinClass />}
+        {subject?.subjectName && <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />}
+        {/* {status === "active" && subject?.subjectName && (
+          <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
+        )} */}
       </CardContent>
     </Card>
   );

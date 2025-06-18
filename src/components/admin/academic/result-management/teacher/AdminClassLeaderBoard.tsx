@@ -12,6 +12,8 @@ import Image from "next/image";
 import { FC } from "react";
 import { TableColumn } from "react-data-table-component";
 import jacob from "../../../../../../public/images/jacobJones.png";
+import NoResultsYet from "../student/NoResultsYet";
+
 
 function transformLeaderboard(classLeaderBoard: ClassLeaderboardEntry[]): TableData[] {
   return classLeaderBoard.map((entry) => ({
@@ -104,9 +106,10 @@ interface ClassLeaderboard {
   parentClass?: string;
   studentId?: string;
   classLeaderBoard?: ClassLeaderboardEntry[];
+  isLoading?:boolean
 }
 
-const AdminClassLeaderboard: FC<ClassLeaderboard> = ({ parentClass, studentId, classLeaderBoard }) => {
+const AdminClassLeaderboard: FC<ClassLeaderboard> = ({ parentClass, studentId, classLeaderBoard,isLoading }) => {
   const highlightStyle = {
     when: (row: TableData) => row.id === studentId,
     style: {
@@ -114,6 +117,8 @@ const AdminClassLeaderboard: FC<ClassLeaderboard> = ({ parentClass, studentId, c
       color: "#ffffff",
     },
   };
+
+  
 
   return (
     <Card className={`max-w-[604px] border-none rounded-[20px] ${parentClass}`}>
@@ -125,12 +130,12 @@ const AdminClassLeaderboard: FC<ClassLeaderboard> = ({ parentClass, studentId, c
       </CardHeader>
       <CardContent className="p-0">
         <div>
-          <Table
+         {classLeaderBoard?.length ?  <Table
             columns={columns}
-            data={classLeaderBoard?.length ? transformLeaderboard(classLeaderBoard) : mockTableData}
+            data={transformLeaderboard(classLeaderBoard)}
             customStyles={customStyles}
             conditionalRowStyles={[highlightStyle]}
-          />
+          /> : <NoResultsYet isLoading={isLoading}  />}
         </div>
       </CardContent>
     </Card>

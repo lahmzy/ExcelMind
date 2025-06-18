@@ -29,7 +29,7 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
       <AlertDialogTitle></AlertDialogTitle>
       <AlertDialogDescription></AlertDialogDescription>
       <AlertDialogContent
-        className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg z-[9999]", className)}
+        className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}
       >
         <X
           fontSize={28}

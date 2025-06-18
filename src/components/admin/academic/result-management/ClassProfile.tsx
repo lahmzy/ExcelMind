@@ -10,16 +10,17 @@ import { StatusBadge } from "./ClassResultTable";
 import jacobJones from "../../../../../public/images/jacobJones.png";
 
 interface ClassProfileProps {
-   classInfo: ClassInfo
+   classInfo?: ClassInfo
+   isLoading?:boolean
 }
 
-const ClassProfile:FC<ClassProfileProps> = ({classInfo}) => {
+const ClassProfile:FC<ClassProfileProps> = ({classInfo,isLoading}) => {
   return (
     <Card className="border border-grey-200 rounded-[10px]">
       <CardHeader>
         <CardTitle className="font-bold text-2xl text-black tracking-[0%]"> {classInfo?.name || ""}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      {isLoading ? <p className="text-em-black flex justify-center">Loading.. Class Profile</p> : <CardContent className="space-y-4">
         <Separator />
         <div className="grid grid-cols-4 gap-6">
           <div className="border-r border-grey-200 pr-4 space-y-2">
@@ -33,9 +34,7 @@ const ClassProfile:FC<ClassProfileProps> = ({classInfo}) => {
           <div className="space-y-2">
             <p className="font-medium text-xs text-grey-500 tracking-[0%]">Class Result Status</p>
             <div>
-            
-                {StatusBadge({ title: classInfo?.status })}
-        
+                {StatusBadge({ title: classInfo?.status ||""})}
             </div>
           </div>
         </div>
@@ -47,7 +46,7 @@ const ClassProfile:FC<ClassProfileProps> = ({classInfo}) => {
             <p className="font-medium text-black tracking-[0%]">{classInfo?.teacher?.fullName || ""}</p>
           </div>
         </div>
-      </CardContent>
+      </CardContent>}
     </Card>
   );
 };

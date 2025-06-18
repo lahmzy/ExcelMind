@@ -4,6 +4,7 @@ import { useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import { useSchoolClasses } from "@/store/class-arms-store";
+import { Loader, Loader2 } from "lucide-react";
 import DataTable, { TableColumn } from "react-data-table-component";
 import EnrollmentOptions from "./EnrollmentOptions";
 
@@ -12,11 +13,11 @@ type TableType = CreateTeacher;
 const TeachersTable = () => {
   const { teachers, setTeachers } = useAdminCreateUserStore();
 
-  const { isLoading } = useClassLevels();
+  const { isLoading, classLevels } = useClassLevels();
 
-  const { data } = useSchoolSubjects();
+  const { data, isLoading: isSchoolSubjectLoading } = useSchoolSubjects();
 
-  const { data: classesWithArms } = useSchoolClasses();
+  const { data: classesWithArms, } = useSchoolClasses();
 
   const columns: TableColumn<TableType>[] = [
     {
@@ -34,11 +35,7 @@ const TeachersTable = () => {
           .map((item) => item.subjectIds.flatMap((subj) => data?.find((cls) => cls.id === subj)?.subjectName))
           .join(", ");
 
-        return (
-          <div>
-            <p className="my-3">{response}</p>
-          </div>
-        );
+        return <div>{isSchoolSubjectLoading ? <Loader2 className="animate-spin" /> : <p className="my-3">{response}</p>}</div>;
       },
     },
     {

@@ -1,3 +1,4 @@
+import { strict } from "node:assert";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -52,6 +53,19 @@ export interface IPeriod {
   day: {
     day: string;
     id: string;
+  };
+  virtualClassroom?: {
+    chatroomUUID: string;
+    description: string;
+    id: string;
+    isActive: boolean;
+    isRecurring: boolean;
+    name: string;
+    recurringDay: string;
+    recurringEndTime: string;
+    recurringStartTime: string;
+    roomUUID: string;
+    whiteboardRoomUUID: string;
   };
   conflictMeta?: {
     alternativeDay: string;
