@@ -152,6 +152,7 @@ const AssignmentInner = ({
                       ) * 0.8)} // Example: 80% of assigned have been graded
                       viewSubmissions={viewSubmissions}
                       setViewSubmissions={setViewSubmissions}
+                      assessmentId=""
                     />
                   ))}
                 </div>

@@ -38,6 +38,7 @@ const Quizcomp = () => {
     score: number;
     totalQuestions: number;
     type: string;
+    answeredQuestions: number
   } | null>(null);
 
   const params = useParams<{ assessmentId: string }>();
