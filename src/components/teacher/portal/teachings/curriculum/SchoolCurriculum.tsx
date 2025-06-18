@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { ArrowDown, ClipboardText, Eye } from "iconsax-react";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
@@ -72,6 +73,9 @@ function SchoolCurriculumCard({
 
 const SchoolCurriculum = () => {
   const [activeCurriculum, setActiveCurriculum] = useQueryState("sc");
+  const { data, isLoading } = useTeacherCurriculum();
+
+  console.log({ schoolCurriculum: data });
 
   return (
     <div>

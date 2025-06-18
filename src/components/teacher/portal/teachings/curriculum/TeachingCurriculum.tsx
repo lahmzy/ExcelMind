@@ -3,6 +3,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
+import useUserInfo from "@/hooks/useUserInfo";
 import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye } from "iconsax-react";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
@@ -89,6 +91,10 @@ function TeachingCurriculumCard({
 
 const TeachingCurriculum = () => {
   const [activeCurriculum, setActiveCurriculum] = useQueryState("tc");
+  const user = useUserInfo();
+  const { data, isLoading } = useTeacherCurriculum({ teacherId: user?.userId });
+
+  console.log({ data });
 
   return (
     <div>
