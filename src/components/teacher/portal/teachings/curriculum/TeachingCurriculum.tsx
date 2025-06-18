@@ -6,10 +6,24 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import useUserInfo from "@/hooks/useUserInfo";
-import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye } from "iconsax-react";
+import { cn } from "@/lib/utils";
+import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye, Message } from "iconsax-react";
+import { Loader2 } from "lucide-react";
+import moment from "moment";
+import dynamic from "next/dynamic";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
 import { default as TeachingCurriculumCreate, default as TeachingCurriculumDetails } from "./TeachingCurriculumCreate";
+import TeachingCurriculumEdit from "./TeachingCurriculumEdit";
+
+const TeachingCurriculumPreview = dynamic(() => import("./TeachingCurriculumPreview"), {
+  loading: () => (
+    <div className="flex items-center justify-center">
+      <Loader2 className="animate-spin" />
+    </div>
+  ),
+  ssr: false,
+});
 
 function EmptyState() {
   return (
@@ -42,48 +56,100 @@ interface ICurriculumCard extends Curriculum {
   ) => Promise<URLSearchParams>;
 }
 
-function TeachingCurriculumCard({ setActiveCurriculum,  }: ICurriculumCard) {
+function TeachingCurriculumCard({
+  setActiveCurriculum,
+  title,
+  created_at,
+  resources,
+  status,
+  description,
+  id,
+  comments,
+  academicSession,
+  classLevel,
+  subject,
+}: ICurriculumCard) {
+  function generateColorFromStatus(status: string) {
+    switch (status.toLowerCase()) {
+      case "pending":
+        return "text-warning-yellow bg-[#F8A60A33]";
+      case "rejected":
+        return "text-error-red bg-[#FCE8E3]";
+      case "approved":
+        return "text-success-green bg-[#4BB54326]";
+      default:
+        return "text-warning-yellow bg-[#F8A60A33]";
+    }
+  }
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-4 ">
         <div className="flex items-center justify-between">
-          <p className="text-black text-lg font-bold">Mathematics</p>
-          <Badge className="px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]">Approved</Badge>
+          <p className="text-black text-lg font-bold">{subject?.subjectName || ""}</p>
+          <Badge
+            className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}
+          >
+            {status || ""}
+          </Badge>
         </div>
         <div className="mt-6 space-y-5">
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Upload date</p>
-            <p className="text-end text-xs font-medium text-black">2023-09-02</p>
+            <p className="text-end text-xs font-medium text-black">{moment(created_at).format("YYYY-MM-DD")}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">PDF</p>
+            <p className="text-end text-xs font-medium text-black">{resources?.[0]?.fileType || "Unknown"}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
-            <p className="text-end text-xs font-medium text-black">1.8 MB</p>
+            <p className="text-end text-xs font-medium text-black">{resources?.[0]?.fileSize || "N/A"}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Shared with students </p>
             <p className="text-end text-xs font-medium text-black">Yes</p>
           </div>
         </div>
+        <div className="flex gap-2 bg-grey-100 p-2 rounded-[5px] mt-5">
+          <Message size={16} color="#302F37" />
+          <div className="text-black">
+            <p className="text-sm font-medium mb-1">Admin Comment</p>
+            {comments && comments?.length > 0
+              ? comments.map((comment, i) => (
+                  <p className="text-[10px] font-medium text-grey-500" key={comment.createdAt + i}>
+                    {comment.comment}
+                  </p>
+                ))
+              : "-----------------------"}
+          </div>
+        </div>
         <div className="flex justify-end gap-3 mt-7">
+          <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
           <Button
-            onClick={() => setActiveCurriculum("1")}
-            className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue"
-          >
-            <Eye size={14.392} color="#094989" /> Preview
-          </Button>
-          <Button
-            onClick={() => setActiveCurriculum("1")}
+            onClick={() => {
+              if (resources?.[0]?.url) {
+                // Create an anchor element and trigger download
+                const link = document.createElement("a");
+                link.href = resources[0].url;
+                link.download = ""; // Let browser infer filename
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }
+            }}
             className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue"
           >
             <ArrowDown size={14.392} color="#094989" /> Download
           </Button>
-          <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">
-            <Edit2 size={14.392} color="#FFF" /> Edit
-          </Button>
+          <TeachingCurriculumEdit
+            subject={subject}
+            resources={resources}
+            description={description}
+            id={id}
+            academicSession={academicSession}
+            classLevel={classLevel}
+            title={title}
+          />
         </div>
       </CardContent>
     </Card>

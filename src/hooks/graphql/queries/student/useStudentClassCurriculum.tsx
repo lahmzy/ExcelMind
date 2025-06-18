@@ -65,7 +65,7 @@ const QUERY = gql`
   }
 `;
 
-interface CurriculumData {
+export interface CurriculumData {
   academicSession: {
     endDate: string;
     id: string;
@@ -91,7 +91,7 @@ interface CurriculumData {
       fullName: string;
       id: string;
     };
-  };
+  }[];
   createdBy: {
     avatarUrl: string;
     email: string;
@@ -109,7 +109,7 @@ interface CurriculumData {
     title: string;
     type: string;
     url: string;
-  };
+  }[];
   status: string;
   subject: {
     code: string;

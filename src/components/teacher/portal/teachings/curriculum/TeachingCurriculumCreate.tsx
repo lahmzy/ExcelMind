@@ -48,8 +48,11 @@ type FormType = z.infer<typeof FormSchema>;
 
 const TeachingCurriculumCreate = () => {
   const [open, setOpen] = useState(false);
+  
   const user = useUserInfo();
+
   const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+  
   const form = useForm<FormType>({
     defaultValues: {
       title: "",

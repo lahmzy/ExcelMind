@@ -9,6 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
+import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
+import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import useFileUpload from "@/hooks/useFileUpload";
 import { cn, formatFileSize } from "@/lib/utils";
 import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
@@ -17,19 +20,17 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  lessonTitle: z.string(),
-  subject: z.string(),
-  class: z.string(),
-  term: z.string(),
-  week: z.string(),
-  attachments: z.array(
-    z.object({
-      name: z.string(),
-      size: z.number().optional(),
-      link: z.string(),
-      type: z.string(),
-    }),
-  ),
+  classId: z.string(),
+  curriculumId: z.string(),
+  fileName: z.string().optional(),
+  fileSize: z.string(),
+  fileType: z.string().optional(),
+  fileUrl: z.string().optional(),
+  notes: z.string().optional(),
+  subjectId: z.string(),
+  termId: z.string(),
+  title: z.string(),
+  weekNumber: z.string(),
   file: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
   link_url: z.string(),
 });
@@ -39,37 +40,46 @@ type FormType = z.infer<typeof FormSchema>;
 const LessonPlanCreate = () => {
   const [open, setOpen] = useState(false);
 
-  const form = useForm<FormType>({
-    defaultValues: {
-      lessonTitle: "",
-      subject: "",
-      class: "",
-      term: "",
-      week: "",
-      attachments: [],
-    },
-  });
+  const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+
+  const form = useForm<FormType>({});
 
   const { loading, initiateFileUpload } = useFileUpload();
-  const attachments = form.watch("attachments");
+
+  const selectedClass = form.watch("classId");
+
+  const { classLevels, isLoading } = useTeacherClassLevels();
+  const { subjects, isLoading: isSubjectsLoading } = useTeacherGetAllSubjects(selectedClass);
+
+  const classList = classLevels?.map((cls) => ({
+    label: cls.className,
+    value: cls.id,
+  }));
+
+  const subjectsList = subjects.map((subject) => ({
+    label: subject.subjectName,
+    value: subject.id,
+  }));
+
+  // const attachments = form.watch("");
   const file = form.watch("file");
 
   async function handleClick() {
     if (file) {
       const response = await initiateFileUpload(file);
-      if (response) {
-        const attachments = form.getValues("attachments");
+      // if (response) {
+      //   const attachments = form.getValues("attachments");
 
-        form.setValue("attachments", [
-          ...attachments,
-          {
-            link: response,
-            name: file.name,
-            size: file.size,
-            type: file.type,
-          },
-        ]);
-      }
+      //   form.setValue("attachments", [
+      //     ...attachments,
+      //     {
+      //       link: response,
+      //       name: file.name,
+      //       size: file.size,
+      //       type: file.type,
+      //     },
+      //   ]);
+      // }
     }
   }
 
@@ -123,18 +133,18 @@ const LessonPlanCreate = () => {
             <div className="space-y-6">
               <InputField
                 control={form.control}
-                name="lessonTitle"
+                name="curriculumId"
                 label="Curriculum Title"
                 placeholder="Enter Curriculum Title"
               />
               <div className="grid sm:grid-cols-2 gap-2.5">
-                <SelectField control={form.control} name="subject" label="Subject" placeholder="Select Subject" options={[]} />
-                <SelectField control={form.control} name="class" label="Class" placeholder="Select Class" options={[]} />
-                <SelectField control={form.control} name="term" label="Term" placeholder="Select Term" options={[]} />
-                <SelectField control={form.control} name="week" label="Week" placeholder="Select Week" options={[]} />
+                <SelectField control={form.control} name="classId" label="Class" placeholder="Select Class" options={[]} />
+                <SelectField control={form.control} name="subjectId" label="Subject" placeholder="Select Subject" options={[]} />
+                <SelectField control={form.control} name="termId" label="Term" placeholder="Select Term" options={[]} />
+                <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} />
               </div>
 
-              {attachments.map((item, index) => (
+              {/* {attachments.map((item, index) => (
                 <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white">
                   <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
                   <div className="flex-1">
@@ -154,7 +164,7 @@ const LessonPlanCreate = () => {
                     )}
                   </div>
                 </div>
-              ))}
+              ))} */}
               <div className="space-y-3">
                 <FileUpload
                   control={form.control}
