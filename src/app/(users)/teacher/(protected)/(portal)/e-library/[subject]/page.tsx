@@ -7,7 +7,7 @@ import VideoManagerTabs from "@/components/teacher/portal/eLibrary/Videos";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
-import useTeacherGetSubjectById from "@/hooks/graphql/queries/eLibrary/useTeacherGetSubjectById";
+import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetSubjectById";
 import { useMutation } from "@apollo/client";
 import { ArrowLeft } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
@@ -25,6 +25,7 @@ type BreadcrumbItem = {
 const SubjectPage = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
+  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
   const param = useParams();
@@ -45,10 +46,12 @@ const SubjectPage = () => {
     },
   });
 
-
+  const handleTopicChange = (topicId: string | null) => {
+    setActiveTopicId(topicId);
+  };
 
   const handleUploadClick = () => {
-    setShowUploadModal(true);
+    setShowNewMaterialModal(true);
   };
 
   const handleSubjectTeacherClick = () => {
@@ -139,8 +142,8 @@ const SubjectPage = () => {
       </div>
 
       <div className="flex justify-between gap-10 flex-col md:flex-row">
-        <Topics />
-        <VideoManagerTabs />
+        <Topics onTopicChange={handleTopicChange} />
+        <VideoManagerTabs activeTopicId={activeTopicId} />
       </div>
 
       {/* Modals */}
