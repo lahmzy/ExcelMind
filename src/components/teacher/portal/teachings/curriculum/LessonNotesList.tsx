@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { cn, formatFileSize } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LessonPlanData, useTeacherLessonPlans } from "@/hooks/graphql/queries/teacher/useTeacherLessonPlans";
+import useUserInfo from "@/hooks/useUserInfo";
+import { cn, formatFileSize, getOrdinalSuffix } from "@/lib/utils";
 import { Calendar, CloseCircle, Document, DocumentText, Link1, Message, PresentionChart } from "iconsax-react";
 import { Edit2 } from "lucide-react";
 import { useState } from "react";
@@ -36,48 +39,72 @@ function generateBgColor(fileType: string) {
 }
 
 const LessonNotesList = () => {
+  const user = useUserInfo();
+
+  const { data, isLoading } = useTeacherLessonPlans({
+    teacherId: user?.userId,
+  });
+
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <LessonNoteCard />
-      <LessonNoteCard />
-      <LessonNoteCard />
-    </div>
+    <>
+      {isLoading ? (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {data?.map((item) => <LessonNoteCard key={item.id} {...item} />)}
+        </div>
+      )}
+    </>
   );
 };
 export default LessonNotesList;
 
-function LessonNoteCard() {
+function LessonNoteCard({ title, term, weekNumber, class: classInfo, subject, status, ...rest }: LessonPlanData) {
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-4 ">
         <div className="flex items-center justify-between">
-          <p className="text-black text-lg font-bold">Introduction to Pain Theory</p>
-          <Badge className="px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]">Approved</Badge>
+          <p className="text-black text-lg font-bold">{title || ""}</p>
+          <Badge className="px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]">{status || ""}</Badge>
         </div>
         <div className="flex gap-1 text-xs font-normal text-grey-500">
-          <span>Biology</span> • <span>9th Grade</span>
+          <span>{subject?.subjectName || ""}</span> • <span>{classInfo?.className || ""}</span>
         </div>
         <div className="mt-6">
           <div className="flex justify-between">
             <div className="flex-1 flex items-center gap-2">
               <Calendar size={16} color="#8999A9" />
-              <p className="text-start text-xs font-normal text-ellipsis text-grey-500">2nd Term</p>
+              <p className="text-start text-xs font-normal text-ellipsis text-grey-500">
+                {getOrdinalSuffix(Number(term.termName) || 1)} Term
+              </p>
             </div>
             <div className="flex gap-2">
               <DocumentText size={16} color="#8999A9" />
-              <p className="text-end text-xs font-medium text-black">Week 3</p>
+              <p className="text-end text-xs font-medium text-black">Week {weekNumber || 1}</p>
             </div>
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <LessonNoteDetails />
+          <LessonNoteDetails
+            title={title}
+            term={term}
+            weekNumber={weekNumber}
+            class={classInfo}
+            subject={subject}
+            status={status}
+            {...rest}
+          />
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function LessonNoteDetails() {
+function LessonNoteDetails({title, class:classInfo, subject, weekNumber, term,  status,}:LessonPlanData) {
   const [open, setOpen] = useState(false);
   const attachments: any[] = [];
   return (
@@ -100,22 +127,22 @@ function LessonNoteDetails() {
         </DialogHeader>
         <hr />
         <div className="">
-          <p className="text-2xl font-bold text-black mb-2">Introduction to Photosynthesis</p>
+          <p className="text-2xl font-bold text-black mb-2">{title || ""}</p>
           <div className="flex gap-1 text-xs font-normal text-grey-500 mb-4">
-            <span>Biology</span> • <span>9th Grade</span>
+            <span>{subject?.subjectName || ""}</span> • <span>{classInfo.className || ""}</span>
           </div>
           <div className="grid sm:grid-cols-3 mb-6">
             <div>
               <p className="text-sm text-black mb-1">Term</p>
-              <p className="text-black font-bold text-sm">Fall</p>
+              <p className="text-black font-bold text-sm">{term?.termName} term</p>
             </div>
             <div>
               <p className="text-sm text-black mb-1">Week</p>
-              <p className="text-black font-bold text-sm">Week 3</p>
+              <p className="text-black font-bold text-sm">Week {weekNumber || 1}</p>
             </div>
             <div>
               <p>Status</p>
-              <Badge className="px-2 py-1 text-success-green rounded-[5px] text-xs font-medium bg-[#4BB54326]">Approved</Badge>
+              <Badge className="px-2 py-1 text-success-green rounded-[5px] text-xs font-medium bg-[#4BB54326]">{status || ""}</Badge>
             </div>
           </div>
           <hr />

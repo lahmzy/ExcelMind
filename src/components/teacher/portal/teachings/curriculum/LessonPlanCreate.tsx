@@ -6,33 +6,41 @@ import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Form } from "@/components/ui/form";
+import { TEACHER_CREATE_LESSON_PLAN } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
 import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
+import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
+import { GET_TEACHER_LESSON_PLANS } from "@/hooks/graphql/queries/teacher/useTeacherLessonPlans";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import useFileUpload from "@/hooks/useFileUpload";
-import { cn, formatFileSize } from "@/lib/utils";
-import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
+import useUserInfo from "@/hooks/useUserInfo";
+import { useMutation } from "@apollo/client";
+import { CloseCircle, Document, DocumentText, Link1, PresentionChart } from "iconsax-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
   classId: z.string(),
   curriculumId: z.string(),
   fileName: z.string().optional(),
-  fileSize: z.string(),
+  fileSize: z.number().int().optional(),
   fileType: z.string().optional(),
   fileUrl: z.string().optional(),
   notes: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
   title: z.string(),
-  weekNumber: z.string(),
+  weekNumber: z
+    .union([z.string(), z.number()])
+    .transform((val) => (typeof val === "string" ? parseInt(val, 10) : val))
+    .refine((val) => Number.isInteger(val), { message: "Must be an integer" })
+    .optional(),
   file: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
-  link_url: z.string(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -40,15 +48,33 @@ type FormType = z.infer<typeof FormSchema>;
 const LessonPlanCreate = () => {
   const [open, setOpen] = useState(false);
 
-  const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+  const user = useUserInfo();
+  const { data, isLoading: isCurriculumLoading } = useTeacherCurriculum({ teacherId: user?.userId });
 
-  const form = useForm<FormType>({});
+  const { terms, isLoading } = useTeacherTerms();
 
-  const { loading, initiateFileUpload } = useFileUpload();
+  const form = useForm<FormType>({
+    defaultValues: {
+      classId: "",
+      curriculumId: "",
+      fileName: "",
+      fileSize: 0,
+      fileType: "",
+      fileUrl: "",
+      notes: "",
+      subjectId: "",
+      termId: "",
+      title: "",
+      file: null,
+    },
+  });
+
+  const { loading: isFileLoading, initiateFileUpload } = useFileUpload();
 
   const selectedClass = form.watch("classId");
 
-  const { classLevels, isLoading } = useTeacherClassLevels();
+  const { classLevels } = useTeacherClassLevels();
+
   const { subjects, isLoading: isSubjectsLoading } = useTeacherGetAllSubjects(selectedClass);
 
   const classList = classLevels?.map((cls) => ({
@@ -61,54 +87,79 @@ const LessonPlanCreate = () => {
     value: subject.id,
   }));
 
+  const termList = terms?.map((item) => ({
+    label: item.name,
+    value: item.id,
+  }));
+
+  const curriculumList = data?.map((item) => ({
+    label: item.subject.subjectName,
+    value: item.id,
+  }));
+
   // const attachments = form.watch("");
   const file = form.watch("file");
 
-  async function handleClick() {
+  async function handleUpload() {
     if (file) {
       const response = await initiateFileUpload(file);
-      // if (response) {
-      //   const attachments = form.getValues("attachments");
+      if (response) {
+        // const attachments = form.getValues("attachments");
 
-      //   form.setValue("attachments", [
-      //     ...attachments,
-      //     {
-      //       link: response,
-      //       name: file.name,
-      //       size: file.size,
-      //       type: file.type,
-      //     },
-      //   ]);
-      // }
+        form.setValue("fileName", file.name);
+        form.setValue("fileSize", file.size);
+        form.setValue("fileType", file.type);
+        form.setValue("fileUrl", response);
+      }
     }
   }
 
-  function generateIcon(fileType: string) {
-    switch (fileType) {
-      case "link":
-        return <Link1 size={24} color="#FFF" />;
-      case "ppt":
-        return <PresentionChart size={24} color="#FFF" />;
-      case "docx":
-        return <Document size={24} color="#FFF" />;
-      default:
-        return <DocumentText size={24} color="#FFF" />;
-    }
-  }
+  const [createLessonPlan, { loading }] = useMutation(TEACHER_CREATE_LESSON_PLAN, {
+    onCompleted: (res) => {
+      if (res?.teacher_createCurriculum.status !== "success") {
+        toast.error(res?.teacher_createCurriculum.message);
+        return;
+      }
+      toast.success(res?.teacher_createCurriculum.message);
+      form.reset({});
+      setOpen(false);
+    },
+    onError: (err) => toast.error(err.message),
+    refetchQueries: [
+      {
+        query: GET_TEACHER_LESSON_PLANS,
+        variables: {
+          filters: {
+            teacherId: user?.userId,
+          },
+        },
+      },
+    ],
+  });
 
-  function generateBgColor(fileType: string) {
-    switch (fileType) {
-      case "link":
-        return "bg-accent-orange-200";
-      case "ppt":
-        return "bg-warning-yellow";
-      case "docx":
-        return "bg-primary-blue-200";
-      default:
-        return "bg-primary-teal-300";
-    }
-  }
+  function handleSubmit(val: FormType) {
+    console.log(val);
 
+    const payload = {
+      classId: val.classId,
+      curriculumId: val.curriculumId,
+      fileName: val.fileName,
+      fileSize: val.fileSize,
+      fileType: val.fileType,
+      fileUrl: val.fileUrl,
+      notes: val.notes,
+      subjectId: val.subjectId,
+      termId: val.termId,
+      title: val.title,
+      weekNumber: Number(val.weekNumber),
+    };
+    console.log({ payload });
+    createLessonPlan({
+      variables: {
+        input: payload,
+      },
+    });
+  }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -129,19 +180,44 @@ const LessonPlanCreate = () => {
         </DialogHeader>
         <hr />
         <Form {...form}>
-          <form>
+          <form onSubmit={form.handleSubmit(handleSubmit)}>
             <div className="space-y-6">
-              <InputField
-                control={form.control}
-                name="curriculumId"
-                label="Curriculum Title"
-                placeholder="Enter Curriculum Title"
-              />
+              <InputField control={form.control} name="title" label="Lesson Title" placeholder="Enter Lesson Title" />
+              {isCurriculumLoading ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <SelectField
+                  control={form.control}
+                  name="curriculumId"
+                  label="Curriculum Title"
+                  placeholder="Select Curriculum"
+                  options={curriculumList || []}
+                />
+              )}
               <div className="grid sm:grid-cols-2 gap-2.5">
-                <SelectField control={form.control} name="classId" label="Class" placeholder="Select Class" options={[]} />
-                <SelectField control={form.control} name="subjectId" label="Subject" placeholder="Select Subject" options={[]} />
-                <SelectField control={form.control} name="termId" label="Term" placeholder="Select Term" options={[]} />
-                <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} />
+                <SelectField
+                  control={form.control}
+                  name="classId"
+                  label="Class"
+                  placeholder="Select Class"
+                  options={classList || []}
+                />
+                <SelectField
+                  control={form.control}
+                  name="subjectId"
+                  label="Subject"
+                  placeholder="Select Subject"
+                  options={subjectsList || []}
+                />
+                <SelectField
+                  control={form.control}
+                  name="termId"
+                  label="Term"
+                  placeholder="Select Term"
+                  options={termList || []}
+                />
+                <InputField control={form.control} name="weekNumber" label="Week Number" placeholder="Enter Week Number" />
+                {/* <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} /> */}
               </div>
 
               {/* {attachments.map((item, index) => (
@@ -169,14 +245,27 @@ const LessonPlanCreate = () => {
                 <FileUpload
                   control={form.control}
                   name="file"
-                  accept="*/*"
-                  supportedFilesLabel="Supported formats: jpeg, png, mp4"
+                  accept="application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  supportedFilesLabel="Supported formats: PDF, DOCX, PPTX (Max 10MB)"
                 />
                 {/* <p className="text-xs text-grey-500 tracking-[0%]">Maximum size: 5MB</p> */}
+                {file && (
+                  <div className="flex justify-end">
+                    <Button
+                      disabled={isFileLoading}
+                      className="h-auto bg-primary-blue-300 text-white font-medium text-sm"
+                      onClick={handleUpload}
+                    >
+                      Upload
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex justify-end mt-[46px]">
-              <FormButton className="w-fit text-sm font-medium h-auto py-2.5">Submit For Approval</FormButton>
+              <FormButton isLoading={loading} className="w-fit text-sm font-medium h-auto py-2.5">
+                Submit For Approval
+              </FormButton>
             </div>
           </form>
         </Form>

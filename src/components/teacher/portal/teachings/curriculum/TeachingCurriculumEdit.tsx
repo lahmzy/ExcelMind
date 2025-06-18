@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TEACHER_CREATE_CURRICULUM, TEACHER_UPDATE_CURRICULUM } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
+import { TEACHER_UPDATE_CURRICULUM } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
 import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { Curriculum, GET_TEACHER_CURRICULUM } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";

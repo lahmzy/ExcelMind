@@ -6,7 +6,6 @@ import Image from "next/image";
 import File from "./File";
 
 const CurriculumList = () => {
-  const isEmpty = true;
   const { isLoading, data } = useStudentClassCurriculum();
   console.log({ data });
   return (
