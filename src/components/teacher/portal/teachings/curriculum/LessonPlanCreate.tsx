@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
 import { TEACHER_CREATE_LESSON_PLAN } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
-import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
@@ -16,13 +15,41 @@ import { GET_TEACHER_LESSON_PLANS } from "@/hooks/graphql/queries/teacher/useTea
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import useFileUpload from "@/hooks/useFileUpload";
 import useUserInfo from "@/hooks/useUserInfo";
+import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseCircle, Document, DocumentText, Link1, PresentionChart } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+
+function generateIcon(fileType: string) {
+  switch (fileType) {
+    case "link":
+      return <Link1 size={24} color="#FFF" />;
+    case "ppt":
+      return <PresentionChart size={24} color="#FFF" />;
+    case "docx":
+      return <Document size={24} color="#FFF" />;
+    default:
+      return <DocumentText size={24} color="#FFF" />;
+  }
+}
+
+function generateBgColor(fileType: string) {
+  switch (fileType) {
+    case "link":
+      return "bg-accent-orange-200";
+    case "ppt":
+      return "bg-warning-yellow";
+    case "docx":
+      return "bg-primary-blue-200";
+    default:
+      return "bg-primary-teal-300";
+  }
+}
 
 const FormSchema = z.object({
   classId: z.string(),
@@ -38,8 +65,7 @@ const FormSchema = z.object({
   weekNumber: z
     .union([z.string(), z.number()])
     .transform((val) => (typeof val === "string" ? parseInt(val, 10) : val))
-    .refine((val) => Number.isInteger(val), { message: "Must be an integer" })
-    .optional(),
+    .refine((val) => Number.isInteger(val), { message: "Must be an integer" }),
   file: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
 });
 
@@ -67,6 +93,7 @@ const LessonPlanCreate = () => {
       title: "",
       file: null,
     },
+    resolver: zodResolver(FormSchema),
   });
 
   const { loading: isFileLoading, initiateFileUpload } = useFileUpload();
@@ -105,7 +132,7 @@ const LessonPlanCreate = () => {
       const response = await initiateFileUpload(file);
       if (response) {
         // const attachments = form.getValues("attachments");
-
+        form.setValue("file", null); // Reset the file input after upload
         form.setValue("fileName", file.name);
         form.setValue("fileSize", file.size);
         form.setValue("fileType", file.type);
@@ -114,13 +141,18 @@ const LessonPlanCreate = () => {
     }
   }
 
+  const currentFileUrl = form.watch("fileUrl");
+  const currentFileName = form.watch("fileName");
+  const currentFileSize = form.watch("fileSize");
+  const currentFileType = form.watch("fileType");
+
   const [createLessonPlan, { loading }] = useMutation(TEACHER_CREATE_LESSON_PLAN, {
     onCompleted: (res) => {
-      if (res?.teacher_createCurriculum.status !== "success") {
-        toast.error(res?.teacher_createCurriculum.message);
+      if (res?.teacher_createLessonPlan.status !== "success") {
+        toast.error(res?.teacher_createLessonPlan.message);
         return;
       }
-      toast.success(res?.teacher_createCurriculum.message);
+      toast.success(res?.teacher_createLessonPlan.message);
       form.reset({});
       setOpen(false);
     },
@@ -220,27 +252,42 @@ const LessonPlanCreate = () => {
                 {/* <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} /> */}
               </div>
 
-              {/* {attachments.map((item, index) => (
-                <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white">
-                  <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
+              {currentFileUrl && currentFileName && currentFileSize && currentFileType && (
+                <div className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white relative">
+                  <div className={cn("size-8 rounded p-1", generateBgColor(currentFileType))}>
+                    {generateIcon(currentFileType)}
+                  </div>
                   <div className="flex-1">
-                    <p className="font-medium text-xs tracking-[0%] text-black">{item.name}</p>
-                    {item.type === "link" ? (
+                    <p className="font-medium text-xs tracking-[0%] text-black">{currentFileName}</p>
+                    {currentFileType === "link" ? (
                       <p className="line-clamp-1 font-medium text-[10px] sm:max-w-[200px] text-grey-400 tracking-[0%]">
-                        {item.link}
+                        {currentFileUrl}
                       </p>
                     ) : (
                       <div className="flex items-center gap-1">
                         <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">
-                          {formatFileSize(item.size || 0)}
+                          {formatFileSize(currentFileSize || 0)}
                         </p>
                         <div className="size-1 rounded-full bg-[#000]"></div>
-                        <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">{item.type}</p>
+                        <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">{currentFileType}</p>
                       </div>
                     )}
                   </div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      form.setValue("fileUrl", "");
+                      form.setValue("fileName", "");
+                      form.setValue("fileSize", 0);
+                      form.setValue("fileType", "");
+                    }}
+                    className="absolute p-2 -top-3 right-0 bg-[#094989]  size-5 rounded-full"
+                  >
+                    <span className="sr-only">Remove file</span>
+                    <CloseCircle size={12} fill="#094989" color="#fff" />
+                  </Button>
                 </div>
-              ))} */}
+              )}
               <div className="space-y-3">
                 <FileUpload
                   control={form.control}
@@ -248,7 +295,6 @@ const LessonPlanCreate = () => {
                   accept="application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   supportedFilesLabel="Supported formats: PDF, DOCX, PPTX (Max 10MB)"
                 />
-                {/* <p className="text-xs text-grey-500 tracking-[0%]">Maximum size: 5MB</p> */}
                 {file && (
                   <div className="flex justify-end">
                     <Button
@@ -256,7 +302,7 @@ const LessonPlanCreate = () => {
                       className="h-auto bg-primary-blue-300 text-white font-medium text-sm"
                       onClick={handleUpload}
                     >
-                      Upload
+                      {isFileLoading ? <Loader2 className="animate-spin" size={16} /> : "Upload"}
                     </Button>
                   </div>
                 )}

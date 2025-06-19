@@ -2,8 +2,11 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
+import { formatFileSize, formatFileType } from "@/lib/utils";
 import { ArrowDown, ClipboardText, Eye } from "iconsax-react";
+import moment from "moment";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
 
@@ -24,45 +27,67 @@ function EmptyState() {
   );
 }
 
-function SchoolCurriculumCard({
-  setActiveCurriculum,
-}: {
+interface SchoolCurriculumCardProps extends Curriculum {
   setActiveCurriculum: (
     value: string | ((old: string | null) => string | null) | null,
     options?: Options,
   ) => Promise<URLSearchParams>;
-}) {
+}
+
+function SchoolCurriculumCard({
+  setActiveCurriculum,
+  title,
+  description,
+  subject,
+  createdBy,
+  created_at,
+  resources,
+  id
+}: SchoolCurriculumCardProps) {
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-6 ">
-        <p className="text-black text-lg font-bold">JSS 1 Educational Curriculum</p>
-        <p className="text-sm font-normal text-black">Curriculum for junior secondary school 1 First Term </p>
+        <p className="text-black text-lg font-bold">{title || subject.subjectName || ""}</p>
+        <p className="text-sm font-normal text-black">{description || ""} </p>
         <div className="mt-6 space-y-5">
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Uploaded By</p>
-            <p className="text-end text-xs font-medium text-black">Admin</p>
+            <p className="text-end text-xs font-medium text-black">{createdBy?.fullName || "Unknown"}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Upload date</p>
-            <p className="text-end text-xs font-medium text-black">2023-09-02</p>
+            <p className="text-end text-xs font-medium text-black">{moment(created_at).format("YYYY-MM-DD")}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">PDF</p>
+            <p className="text-end text-xs font-medium text-black">{formatFileType(resources?.[0]?.fileType)}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
-            <p className="text-end text-xs font-medium text-black">1.8 MB</p>
+            <p className="text-end text-xs font-medium text-black">{formatFileSize(resources?.[0]?.fileSize)}</p>
           </div>
         </div>
         <div className="flex justify-end gap-5 mt-7">
           <Button
-            onClick={() => setActiveCurriculum("1")}
+            onClick={() => setActiveCurriculum(id)}
             className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue"
           >
             <Eye size={14.392} color="#094989" /> View Details
           </Button>
-          <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">
+          <Button
+            onClick={() => {
+              if (resources?.[0]?.url) {
+                // Create an anchor element and trigger download
+                const link = document.createElement("a");
+                link.href = resources[0].url;
+                link.download = ""; // Let browser infer filename
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }
+            }}
+            className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
+          >
             <ArrowDown size={14.392} color="#FFF" /> Download
           </Button>
         </div>
@@ -75,19 +100,22 @@ const SchoolCurriculum = () => {
   const [activeCurriculum, setActiveCurriculum] = useQueryState("sc");
   const { data, isLoading } = useTeacherCurriculum();
 
-  console.log({ schoolCurriculum: data });
-
   return (
     <div>
-      {/* <EmptyState /> */}
       {activeCurriculum ? (
-        <SchoolCurriculumDetails />
-      ) : (
-        <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          <SchoolCurriculumCard setActiveCurriculum={setActiveCurriculum} />
-          <SchoolCurriculumCard setActiveCurriculum={setActiveCurriculum} />
-          <SchoolCurriculumCard setActiveCurriculum={setActiveCurriculum} />
+        <SchoolCurriculumDetails setActiveCurriculum={setActiveCurriculum} id={activeCurriculum} />
+      ) : isLoading ? (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
+          <Skeleton className="h-[280px] w-full bg-white" />
         </div>
+      ) : data?.length > 0 ? (
+        <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {data?.map((item) => <SchoolCurriculumCard key={item.id} {...item} setActiveCurriculum={setActiveCurriculum} />)}
+        </div>
+      ) : (
+        <EmptyState />
       )}
     </div>
   );

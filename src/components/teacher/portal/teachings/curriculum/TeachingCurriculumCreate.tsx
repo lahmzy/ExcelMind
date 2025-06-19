@@ -18,6 +18,7 @@ import useFileUpload from "@/hooks/useFileUpload";
 import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -59,6 +60,7 @@ const TeachingCurriculumCreate = () => {
       description: "",
       resources: [],
     },
+    resolver:zodResolver(FormSchema),
   });
 
   const selectedClass = form.watch("classLevel");

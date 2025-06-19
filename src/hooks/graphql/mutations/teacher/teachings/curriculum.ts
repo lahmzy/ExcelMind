@@ -35,3 +35,21 @@ export const TEACHER_UPDATE_LESSON_PLAN = gql`
     }
   }
 `;
+
+export const TEACHER_ADD_COMMENT_TO_LESSON_PLAN = gql`
+  mutation Teacher_addCommentToLessonPlan($comment: String!, $lessonPlanId: String!) {
+    teacher_addCommentToLessonPlan(comment: $comment, lessonPlanId: $lessonPlanId) {
+      message
+      status
+    }
+  }
+`;
+
+export const TEACHER_ADD_COMMENT_TO_CURRICULUM = gql`
+  mutation Teacher_addCommentToCurriculum($comment: String!, $curriculumId: String!) {
+    teacher_addCommentToCurriculum(comment: $comment, curriculumId: $curriculumId) {
+      message
+      status
+    }
+  }
+`;

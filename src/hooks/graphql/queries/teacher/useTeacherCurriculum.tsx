@@ -71,6 +71,7 @@ export interface Curriculum {
     sessionYear: string;
     startDate: string;
   };
+
   approvedAt: string | null;
   approvedBy: {
     avatarUrl: string;
@@ -78,6 +79,7 @@ export interface Curriculum {
     fullName: string;
     id: string;
   } | null;
+
   classLevel: string;
   comments: {
     comment: string;
@@ -91,24 +93,27 @@ export interface Curriculum {
       id: string;
     };
   }[];
+
   createdBy: {
     avatarUrl: string;
     email: string;
     fullName: string;
     id: string;
   } | null;
+
   created_at: string;
   description: string;
   id: string;
   resources: {
     description: string;
     fileName: string;
-    fileSize: string;
+    fileSize: number;
     fileType: string;
     title: string;
     type: string;
     url: string;
   }[];
+
   status: string;
   subject: {
     code: string;
@@ -116,6 +121,7 @@ export interface Curriculum {
     id: string;
     subjectName: string;
   };
+  
   title: string;
   updated_at: string;
 }

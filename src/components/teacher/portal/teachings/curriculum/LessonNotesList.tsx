@@ -12,6 +12,19 @@ import { Calendar, CloseCircle, Document, DocumentText, Link1, Message, Presenti
 import { Edit2 } from "lucide-react";
 import { useState } from "react";
 
+function generateColorFromStatus(status: string) {
+  switch (status.toLowerCase()) {
+    case "pending":
+      return "text-warning-yellow bg-[#F8A60A33]";
+    case "rejected":
+      return "text-error-red bg-[#FCE8E3]";
+    case "approved":
+      return "text-success-green bg-[#4BB54326]";
+    default:
+      return "text-warning-yellow bg-[#F8A60A33]";
+  }
+}
+
 function generateIcon(fileType: string) {
   switch (fileType) {
     case "link":
@@ -69,7 +82,7 @@ function LessonNoteCard({ title, term, weekNumber, class: classInfo, subject, st
       <CardContent className="p-4 ">
         <div className="flex items-center justify-between">
           <p className="text-black text-lg font-bold">{title || ""}</p>
-          <Badge className="px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]">{status || ""}</Badge>
+          <Badge className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}>{status || ""}</Badge>
         </div>
         <div className="flex gap-1 text-xs font-normal text-grey-500">
           <span>{subject?.subjectName || ""}</span> • <span>{classInfo?.className || ""}</span>
@@ -104,7 +117,7 @@ function LessonNoteCard({ title, term, weekNumber, class: classInfo, subject, st
   );
 }
 
-function LessonNoteDetails({title, class:classInfo, subject, weekNumber, term,  status,}:LessonPlanData) {
+function LessonNoteDetails({ title, class: classInfo, subject, comments, weekNumber, term, status }: LessonPlanData) {
   const [open, setOpen] = useState(false);
   const attachments: any[] = [];
   return (
@@ -142,7 +155,9 @@ function LessonNoteDetails({title, class:classInfo, subject, weekNumber, term,  
             </div>
             <div>
               <p>Status</p>
-              <Badge className="px-2 py-1 text-success-green rounded-[5px] text-xs font-medium bg-[#4BB54326]">{status || ""}</Badge>
+              <Badge className="px-2 py-1 text-success-green rounded-[5px] text-xs font-medium bg-[#4BB54326]">
+                {status || ""}
+              </Badge>
             </div>
           </div>
           <hr />
@@ -174,9 +189,15 @@ function LessonNoteDetails({title, class:classInfo, subject, weekNumber, term,  
               <Message size={16} color="#302F37" />
               <div className="text-black">
                 <p className="text-sm font-medium mb-1">Admin Comment</p>
-                <p className="text-[10px] font-medium text-grey-500">
-                  Please add more interactive elements and assessment criteria.
-                </p>
+                {comments && comments?.length > 0 ? (
+                  comments.map((comment, i) => (
+                    <p className="text-[10px] font-medium text-grey-500" key={comment.createdAt + i}>
+                      {comment.comment}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-[10px] font-medium text-grey-500">No comments available</p>
+                )}
               </div>
             </div>
           </div>

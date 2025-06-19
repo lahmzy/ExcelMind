@@ -118,7 +118,7 @@ export interface LessonPlanData {
   };
   evaluationMethods: string;
   fileName: string;
-  fileSize: string;
+  fileSize: number;
   fileType: string;
   fileUrl: string;
   id: string;

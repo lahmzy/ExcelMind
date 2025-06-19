@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import useUserInfo from "@/hooks/useUserInfo";
-import { cn, formatFileSize } from "@/lib/utils";
+import { cn, formatFileSize, formatFileType } from "@/lib/utils";
 import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye, Message } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import moment from "moment";
@@ -99,7 +99,7 @@ function TeachingCurriculumCard({
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">{resources?.[0]?.fileType || "Unknown"}</p>
+            <p className="text-end text-xs font-medium text-black">{formatFileType(resources?.[0]?.fileType)}</p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
