@@ -46,3 +46,50 @@ export const ADMIN_CREATE_SIMPLE_CURRICULIM = gql`
   }
 }
 `
+
+export const ADMIN_APPROVE_CURRICULUM = gql`
+ mutation Admin_approveCurriculum($curriculumId: String!) {
+  admin_approveCurriculum(curriculumId: $curriculumId) {
+    status
+    message
+    data {
+      approvedAt
+      approvedBy {
+        avatarUrl
+        email
+        fullName
+        id
+      }
+      created_at
+      status
+      resources {
+        description
+        fileName
+        fileSize
+        fileType
+        title
+        type
+        url
+      }
+    }
+  }
+}
+`
+
+export const ADMIN_CREATE_LESSON_PLAN_STRUCTURE = gql`
+ mutation Admin_createLessonPlanStructure($input: CreateLessonPlanStructureInput!) {
+  admin_createLessonPlanStructure(input: $input) {
+    message
+    status
+    data {
+      autoRemindTeachers
+      id
+      submissionDayOfTheWeek
+      submissionFrequency
+      specialInstructions
+      timeOfTheDay
+      templateUrls
+    }
+  }
+}
+`

@@ -135,14 +135,14 @@ const ADMIN_GET_CURRICULUM = gql`
 interface Options {
   academicSessionId?: string;
   approvedById?: string;
-  classLevelId: string;
+  classLevelId?: string;
   createdById?: string;
   searchTerm?: string;
   status?: "APPROVED" | "DRAFT" | "PENDING" | "REJECTED";
   subjectId?: string;
 }
 
-const useAdminGetCurticulum = ({
+const useAdminGetCurriculum = ({
   academicSessionId,
   approvedById,
   classLevelId,
@@ -175,4 +175,4 @@ const useAdminGetCurticulum = ({
   };
 };
 
-export default useAdminGetCurticulum;
+export default useAdminGetCurriculum;

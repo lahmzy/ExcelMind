@@ -1,21 +1,22 @@
+import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
+import useAdminGetTeacherCurriculum from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetTeacherCurriculum";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { Notification } from "iconsax-react";
-import Link from "next/link";
 import { useState } from "react";
-import TeacherCurriculumTable from "./TeacherCurriculumTable";
-import ControlledModal from "@/components/modal/ControlledModal";
 import ApproveCurriculum from "./ApproveCurriculum";
 import RejectCurriculum from "./RejectCurriculum";
-import ViewCurriculum from "./ViewCurriculum";
 import RequestCurriculum from "./RequestCurriculum";
+import TeacherCurriculumTable from "./TeacherCurriculumTable";
 
 const TeacherCurriculum = () => {
   const [modals, setModals] = useState({
     viewCurriculum: false,
     approveCurriculum: false,
     rejectCurriculum: false,
-    requestCurriculum:false
+    requestCurriculum: false,
   });
 
   const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
@@ -23,63 +24,101 @@ const TeacherCurriculum = () => {
       viewCurriculum: false,
       approveCurriculum: false,
       rejectCurriculum: false,
-      requestCurriculum:false,
+      requestCurriculum: false,
       [modal]: state,
     }));
   };
 
+  const { classLevels } = useClassWithArms();
+
+  const { data: schoolSubjects } = useSchoolSubjects();
+
+  const [filterOptions, setFilterOptions] = useState<{ class: string; subject: string; status: string }>({
+    class: "",
+    subject: "",
+    status: "",
+  });
+
+  const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
+    setFilterOptions((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const transformedLevels = classLevels?.map((item) => ({
+    value: item?.id,
+    label: `${item?.className}`,
+  }));
+
+  const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
+
+  const { data, loading } = useAdminGetTeacherCurriculum({
+    ...(filterOptions?.subject && { subjectId: filterOptions.subject }),
+    ...(filterOptions?.class && { classLevelId: filterOptions.class }),
+    status:
+      filterOptions?.status === "APPROVED"
+        ? "APPROVED"
+        : filterOptions?.status === "PENDING"
+          ? "PENDING"
+          : filterOptions?.status === "REJECTED"
+            ? "REJECTED"
+            : filterOptions?.status === "DRAFT"
+              ? "DRAFT"
+              : undefined,
+  });
 
   return (
     <div className="">
       <header className="flex justify-end">
-        
-          <Button onClick={() => handleOpenModal("requestCurriculum",true)} className="flex items-center bg-primary-blue-300 text-background h-[39px] px-4 py-[10px]">
-            <Notification size={16} color="#fff" />
-            <span>Request Curriculum</span>
-          </Button>
-
+        <Button
+          onClick={() => handleOpenModal("requestCurriculum", true)}
+          className="flex items-center bg-primary-blue-300 text-background h-[39px] px-4 py-[10px]"
+        >
+          <Notification size={16} color="#fff" />
+          <span>Request Curriculum</span>
+        </Button>
       </header>
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex gap-3">
           <CustomSelect
-            //  value={filterOptions?.date}
+             value={filterOptions?.class}
             name="class"
-            options={[
-              { label: "JSS 1", value: "jss1" },
-              { label: "JSS 2", value: "jss2" },
-            ]}
+            options={transformedLevels}
             label="Class"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+              onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
-            //  value={filterOptions?.date}
+             value={filterOptions?.subject}
             name="Subject"
-            options={[
-              { label: "Chemistry", value: "001" },
-              { label: "Physics", value: "002" },
-            ]}
-            label="Class:"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+            options={transformedSchoolSubjects}
+            label="Subject"
+              onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
-           <CustomSelect
-          //  value={filterOptions?.date}
-          name="class"
-          options={[
-            { label: "Pending", value: "pending" },
-            { label: "Approved", value: "approved" },
-            { label: "Rejected", value: "rejected" },
-          ]}
-          label="Status"
-          //   onChange={(e) => handleFilterOptions("date", e.target.value)}
-        />
+          <CustomSelect
+             value={filterOptions?.status}
+            name="class"
+            options={[
+              { label: "Approved", value: "APPROVED" },
+              { label: "Pending", value: "PENDING" },
+              { label: "Draft", value: "DRAFT" },
+              { label: "Rejected", value: "REJECTED" },
+            ]}
+            label="Status"
+              onChange={(e) => handleFilterOptions("status", e.target.value)}
+          />
         </div>
         <div>
-          <TeacherCurriculumTable handleOpenModal={handleOpenModal} />
+          <TeacherCurriculumTable modals={modals} curriculums={data ||[]} handleOpenModal={handleOpenModal} />
         </div>
       </main>
-      <ControlledModal open={modals.approveCurriculum} handleOpen={(state) => handleOpenModal("approveCurriculum", state)} content={<ApproveCurriculum />} />
-       <ControlledModal open={modals.rejectCurriculum} handleOpen={(state) => handleOpenModal("rejectCurriculum", state)} content={<RejectCurriculum />} />
-      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.requestCurriculum} handleOpen={(state) => handleOpenModal("requestCurriculum", state)} content={<RequestCurriculum handleOpenModal={handleOpenModal} />} />
+
+      <ControlledModal
+        className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
+        open={modals.requestCurriculum}
+        handleOpen={(state) => handleOpenModal("requestCurriculum", state)}
+        content={<RequestCurriculum handleOpenModal={handleOpenModal} />}
+      />
     </div>
   );
 };
