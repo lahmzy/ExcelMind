@@ -5,17 +5,18 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, DocumentUpload, MessageQuestion,CloseCircle } from "iconsax-react";
-import { FC } from "react";
+import { FC,useState,useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { ControllerRenderProps, useForm } from "react-hook-form";
 import { z } from "zod";
 import { submissionDayOfWeekOptions, submissionFrequencyOptions } from "../data";
+import useFileUpload from "@/hooks/useFileUpload";
 
 const FormSchema = z.object({
   lessonPlanTemplate: z.union([z.instanceof(File), z.string().min(1, "Lesson Plan Template is required")]),
-  submissionFrequency: z.string().optional(),
-  deadlineDayOfWeek: z.string().optional(),
-  deadlineTimeOfWeek: z.string().optional(),
+  submissionFrequency: z.string().min(1,"Submission Frequency is Required"),
+  deadlineDayOfWeek: z.string().min(1,"Deadline Day is Required"),
+  deadlineTimeOfWeek: z.string().min(1,"Deadeline Time is Required"),
   autoRemindTeacher: z.boolean().optional(),
   specialInstruction: z.string().optional(),
 });
@@ -28,65 +29,77 @@ interface UploadDropzoneProps {
 }
 
 const LessonTemplateUploadDropzone = ({ field, error }: UploadDropzoneProps) => {
-  const onDrop = (acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      field.onChange(acceptedFiles[0]);
-    }
-  };
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    multiple: false,
-    accept: {
-      "image/jpeg": [".jpeg", ".jpg"],
-      "image/png": [".png"],
-      "application/pdf": [".pdf"],
-    },
-  });
-
-  return (
-    <div className="space-y-2">
-      <div
-        {...getRootProps()}
-        className={`
-          border-2 border-dashed border-[#0000EE] min-h-[120px]
-          flex flex-col items-center justify-center
-          rounded-lg p-4 text-center cursor-pointer
-          transition-colors
-          ${field.value ? "bg-[#E4F4E3]" : "bg-[#fff]"}
-        `}
-      >
-        <input {...getInputProps()} />
-        {field.value ? (
-          <div className="flex items-center gap-2">
-         <div className="flex gap-1 items-center">
-               <Check size={24} />
-            <span className="font-medium">{typeof field.value === "string" ? "File uploaded" : field.value.name}</span>
-          </div>
-           <button
-              type="button"
-              onClick={() => field.onChange("")}
-              className="rounded-full"
-              aria-label="Remove file"
-            >
-              <CloseCircle color="#DB4A35" size={20} />
-            </button>
-         </div>
-        ) : isDragActive ? (
-          <span className="font-normal">Release to upload</span>
-        ) : (
-          <div className="flex flex-col gap-1 items-center">
-            <DocumentUpload size={20} color="#8999A9" />
-            <p className="text-sm">
-              Drag & drop or <span className="text-[#0000EE] font-medium">Choose file</span> to upload
-            </p>
-            <span className="text-xs text-grey-400">PDF or Word documents only (max. 10MB)</span>
-          </div>
-        )}
+   const { initiateFileUpload, loading } = useFileUpload();
+  
+    const [originalName, setOriginalName] = useState<string | null>(null);
+  
+    const onDrop = useCallback(
+      async (acceptedFiles: File[]) => {
+        if (!acceptedFiles.length) return;
+  
+        const file = acceptedFiles[0];
+        setOriginalName(file.name); // save the name
+        const uploadedUrl = await initiateFileUpload(file); // upload
+        if (uploadedUrl) {
+          field.onChange(uploadedUrl); // store URL in RHF
+        }
+      },
+      [field, initiateFileUpload],
+    );
+  
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+      onDrop,
+      multiple: false,
+      accept: {
+        "image/jpeg": [".jpeg", ".jpg"],
+        "image/png": [".png"],
+        "application/pdf": [".pdf"],
+      },
+    });
+  
+    return (
+      <div className="space-y-2">
+        <div
+          {...getRootProps()}
+          className={`
+            border-2 border-dashed border-[#0000EE] min-h-[120px]
+            flex flex-col items-center justify-center
+            rounded-lg p-4 text-center cursor-pointer
+            transition-colors
+            ${field.value ? "bg-[#E4F4E3]" : "bg-[#fff]"}
+          `}
+        >
+          <input {...getInputProps()} />
+          {field.value ? (
+            <div className="flex items-center gap-2">
+              <Check size={24} />
+              <span className="font-medium">{originalName}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  field.onChange(null);
+                  setOriginalName(null);
+                }}
+                className="ml-2"
+              >
+                <CloseCircle size={20} color="#E53E3E" />
+              </button>
+            </div>
+          ) : isDragActive ? (
+            <span className="font-normal">Release to upload</span>
+          ) : (
+            <div className="flex flex-col gap-1 items-center">
+              <DocumentUpload size={20} color="#8999A9" />
+              <p className="text-sm">
+                Drag & drop or <span className="text-[#0000EE] font-medium">Choose file</span> to upload
+              </p>
+              <span className="text-xs text-grey-400">PDF or Word documents only (max. 10MB)</span>
+            </div>
+          )}
+        </div>
+        {error && <p className="text-xs text-red-600">{error}</p>}
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
-    </div>
-  );
+    );
 };
 
 interface LessonPlanConfigurationProp {

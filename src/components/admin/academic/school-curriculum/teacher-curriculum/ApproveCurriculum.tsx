@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { ADMIN_APPROVE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/page";
+import { ADMIN_APPROVE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client";
 import { AttachSquare, TickCircle } from "iconsax-react";
-import { FC } from "react";
+import { FC,useState } from "react";
 import { toast } from "sonner";
 
 interface ApproveCurriculumProps {
@@ -10,6 +10,9 @@ interface ApproveCurriculumProps {
 }
 
 const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId }) => {
+
+  const [feedback,setFeedback] = useState("")
+
   const [approveCurriculum, { loading }] = useMutation(ADMIN_APPROVE_CURRICULUM, {
     onCompleted: (data) => {
       toast.success(data?.admin_approveCurriculum?.message);
@@ -24,6 +27,8 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId }) => {
     await approveCurriculum({
       variables: {
         curriculumId,
+        feedback:feedback,
+        feedbackFiles:[]
       },
     });
   };

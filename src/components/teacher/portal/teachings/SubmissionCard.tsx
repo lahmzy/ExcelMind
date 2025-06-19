@@ -11,8 +11,9 @@ interface SubmissionCardProp {
   avatarUrl:string | StaticImageData
   status:string 
   studentEmail:string 
-  score?:string | null
+  score?:number | null
   isGraded:boolean
+  totalQuestions?:number
 }
 
 const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarUrl,status,score,isGraded}) => {

@@ -17,7 +17,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { schoolCurriculumOptions } from "../data";
 
-export const SendAsEnum = z.enum(["IN_APP", "WHATS_APP", "SMS", "E_MAIL"]);
+export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
 export type SendAsType = z.infer<typeof SendAsEnum>;
 
@@ -27,9 +27,9 @@ const sendAsOptions: {
   Icon: React.ComponentType<{ size?: number; className?: string; color: string }>;
 }[] = [
   { value: "IN_APP", label: "In-App", Icon: Sms },
-  { value: "WHATS_APP", label: "WhatsApp", Icon: Message },
+  { value: "WHATSAPP", label: "WhatsApp", Icon: Message },
   { value: "SMS", label: "SMS", Icon: Messenger },
-  { value: "E_MAIL", label: "Email", Icon: Mobile },
+  { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
 
 const teacherList = [

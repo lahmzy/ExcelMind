@@ -1,22 +1,76 @@
+import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
+import useAdminGetLessonPlanSubmissions from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { Notification, Setting2 } from "iconsax-react";
 import Link from "next/link";
-import NoLessonPlanYet from "./NoLessonPlanYet";
 import { useState } from "react";
-import LessonPlanCard from "./LessonPlanCard";
 import { lessonPlans } from "../data";
-import ControlledModal from "@/components/modal/ControlledModal";
+import LessonPlanCard from "./LessonPlanCard";
+import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { getWeeksArray } from "@/lib/utils";
+import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 
 const LessonPlanDisplay = () => {
+  const [modal, setModal] = useState(false);
 
-  const [modal,setModal] = useState(false)
+  const handleOpenModal = (state: boolean) => {
+    setModal(state);
+  };
 
-  const handleOpenModal = (state:boolean) => {
-    setModal(state)
-  }
+  const { classLevels } = useClassWithArms();
+
+  const {terms:schoolTerm} = useTerms()
+
+  const { data: schoolSubjects } = useSchoolSubjects();
+
+  const [filterOptions, setFilterOptions] = useState<{ class: string; subject: string; status: string; week: number }>({
+    class: "",
+    subject: "",
+    status: "",
+    week: 0,
+  });
+
+  const { data: curriculumSubmissions, loading } = useAdminGetLessonPlanSubmissions({
+    classId: filterOptions?.class ?? undefined,
+    weekNumber: filterOptions?.week ?? undefined,
+    subjectId: filterOptions?.subject ?? undefined,
+    status:
+      filterOptions?.status === "APRROVED"
+        ? "APPROVED"
+        : filterOptions?.status === "NOT_SUBMITTED"
+          ? "NOT_SUBMITTED"
+          : filterOptions?.status === "SUBMITTED"
+            ? "SUBMITTED"
+            : filterOptions?.status === "REJECTED"
+              ? "REJECTED"
+              : filterOptions?.status === "OVERDUE"
+                ? "OVERDUE"
+                : undefined,
+  });
+
+  const handleFilterOptions = (name: keyof typeof filterOptions, value: string|number) => {
+    setFilterOptions((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const currentTerm = schoolTerm.find((term) => term.isActive);
+
+  const transformedLevels = classLevels?.map((item) => ({
+    value: item?.id,
+    label: `${item?.className}`,
+  }));
+
+  const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
   
+
+
   return (
     <div className="">
       <header className="flex justify-end">
@@ -27,63 +81,63 @@ const LessonPlanDisplay = () => {
               <span>Lesson Plan configuration</span>
             </Button>
           </Link>
-        
-            <Button onClick={() => handleOpenModal(true)} className="flex items-center bg-primary-blue-300 text-background h-[39px] px-4 py-[10px]">
-              <Notification size={16} color="#fff" />
-              <span>Request Lesson Plan</span>
-            </Button>
 
+          <Button
+            onClick={() => handleOpenModal(true)}
+            className="flex items-center bg-primary-blue-300 text-background h-[39px] px-4 py-[10px]"
+          >
+            <Notification size={16} color="#fff" />
+            <span>Request Lesson Plan</span>
+          </Button>
         </div>
       </header>
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex gap-3">
           <CustomSelect
-            //  value={filterOptions?.date}
+             value={filterOptions?.week}
             name="week"
-            options={[
-              { label: "Week 1", value: "week1" },
-              { label: "Week 2", value: "week2" },
-            ]}
+            options={getWeeksArray(currentTerm?.startDate,currentTerm?.endDate)}
             label="Week"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+            onChange={(e) => handleFilterOptions("week", Number(e.target.value))}
           />
           <CustomSelect
-            //  value={filterOptions?.date}
+            value={filterOptions?.week}
             name="class"
-            options={[
-              { label: "JSS 1", value: "jss1" },
-              { label: "JSS 2", value: "jss2" },
-            ]}
+            options={transformedLevels}
             label="Class"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+            onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
-            //  value={filterOptions?.date}
+            value={filterOptions?.subject}
             name="subject"
-            options={[
-              { label: "Chemistry", value: "001" },
-              { label: "Physics", value: "002" },
-            ]}
+            options={transformedSchoolSubjects}
             label="Subject"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+            onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
           <CustomSelect
-            //  value={filterOptions?.date}
+            value={filterOptions?.status}
             name="status"
             options={[
-              { label: "Pending", value: "pending" },
-              { label: "Approved", value: "approved" },
-              { label: "Rejected", value: "rejected" },
+              { label: "Approved", value: "APPROVED" },
+              { label: "Submitted", value: "SUBMITTED" },
+              { label: "Not Submitted", value: "NOT_SUBMITTED" },
+              { label: "Rejected", value: "REJECTED" },
+              { label: "Overdue", value: "OVERDUE" },
             ]}
             label="Status"
-            //   onChange={(e) => handleFilterOptions("date", e.target.value)}
+            onChange={(e) => handleFilterOptions("status", e.target.value)}
           />
         </div>
         <div className="grid grid-cols-3 gap-4">
-          {lessonPlans?.length ? lessonPlans.map((item,index) => <LessonPlanCard key={index} {...item} />) : <NoLessonPlanYet />  } 
+          { loading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlans?.length ? lessonPlans.map((item, index) => <LessonPlanCard key={index} {...item} />) : <NoLessonPlanYet />}
         </div>
       </main>
- <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modal} handleOpen={(state) => handleOpenModal(state)} content={<RequestLessonPlan handleOpenModal={handleOpenModal} />} />
+      <ControlledModal
+        className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
+        open={modal}
+        handleOpen={(state) => handleOpenModal(state)}
+        content={<RequestLessonPlan transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
+      />
     </div>
   );
 };

@@ -2,7 +2,7 @@
 
 import AddCurriculumForm, { FormType } from "@/components/admin/academic/school-curriculum/admin-curriculum/AddCurriculumForm";
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
-import { ADMIN_CREATE_SIMPLE_CURRICULIM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/page";
+import { ADMIN_CREATE_SIMPLE_CURRICULIM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useMutation } from "@apollo/client";
 import { CloseCircle, InfoCircle } from "iconsax-react";
@@ -13,7 +13,7 @@ import { toast } from "sonner";
 const Page = () => {
   const [guideLines, setGuideLines] = useState<boolean>(true);
 
-  const { classesWithArms,classLevels} = useClassWithArms();
+  const { classesWithArms, classLevels } = useClassWithArms();
 
   const router = useRouter();
 
@@ -44,16 +44,15 @@ const Page = () => {
       });
     });
 
-    const curriculumCreationResponse = await Promise.allSettled(curriculumCreationPromise)
+    const curriculumCreationResponse = await Promise.allSettled(curriculumCreationPromise);
 
     curriculumCreationResponse.forEach((item) => {
-
-      if(item.status === "fulfilled") {
-        toast.success("curriculum succefully upserted")
-      }else if(item.status === "rejected"){
-        toast.success("curriculum upload failed")
+      if (item.status === "fulfilled") {
+        toast.success("curriculum succefully upserted");
+      } else if (item.status === "rejected") {
+        toast.success("curriculum upload failed");
       }
-    })
+    });
 
     // await addCurriculum({
     //   variables: {
@@ -92,7 +91,7 @@ const Page = () => {
       )}
       <StepHeader name="Add Curriculum" formId="addCurriculum" submitText="Save Changes" isSubmitting={loading} />
       <main className="max-w-[956px] flex flex-col justify-center p-8 bg-[#DBE5F0] rounded-[20px] border border-grey-100 mx-auto mt-8">
-        <AddCurriculumForm  transformedArms={transformedArms} onSubmit={handleSubmit} />
+        <AddCurriculumForm transformedArms={transformedArms} onSubmit={handleSubmit} />
       </main>
     </section>
   );

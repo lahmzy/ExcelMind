@@ -7,17 +7,20 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { cn } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
 import { ArrowRight2, Message, Messenger, Mobile, Sms } from "iconsax-react";
 import { CalendarIcon, X } from "lucide-react";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { schoolCurriculumOptions, termWeeks } from "../data";
 
-export const SendAsEnum = z.enum(["IN_APP", "WHATS_APP", "SMS", "E_MAIL"]);
+export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
 export type SendAsType = z.infer<typeof SendAsEnum>;
 
@@ -27,9 +30,9 @@ const sendAsOptions: {
   Icon: React.ComponentType<{ size?: number; className?: string; color: string }>;
 }[] = [
   { value: "IN_APP", label: "In-App", Icon: Sms },
-  { value: "WHATS_APP", label: "WhatsApp", Icon: Message },
+  { value: "WHATSAPP", label: "WhatsApp", Icon: Message },
   { value: "SMS", label: "SMS", Icon: Messenger },
-  { value: "E_MAIL", label: "Email", Icon: Mobile },
+  { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
 
 const teacherList = [
@@ -42,6 +45,7 @@ const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
   termWeek: z.string().min(2, "Week Of Term is required"),
   class: z.string().min(2, "School Level is required"),
+  subject: z.string().min(2, "School Subject is required"),
   message: z.string().min(2, "A Message to Teachers is required"),
   sendAs: z.array(SendAsEnum).min(1, "Please select at least one delivery method"),
   date: z.string().min(1, "Date is required"),
@@ -51,17 +55,21 @@ const FormSchema = z.object({
 
 export type FormType = z.infer<typeof FormSchema>;
 
-
-interface RequestLessonPlanProps{
-    handleOpenModal: (state: boolean) => void
+interface RequestLessonPlanProps {
+  handleOpenModal: (state: boolean) => void;
+  transformedSchoolSubjects: {
+    label: string;
+    value: string;
+  }[];
 }
 
-const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
+const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       allTeachers: false,
       class: "",
+      subject: "",
       termWeek: "",
       message: "",
       sendAs: [],
@@ -71,8 +79,36 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
     },
   });
 
+  const [requestLessonPlan, { loading }] = useMutation(ADMIN_REQUEST_LESSON_PLAN_SUBMISSION, {
+    onCompleted: (data) => {
+      toast.success(data?.admin_requestLessonPlanSubmission?.message);
+      handleOpenModal(false);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const onSubmit = async (data: FormType) => {
     console.log(data);
+
+    const combined = `${data.date}T${data.time}`;
+  // parse as local time & convert to ISO string
+   const submissionDeadline = new Date(combined).toISOString();
+
+    await requestLessonPlan({
+      variables: {
+        input: {
+          classLevelId: data?.class,
+          message: data?.message,
+          notificationChannels: data?.sendAs,
+          subjectId: data?.subject,
+          submissionDeadline: submissionDeadline,
+          teacherIds: data?.sendTo,
+          weekNumber: data?.termWeek,
+        },
+      },
+    });
   };
 
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -81,7 +117,9 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
     <div className="bg-background px-8 py-8 rounded-[10px]">
       <header className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-2">
         <h1 className="font-bold text-2xl text-em-black">Request Lesson Plan</h1>
-        <p className="font-normal text-base text-grey-500">Send a request to teachers who have not yet uploaded their subject lesson plan for the week.</p>
+        <p className="font-normal text-base text-grey-500">
+          Send a request to teachers who have not yet uploaded their subject lesson plan for the week.
+        </p>
       </header>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="w-full mx-auto bg-background rounded-lg mt-6 ">
@@ -121,6 +159,15 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"
+              labelClassName="lg:text-base font-medium text-grey-500"
+            />
+            <SelectField
+              control={form.control}
+              name="subject"
+              options={transformedSchoolSubjects}
+              className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
+              placeholder="English Language"
+              label="Subject"
               labelClassName="lg:text-base font-medium text-grey-500"
             />
             <FormField
@@ -163,7 +210,10 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
                       {/* 2a) Selected teacher pills */}
                       <div className="flex flex-wrap gap-2">
                         {selectedTeachers.map((t) => (
-                          <div key={t.id} className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1">
+                          <div
+                            key={t.id}
+                            className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
+                          >
                             <span className="text-sm inline-block">{t.name}</span>
                             <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
                           </div>
@@ -316,7 +366,7 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal }) => {
               Cancel
             </Button>
             <Button type="submit" className="h-[39px] px-4 py-[10px] bg-primary-blue-300 text-background rounded-[5px]">
-              Request Lesson Plan
+              {loading ? <span>Sending Request...</span> : "Request Lesson Plan"}
             </Button>
           </footer>
         </form>
