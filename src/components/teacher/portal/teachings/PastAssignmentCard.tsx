@@ -34,7 +34,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
   assessmentId
 }) => {
 
-    const {setAssessmentAction} = useAssessmentActionStore();
+    const { setAssessmentId } = useAssessmentActionStore();
   
 
   const pathName = usePathname();
@@ -42,7 +42,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
     const searchParams = useSearchParams()
   
     const handleViewSubmission = (assessmentId: string) => {
-     setAssessmentAction("Grade",assessmentId);
+      setAssessmentId(assessmentId);
       setViewSubmissions(true);
       router.push(`${pathName}?tab=${searchParams?.get("tab")}&assessmentId=${assessmentId}`);
     };
