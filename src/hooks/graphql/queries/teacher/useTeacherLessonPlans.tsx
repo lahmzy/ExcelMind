@@ -40,7 +40,6 @@ export const GET_TEACHER_LESSON_PLANS = gql`
           id
           title
         }
-        evaluationMethods
         fileName
         fileSize
         fileType
@@ -55,7 +54,6 @@ export const GET_TEACHER_LESSON_PLANS = gql`
           type
           url
         }
-        objectives
         status
         subject {
           code

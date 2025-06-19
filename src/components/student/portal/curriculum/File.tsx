@@ -7,7 +7,7 @@ const File = ({ subject, resources }: CurriculumData) => {
   return (
     <div className="flex justify-between items-center px-2 py-4 border border-grey-300 rounded-lg shadow-md shadow-[#4545451F]">
       <div className="flex gap-2 items-center">
-        {resources?.[0]?.type !== "LINK" ? (
+        {resources?.[0]?.type === "LINK" ? (
           <Link2 size={24} color="#566676" />
         ) : (
           <Image src="/icons/pdf-icon.svg" alt="pdf icon" width={24} height={24} />
@@ -18,6 +18,7 @@ const File = ({ subject, resources }: CurriculumData) => {
         </div>
       </div>
       <Button
+        variant="ghost"
         onClick={() => {
           if (resources?.[0]?.type === "LINK") {
             window.open(resources?.[0]?.url, "_blank", "noopener,noreferrer");

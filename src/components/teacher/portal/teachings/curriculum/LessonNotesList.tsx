@@ -11,6 +11,7 @@ import { cn, formatFileSize, getOrdinalSuffix } from "@/lib/utils";
 import { Calendar, CloseCircle, Document, DocumentText, Link1, Message, PresentionChart } from "iconsax-react";
 import { Edit2 } from "lucide-react";
 import { useState } from "react";
+import LessonPlanEdit from "./LessonPlanEdit";
 
 function generateColorFromStatus(status: string) {
   switch (status.toLowerCase()) {
@@ -82,7 +83,11 @@ function LessonNoteCard({ title, term, weekNumber, class: classInfo, subject, st
       <CardContent className="p-4 ">
         <div className="flex items-center justify-between">
           <p className="text-black text-lg font-bold">{title || ""}</p>
-          <Badge className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}>{status || ""}</Badge>
+          <Badge
+            className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}
+          >
+            {status || ""}
+          </Badge>
         </div>
         <div className="flex gap-1 text-xs font-normal text-grey-500">
           <span>{subject?.subjectName || ""}</span> • <span>{classInfo?.className || ""}</span>
@@ -117,7 +122,21 @@ function LessonNoteCard({ title, term, weekNumber, class: classInfo, subject, st
   );
 }
 
-function LessonNoteDetails({ title, class: classInfo, subject, comments, weekNumber, term, status }: LessonPlanData) {
+function LessonNoteDetails({
+  title,
+  class: classInfo,
+  subject,
+  curriculum,
+  comments,
+  weekNumber,
+  term,
+  status,
+  fileName,
+  fileSize,
+  fileType,
+  fileUrl,
+  id,
+}: LessonPlanData) {
   const [open, setOpen] = useState(false);
   const attachments: any[] = [];
   return (
@@ -142,7 +161,7 @@ function LessonNoteDetails({ title, class: classInfo, subject, comments, weekNum
         <div className="">
           <p className="text-2xl font-bold text-black mb-2">{title || ""}</p>
           <div className="flex gap-1 text-xs font-normal text-grey-500 mb-4">
-            <span>{subject?.subjectName || ""}</span> • <span>{classInfo.className || ""}</span>
+            <span>{subject?.subjectName || ""}</span> • <span>{classInfo?.className || ""}</span>
           </div>
           <div className="grid sm:grid-cols-3 mb-6">
             <div>
@@ -155,7 +174,9 @@ function LessonNoteDetails({ title, class: classInfo, subject, comments, weekNum
             </div>
             <div>
               <p>Status</p>
-              <Badge className="px-2 py-1 text-success-green rounded-[5px] text-xs font-medium bg-[#4BB54326]">
+              <Badge
+                className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}
+              >
                 {status || ""}
               </Badge>
             </div>
@@ -201,11 +222,21 @@ function LessonNoteDetails({ title, class: classInfo, subject, comments, weekNum
               </div>
             </div>
           </div>
-          <div className="flex justify-end">
-            <Button className="w-fit flex gap-2 items-center justify-center">
-              <Edit2 size={14.392} color="#fff" />
-              Edit Lesson Plan
-            </Button>
+          <div className="flex justify-end mt-8">
+            <LessonPlanEdit
+              class={classInfo}
+              title={title}
+              subject={subject}
+              weekNumber={weekNumber}
+              term={term}
+              status={status}
+              curriculum={curriculum}
+              fileName={fileName}
+              fileSize={fileSize}
+              fileType={fileType}
+              fileUrl={fileUrl}
+              id={id}
+            />
           </div>
         </div>
       </DialogContent>

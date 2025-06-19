@@ -18,7 +18,7 @@ import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CloseCircle, Document, DocumentText, Link1, PresentionChart } from "iconsax-react";
+import { CloseCircle, Document, DocumentText, Edit2, Link1, PresentionChart } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -84,7 +84,18 @@ const LessonPlanEdit = ({
   term,
   title,
   weekNumber,
-}: LessonPlanData) => {
+}: Omit<
+  LessonPlanData,
+  | "createdBy"
+  | "created_at"
+  | "approvedAt"
+  | "approvedBy"
+  | "comments"
+  | "evaluationMethods"
+  | "instructionalMaterials"
+  | "objectives"
+  | "updated_at"
+>) => {
   const [open, setOpen] = useState(false);
 
   const user = useUserInfo();
@@ -109,11 +120,12 @@ const LessonPlanEdit = ({
     resolver: zodResolver(FormSchema),
   });
 
+  console.log({classInfo})
   const { loading: isFileLoading, initiateFileUpload } = useFileUpload();
 
   const selectedClass = form.watch("classId");
 
-  const { classLevels } = useTeacherClassLevels();
+  const { classLevels, isLoading: isClassLevelsLoading } = useTeacherClassLevels();
 
   const { subjects, isLoading: isSubjectsLoading } = useTeacherGetAllSubjects(selectedClass);
 
@@ -193,7 +205,7 @@ const LessonPlanEdit = ({
     ],
   });
 
-  console.log(form.getValues())
+  console.log(form.getValues());
 
   function handleSubmit(val: FormType) {
     console.log(val);
@@ -233,14 +245,17 @@ const LessonPlanEdit = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">Create New Lesson Plan</Button>
+        <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">
+          <Edit2 size={14.392} color="#fff" />
+          Edit Lesson Plan
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[762px] lg:w-full h-[95%] overflow-y-scroll">
         <DialogHeader>
           <div className="flex justify-between items-center">
             <div className="space-y-1">
-              <DialogTitle className="text-2xl font-medium text-[#1A1A1A]">Create New Lesson Plan</DialogTitle>
-              <p className="text-base font-normal text-[#1A1A1A]">Fill in the details to create a new lesson plan</p>
+              <DialogTitle className="text-2xl font-medium text-[#1A1A1A]">Edit Lesson Plan</DialogTitle>
+              <p className="text-base font-normal text-[#1A1A1A]">Fill in the details to edit a new lesson plan</p>
             </div>
 
             <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -262,29 +277,41 @@ const LessonPlanEdit = ({
                   label="Curriculum Title"
                   placeholder="Select Curriculum"
                   options={curriculumList || []}
+                  key={Date.now()}
                 />
               )}
               <div className="grid sm:grid-cols-2 gap-2.5">
-                <SelectField
-                  control={form.control}
-                  name="classId"
-                  label="Class"
-                  placeholder="Select Class"
-                  options={classList || []}
-                />
-                <SelectField
-                  control={form.control}
-                  name="subjectId"
-                  label="Subject"
-                  placeholder="Select Subject"
-                  options={subjectsList || []}
-                />
+                {isClassLevelsLoading ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <SelectField
+                    control={form.control}
+                    name="classId"
+                    label="Class"
+                    placeholder="Select Class"
+                    options={classList || []}
+                    key={Date.now() + 1}
+                  />
+                )}
+                {isSubjectsLoading ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <SelectField
+                    control={form.control}
+                    name="subjectId"
+                    label="Subject"
+                    placeholder="Select Subject"
+                    options={subjectsList || []}
+                    key={Date.now() + 2}
+                  />
+                )}
                 <SelectField
                   control={form.control}
                   name="termId"
                   label="Term"
                   placeholder="Select Term"
                   options={termList || []}
+                  key={Date.now() + 3}
                 />
                 <InputField control={form.control} name="weekNumber" label="Week Number" placeholder="Enter Week Number" />
                 {/* <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} /> */}
