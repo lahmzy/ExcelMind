@@ -1,19 +1,19 @@
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import { Badge } from "@/components/ui/badge";
-import { Form, FormControl, FormField, FormItem,FormMessage,FormLabel } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import useFileUpload from "@/hooks/useFileUpload";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Add, Building4, Check, DocumentUpload, Link2 } from "iconsax-react";
-import React, { FC } from "react";
+import { Add, Building4, Check, CloseCircle, DocumentUpload, Link2 } from "iconsax-react";
+import { FC, useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Control, ControllerRenderProps, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
-import { schoolCurriculumOptions } from "../data";
 
 const FormSchema = z.object({
   curriculum: z.array(
     z.object({
-      schoolLevel: z.string().min(2, "School Level is required"),
+      schoolLevel: z.string().min(1, "School Level is required"),
       title: z.string().min(2, "School Curriculum  Title is required"),
       id: z.string().optional(),
       description: z.string().min(1, "Curriculum Description is required"),
@@ -33,11 +33,23 @@ export type FormType = z.infer<typeof FormSchema>;
 type CurriculumUploadField = File | string;
 
 const CurriculumUploadDropzone = ({ field, error }: CurriculumUploadDropzoneProps) => {
-  const onDrop = (acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      field.onChange(acceptedFiles[0]);
-    }
-  };
+  const { initiateFileUpload, loading } = useFileUpload();
+
+  const [originalName, setOriginalName] = useState<string | null>(null);
+
+  const onDrop = useCallback(
+    async (acceptedFiles: File[]) => {
+      if (!acceptedFiles.length) return;
+
+      const file = acceptedFiles[0];
+      setOriginalName(file.name); // save the name
+      const uploadedUrl = await initiateFileUpload(file); // upload
+      if (uploadedUrl) {
+        field.onChange(uploadedUrl); // store URL in RHF
+      }
+    },
+    [field, initiateFileUpload],
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -65,7 +77,17 @@ const CurriculumUploadDropzone = ({ field, error }: CurriculumUploadDropzoneProp
         {field.value ? (
           <div className="flex items-center gap-2">
             <Check size={24} />
-            <span className="font-medium">{typeof field.value === "string" ? "File uploaded" : field.value.name}</span>
+            <span className="font-medium">{originalName}</span>
+            <button
+              type="button"
+              onClick={() => {
+                field.onChange(null);
+                setOriginalName(null);
+              }}
+              className="ml-2"
+            >
+              <CloseCircle size={20} color="#E53E3E" />
+            </button>
           </div>
         ) : isDragActive ? (
           <span className="font-normal">Release to upload</span>
@@ -93,9 +115,10 @@ interface SectionProps {
   index: number;
   control: Control<FormType>;
   form: ReturnType<typeof useForm<FormType>>;
+  transformedArms: { label: string; value: string }[];
 }
 
-const FormSection = ({ control, index, form }: SectionProps) => {
+const FormSection = ({ control, index, form, transformedArms }: SectionProps) => {
   const error = form.formState.errors.curriculum?.[index]?.curriculumUpload?.message;
   return (
     <section className="flex flex-col gap-4 px-5">
@@ -105,7 +128,7 @@ const FormSection = ({ control, index, form }: SectionProps) => {
           <SelectField
             control={control}
             name={`curriculum.${index}.schoolLevel`}
-            options={schoolCurriculumOptions}
+            options={transformedArms}
             className="placeholder:text-sm rounded-[5px] text-sm "
             placeholder="School Class Level"
           />
@@ -133,7 +156,7 @@ const FormSection = ({ control, index, form }: SectionProps) => {
                   placeholder="Decription"
                 />
               </FormControl>
-                <FormMessage />
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -144,9 +167,7 @@ const FormSection = ({ control, index, form }: SectionProps) => {
             <FormItem className="bg-[#FBFCFE] py-8 px-12">
               <FormLabel className="text-base text-grey-500 font-medium">Upload Curriculum</FormLabel>
               <FormControl className="">
-               
-                  <CurriculumUploadDropzone field={field} error={error} />
-          
+                <CurriculumUploadDropzone field={field} error={error} />
               </FormControl>
             </FormItem>
           )}
@@ -173,13 +194,12 @@ const FormSection = ({ control, index, form }: SectionProps) => {
   );
 };
 
-
-
 interface AddCurriculumFormProp {
   onSubmit: (data: FormType) => void;
+  transformedArms: { label: string; value: string }[];
 }
 
-const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit }) => {
+const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit, transformedArms }) => {
   const form = useForm<FormType>({
     defaultValues: {
       curriculum: [
@@ -203,15 +223,20 @@ const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit }) => {
 
   return (
     <Form {...form}>
-      <form id="addCurriculum" onSubmit={form.handleSubmit(
-    (values) => onSubmit(values),
-    (errors) => {
-  
-      console.log("Validation Errors:", errors);
-    }
-  )} className="border space-y-12 mt-8">
+      <form
+        id="addCurriculum"
+        onSubmit={form.handleSubmit(
+          (values) => onSubmit(values),
+          (errors) => {
+            console.log("Validation Errors:", errors);
+          },
+        )}
+        className="border space-y-12 mt-8"
+      >
         <>
-          {fields?.map((field, index) => <FormSection key={field.id} index={index} control={form.control} form={form} />)}
+          {fields?.map((field, index) => (
+            <FormSection transformedArms={transformedArms} key={field.id} index={index} control={form.control} form={form} />
+          ))}
           <Badge
             onClick={() =>
               append({

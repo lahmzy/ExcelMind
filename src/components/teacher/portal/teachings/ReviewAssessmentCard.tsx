@@ -57,6 +57,14 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEn
       {reviewEnteries.map((entry, index) => {
         const { question, answer, earnedPoints, maxPossiblePoints, isAnswerCorrect } = entry;
 
+        function numToLetter(n: number): string | null {
+          if (n < 1 || n > 26) {
+            return null;
+          }
+          // 'a'.charCodeAt(0) === 97, so 97 + (n-1) gives 97→a, 98→b, …
+          return String.fromCharCode(96 + n);
+        }
+
         if (question.questionType === "MULTIPLE_CHOICE") {
           return (
             <div key={question.id} className="p-4 border-b border-b-grey-200 bg-white">
@@ -70,7 +78,7 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEn
                 {question.options.map((opt: OptionType, index) => (
                   <li key={opt.id}>
                     <div className="flex items-center gap-2 w-full text-em-black font-normal">
-                      <span className="font-semibold">{index + 1}.</span>
+                      <span className="font-semibold">{numToLetter(index + 1)}.</span>
                       <span>{opt.text}</span>
                     </div>
                   </li>
@@ -80,7 +88,7 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEn
               <footer className="flex justify-between mt-4">
                 <div className="text-sm">
                   <span className="text-grey-500 font-normal text-sm">
-                    Correct answer: <strong className="text-em-black font-semibold">{question.correctAnswer.id}</strong>
+                    Correct answer: <strong className="text-em-black font-semibold">{question.correctAnswer.text}</strong>
                   </span>
                   <div className="flex gap-2">
                     <span className="text-grey-500 font-normal text-sm">
