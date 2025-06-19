@@ -76,8 +76,8 @@ export const mockAssessmentResultSummary: AssessmentResultSummary = {
           ? toOrdinal(subj.subjectClassPosition)
           : "NA",
         remark: subj.remarks,
-        classAverage: subj.totalAverage != null
-          ? String(subj.totalAverage)
+        classAverage: subj.subjectClassAverage != null
+          ? String(subj.subjectClassAverage)
           : "NA",
       };
     });

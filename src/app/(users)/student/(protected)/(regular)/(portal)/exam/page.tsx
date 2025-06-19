@@ -27,14 +27,14 @@ const tabs = [
 
 const Page = () => {
   const { subject, setSubject } = useSubjectStore();
-  const [value, setValue] = useState("all");
+  const [value, setValue] = useState("ALL");
 
   const [newAssignment, setNewAssignment] = useState(false);
 
   const { user } = useCurrentUser();
 
   const { data: studentSubject, loading } = useStudentSubject({ classLevelId: user?.classLevelId });
-  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"EXAM"})
+  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"EXAM",statusFilter:value})
  
 
   useEffect(() => {

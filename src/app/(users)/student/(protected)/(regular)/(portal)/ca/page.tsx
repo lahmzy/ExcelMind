@@ -34,7 +34,7 @@ const Page = () => {
   const { user } = useCurrentUser();
 
   const { data: studentSubject, loading } = useStudentSubject({ classLevelId: user?.classLevelId });
-  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"CA"})
+  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"CA",statusFilter:value})
  
 
   useEffect(() => {

@@ -207,7 +207,6 @@ console.log(studentResult?.student?.id)
             </div>
           </main>
         </div>
-
         <ClassLeaderboard isLoading={loading} classLeaderBoard={studentResult?.classLeaderboard || []} studentId={params?.studentId} parentClass="w-full max-w-full" />
       </main>
     </section>
