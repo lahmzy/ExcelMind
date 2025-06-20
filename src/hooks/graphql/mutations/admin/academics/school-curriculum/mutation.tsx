@@ -158,3 +158,11 @@ export const ADMIN_REQUEST_LESSON_PLAN_SUBMISSION = gql`
   }
 }
 `
+export const ADMIN_REQUEST_CURRICULUM_SUBMISSION = gql`
+  mutation Admin_requestCurriculumSubmission($input: RequestCurriculumSubmissionInput!) {
+  admin_requestCurriculumSubmission(input: $input) {
+    status
+    message
+  }
+}
+`

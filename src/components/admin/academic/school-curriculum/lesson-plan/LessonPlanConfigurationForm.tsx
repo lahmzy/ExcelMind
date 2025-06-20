@@ -5,12 +5,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Switch } from "@/components/ui/switch";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, DocumentUpload, MessageQuestion,CloseCircle } from "iconsax-react";
-import { FC,useState,useCallback } from "react";
+import { FC,useState,useCallback,useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { ControllerRenderProps, useForm } from "react-hook-form";
 import { z } from "zod";
 import { submissionDayOfWeekOptions, submissionFrequencyOptions } from "../data";
 import useFileUpload from "@/hooks/useFileUpload";
+import useAdminGetLessonPlanStructure from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanStructure";
 
 const FormSchema = z.object({
   lessonPlanTemplate: z.union([z.instanceof(File), z.string().min(1, "Lesson Plan Template is required")]),
@@ -106,6 +107,9 @@ interface LessonPlanConfigurationProp {
   onSubmit: (data: FormType) => void;
 }
 
+
+
+
 const LessonPlanConfigurationForm: FC<LessonPlanConfigurationProp> = ({ onSubmit }) => {
   const form = useForm<FormType>({
     defaultValues: {
@@ -118,6 +122,32 @@ const LessonPlanConfigurationForm: FC<LessonPlanConfigurationProp> = ({ onSubmit
     },
     resolver: zodResolver(FormSchema),
   });
+
+  const {data:lessonPlanStructure,loading} = useAdminGetLessonPlanStructure()
+
+  useEffect(() => {
+    if (!loading && lessonPlanStructure) {
+      form.reset({
+        lessonPlanTemplate:
+          lessonPlanStructure.templateUrls?.[0] ?? "",
+        submissionFrequency:
+          lessonPlanStructure.submissionFrequency,
+        deadlineDayOfWeek:
+          lessonPlanStructure.submissionDayOfTheWeek,
+        deadlineTimeOfWeek:
+          lessonPlanStructure.timeOfTheDay,
+        autoRemindTeacher:
+          lessonPlanStructure.autoRemindTeachers,
+        specialInstruction:
+          lessonPlanStructure.specialInstructions ?? "",
+      });
+    }
+  }, [
+    loading,
+    lessonPlanStructure,
+    form.reset,
+  ]);
+
 
   return (
     <div>

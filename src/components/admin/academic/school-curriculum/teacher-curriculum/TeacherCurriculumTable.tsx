@@ -130,7 +130,7 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
       <ControlledModal
         open={modals.rejectCurriculum}
         handleOpen={(state) => handleOpenModal("rejectCurriculum", state)}
-        content={<RejectCurriculum />}
+        content={<RejectCurriculum curriculumId={curriculumId} />}
       />
     </div>
   );

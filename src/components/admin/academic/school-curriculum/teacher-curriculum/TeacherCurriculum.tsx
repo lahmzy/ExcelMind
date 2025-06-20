@@ -117,7 +117,7 @@ const TeacherCurriculum = () => {
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modals.requestCurriculum}
         handleOpen={(state) => handleOpenModal("requestCurriculum", state)}
-        content={<RequestCurriculum handleOpenModal={handleOpenModal} />}
+        content={<RequestCurriculum transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
       />
     </div>
   );
