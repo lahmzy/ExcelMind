@@ -3,8 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 import {
-  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN,
-  TEACHER_START_VIRTUAL_CLASSROOM,
+  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN
 } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
@@ -272,6 +271,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       const cleanup = async () => {
         try {
+
+          setIsVirtualClass(false);
+
           if (localTracks.audioTrack) {
             await client.unpublish(localTracks.audioTrack);
             localTracks.audioTrack.close();
@@ -350,6 +352,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");
     }
   }
+
+  
 
   async function initAgoraRTC() {
     try {
