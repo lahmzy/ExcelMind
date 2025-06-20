@@ -8,8 +8,6 @@ import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export default function VideoGrid() {
-  //   const [screenSharingParticipant, setScreenSharingParticipant] = useState<Participant | null>(null);
-  //   const [otherParticipants, setOtherParticipants] = useState<Participant[]>([]);
   const user = useUserInfo();
   const [room, setRoom] = useState<any>(null);
   const whiteBoardRef = useRef<HTMLDivElement>(null);
