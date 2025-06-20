@@ -14,7 +14,7 @@ import React from "react";
 import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { z } from "zod";
 import { AssignmentFormType } from "../CreateAssignment/AssignmentMain";
-import QuestionFile from "./QuestionFile";
+import QuestionFile from "../CreateAssignment/QuestionFile";
 
 const QuestionForm = z.object({
   correctAnswer: z
@@ -39,7 +39,7 @@ const QuestionForm = z.object({
 });
 
 export type QuestionFormType = z.infer<typeof QuestionForm>;
-
+  
 const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
 

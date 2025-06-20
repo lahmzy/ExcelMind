@@ -93,8 +93,8 @@ export const teacherCurriculumData = [
 
 export const submissionFrequencyOptions = [
   { value: "WEEKLY", label: "Weekly" },
+  { value: "BI_WEEKLY", label: "Biweekly" },
   { value: "MONTHLY", label: "Monthly" },
-  { value: "QUARTERLY", label: "Quarterly" },
 ];
 
 export const submissionDayOfWeekOptions = [

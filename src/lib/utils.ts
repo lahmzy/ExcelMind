@@ -448,3 +448,33 @@ export function truncate(text: string, maxLength: number): string {
   return text.slice(0, maxLength) + '…';  // you can use '...' if you prefer
 }
 
+export function getWeeksArray(
+  startIso?: string,
+  endIso?: string
+): { label: string; value: string }[] {
+
+  if (!startIso || !endIso) {
+    return [];
+  }
+
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start) {
+    return [];
+  }
+
+  // Calculate total days difference
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const dayDiff = (end.getTime() - start.getTime()) / msPerDay;
+
+
+  const weekCount = Math.ceil(dayDiff / 7);
+
+  return Array.from({ length: weekCount }, (_, idx) => {
+    const weekNum = (idx + 1).toString();
+    return {
+      label: `Week ${weekNum}`,
+      value: weekNum,
+    };
+  });
+}

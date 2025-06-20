@@ -128,9 +128,24 @@ const SubmissionTable:FC<SubmissionTableProp> = ({setViewSubmissions}) => {
         </div>
       </div>
       <div className="flex flex-col gap-4">
-        {tableData.map((item,index) => (
-          <SubmissionCard key={index} {...item} />
-        ))}
+        {isLoading ? <p>Loading Submissions</p> : !baseAssessmentSubmission?.length ? <p>No Submission for this assessment</p> : (
+          baseAssessmentSubmission?.map((item, index) => (
+            <SubmissionCard
+              key={item?.id || index}
+              studentName={`${item?.student?.firstName} ${item?.student?.lastName}`}
+              avatarUrl={item?.student?.avatarUrl|| ""}
+              status={item.status}
+              studentEmail={item?.student?.email}
+              score={item?.score}
+              totalQuestions={item?.totalQuestions}
+              isGraded={item?.status === "GRADED"}
+              // state={item?.state === "SUBMITTED" ? "SUBMITTED" : "NOT_SUBMITTED"}
+              // studentId={item?.student?.id}
+              // setViewSubmissions={setViewSubmissions}
+              // submissionId={item?.id}
+            />
+          ))
+        )}
       </div>
     </div>
   );

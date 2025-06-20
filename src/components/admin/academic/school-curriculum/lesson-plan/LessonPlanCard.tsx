@@ -8,6 +8,7 @@ import ControlledModal from "@/components/modal/ControlledModal";
 import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
+import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -18,6 +19,7 @@ interface LessonPlanCardProps {
   status: string;
   week: number;
   uploadedOn: string;
+
 }
 
 const LessonPlanCard: FC<LessonPlanCardProps> = ({

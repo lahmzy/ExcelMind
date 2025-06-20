@@ -1,97 +1,138 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Image from "next/image";
-import devon from "../../../../../../public/images/jacobJones.png"
-import { teacherCurriculumData } from "../data";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import ControlledModal from "@/components/modal/ControlledModal";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { CurriculumType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 import { Document, More } from "iconsax-react";
-import Link from "next/link";
+import Image from "next/image";
+import { FC, useState } from "react";
+import devon from "../../../../../../public/images/jacobJones.png";
+import { teacherCurriculumData } from "../data";
+import ApproveCurriculum from "./ApproveCurriculum";
 import NoTeacherCurriculum from "./NoTeacherCurriculum";
-import { FC } from "react";
+import RejectCurriculum from "./RejectCurriculum";
 
 interface TeacherCurriculumTableProps {
-  handleOpenModal:(modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum",state:boolean)=>void
+  handleOpenModal: (
+    modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
+    state: boolean,
+  ) => void;
+  curriculums: CurriculumType[];
+  modals: {
+    viewCurriculum: boolean;
+    approveCurriculum: boolean;
+    rejectCurriculum: boolean;
+    requestCurriculum: boolean;
+  };
 }
 
 const headers = ["Curriculum Title", "Subject", "Uploaded By (Teacher)", "Uploaded Date", "File", "Status"];
 
-const TeacherCurriculumTable:FC<TeacherCurriculumTableProps> = ({handleOpenModal}) => {
+const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, handleOpenModal, modals }) => {
+
+
+  const [curriculumId,setCurrentCurriculumId] = useState("")
   return (
-   <div className="border-x border-x-grey-200 rounded-t-xl">
-    {!teacherCurriculumData?.length ? <NoTeacherCurriculum headers={headers} /> : <Table className="rounded-lg  border-b border-b-grey-200">
-      <TableHeader className="bg-grey-200">
-        <TableRow>
-          {headers.map((item, index) => (
-            <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
-              {item}
-            </TableHead>
-          ))}
-          <TableHead className="rounded-tr-xl"></TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {teacherCurriculumData.map((item, index) => (
-          <TableRow key={index} className="items-center ">
-            <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.title}</TableCell>
-            <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.subject}</TableCell>
-            <TableCell className="flex items-center gap-3 py-4">
-              <Image src={item?.avatarUrl || devon} alt={"student name"} width={24} height={24} className="rounded-full size-6" />
-              <p className="font-bold text-em-black text-sm">{item?.fullName}</p>
-            </TableCell>
-            <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.uploadDate}</TableCell>
-            <TableCell className="text-sm font-medium text-[#107fef] py-4 flex items-center gap-1 ">
-                <Document size={12} color="#107FEF" />
-              <a className="inline-block" href="#" target="_blank" rel="noopener noreferrer">
-                {item?.fileName}
-              </a>
-            </TableCell>
-            <TableCell className="py-4">
-              <span
-                className={`min-h-[27px] text-center w-[72px] py-1 rounded-md inline-block capitalize font-medium text-sm ${
-                  item.status === "Approved"
-                    ? "bg-[#4BB54326] text-success-green px-2"
-                    : item.status === "Pending"
-                      ? "text-em-black"
-                      : "bg-[#DB4A3526] text-error-red px-2"
-                }`}
-              >
-                {item.status}
-              </span>
-            </TableCell>
-            <TableCell className="text-primary-blue-200 font-bold">
-               <Popover>
-            <PopoverTrigger>
-                 <More className="transform rotate-90" size={20} color="#292D32" />
-            </PopoverTrigger>
-            <PopoverContent className="sm:w-[300px] space-y-4">
-   
-               <Button
-                onClick={() => handleOpenModal("viewCurriculum",true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                View Curriculum
-              </Button>
-        
-              <Button
-                onClick={() => handleOpenModal("approveCurriculum",true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                Approve Curriculum
-              </Button>
-               <Button
-                onClick={() => handleOpenModal("rejectCurriculum",true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                Reject Curriculum
-              </Button>
-            </PopoverContent>
-          </Popover>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>}
-   </div>
+    <div className="border-x border-x-grey-200 rounded-t-xl">
+      {!teacherCurriculumData?.length ? (
+        <NoTeacherCurriculum headers={headers} />
+      ) : (
+        <Table className="rounded-lg  border-b border-b-grey-200">
+          <TableHeader className="bg-grey-200">
+            <TableRow>
+              {headers.map((item, index) => (
+                <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] first:rounded-tl-xl py-6" key={index}>
+                  {item}
+                </TableHead>
+              ))}
+              <TableHead className="rounded-tr-xl"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {teacherCurriculumData.map((item, index) => {
+
+              return (
+                <TableRow onClick={() => setCurrentCurriculumId(item?.title)} key={index} className="items-center ">
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.title}</TableCell>
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.subject}</TableCell>
+                  <TableCell className="flex items-center gap-3 py-4">
+                    <Image
+                      src={item?.avatarUrl || devon}
+                      alt={"student name"}
+                      width={24}
+                      height={24}
+                      className="rounded-full size-6"
+                    />
+                    <p className="font-bold text-em-black text-sm">{item?.fullName}</p>
+                  </TableCell>
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.uploadDate}</TableCell>
+                  <TableCell className="text-sm font-medium text-[#107fef] py-4 flex items-center gap-1 ">
+                    <Document size={12} color="#107FEF" />
+                    <a className="inline-block" href="#" target="_blank" rel="noopener noreferrer">
+                      {item?.fileName}
+                    </a>
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <span
+                      className={`min-h-[27px] text-center w-[72px] py-1 rounded-md inline-block capitalize font-medium text-sm ${
+                        item.status === "Approved"
+                          ? "bg-[#4BB54326] text-success-green px-2"
+                          : item.status === "Pending"
+                            ? "text-em-black"
+                            : "bg-[#DB4A3526] text-error-red px-2"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-primary-blue-200 font-bold">
+                    <Popover>
+                      <PopoverTrigger>
+                        <More className="transform rotate-90" size={20} color="#292D32" />
+                      </PopoverTrigger>
+                      <PopoverContent className="sm:w-[300px] space-y-4">
+                        <Button
+                          onClick={() => handleOpenModal("viewCurriculum", true)}
+                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                        >
+                          View Curriculum
+                        </Button>
+
+                        <Button
+                          onClick={() => handleOpenModal("approveCurriculum", true)}
+                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                        >
+                          Approve Curriculum
+                        </Button>
+                        <Button
+                          onClick={() => handleOpenModal("rejectCurriculum", true)}
+                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                        >
+                          Reject Curriculum
+                        </Button>
+                      </PopoverContent>
+                    </Popover>
+                  </TableCell>
+                </TableRow>
+              );
+
+              
+            })}
+          </TableBody>
+        </Table>
+      )}
+
+      <ControlledModal
+        open={modals.approveCurriculum}
+        handleOpen={(state) => handleOpenModal("approveCurriculum", state)}
+        content={<ApproveCurriculum curriculumId={curriculumId} />}
+      />
+      <ControlledModal
+        open={modals.rejectCurriculum}
+        handleOpen={(state) => handleOpenModal("rejectCurriculum", state)}
+        content={<RejectCurriculum />}
+      />
+    </div>
   );
 };
 
