@@ -18,7 +18,7 @@ const FormSchema = z.object({
       id: z.string().optional(),
       description: z.string().min(1, "Curriculum Description is required"),
       curriculumUpload: z.union([
-        typeof window === "undefined" ? z.instanceof(File) : z.any(),
+        typeof window === "undefined" ? z.any() : z.instanceof(File),
         z.string().min(1, "Curriculum upload is required"),
       ]),
       externalLink: z
