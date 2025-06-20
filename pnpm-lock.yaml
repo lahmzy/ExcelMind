@@ -31,7 +31,7 @@ importers:
         version: 1.0.7(@netless/app-in-mainview-plugin@0.0.9(@netless/window-manager@1.0.5(jspdf@3.0.1)(white-web-sdk@2.16.53))(white-web-sdk@2.16.53))(@netless/appliance-plugin@1.1.17(@netless/window-manager@1.0.5(jspdf@3.0.1)(white-web-sdk@2.16.53))(white-web-sdk@2.16.53))(@netless/window-manager@1.0.5(jspdf@3.0.1)(white-web-sdk@2.16.53))(jspdf@3.0.1)(white-web-sdk@2.16.53)
       '@netless/window-manager':
         specifier: ^1.0.3
-        version: 1.0.4(jspdf@3.0.1)(white-web-sdk@2.16.53)
+        version: 1.0.5(jspdf@3.0.1)(white-web-sdk@2.16.53)
       '@pdf-viewer/react':
         specifier: ^1.7.1
         version: 1.7.1(@types/react-dom@19.1.6(@types/react@19.1.8))(@types/react@19.1.8)(pdfjs-dist@4.10.38)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
