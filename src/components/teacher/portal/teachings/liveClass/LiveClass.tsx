@@ -271,6 +271,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       const cleanup = async () => {
         try {
+
+          setIsVirtualClass(false);
+
           if (localTracks.audioTrack) {
             await client.unpublish(localTracks.audioTrack);
             localTracks.audioTrack.close();
@@ -349,6 +352,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");
     }
   }
+
+  
 
   async function initAgoraRTC() {
     try {
