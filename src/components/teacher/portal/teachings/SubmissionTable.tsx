@@ -1,12 +1,7 @@
 "use client";
-import Table from "@/components/datatable/Table";
 import CustomSelect from "@/components/select/CustomSelect";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import { ArrowRight2, Message, SearchNormal } from "iconsax-react";
-import moment from "moment";
-import Image from "next/image";
-import Link from "next/link";
+import { BaseAssessmentSubmissionType } from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmissions";
+import { SearchNormal } from "iconsax-react";
 import React, { FC, useState } from "react";
 import SubmissionCard from "./SubmissionCard";
 
@@ -101,13 +96,15 @@ import SubmissionCard from "./SubmissionCard";
   ];
 
 
-interface SubmissionTableProp{
-   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>> 
+interface SubmissionTableProp {
+  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  baseAssessmentSubmission: BaseAssessmentSubmissionType[];
+  isLoading?: boolean;
 }
 
-const SubmissionTable:FC<SubmissionTableProp> = ({setViewSubmissions}) => {
+const SubmissionTable: FC<SubmissionTableProp> = ({ setViewSubmissions, baseAssessmentSubmission, isLoading }) => {
   const [value, setValue] = useState("j-1");
-  
+
   return (
     <div className="">
       {/* search */}
@@ -128,12 +125,16 @@ const SubmissionTable:FC<SubmissionTableProp> = ({setViewSubmissions}) => {
         </div>
       </div>
       <div className="flex flex-col gap-4">
-        {isLoading ? <p>Loading Submissions</p> : !baseAssessmentSubmission?.length ? <p>No Submission for this assessment</p> : (
+        {isLoading ? (
+          <p>Loading Submissions</p>
+        ) : !baseAssessmentSubmission?.length ? (
+          <p>No Submission for this assessment</p>
+        ) : (
           baseAssessmentSubmission?.map((item, index) => (
             <SubmissionCard
               key={item?.id || index}
               studentName={`${item?.student?.firstName} ${item?.student?.lastName}`}
-              avatarUrl={item?.student?.avatarUrl|| ""}
+              avatarUrl={item?.student?.avatarUrl || ""}
               status={item.status}
               studentEmail={item?.student?.email}
               score={item?.score}

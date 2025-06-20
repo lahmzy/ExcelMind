@@ -17,7 +17,10 @@ const FormSchema = z.object({
       title: z.string().min(2, "School Curriculum  Title is required"),
       id: z.string().optional(),
       description: z.string().min(1, "Curriculum Description is required"),
-      curriculumUpload: z.union([z.instanceof(File), z.string().min(1, "Curriculum upload is required")]),
+      curriculumUpload: z.union([
+        typeof window === "undefined" ? z.instanceof(File) : z.any(),
+        z.string().min(1, "Curriculum upload is required"),
+      ]),
       externalLink: z
         .string()
         .optional()
@@ -153,7 +156,7 @@ const FormSection = ({ control, index, form, transformedArms }: SectionProps) =>
                 <textarea
                   {...field}
                   className="w-full h-24 p-2  border border-grey-200 rounded-md focus:outline-none "
-                  placeholder="Decription"
+                  placeholder="Description"
                 />
               </FormControl>
               <FormMessage />
@@ -167,7 +170,7 @@ const FormSection = ({ control, index, form, transformedArms }: SectionProps) =>
             <FormItem className="bg-[#FBFCFE] py-8 px-12">
               <FormLabel className="text-base text-grey-500 font-medium">Upload Curriculum</FormLabel>
               <FormControl className="">
-                <CurriculumUploadDropzone field={field} error={error} />
+                <CurriculumUploadDropzone field={field} error={typeof error === "string" ? error : undefined} />
               </FormControl>
             </FormItem>
           )}

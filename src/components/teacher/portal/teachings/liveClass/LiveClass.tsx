@@ -402,13 +402,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       setRTMClient(rtmClient);
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event: any) => {
-        console.log("Message received:", event);
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
           const messageData = JSON.parse(parsedMessage.text);
-
-          console.log({ messageData });
 
           // Handle control messages
           if (parsedMessage.messageType === "ACTION" && messageData.type === "control") {
