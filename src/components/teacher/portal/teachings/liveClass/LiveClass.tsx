@@ -500,10 +500,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   async function startClass() {
     try {
       setIsJoining(true);
-      await initAgoraRTC();
-      await joinChannel();
+      // await initAgoraRTC();
+      // await joinChannel();
       handleChatLogin(chatRoomUserToken);
-      setIsVirtualClass(true);
+      // setIsVirtualClass(true);
     } catch (error) {
       console.log(error);
     } finally {
