@@ -1,12 +1,17 @@
 "use client";
 
 import { useSidebar } from "@/components/ui/sidebar";
+import { useLiveClassStore } from "@/store/student-live-class-store";
 import { Menu, Message, SearchNormal } from "iconsax-react";
 import HeaderNotification from "./HeaderNotification";
 import ProfilePopover from "./ProfilePopover";
 
 const Header = () => {
   const { setOpenMobile } = useSidebar();
+  const { isVirtualClass } = useLiveClassStore();
+
+  if (isVirtualClass) return null;
+
   return (
     <header className="px-[10px] lg:px-10 flex items-center justify-between p-4 border-b border-gray-200 bg-white">
       <div className="flex gap-4 items-center">
