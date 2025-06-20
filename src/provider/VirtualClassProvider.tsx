@@ -154,10 +154,13 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         user: uid,
         accessToken: token,
       });
-      await chatClient.current?.joinChatRoom({
+
+      const joiningChat = await chatClient.current?.joinChatRoom({
         roomId: chatRoomAuthUUID,
         message: "reason",
       });
+
+      console.log("USER JOINED CHAT SUCCESSFULLY", joiningChat);
     } catch (error: any) {
       console.error("Error in chat login process:", error.message);
     }

@@ -108,8 +108,8 @@ const VideoClass = () => {
                 >
                   <Messages size={24} color="#566676" />
                   {/* get latest message */}
-                  {totalUnreadMessages && totalUnreadMessages > 0 && (
-                    <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
+                  { totalUnreadMessages > 0 && (
+                    <span className="absolute text-black -top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
                       {totalUnreadMessages}
                     </span>
                   )}
