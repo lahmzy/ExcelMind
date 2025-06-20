@@ -198,7 +198,7 @@ const FileUpload = <T extends FieldValues>({
                     </>
                   )}
 
-                  {fileName && <p className="text-sm text-gray-600 mt-2">{fileName}</p>}
+                    {fileName && field.value && <p className="text-sm text-gray-600 mt-2">{fileName}</p>}
                 </label>
               </div>
             </div>

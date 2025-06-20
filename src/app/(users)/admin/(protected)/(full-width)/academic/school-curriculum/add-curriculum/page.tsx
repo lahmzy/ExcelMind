@@ -15,6 +15,7 @@ const Page = () => {
 
   const { classesWithArms, classLevels } = useClassWithArms();
 
+
   const router = useRouter();
 
   const [addCurriculum, { loading }] = useMutation(ADMIN_CREATE_SIMPLE_CURRICULIM, {

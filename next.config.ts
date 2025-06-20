@@ -30,10 +30,18 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "randomuser.me",
         pathname: "/**",
-      }
+      },
     ],
   },
-  
+
+  experimental: {
+    turbo: {
+      resolveAlias: {
+        canvas: "./empty-module.ts",
+      },
+    },
+  },
+
   // webpack: (config, { isServer }) => {
   //   // Set Agora SDKs as external dependencies
   //   config.externals = [...(config.externals || []), { "agora-electron-sdk": "commonjs2 agora-electron-sdk" }];

@@ -65,6 +65,13 @@ export function formatFileSize(size: number): string {
   return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
+export function formatFileType(fileType: string) {
+  if (!fileType) return "Unknown";
+  const parts = fileType.split("/");
+  if (parts.length < 2) return "Unknown";
+  return parts[1].toUpperCase();
+}
+
 export function formatRelativeDate(
   date: Date,
   options: {
