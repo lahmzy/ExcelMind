@@ -80,6 +80,7 @@ const DashboardSidebar = () => {
       isCollapsible: true,
       items: [
         { title: "Overview", url: "/teacher/teachings/overview" },
+        { title: "Curriculum", url: "/teacher/teachings/curriculum" },
         { title: "Grade 2B", url: "/teacher/teachings/1" },
         { title: "Grade 3B", url: "/teacher/teachings/1" },
         { title: "Grade 5B", url: "/teacher/teachings/1" },
@@ -192,7 +193,11 @@ const DashboardSidebar = () => {
       listCopy[itemIndex] = {
         ...listItem,
         isCollapsible: listItem.isCollapsible ?? false,
-        items: [{ title: "Overview", url: "/teacher/teachings" }, ...arms],
+        items: [
+          { title: "Overview", url: "/teacher/teachings" },
+          { title: "Curriculum", url: "/teacher/teachings/curriculum" },
+          ...arms,
+        ],
       };
     }
 
