@@ -22,7 +22,7 @@ const CurriculumDetail:FC<CurriculumDetailProp> = ({curriculumDetail}) => {
           title={curriculumDetail?.title || ""}
           description={curriculumDetail?.description || ""}
         />
-        {curriculumDetail?.comments?.length && <AvailableComments title={curriculumDetail?.title || ""} availableComments={curriculumDetail?.comments || []} /> }
+        {curriculumDetail?.comments?.length && <AvailableComments curriculumId={curriculumDetail?.id || ""} title={curriculumDetail?.title || ""} availableComments={curriculumDetail?.comments || []} /> }
       </div>
     </div>
   );

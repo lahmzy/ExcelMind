@@ -1,7 +1,6 @@
-import { gql,useQuery } from "@apollo/client";
+import { gql, useQuery } from "@apollo/client";
 import { ClassNameEnum } from "../attendance/useAdminGetTeacherClassAttendanceSummary";
 import { ResourceType } from "./useAdminGetCurriculum";
-import { FC } from "react";
 
 export type LessonPlanStatus = "APPROVED" | "DRAFT" | "PENDING" | "REJECTED";
 
@@ -102,6 +101,16 @@ export interface AcademicSession {
   startDate: string; // ISO Date string
 }
 
+interface OrganizationSubject {
+  id: string;
+  code: string;
+  description: string;
+  subjectName: string;
+  isCompulsory: boolean;
+  isEligibleForVirtualClassroom: boolean;
+  passMark?: number; // optional
+}
+
 export interface LessonPlanSubmission {
   academicSession: AcademicSession;
   adminFeedback?: string | null;
@@ -118,12 +127,13 @@ export interface LessonPlanSubmission {
   submittedAt?: string | null; // ISO Date string
   teacher: User;
   weekNumber: number;
+  subject: OrganizationSubject;
 }
 
 interface AdminGetLessonPlanSubmissions {
-    data:LessonPlanSubmission[]
-    message:string
-    status:string
+  data: LessonPlanSubmission[];
+  message: string;
+  status: string;
 }
 
 interface AdminGetLessonPlanSubmissionsResponse {
@@ -242,6 +252,19 @@ const ADMIN_GET_LESSON_PLAN_SUBMISSIONS = gql`
         }
         state
         status
+        subject {
+          code
+          description
+          subjectName
+          passMark
+        }
+          teacher {
+        avatarUrl
+        admissionNumber
+        classArm {
+          classArmName
+          className
+        }
       }
     }
   }
@@ -257,31 +280,29 @@ interface Options {
   status?: LessonPlanSubmissionStatus;
 }
 
-const useAdminGetLessonPlanSubmissions = ({classId,isOverdue,subjectId,teacherId,termId,weekNumber,status}:Options) => {
+const useAdminGetLessonPlanSubmissions = ({ classId, isOverdue, subjectId, teacherId, termId, weekNumber, status }: Options) => {
   const { data, loading, error, refetch } = useQuery<AdminGetLessonPlanSubmissionsResponse>(ADMIN_GET_LESSON_PLAN_SUBMISSIONS, {
-     variables: {
-       filters: {
+    variables: {
+      filters: {
         classId,
         isOverdue,
         subjectId,
         teacherId,
         termId,
         weekNumber,
-        status
-       },
-     },
-   });
- 
-   return {
-     loading,
-     refetch,
-     error,
-     data: data?.admin_getLessonPlanSubmissions?.data ?? [],
-     message: data?.admin_getLessonPlanSubmissions?.message,
-     status: data?.admin_getLessonPlanSubmissions?.status,
-   };
+        status,
+      },
+    },
+  });
 
-
+  return {
+    loading,
+    refetch,
+    error,
+    data: data?.admin_getLessonPlanSubmissions?.data ?? [],
+    message: data?.admin_getLessonPlanSubmissions?.message,
+    status: data?.admin_getLessonPlanSubmissions?.status,
+  };
 };
 
 export default useAdminGetLessonPlanSubmissions;

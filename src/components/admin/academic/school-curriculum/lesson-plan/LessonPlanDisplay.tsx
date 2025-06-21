@@ -129,7 +129,7 @@ const LessonPlanDisplay = () => {
           />
         </div>
         <div className="grid grid-cols-3 gap-4">
-          { loading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlans?.length ? lessonPlans.map((item, index) => <LessonPlanCard key={index} {...item} />) : <NoLessonPlanYet />}
+          { loading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlans?.length ? curriculumSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
         </div>
       </main>
       <ControlledModal

@@ -5,6 +5,9 @@ import { X as CloseIcon } from "lucide-react";
 import Image from "next/image";
 import { FC, useState } from "react";
 import jacob from "../../../../../../public/images/jacobJones.png";
+import { ADMIN_ADD_COMMENTS_LESSON_PLAN } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useMutation } from "@apollo/client";
+import {toast} from "sonner"
 
 interface ViewLessonPlanProps {
   curriculumSubject: string;
@@ -33,6 +36,17 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
 
   const { initiateFileUpload, loading: fileLoading } = useFileUpload();
 
+
+     const [addFeedback, { loading }] = useMutation(ADMIN_ADD_COMMENTS_LESSON_PLAN, {
+      onCompleted: (data) => {
+        toast.success(data?.admin_addCommentToLessonPlan?.message);
+        window.location.reload();
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
@@ -49,7 +63,13 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
   };
 
   const handleSendFeedback = async () => {
-    // send feedback and fileUrl to backend
+    await addFeedback({
+      variables: {
+        lessonPlanId,
+        comment:feedback,
+        attachments: fileUrl ? [fileUrl] : []
+      },
+    });
   };
 
   return (

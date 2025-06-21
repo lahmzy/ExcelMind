@@ -166,3 +166,20 @@ export const ADMIN_REQUEST_CURRICULUM_SUBMISSION = gql`
   }
 }
 `
+export const ADMIN_ADD_COMMENTS_TO_CURRICULUM = gql`
+ mutation Admin_addCommentToCurriculum($comment: String!, $curriculumId: String!, $attachments: [String!]) {
+  admin_addCommentToCurriculum(comment: $comment, curriculumId: $curriculumId, attachments: $attachments) {
+    status
+    message
+  }
+}
+`
+
+export const ADMIN_ADD_COMMENTS_LESSON_PLAN = gql`
+ mutation Admin_addCommentToLessonPlan($comment: String!, $lessonPlanId: String!, $attachments: [String!]) {
+  admin_addCommentToLessonPlan(comment: $comment, lessonPlanId: $lessonPlanId, attachments: $attachments) {
+    message
+    status
+  }
+}
+`

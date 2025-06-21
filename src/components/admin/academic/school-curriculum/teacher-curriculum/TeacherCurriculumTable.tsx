@@ -34,7 +34,7 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
   const [curriculumId,setCurrentCurriculumId] = useState("")
   return (
     <div className="border-x border-x-grey-200 rounded-t-xl">
-      {!teacherCurriculumData?.length ? (
+      {!curriculums?.length ? (
         <NoTeacherCurriculum headers={headers} />
       ) : (
         <Table className="rounded-lg  border-b border-b-grey-200">
@@ -49,35 +49,35 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {teacherCurriculumData.map((item, index) => {
+            {curriculums.map((item, index) => {
 
               return (
-                <TableRow onClick={() => setCurrentCurriculumId(item?.title)} key={index} className="items-center ">
+                <TableRow onClick={() => setCurrentCurriculumId(item?.id)} key={index} className="items-center ">
                   <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.title}</TableCell>
-                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.subject}</TableCell>
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.subject?.subjectName}</TableCell>
                   <TableCell className="flex items-center gap-3 py-4">
                     <Image
-                      src={item?.avatarUrl || devon}
+                      src={item?.createdBy?.avatarUrl || devon}
                       alt={"student name"}
                       width={24}
                       height={24}
                       className="rounded-full size-6"
                     />
-                    <p className="font-bold text-em-black text-sm">{item?.fullName}</p>
+                    <p className="font-bold text-em-black text-sm">{item?.createdBy?.fullName}</p>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.uploadDate}</TableCell>
+                  <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.created_at}</TableCell>
                   <TableCell className="text-sm font-medium text-[#107fef] py-4 flex items-center gap-1 ">
                     <Document size={12} color="#107FEF" />
-                    <a className="inline-block" href="#" target="_blank" rel="noopener noreferrer">
-                      {item?.fileName}
+                    <a className="inline-block" href={item?.resources?.[0]?.url} target="_blank" rel="noopener noreferrer">
+                      {item?.resources?.[0]?.fileName}
                     </a>
                   </TableCell>
                   <TableCell className="py-4">
                     <span
                       className={`min-h-[27px] text-center w-[72px] py-1 rounded-md inline-block capitalize font-medium text-sm ${
-                        item.status === "Approved"
+                        item.status === "APPROVED"
                           ? "bg-[#4BB54326] text-success-green px-2"
-                          : item.status === "Pending"
+                          : item.status === "PENDING"
                             ? "text-em-black"
                             : "bg-[#DB4A3526] text-error-red px-2"
                       }`}

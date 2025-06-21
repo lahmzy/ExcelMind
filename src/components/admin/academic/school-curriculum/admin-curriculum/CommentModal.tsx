@@ -5,6 +5,9 @@ import Image, { StaticImageData } from "next/image";
 import { FC, useState } from "react";
 import jacob from "../../../../../../public/images/jacobJones.png";
 import useFileUpload from "@/hooks/useFileUpload";
+import { ADMIN_ADD_COMMENTS_TO_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useMutation } from "@apollo/client"
+import { toast } from "sonner";
 
 interface CommentModalProps {
   title: string;
@@ -12,14 +15,25 @@ interface CommentModalProps {
   commentDate: string;
   name: string;
   comment: string;
+  curriculumId:string
 }
 
-const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, name, comment }) => {
+const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, name, comment,curriculumId }) => {
   const [feedback, setFeedback] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
 
   const {initiateFileUpload} = useFileUpload()
+
+  const [addComment, { loading }] = useMutation(ADMIN_ADD_COMMENTS_TO_CURRICULUM, {
+      onCompleted: (data) => {
+        toast.success(data?.admin_addCommentToCurriculum.message);
+        window.location.reload();
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -35,6 +49,19 @@ const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, na
     setFile(null);
     setFileUrl(null);
   };
+
+ const handleAddComment = async () => {
+
+    await addComment({
+      variables: {
+        curriculumId,
+        comment:feedback,
+        attachments: fileUrl ? [fileUrl] : []
+      },
+    });
+  };
+
+
   return (
     <div className="bg-background rounded-[10px] py-[30px] px-6 flex flex-col gap-4">
       <h1 className="text-em-black font-bold text-lg">{`Teacher Comment on "${title}" `}</h1>
@@ -66,7 +93,7 @@ const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, na
               )}
             </div>
           </div>
-          <Button className="ml-auto mt-4  bg-primary-blue-300 self-end">Reply</Button>
+          <Button onClick={handleAddComment} className="ml-auto mt-4  bg-primary-blue-300 self-end">{loading ? "sending comments..." : "Reply" }</Button>
         </section>
       </main>
     </div>
