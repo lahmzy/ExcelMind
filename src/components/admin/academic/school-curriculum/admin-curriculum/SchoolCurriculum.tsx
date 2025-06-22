@@ -12,7 +12,7 @@ const SchoolCurriculum = () => {
 
    const { academicYear } = useCurrentAcademicSession();
 
-  const {data:adminCurriculum} = useAdminGetCurriculum({classLevelId:filterOptions?.class ?? undefined,academicSessionId:academicYear ? academicYear?.id : undefined})
+  const {data:adminCurriculum} = useAdminGetCurriculum({classLevel:filterOptions?.class ?? undefined,academicSessionId:academicYear ? academicYear?.id : undefined})
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
     setFilterOptions((prev) => ({

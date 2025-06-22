@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { schoolCurriculumOptions, termWeeks } from "../data";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import moment from "moment";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -58,9 +59,13 @@ interface RequestLessonPlanProps {
     label: string;
     value: string;
   }[];
+   transformedLevels: {
+    value: string;
+    label: string;
+}[]
 }
 
-const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects }) => {
+const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects,transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -89,9 +94,10 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transf
   const onSubmit = async (data: FormType) => {
     console.log(data);
 
-    const combined = `${data.date}T${data.time}`;
-  // parse as local time & convert to ISO string
-   const submissionDeadline = new Date(combined).toISOString();
+     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
+        .startOf('day')
+        .toISOString(); 
+   
 
     await requestLessonPlan({
       variables: {
@@ -157,7 +163,7 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
             <SelectField
               control={form.control}
               name="class"
-              options={schoolCurriculumOptions}
+              options={transformedLevels}
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"

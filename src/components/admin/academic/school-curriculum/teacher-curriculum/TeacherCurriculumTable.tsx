@@ -33,7 +33,7 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
 
   const [curriculumId,setCurrentCurriculumId] = useState("")
   return (
-    <div className="border-x border-x-grey-200 rounded-t-xl">
+    <div className="border-x border-x-grey-200 rounded-t-xl border-b border-b-grey-200">
       {!curriculums?.length ? (
         <NoTeacherCurriculum headers={headers} />
       ) : (

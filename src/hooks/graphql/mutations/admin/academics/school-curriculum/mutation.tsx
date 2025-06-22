@@ -77,25 +77,24 @@ export const ADMIN_APPROVE_CURRICULUM = gql`
 `
 
 export const ADMIN_CREATE_LESSON_PLAN_STRUCTURE = gql`
- mutation Admin_approveCurriculum($curriculumId: String!, $feedback: String!, $feedbackFiles: [String!]!) {
-  admin_approveCurriculum(curriculumId: $curriculumId, feedback: $feedback, feedbackFiles: $feedbackFiles) {
+mutation Admin_createLessonPlanStructure($input: CreateLessonPlanStructureInput!) {
+  admin_createLessonPlanStructure(input: $input) {
     message
     status
     data {
-      approvedBy {
-        id
-        fullName
-        email
-        avatarUrl
-      }
-      classLevel
-      comments {
-        user {
-          id
-          fullName
-          email
-          avatarUrl
+      autoRemindTeachers
+      id
+      specialInstructions
+      submissionDayOfTheWeek
+      timeOfTheDay
+      publisher {
+        classArm {
+          className
+          classArmName
         }
+        lastName
+        fullName
+        firstName
       }
     }
   }
