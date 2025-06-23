@@ -8,9 +8,10 @@ import CommentModal from "./CommentModal";
 interface AvailableCommentsProps {
   availableComments: CurriculumCommentType[];
   title: string;
+  curriculumId: string
 }
 
-const AvailableComments: FC<AvailableCommentsProps> = ({ availableComments, title }) => {
+const AvailableComments: FC<AvailableCommentsProps> = ({ availableComments, title, curriculumId }) => {
   const [modals, setModals] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -45,6 +46,7 @@ const AvailableComments: FC<AvailableCommentsProps> = ({ availableComments, titl
                     commentDate={item?.createdAt}
                     comment={item?.comment || ""}
                     title={title}
+                    curriculumId={curriculumId}
                   />
                 }
               />

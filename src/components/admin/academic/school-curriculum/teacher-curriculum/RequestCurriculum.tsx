@@ -20,6 +20,7 @@ import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { ADMIN_REQUEST_CURRICULUM_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
+import moment from "moment";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -59,9 +60,13 @@ interface RequestCurriculumProps {
     label: string;
     value: string;
   }[];
+  transformedLevels: {
+    value: string;
+    label: string;
+}[]
 }
 
-const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transformedSchoolSubjects }) => {
+const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transformedSchoolSubjects,transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -86,10 +91,16 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transfo
       },
     });
 
+  const formErrors = console.log(form.formState.errors)
+
   const onSubmit = async (data: FormType) => {
-     const combined = `${data.date}T${data.time}`;
+
+
+     console.log(5)
   // parse as local time & convert to ISO string
-   const submissionDeadline = new Date(combined).toISOString();
+     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
+    .startOf('day')
+    .toISOString(); 
 
     await requestCurriculum({
       variables: {
@@ -142,7 +153,7 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
             <SelectField
               control={form.control}
               name="class"
-              options={schoolCurriculumOptions}
+              options={transformedLevels}
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"
@@ -353,7 +364,7 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
               Cancel
             </Button>
             <Button type="submit" className="h-[39px] px-4 py-[10px] bg-primary-blue-300 text-background rounded-[5px]">
-              Request Curriculum
+              {loading ? "submitting..." : " Request Curriculum"}
             </Button>
           </footer>
         </form>

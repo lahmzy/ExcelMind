@@ -132,58 +132,62 @@ const CreateTestMain = () => {
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-    try {
-      // We don't need to send student IDs to the backend
-      // If we wanted to send them, we would need to filter by selected classes
-      // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
-
-      const formattedData = {
-        id: null,
-        name: val.name || "",
-        type: AssessmentType.TEST,
-        subjectId: params.subjectId,
-        termId: term?.termId || "",
-        dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds: val.classArmIds || [],
-        // Don't send assigneeIds as they're not needed
-        // assigneeIds: studentIds,
-        points: Number(val.points),
-        isDraft: val.isDraft,
-        notificationChannels: val.notificationChannels || ["IN_APP"],
-        questions: val.questions.map((q, index) => ({
-          name: q.name,
-          questionType: q.questionType,
-          orderIndex: index,
-          mediaType: q.mediaType || null,
-          mediaUrl: q.medialUrl || null,
-          points: Number(val.points) / val.questions.length,
-          options: q.options || [],
-          correctAnswer: q.correctAnswer || null,
-        })),
-      };
-
-      const settings = {
-        showAnswersImmediatelyAfterGrading: false,
-        showAnswersImmediatelyAfterSelection: false,
-        stopAcceptingSubmissions: false,
-      };
-
-      const result = await createOrUpdateAssessment(
-        formattedData,
-        AssessmentType.TEST,
-        params.subjectId,
-        term?.termId || "",
-        val.isDraft,
-        settings,
-      );
-
-      if (result?.status === "success") {
-        toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=tests`);
-      }
-    } catch (error: any) {
-      toast.error(error.message || "Failed to create assignment");
-    }
+     try {
+          // We don't need to send student IDs to the backend
+          // If we wanted to send them, we would need to filter by selected classes
+          const studentIds = val?.assigneeIds?.map(item => item.id) || [];
+    
+        
+          const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
+        
+      
+          const formattedData = {
+            id: null,
+            name: val.name || "",
+            type: AssessmentType.ASSIGNMENT,
+            subjectId: params.subjectId,
+            termId: term?.termId || "",
+            dueDate: val.dueDate || new Date().toISOString(),
+            classArmIds:uniqueClassArmIds || [],
+            // Don't send assigneeIds as they're not needed
+            assigneeIds: studentIds || [],
+            points: Number(val.points),
+            isDraft: val.isDraft,
+            notificationChannels: val.notificationChannels || ["IN_APP"],
+            questions: val.questions.map((q, index) => ({
+              name: q.name,
+              questionType: q.questionType,
+              orderIndex: index,
+              mediaType: q.mediaType || null,
+              mediaUrl: q.medialUrl || null,
+              points: Number(val.points) / val.questions.length,
+              options: q.options || [],
+              correctAnswer: q.correctAnswer || null,
+            })),
+          };
+    
+          const settings = {
+            showAnswersImmediatelyAfterGrading: false,
+            showAnswersImmediatelyAfterSelection: false,
+            stopAcceptingSubmissions: false,
+          };
+    
+          const result = await createOrUpdateAssessment(
+            formattedData,
+            AssessmentType.ASSIGNMENT,
+            params.subjectId,
+            term?.termId || "",
+            val.isDraft,
+            settings,
+          );
+    
+          if (result?.status === "success") {
+            toast.success(result.message);
+            router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
+          }
+        } catch (error: any) {
+          toast.error(error.message || "Failed to create assignment");
+        }
   }
 
   return (

@@ -112,6 +112,11 @@ const AssignmentMain = () => {
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
 
+  console.log(form.getValues("assigneeIds"))
+
+    console.log(form.getValues("classArmIds"))
+
+
   console.log(form.formState.errors);
 
   const { setTerm, term } = useTermSession();
@@ -132,11 +137,19 @@ const AssignmentMain = () => {
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
+    console.log(val?.assigneeIds?.map(item => item.id))
+
+    console.log(val.classArmIds)
+
     try {
       // We don't need to send student IDs to the backend
       // If we wanted to send them, we would need to filter by selected classes
-      // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
+      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
 
+    
+      const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
+    
+  
       const formattedData = {
         id: null,
         name: val.name || "",
@@ -144,9 +157,9 @@ const AssignmentMain = () => {
         subjectId: params.subjectId,
         termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds: val.classArmIds || [],
+        classArmIds:uniqueClassArmIds || [],
         // Don't send assigneeIds as they're not needed
-        // assigneeIds: studentIds,
+        assigneeIds: studentIds || [],
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],

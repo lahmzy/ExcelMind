@@ -25,6 +25,7 @@ const Page = () => {
     await createLessonPlan({
       variables: {
         input: {
+          templateUrls:[formData?.lessonPlanTemplate],
           timeOfTheDay: formData?.deadlineTimeOfWeek,
           specialInstructions: formData?.specialInstruction,
           autoRemindTeachers: formData?.autoRemindTeacher,

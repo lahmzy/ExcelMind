@@ -9,6 +9,7 @@ import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
 import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import moment from "moment";
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -105,7 +106,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
           <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
           </p>
           <p className="text-grey-500 text-xs font-normal">
-            Uploaded on: {uploadedOn}
+            Uploaded on: {moment(uploadedOn).format("DD-MM-YYYY")}
           </p>
         </div>
       </main>
