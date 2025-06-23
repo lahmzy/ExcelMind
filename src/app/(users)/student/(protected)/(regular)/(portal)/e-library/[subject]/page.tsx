@@ -4,17 +4,13 @@ import Topics from "@/components/student/portal/eLibrary/Topics";
 import { UploadMaterialModal } from "@/components/student/portal/eLibrary/UploadMaterialModal";
 import UploadNewMaterialModal from "@/components/student/portal/eLibrary/UploadNewMaterialModal";
 import VideoManagerTabs from "@/components/student/portal/eLibrary/Videos";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
-import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetSubjectById";
-import { useMutation } from "@apollo/client";
+import useStudentSubject from "@/hooks/graphql/queries/student/assignment/useStudentSubject";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { ArrowLeft } from "iconsax-react";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { toast } from "sonner";
 
 type BreadcrumbItem = {
   label: string;
@@ -29,22 +25,14 @@ const SubjectPage = () => {
   const router = useRouter();
   const pathname = usePathname();
   const param = useParams();
+  const { user } = useCurrentUser();
 
-  const { loading, error, subject } = useTeacherGetSubjectById(
-    Array.isArray(param?.subject) ? param.subject[0] : param?.subject || "",
-  );
+  const { data: studentSubjects, loading } = useStudentSubject({ classLevelId: user?.classLevelId });
 
-  console.log(subject, "subject data from query");
-
-  const [createLibraryTopic, { loading: createTopicLoading }] = useMutation(TEACHER_CREATE_LIBRARY_TOPIC, {
-    onCompleted: (data) => {
-      toast.success(data.teacher_createLibraryTopic.message);
-      // you can also use data.teacher_createLibraryTopic.id, etc.
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
+  const subject = studentSubjects?.find((subj) => subj.id === param.subject);
+  // const { loading, error, subject } = useTeacherGetSubjectById(
+  //   Array.isArray(param?.subject) ? param.subject[0] : param?.subject || "",
+  // );
 
   const handleTopicChange = (topicId: string | null) => {
     setActiveTopicId(topicId);

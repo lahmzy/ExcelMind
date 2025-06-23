@@ -32,32 +32,36 @@ interface StudentGetSubjectsResponse {
 }
 
 // The GraphQL query
-export const EXAMPLE_QUERY = gql`
-  query ExampleQuery($classLevelId: String!) {
+export const STUDENT_GET_SUBJECTS = gql`
+  query Student_getSubjects($classLevelId: String!) {
     student_getSubjects(classLevelId: $classLevelId) {
-      message
-      status
       data {
+        applicableClasses {
+          classArmName
+          className
+          id
+        }
+        code
+        description
         id
+        isCompulsory
+        passMark
         subjectName
         teachers {
           email
           fullName
           id
         }
-        applicableClasses {
-          classArmName
-          className
-          id
-        }
       }
+      message
+      status
     }
   }
 `;
 
 // Custom React hook
 const useStudentGetSubjects = (classLevelId: string) => {
-  const { data, loading, error, refetch } = useQuery<StudentGetSubjectsResponse>(EXAMPLE_QUERY, {
+  const { data, loading, error, refetch } = useQuery<StudentGetSubjectsResponse>(STUDENT_GET_SUBJECTS, {
     variables: { classLevelId },
   });
 
