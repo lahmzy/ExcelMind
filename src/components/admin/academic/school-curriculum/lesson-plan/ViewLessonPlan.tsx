@@ -1,77 +1,143 @@
 import { Button } from "@/components/ui/button";
+import useFileUpload from "@/hooks/useFileUpload";
 import { AttachSquare, Book, Calendar, DocumentDownload, User } from "iconsax-react";
+import { X as CloseIcon } from "lucide-react";
 import Image from "next/image";
-import { FC } from "react";
+import { FC, useState } from "react";
 import jacob from "../../../../../../public/images/jacobJones.png";
 
-interface ViewCurriculumProps {
+interface ViewLessonPlanProps {
   curriculumSubject: string;
   curriculumDescription: string;
   avatarUrl: string;
   uploadDate: string;
   fileSize?: string;
   teacherName: string;
+  fileLink?: string; // URL of the document to preview/download
+  lessonPlanId:string
 }
 
-const ViewLessonPlan: FC<ViewCurriculumProps> = ({
+const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
   curriculumSubject,
   curriculumDescription,
   avatarUrl,
   fileSize,
   teacherName,
   uploadDate,
+  fileLink,
+  lessonPlanId
 }) => {
+  const [feedback, setFeedback] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+
+  const { initiateFileUpload, loading: fileLoading } = useFileUpload();
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    setFile(selected);
+    const uploadedUrl = await initiateFileUpload(selected);
+    if (uploadedUrl) {
+      setFileUrl(uploadedUrl);
+    }
+  };
+
+  const removeFile = () => {
+    setFile(null);
+    setFileUrl(null);
+  };
+
+  const handleSendFeedback = async () => {
+    // send feedback and fileUrl to backend
+  };
+
   return (
-    <div className="flex flex-col gap-6 rounded-[10px] px-6 py-8 overflow-scroll default-scroll">
-      <header className="class flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-4 ">
+    <div className="flex flex-col gap-6 rounded-[10px] px-6 py-8 overflow-auto">
+      {/* Header */}
+      <header className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-4">
         <h1 className="font-bold text-2xl text-em-black">{curriculumSubject}</h1>
-        <div className="flex justify-between">
-          <p className="flex items-center gap-2 text-sm font-normal text-grey-500">
+        <div className="flex justify-between flex-wrap gap-4">
+          <p className="flex items-center gap-2 text-sm text-grey-500">
             <Book size={16} color="#566676" />
-            <span className="inline-block">{curriculumDescription}</span>
+            <span>{curriculumDescription}</span>
           </p>
-          <div className="flex items-center gap-2 text-sm font-normal text-grey-500">
-            <p className="flex gap-1 items-center">
-              <User size={16} color="#566676" />
-              <span className="inline-block">Uploaded By</span>
-            </p>
-            <p className="flex items-center gap-1">
-              <Image src={avatarUrl || jacob} alt={"student name"} width={24} height={24} className="rounded-full size-6" />
-              <span className="font-bold text-em-black text-sm inline-block">{teacherName}</span>
-            </p>
+          <div className="flex items-center gap-2 text-sm text-grey-500">
+            <User size={16} color="#566676" />
+            <Image src={avatarUrl || jacob} alt="Uploader" width={24} height={24} className="rounded-full" />
+            <span className="font-bold text-em-black">{teacherName}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm font-normal text-grey-500">
-            <p className="flex gap-1 items-center">
-              <Calendar size={16} color="#566676" />
-              <span className="inline-block">Uploaded On</span>
-            </p>
+          <div className="flex items-center gap-2 text-sm text-grey-500">
+            <Calendar size={16} color="#566676" />
             <span>{uploadDate}</span>
           </div>
         </div>
       </header>
-      <main className="px-6 py-8 rounded-[10px] bg-[#F2F5F8] flex flex-col gap-4 overflow-scroll default-scroll">
+
+      {/* Preview Section */}
+      <main className="px-6 py-8 rounded-[10px] bg-[#F2F5F8] flex flex-col gap-4">
         <header className="flex items-center justify-between">
           <h2 className="text-em-black font-bold text-lg">Lesson Plan Preview</h2>
           <div className="flex items-center gap-4">
-            <p className="text-sm text-[#6B7280] font-normal">File Size:{fileSize}</p>
-            <a className="rounded-[5px] flex gap-1 items-center border border-grey-200 p-2">
-              <DocumentDownload size={16} color="#094989" />
-              <span className="text-[#094989] font-medium text-[10.79px]">Download file</span>
-            </a>
+            {fileSize && <p className="text-sm text-[#6B7280]">Size: {fileSize}</p>}
+            {fileLink && (
+              <a
+                href={fileLink}
+                download
+                className="flex gap-1 items-center border border-grey-200 rounded-[5px] p-2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <DocumentDownload size={16} color="#094989" />
+                <span className="text-[#094989] font-medium text-[10.8px]">Download</span>
+              </a>
+            )}
           </div>
         </header>
-        <article className=" min-h-[200px] w-full overflow-y-scroll default-scroll bg-background"></article>
+        <article className="min-h-[200px] w-full">
+          {fileLink ? (
+            <embed
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(fileLink)}&embedded=true`}
+              width="100%"
+              height="400px"
+              className="w-full h-[400px] border-none"
+              style={{ border: "none" }}
+            />
+          ) : (
+            <p className="text-center text-grey-500 mt-4">No preview available.</p>
+          )}
+        </article>
       </main>
 
-      <footer className="flex flex-col gap-2 mt-4 bg-[#FBFCFE] ">
+      {/* Feedback Footer */}
+      <footer className="flex flex-col gap-2 mt-4 bg-[#FBFCFE] p-4 rounded-[10px]">
         <h3 className="text-grey-500 text-base font-medium">Add a feedback</h3>
         <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
-          <input placeholder="Send a feedback on Curriculum" className="inline-block w-full outline-none border-none" />
-          <p className="flex justify-end">
-            <AttachSquare color="#107FEF" size={20} />
-          </p>
+          <input
+            placeholder="Send a feedback on Curriculum"
+            className="w-full outline-none"
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+          />
+          <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
+            {file ? (
+              <div className="flex items-center gap-2 bg-[#F2F5F8] rounded px-3 py-2">
+                <p className="truncate max-w-xs font-medium text-em-black">{file.name}</p>
+                <button onClick={removeFile} type="button">
+                  <CloseIcon size={12} />
+                </button>
+              </div>
+            ) : (
+              <label className="cursor-pointer">
+                <input type="file" hidden onChange={handleFileChange} />
+                <AttachSquare color="#107FEF" size={20} />
+              </label>
+            )}
+          </div>
         </div>
-        <Button className="ml-auto mt-2  bg-primary-blue-300 self-end">Send Feedback</Button>
+        <Button onClick={handleSendFeedback} className="ml-auto mt-2 bg-primary-blue-300" disabled={fileLoading}>
+          {fileLoading ? "Submitting..." : "Send Feedback"}
+        </Button>
       </footer>
     </div>
   );

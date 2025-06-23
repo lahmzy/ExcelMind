@@ -1,8 +1,10 @@
-import { AttachSquare } from "iconsax-react";
-import Image, { StaticImageData } from "next/image";
-import { FC } from "react";
 import { Button } from "@/components/ui/button";
+import { AttachSquare } from "iconsax-react";
+import { X as CloseIcon } from "lucide-react";
+import Image, { StaticImageData } from "next/image";
+import { FC, useState } from "react";
 import jacob from "../../../../../../public/images/jacobJones.png";
+import useFileUpload from "@/hooks/useFileUpload";
 
 interface CommentModalProps {
   title: string;
@@ -13,9 +15,29 @@ interface CommentModalProps {
 }
 
 const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, name, comment }) => {
+  const [feedback, setFeedback] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+
+  const {initiateFileUpload} = useFileUpload()
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    setFile(selected);
+    const uploadedUrl = await initiateFileUpload(selected);
+    if (uploadedUrl) {
+      setFileUrl(uploadedUrl);
+    }
+  };
+
+  const removeFile = () => {
+    setFile(null);
+    setFileUrl(null);
+  };
   return (
     <div className="bg-background rounded-[10px] py-[30px] px-6 flex flex-col gap-4">
-       <h1 className="text-em-black font-bold text-lg">{`Teacher Comment on "${title}" `}</h1>
+      <h1 className="text-em-black font-bold text-lg">{`Teacher Comment on "${title}" `}</h1>
       <main className="p-[18.46px] bg-[#FBFCFE] mt-2">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -27,10 +49,22 @@ const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, na
         <p className="text-grey-500 text-sm font-medium mt-3">{comment}</p>
         <section className="flex flex-col mt-4">
           <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
-            <input placeholder="Send a reply" className="inline-block w-full outline-none border-none" />
-            <p className="flex justify-end">
-              <AttachSquare color="#107FEF" size={20} />
-            </p>
+            <input placeholder="Send a reply" onChange={(e) => setFeedback(e.target.value)} className="inline-block w-full outline-none border-none" />
+            <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
+              {file ? (
+                <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">
+                  <p className="text-sm font-medium text-em-black truncate max-w-xs">{file.name}</p>
+                  <button onClick={removeFile} type="button">
+                    <CloseIcon size={12} />
+                  </button>
+                </div>
+              ) : (
+                <label className="cursor-pointer">
+                  <input type="file" hidden onChange={handleFileChange} />
+                  <AttachSquare color="#107FEF" size={20} />
+                </label>
+              )}
+            </div>
           </div>
           <Button className="ml-auto mt-4  bg-primary-blue-300 self-end">Reply</Button>
         </section>

@@ -3,10 +3,14 @@
 import CurriculumDetail from "@/components/admin/academic/school-curriculum/admin-curriculum/CurriculumDetail";
 import ArrowLeftIcon from "@/components/icons/ArrowLeftIcon";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import useAdminGetCurriculumDetail from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculumDetail";
+import { useParams, useRouter } from "next/navigation";
 
 const Page = () => {
   const router = useRouter();
+  const params = useParams<{curriculumId:string}>()
+
+  const {data:curriculumDetail,loading} = useAdminGetCurriculumDetail({id:params?.curriculumId})
 
   return (
     <section className="px-[54px]">
@@ -20,7 +24,7 @@ const Page = () => {
             <ArrowLeftIcon className="w-4 lg:w-6" />
           </button>
 
-          <span className="hidden lg:block font-semibold">JSS 1 Educational Curriculum</span>
+          <span className="hidden lg:block font-semibold">{curriculumDetail?.title || ""}</span>
         </div>
         <div className="flex items-center gap-3">
           <Button className="h-[39px] px-4 py-[10px] text-primary-blue-300 bg-background rounded-[5px]">Cancel</Button>
@@ -28,7 +32,7 @@ const Page = () => {
         </div>
       </header>
       <main className="mt-8 w-full">
-        <CurriculumDetail />
+        <CurriculumDetail curriculumDetail={curriculumDetail} />
       </main>
     </section>
   );
