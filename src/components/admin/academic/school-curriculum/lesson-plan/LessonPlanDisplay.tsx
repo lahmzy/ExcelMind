@@ -17,7 +17,7 @@ import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/
 
 interface LessonDisplayProps {
 
-curriculumSubmissions: LessonPlanSubmission[]
+lessonPlanSubmissions: LessonPlanSubmission[]
 isLoading:boolean,
 filterOptions: {
     class: string;
@@ -29,7 +29,7 @@ handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: stri
 
 }
 
-const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoading,filterOptions,handleFilterOptions}) => {
+const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoading,filterOptions,handleFilterOptions}) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -113,7 +113,7 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
           />
         </div>
         <div className="grid grid-cols-3 gap-4">
-          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : curriculumSubmissions?.length ? curriculumSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
+          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlanSubmissions?.length ? lessonPlanSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
         </div>
       </main>
       <ControlledModal

@@ -125,6 +125,11 @@ const LessonPlanConfigurationForm: FC<LessonPlanConfigurationProp> = ({ onSubmit
 
   const {data:lessonPlanStructure,loading} = useAdminGetLessonPlanStructure()
 
+  function formatDay(day:string) {
+  if (!day || typeof day !== "string") return "";
+  return day.toUpperCase();
+}
+
   useEffect(() => {
     if (!loading && lessonPlanStructure) {
       form.reset({
@@ -133,7 +138,7 @@ const LessonPlanConfigurationForm: FC<LessonPlanConfigurationProp> = ({ onSubmit
         submissionFrequency:
           lessonPlanStructure.submissionFrequency,
         deadlineDayOfWeek:
-          lessonPlanStructure.submissionDayOfTheWeek,
+          formatDay(lessonPlanStructure.submissionDayOfTheWeek),
         deadlineTimeOfWeek:
           lessonPlanStructure.timeOfTheDay,
         autoRemindTeacher:

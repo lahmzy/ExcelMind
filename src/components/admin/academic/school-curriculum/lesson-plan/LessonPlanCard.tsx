@@ -10,6 +10,7 @@ import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
 import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
 import moment from "moment";
+import { humanizeEnum } from "@/lib/utils";
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -75,7 +76,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
             <Button
               className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${status === "Pending Review" ? "text-warning-yellow bg-[#FEEDCE]" : status === "Approved" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
             >
-              {status}
+              {humanizeEnum(status)}
             </Button>
           </div>
            <div className="self-start">

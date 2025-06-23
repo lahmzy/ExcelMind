@@ -65,7 +65,7 @@ interface RequestLessonPlanProps {
 }[]
 }
 
-const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects,transformedLevels }) => {
+const  RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects,transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -119,6 +119,8 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transf
 
 
   const { data: teachers } = useTeachers();
+
+  console.log(teachers)
 
 const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
   return (

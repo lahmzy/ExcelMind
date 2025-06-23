@@ -253,9 +253,11 @@ interface Options {
 }
 
 const useAdminGetLessonPlanSubmissions = ({ classId, isOverdue, subjectId, teacherId, termId, weekNumber, status }: Options) => {
+
+  console.log(weekNumber)
   const { data, loading, error, refetch } = useQuery<AdminGetLessonPlanSubmissionsResponse>(ADMIN_GET_LESSON_PLAN_SUBMISSIONS, {
     variables: {
-      filters: {
+      filter: {
         classId,
         isOverdue,
         subjectId,

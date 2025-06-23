@@ -471,3 +471,9 @@ export function getWeeksArray(
     };
   });
 }
+
+
+export function getFileTypeLabel(mimeType: string): string {
+  if (!mimeType || !mimeType.includes("/")) return "";
+  return mimeType.split("/")[1];
+}

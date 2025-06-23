@@ -1,4 +1,6 @@
 import { FC } from "react";
+import moment from "moment";
+import { getFileTypeLabel } from "@/lib/utils";
 
 interface AboutCurriculumProps {
   title: string;
@@ -21,11 +23,11 @@ const AboutCurriculum: FC<AboutCurriculumProps> = ({ title, description, uploade
       <footer className="flex flex-col gap-4">
         <div className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-2">
           <span className="text-xs font-medium text-grey-500">Uploaded Date</span>
-          <p className="text-em-black font-medium text-sm">{uploadedDate}</p>
+          <p className="text-em-black font-medium text-sm">{moment(uploadedDate).format("YYYY-MM-DD")}</p>
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-grey-500">File Type</span>
-          <p className="text-em-black font-medium text-sm">{fileType}</p>
+          <p className="text-em-black font-medium text-sm uppercase">{getFileTypeLabel(fileType)}</p>
         </div>
       </footer>
     </div>

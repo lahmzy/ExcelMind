@@ -4,6 +4,7 @@ import AddCurriculumForm, { FormType } from "@/components/admin/academic/school-
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import { ADMIN_CREATE_SIMPLE_CURRICULIM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useMutation } from "@apollo/client";
 import { CloseCircle, InfoCircle } from "iconsax-react";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ const Page = () => {
   const [guideLines, setGuideLines] = useState<boolean>(true);
 
   const { classesWithArms, classLevels } = useClassWithArms();
+  const {academicYear} = useCurrentAcademicSession()
 
   const router = useRouter();
 
@@ -39,6 +41,9 @@ const Page = () => {
             title: item?.title,
             description: item?.description,
             externalUrl: item?.externalLink,
+            academicSessionId: academicYear?.id,
+            fileSize: item?.fileSize,
+            fileType: item?.fileType
           },
         },
       });
