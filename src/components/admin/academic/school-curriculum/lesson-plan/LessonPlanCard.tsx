@@ -18,9 +18,13 @@ interface LessonPlanCardProps {
   lessonPlanTitle: string;
   subject: string;
   teacherClass: string;
-  status: string;
+  state: string;
   week: number;
   uploadedOn: string;
+  status:string
+  fileLink:string,
+  lessonPlanId:string
+  fileSize:number
 
 }
 
@@ -29,10 +33,14 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
   teacherName,
   lessonPlanTitle,
   subject,
-  status,
+  state,
   week,
   uploadedOn,
   teacherClass,
+  status,
+  fileLink,
+  lessonPlanId,
+  fileSize
 }) => {
 
    const [modals, setModals] = useState({
@@ -74,9 +82,9 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
               <span className="inline-block">{teacherClass}</span>
             </div>
             <Button
-              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${status === "Pending Review" ? "text-warning-yellow bg-[#FEEDCE]" : status === "Approved" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
+              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${state === "PENDING" ? "text-warning-yellow bg-[#FEEDCE]" : state === "APPROVED" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
             >
-              {humanizeEnum(status)}
+              {humanizeEnum(state)} {`${status === "SUBMITTED" ? "Review" : ""}`}
             </Button>
           </div>
            <div className="self-start">
@@ -117,7 +125,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
 
        <ControlledModal open={modals.approveLessonPlan} handleOpen={(state) => handleOpenModal("approveLessonPlan", state)} content={<ApproveLessonPlan lessonPlanId="" />} />
        <ControlledModal open={modals.rejectLessonPlan} handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)} content={<RejectLessonPlan lessonPlanId="" />} />
-      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan lessonPlanId="" fileLink="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" avatarUrl="" curriculumSubject="Introduction To Pain Theory" teacherName="Jacob Jones" uploadDate="24-02-2024" fileSize="1.8Mb" curriculumDescription="Mathematics - Junior Secondary School 1" />} />
+      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan lessonPlanId={lessonPlanId || ""} fileLink={fileLink} avatarUrl={avatarUrl} curriculumSubject={subject} teacherName={teacherName} uploadDate={uploadedOn} fileSize={fileSize} curriculumDescription="Mathematics - Junior Secondary School 1" />} />
     </div>
     
   );

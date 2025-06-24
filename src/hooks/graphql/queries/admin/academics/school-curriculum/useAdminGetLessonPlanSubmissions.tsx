@@ -156,6 +156,10 @@ const ADMIN_GET_LESSON_PLAN_SUBMISSIONS = gql`
       lastReminderSent
       lessonPlan {
         approvedAt
+        fileSize
+        fileType
+        fileUrl
+        fileName
         approvedBy {
           avatarUrl
           firstName

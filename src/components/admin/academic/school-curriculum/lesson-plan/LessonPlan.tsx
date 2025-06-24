@@ -40,7 +40,7 @@ const LessonPlan = () => {
 
   return (
     <div>
-        {loading ? <p className="text-em-black justify-center items-center min-h-[200px]">Loading Lesson Plans </p> :lessonPlanSubmissions?.length ? <LessonPlanDisplay filterOptions={filterOptions} isLoading={loading} handleFilterOptions={handleFilterOptions} lessonPlanSubmissions={lessonPlanSubmissions || []} /> : <NoLessonPlanConfiguration /> }
+        {loading ? <p className="text-em-black justify-center items-center min-h-[200px]">Loading Lesson Plans </p> : <LessonPlanDisplay filterOptions={filterOptions} isLoading={loading} handleFilterOptions={handleFilterOptions} lessonPlanSubmissions={lessonPlanSubmissions || []} /> }
     </div>
   )
 }

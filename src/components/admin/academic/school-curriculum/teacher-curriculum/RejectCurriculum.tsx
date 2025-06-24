@@ -9,9 +9,13 @@ import { useMutation } from '@apollo/client';
 
 interface RejectCurriculumProps {
   curriculumId: string;
+   handleOpenModal: (
+    modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
+    state: boolean,
+  ) => void;
 }
 
-const RejectCurriculum:FC<RejectCurriculumProps> = ({curriculumId}) => {
+const RejectCurriculum:FC<RejectCurriculumProps> = ({curriculumId,handleOpenModal}) => {
 
    const [feedback,setFeedback] = useState("")
    const [file, setFile] = useState<File | null>(null);
@@ -63,7 +67,7 @@ const RejectCurriculum:FC<RejectCurriculumProps> = ({curriculumId}) => {
       <div className="flex gap-2 items-center bg-[#F8DBD7] rounded-[5px] p-3">
         <CloseCircle size={16} color="#DB4A35" />
         <p className="text-sm font-medium text-em-black">
-          You are about to approve this curriculum update. Once approved, it will be made available for students.{" "}
+          You are about to reject this curriculum update
         </p>
       </div>
       <section className="flex flex-col gap-2 mt-4">

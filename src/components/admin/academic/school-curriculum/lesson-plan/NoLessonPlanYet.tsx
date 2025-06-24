@@ -2,7 +2,7 @@ import { Document } from "iconsax-react";
 
 const NoLessonPlanYet = () => {
   return (
-    <div>
+    <div className="w-full">
       <div className="min-h-[469px] my-16 flex flex-col gap-8 items-center justify-center border border-grey-200 rounded-[10px]">
         <main className="flex flex-col gap-3 items-center">
           <Document size="60" color="#8999A9" />

@@ -109,7 +109,7 @@ const TeacherCurriculum = () => {
           />
         </div>
         <div>
-          <TeacherCurriculumTable modals={modals} curriculums={data ||[]} handleOpenModal={handleOpenModal} />
+          <TeacherCurriculumTable isLoading={loading} modals={modals} curriculums={data ||[]} handleOpenModal={handleOpenModal} />
         </div>
       </main>
 

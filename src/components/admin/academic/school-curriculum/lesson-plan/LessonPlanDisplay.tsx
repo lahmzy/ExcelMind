@@ -112,8 +112,8 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoadi
             onChange={(e) => handleFilterOptions("status", e.target.value)}
           />
         </div>
-        <div className="grid grid-cols-3 gap-4">
-          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlanSubmissions?.length ? lessonPlanSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
+          <div className={`grid gap-4 ${lessonPlanSubmissions?.length ? "grid-cols-3" : "grid-cols-1"}`}>
+          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlanSubmissions?.length ? lessonPlanSubmissions.map((item, index) => <LessonPlanCard lessonPlanId={""} fileSize={item?.lessonPlan?.fileSize || 0} fileLink={item?.lessonPlan?.fileUrl || ""} uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} state={item?.state || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} status={item?.status || ""} />) : <NoLessonPlanYet />}
         </div>
       </main>
       <ControlledModal

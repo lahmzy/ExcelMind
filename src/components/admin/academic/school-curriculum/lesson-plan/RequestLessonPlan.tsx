@@ -43,7 +43,7 @@ const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
   termWeek: z.string().min(2, "Week Of Term is required"),
   class: z.string().min(2, "School Level is required"),
-  subject: z.string().min(2, "School Subject is required"),
+  subject: z.string().optional(),
   message: z.string().min(2, "A Message to Teachers is required"),
   sendAs: z.array(SendAsEnum).min(1, "Please select at least one delivery method"),
   date: z.string().min(1, "Date is required"),
@@ -102,25 +102,27 @@ const  RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, trans
     await requestLessonPlan({
       variables: {
         input: {
-          classLevelId: data?.class,
+          classLevelId: data?.class || null,
           message: data?.message,
           notificationChannels: data?.sendAs,
           subjectId: data?.subject,
           submissionDeadline: submissionDeadline,
-          teacherIds: data?.sendTo,
+          teacherIds: data?.sendTo || [],
           weekNumber: data?.termWeek,
+          sendToAllTeachers:data?.allTeachers
         },
       },
     });
   };
 
+  const selectedSubject = form.watch("subject")
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [open, setOpen] = useState(false);
 
 
-  const { data: teachers } = useTeachers();
+  const { data: teachers } = useTeachers({...(selectedSubject && {subjectIds:[selectedSubject]})});
 
-  console.log(teachers)
+
 
 const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
   return (
@@ -171,7 +173,8 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
               label="Class"
               labelClassName="lg:text-base font-medium text-grey-500"
             />
-            <SelectField
+
+            {!form.watch("allTeachers") &&  <SelectField
               control={form.control}
               name="subject"
               options={transformedSchoolSubjects}
@@ -179,7 +182,7 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
               placeholder="English Language"
               label="Subject"
               labelClassName="lg:text-base font-medium text-grey-500"
-            />
+            /> }
             <FormField
               control={form.control}
               name={`message`}
