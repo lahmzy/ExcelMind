@@ -114,6 +114,53 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
 
   const students = [...admin_students, ...data];
 
+
+  const handleStudentSelection = (checked: boolean, user: any) => {
+    const currentValues = form.getValues("assigneeIds") || [];
+    const classArmIds = form.getValues("classArmIds") || [];
+    const classLevelId = user.classLevel?.id;
+
+    if (checked) {
+      // Add student if not already selected
+      if (!currentValues.some((item: any) => item.id === user.id)) {
+        const newStudent = {
+          id: user.id,
+          fullName: user.fullName,
+          classLevel: user.classLevel,
+        };
+
+        // Add student to assigneeIds
+        const newAssigneeIds = [...currentValues, newStudent];
+        form.setValue("assigneeIds", newAssigneeIds);
+
+        // Add class level ID to classArmIds if not already present
+        if (classLevelId && !classArmIds.includes(classLevelId)) {
+          form.setValue("classArmIds", [...classArmIds, classLevelId]);
+        }
+      }
+    } else {
+      // Remove student
+      const newAssigneeIds = currentValues.filter((value: any) => value.id !== user.id);
+      form.setValue("assigneeIds", newAssigneeIds);
+
+      // Check if we need to remove the class level ID
+      if (classLevelId) {
+        const studentsInSameClass = newAssigneeIds.filter(
+          (student: any) => student.classLevel?.id === classLevelId
+        );
+        
+        // Remove class level ID if no students left in this class
+        if (studentsInSameClass.length === 0) {
+          form.setValue(
+            "classArmIds", 
+            classArmIds.filter(id => id !== classLevelId)
+          );
+        }
+      }
+    }
+  };
+
+
   return (
     <div className="relative">
       <Button
@@ -188,64 +235,45 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                     {/* Select Specific Class Arms */}
                     {classArmOptions.map((item) => (
                       <FormField
-                        key={item.value}
-                        control={form.control}
-                        name="classArmIds"
-                        render={({ field }) => {
-                          return (
-                            <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
-                              <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
-                                <span className="flex flex-1 items-center gap-3 min-w-[100px]">
-                                  <span className="text-black font-medium">{item.label}</span>
-                                </span>
-                                <FormControl>
-                                  <Checkbox
-                                    className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
-                                    checked={field.value?.includes(item.value)}
-                                    onCheckedChange={(checked) => {
-                                      const currentValues = [...(field.value || [])];
-                                      if (checked) {
-                                        const valueExist = currentValues.find((currItem) => currItem === item.value);
-                                        if (!valueExist) {
-                                          field.onChange([...currentValues, item.value]);
-                                          
-                                          // Also select students from this class arm
-                                          const classArmStudents = students.filter(
-                                            student => student.classLevel?.id === item.classLevelId
-                                          ).map(student => ({
-                                            id: student.id,
-                                            fullName: student.fullName,
-                                            classLevel: student.classLevel,
-                                          }));
-                                          
-                                          if (classArmStudents.length > 0) {
-                                            const currentStudents = form.getValues("assigneeIds") || [];
-                                            form.setValue(
-                                              "assigneeIds",
-                                              Array.from(new Set([...currentStudents, ...classArmStudents])),
-                                            );
-                                          }
-                                        }
-                                      } else {
-                                        field.onChange(currentValues.filter((value) => value !== item.value));
-                                        
-                                        // Optionally remove students from this class arm
-                                        // This is commented out because you might want to keep selected students even if class is deselected
-                                        /*
-                                        const studentsToKeep = form.getValues("assigneeIds").filter(
-                                          student => student.classLevel?.id !== item.classLevelId
-                                        );
-                                        form.setValue("assigneeIds", studentsToKeep);
-                                        */
+                      key={item.value}
+                      control={form.control}
+                      name="classArmIds"
+                      render={({ field }) => {
+                        return (
+                          <FormItem key={item.value} className="flex flex-row items-start space-x-3 space-y-0 mb-2">
+                            <FormLabel className="font-normal gap-1 flex items-center p-3 border border-grey-200 rounded-[10px]">
+                              <span className="flex flex-1 items-center gap-3 min-w-[100px]">
+                                <span className="text-black font-medium">{item.label}</span>
+                              </span>
+                              <FormControl>
+                                <Checkbox
+                                  className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
+                                  checked={field.value?.includes(item.value)}
+                                  onCheckedChange={(checked) => {
+                                    const currentValues = [...(field.value || [])];
+                                    if (checked) {
+                                      const valueExist = currentValues.find((currItem) => currItem === item.value);
+                                      if (!valueExist) {
+                                        field.onChange([...currentValues, item.value]);
                                       }
-                                    }}
-                                  />
-                                </FormControl>
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
+                                    } else {
+                                      field.onChange(currentValues.filter((value) => value !== item.value));
+                                      
+                                      // Remove students from deselected class
+                                      const currentStudents = form.getValues("assigneeIds") || [];
+                                      const updatedStudents = currentStudents.filter(
+                                        student => student.classLevel?.id !== item.classLevelId
+                                      );
+                                      form.setValue("assigneeIds", updatedStudents);
+                                    }
+                                  }}
+                                />
+                              </FormControl>
+                            </FormLabel>
+                          </FormItem>
+                        );
+                      }}
+                    />
                     ))}
                   </div>
                 )}
@@ -293,24 +321,26 @@ const UserList = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<
                             <Checkbox
                               className="size-4 bg-white data-[state=checked]:bg-success-green border-[1.5px] border-grey-400"
                               checked={isSelected}
-                              onCheckedChange={(checked) => {
-                                const currentValues = field.value ?? [];
-                                if (checked) {
-                                  const valueExist = currentValues.find((item: any) => item.id === user.id);
-                                  if (!valueExist) {
-                                    field.onChange([
-                                      ...currentValues,
-                                      {
-                                        id: user.id,
-                                        fullName: user.fullName,
-                                        classLevel: user.classLevel,
-                                      },
-                                    ]);
-                                  }
-                                } else {
-                                  field.onChange(currentValues.filter((value: any) => value.id !== user.id));
-                                }
-                              }}
+                              // onCheckedChange={(checked) => {
+                              //   const currentValues = field.value ?? [];
+                              //   if (checked) {
+                              //     const valueExist = currentValues.find((item: any) => item.id === user.id);
+                              //     if (!valueExist) {
+                              //       field.onChange([
+                              //         ...currentValues,
+                              //         {
+                              //           id: user.id,
+                              //           fullName: user.fullName,
+                              //           classLevel: user.classLevel,
+                              //         },
+                              //       ]);
+                              //     }
+                              //   } else {
+                              //     field.onChange(currentValues.filter((value: any) => value.id !== user.id));
+                              //   }
+                              // }}
+
+                              onCheckedChange={(checked) => handleStudentSelection(!!checked, user)}
                             />
                           </FormControl>
                           <FormLabel className="flex items-center gap-2 font-normal cursor-pointer">

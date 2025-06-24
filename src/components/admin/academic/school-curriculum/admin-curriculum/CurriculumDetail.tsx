@@ -1,20 +1,28 @@
+import { CurriculumType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 import { curriculumData } from "../data";
 import AboutCurriculum from "./AboutCurriculum";
 import AvailableComments from "./AvailableComments";
 import CurriculumPreview from "./CurriculumPreview";
+import {FC} from "react"
 
-const CurriculumDetail = () => {
+interface CurriculumDetailProp {
+  curriculumDetail?:CurriculumType
+}
+
+const CurriculumDetail:FC<CurriculumDetailProp> = ({curriculumDetail}) => {
   return (
     <div className="flex gap-6 flex-row-reverse">
-      <CurriculumPreview sections={curriculumData} />;
-      <div className="flex flex-col gap-5">
+      <CurriculumPreview   
+      fileLink={curriculumDetail?.resources?.[0].url || ""} 
+      sections={curriculumData} />;
+      <div className="flex flex-col gap-5 min-w-[432px]">
         <AboutCurriculum
-          uploadedDate="25-06-2025"
-          fileType="PDF"
-          title="Curriculum for junior secondary school 1 First Term 2024"
-          description="This curriculum outlines the key subjects and learning objectives for Junior Secondary School 1, ensuring students build a strong foundation in core subjects such as Mathematics, English, Basic Science, and Social Studies. It includes structured lesson plans, assessment criteria, and recommended teaching materials to align with national educational standards."
+          uploadedDate={curriculumDetail?.updated_at || ""}
+          fileType={curriculumDetail?.resources?.[0].fileType || ""}
+          title={curriculumDetail?.title || ""}
+          description={curriculumDetail?.description || ""}
         />
-        <AvailableComments />
+        {curriculumDetail?.comments?.length && <AvailableComments curriculumId={curriculumDetail?.id || ""} title={curriculumDetail?.title || ""} availableComments={curriculumDetail?.comments || []} /> }
       </div>
     </div>
   );

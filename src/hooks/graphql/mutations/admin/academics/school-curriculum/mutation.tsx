@@ -77,25 +77,24 @@ export const ADMIN_APPROVE_CURRICULUM = gql`
 `
 
 export const ADMIN_CREATE_LESSON_PLAN_STRUCTURE = gql`
- mutation Admin_approveCurriculum($curriculumId: String!, $feedback: String!, $feedbackFiles: [String!]!) {
-  admin_approveCurriculum(curriculumId: $curriculumId, feedback: $feedback, feedbackFiles: $feedbackFiles) {
+mutation Admin_createLessonPlanStructure($input: CreateLessonPlanStructureInput!) {
+  admin_createLessonPlanStructure(input: $input) {
     message
     status
     data {
-      approvedBy {
-        id
-        fullName
-        email
-        avatarUrl
-      }
-      classLevel
-      comments {
-        user {
-          id
-          fullName
-          email
-          avatarUrl
+      autoRemindTeachers
+      id
+      specialInstructions
+      submissionDayOfTheWeek
+      timeOfTheDay
+      publisher {
+        classArm {
+          className
+          classArmName
         }
+        lastName
+        fullName
+        firstName
       }
     }
   }
@@ -155,6 +154,31 @@ export const ADMIN_REQUEST_LESSON_PLAN_SUBMISSION = gql`
   admin_requestLessonPlanSubmission(input: $input) {
     status
     message
+  }
+}
+`
+export const ADMIN_REQUEST_CURRICULUM_SUBMISSION = gql`
+  mutation Admin_requestCurriculumSubmission($input: RequestCurriculumSubmissionInput!) {
+  admin_requestCurriculumSubmission(input: $input) {
+    status
+    message
+  }
+}
+`
+export const ADMIN_ADD_COMMENTS_TO_CURRICULUM = gql`
+ mutation Admin_addCommentToCurriculum($comment: String!, $curriculumId: String!, $attachments: [String!]) {
+  admin_addCommentToCurriculum(comment: $comment, curriculumId: $curriculumId, attachments: $attachments) {
+    status
+    message
+  }
+}
+`
+
+export const ADMIN_ADD_COMMENTS_LESSON_PLAN = gql`
+ mutation Admin_addCommentToLessonPlan($comment: String!, $lessonPlanId: String!, $attachments: [String!]) {
+  admin_addCommentToLessonPlan(comment: $comment, lessonPlanId: $lessonPlanId, attachments: $attachments) {
+    message
+    status
   }
 }
 `

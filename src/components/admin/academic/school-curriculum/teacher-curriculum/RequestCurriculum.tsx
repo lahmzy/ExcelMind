@@ -16,6 +16,11 @@ import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { schoolCurriculumOptions } from "../data";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import { ADMIN_REQUEST_CURRICULUM_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import moment from "moment";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -32,15 +37,11 @@ const sendAsOptions: {
   { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
 
-const teacherList = [
-  { id: "t1", name: "Alice Johnson" },
-  { id: "t2", name: "Benjamin Lee" },
-  { id: "t3", name: "Carla Smith" },
-];
 
 const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
   class: z.string().min(2, "School Level is required"),
+  subject: z.string().min(2, "School Subject is required"),
   message: z.string().min(2, "A Message to Teachers is required"),
   sendAs: z.array(SendAsEnum).min(1, "Please select at least one delivery method"),
   date: z.string().min(1, "Date is required"),
@@ -55,14 +56,23 @@ interface RequestCurriculumProps {
     modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
     state: boolean,
   ) => void;
+   transformedSchoolSubjects: {
+    label: string;
+    value: string;
+  }[];
+  transformedLevels: {
+    value: string;
+    label: string;
+}[]
 }
 
-const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
+const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transformedSchoolSubjects,transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       allTeachers: false,
       class: "",
+      subject: "",
       message: "",
       sendAs: [],
       date: "",
@@ -71,9 +81,44 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
     },
   });
 
+   const [requestCurriculum, { loading }] = useMutation(ADMIN_REQUEST_CURRICULUM_SUBMISSION, {
+      onCompleted: (data) => {
+        toast.success(data?.admin_requestCurriculumSubmission?.message);
+        handleOpenModal("requestCurriculum",false);
+      },
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
+
+  const formErrors = console.log(form.formState.errors)
+
   const onSubmit = async (data: FormType) => {
-    console.log(data);
+
+
+     console.log(5)
+  // parse as local time & convert to ISO string
+     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
+    .startOf('day')
+    .toISOString(); 
+
+    await requestCurriculum({
+      variables: {
+        input: {
+          classLevelId: data?.class,
+          message: data?.message,
+          notificationChannels: data?.sendAs,
+          subjectId: data?.subject,
+          submissionDeadline: submissionDeadline,
+          teacherIds: data?.sendTo,
+        },
+      },
+    });
   };
+
+  const { data: teachers } = useTeachers();
+
+const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -108,10 +153,19 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
             <SelectField
               control={form.control}
               name="class"
-              options={schoolCurriculumOptions}
+              options={transformedLevels}
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"
+              labelClassName="lg:text-base font-medium text-grey-500"
+            />
+             <SelectField
+              control={form.control}
+              name="subject"
+              options={transformedSchoolSubjects}
+              className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
+              placeholder="English Language"
+              label="Subject"
               labelClassName="lg:text-base font-medium text-grey-500"
             />
             <FormField
@@ -310,7 +364,7 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal }) => {
               Cancel
             </Button>
             <Button type="submit" className="h-[39px] px-4 py-[10px] bg-primary-blue-300 text-background rounded-[5px]">
-              Request Curriculum
+              {loading ? "submitting..." : " Request Curriculum"}
             </Button>
           </footer>
         </form>
