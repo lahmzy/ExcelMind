@@ -21,7 +21,7 @@ import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { PropsWithChildren, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -47,7 +47,7 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-const TeachingCurriculumCreate = () => {
+const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   const [open, setOpen] = useState(false);
 
   const user = useUserInfo();
@@ -194,7 +194,7 @@ const TeachingCurriculumCreate = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">Upload New Curriculum</Button>
+        {children}
       </DialogTrigger>
       <DialogContent className="max-w-[762px] lg:w-full max-h-[95%] overflow-y-scroll">
         <DialogHeader>
