@@ -2,18 +2,17 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize, formatFileType } from "@/lib/utils";
-import { ArrowDown, ClipboardText, DocumentUpload, Edit2, Eye, Message } from "iconsax-react";
+import { ArrowDown, ClipboardText, DocumentUpload, Message } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
 import { Options, useQueryState } from "nuqs";
-import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
-import { default as TeachingCurriculumCreate, default as TeachingCurriculumDetails } from "./TeachingCurriculumCreate";
+import TeachingCurriculumCreate from "./TeachingCurriculumCreate";
 import TeachingCurriculumEdit from "./TeachingCurriculumEdit";
 
 const TeachingCurriculumPreview = dynamic(() => import("./TeachingCurriculumPreview"), {
@@ -40,9 +39,11 @@ function EmptyState() {
               </p>
             </div>
           </div>
-          <Button className="flex mx-auto items-center justify-center bg-primary-blue-300 text-white h-auto px-4 py-2.5 gap-2">
-            <DocumentUpload size={16} color="#FFF" /> Upload New Curriculum
-          </Button>
+          <TeachingCurriculumCreate>
+            <Button className="flex mx-auto items-center justify-center bg-primary-blue-300 text-white h-auto px-4 py-2.5 gap-2">
+              <DocumentUpload size={16} color="#FFF" /> Upload New Curriculum
+            </Button>
+          </TeachingCurriculumCreate>
         </div>
       </CardContent>
     </Card>
@@ -182,7 +183,9 @@ const TeachingCurriculum = () => {
             </div>
             {/* CTAs */}
             <div className="flex justify-end gap-5">
-              <TeachingCurriculumCreate />
+              <TeachingCurriculumCreate>
+                <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">Upload New Curriculum</Button>
+              </TeachingCurriculumCreate>
             </div>
           </div>
 
