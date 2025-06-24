@@ -31,18 +31,18 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({ entries: reviewEn
   });
 
   const handleTeacherAssessmentReview = async () => {
-    // await reviewAssessment({
-    //   variables: {
-    //     input: {
-    //       submissionId: submissionId,
-    //       approveGrading: true,
-    //       entries: inputs.map((i) => ({
-    //         questionId: i.questionId,
-    //         score: parseFloat(i.score),
-    //       })),
-    //     },
-    //   },
-    // });
+    await reviewAssessment({
+      variables: {
+        input: {
+          submissionId: submissionId,
+          approveGrading: true,
+          entries: inputs.map((i) => ({
+            questionId: i.questionId,
+            score: parseFloat(i.score),
+          })),
+        },
+      },
+    });
   };
 
   const handleScoreChange = (questionId: string, score: string) => {

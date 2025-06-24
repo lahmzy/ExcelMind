@@ -152,7 +152,7 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
             </div>
             <div className="flex gap-2 items-center">
               <p className="bg-[#FBDDDD] text-em-black font-semibold text-lg rounded-[5px] p-2">
-                {data?.score || 0}/{data?.totalQuestions || 0}
+                {data?.score || 0}/{data?.maxPosssiblePoints || 0}
               </p>
 
               <ArrowCircleRight onClick={handleNext} size={42} color="#094989" />
@@ -184,7 +184,7 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
                 </div>
               </div>
               <p className="bg-[#FBDDDD] text-em-black font-semibold text-lg rounded-[5px] p-2">
-                {data?.score || 0}/{data?.totalQuestions || 0}
+                {data?.score || 0}/{data?.maxPosssiblePoints || 0}
               </p>
             </div>
           </header>
