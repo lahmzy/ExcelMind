@@ -6,6 +6,7 @@ import { UploadMaterialModal } from "@/components/teacher/portal/eLibrary/Upload
 import UploadNewMaterialModal from "@/components/teacher/portal/eLibrary/UploadNewMaterialModal";
 import { Button } from "@/components/ui/button";
 import useTeacherGetAllSubjects from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetAllSubjects";
+import { useTeacherAssignedSubjects } from "@/hooks/graphql/queries/teacher/useTeacherAssignedSubjects";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -38,14 +39,15 @@ const ELibraryPage: React.FC = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
 
-  const { loading, error, data: subjects, message, status, refetch } = useTeacherGetAllSubjects();
+  const { error, data, message, status, refetch } = useTeacherGetAllSubjects();
 
-  console.log(error, "e lib");
+  const { subjects, isLoading } = useTeacherAssignedSubjects();
 
   const handleUploadClick = () => {
     setShowUploadModal(true);
   };
 
+  console.log({ subjects });
   const handleSubjectTeacherClick = () => {
     setShowUploadModal(false);
     setShowNewMaterialModal(true);

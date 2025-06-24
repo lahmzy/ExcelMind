@@ -54,7 +54,7 @@ export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
-  client.resetStore();
+  client.clearStore();
   // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
