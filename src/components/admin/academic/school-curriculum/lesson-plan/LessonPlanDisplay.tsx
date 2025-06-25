@@ -1,35 +1,31 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import useAdminGetLessonPlanSubmissions, { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { getWeeksArray } from "@/lib/utils";
 import { Notification, Setting2 } from "iconsax-react";
 import Link from "next/link";
 import { FC, useState } from "react";
-import { lessonPlans } from "../data";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { getWeeksArray } from "@/lib/utils";
-import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 
 interface LessonDisplayProps {
-
-lessonPlanSubmissions: LessonPlanSubmission[]
-isLoading:boolean,
-filterOptions: {
+  lessonPlanSubmissions: LessonPlanSubmission[];
+  isLoading: boolean;
+  filterOptions: {
     class: string;
     subject: string;
     status: string;
     week: number;
+  };
+  handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
 }
-handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void
 
-}
-
-const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoading,filterOptions,handleFilterOptions}) => {
+const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLoading, filterOptions, handleFilterOptions }) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -38,11 +34,9 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoadi
 
   const { classLevels } = useClassWithArms();
 
-  const {terms:schoolTerm} = useTerms()
+  const { terms: schoolTerm } = useTerms();
 
   const { data: schoolSubjects } = useSchoolSubjects();
-
- 
 
   const currentTerm = schoolTerm.find((term) => term.isActive);
 
@@ -52,8 +46,6 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoadi
   }));
 
   const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
-  
-
 
   return (
     <div className="">
@@ -78,9 +70,9 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoadi
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex gap-3">
           <CustomSelect
-             value={filterOptions?.week}
+            value={filterOptions?.week}
             name="week"
-            options={getWeeksArray(currentTerm?.startDate,currentTerm?.endDate)}
+            options={getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)}
             label="Week"
             onChange={(e) => handleFilterOptions("week", Number(e.target.value))}
           />
@@ -112,15 +104,43 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({lessonPlanSubmissions,isLoadi
             onChange={(e) => handleFilterOptions("status", e.target.value)}
           />
         </div>
-          <div className={`grid gap-4 ${lessonPlanSubmissions?.length ? "grid-cols-3" : "grid-cols-1"}`}>
-          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlanSubmissions?.length ? lessonPlanSubmissions.map((item, index) => <LessonPlanCard lessonPlanId={""} fileSize={item?.lessonPlan?.fileSize || 0} fileLink={item?.lessonPlan?.fileUrl || ""} uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} state={item?.state || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} status={item?.status || ""} />) : <NoLessonPlanYet />}
+        <div className={`grid gap-4 ${lessonPlanSubmissions?.length ? "grid-cols-3" : "grid-cols-1"}`}>
+          {isLoading ? (
+            <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p>
+          ) : lessonPlanSubmissions?.length ? (
+            lessonPlanSubmissions.map((item, index) => (
+              <LessonPlanCard
+                lessonPlanId={"qwewrf"}
+                fileSize={item?.lessonPlan?.fileSize || 0}
+                fileLink={item?.lessonPlan?.fileUrl || ""}
+                uploadedOn={item?.submittedAt || ""}
+                subject={item?.subject?.subjectName}
+                teacherClass={item?.teacher?.classLevel?.className || ""}
+                state={item?.state || ""}
+                lessonPlanTitle={item?.lessonPlan?.title || ""}
+                week={item?.lessonPlan?.weekNumber || 0}
+                key={index}
+                teacherName={item?.publisher?.fullName}
+                avatarUrl={item?.publisher?.avatarUrl || ""}
+                status={item?.status || ""}
+              />
+            ))
+          ) : (
+            <NoLessonPlanYet />
+          )}
         </div>
       </main>
       <ControlledModal
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modal}
         handleOpen={(state) => handleOpenModal(state)}
-        content={<RequestLessonPlan transformedLevels={transformedLevels} transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
+        content={
+          <RequestLessonPlan
+            transformedLevels={transformedLevels}
+            transformedSchoolSubjects={transformedSchoolSubjects}
+            handleOpenModal={handleOpenModal}
+          />
+        }
       />
     </div>
   );
