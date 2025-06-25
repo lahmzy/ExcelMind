@@ -54,7 +54,7 @@ export function logoutUser() {
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
-  client.resetStore();
+  client.clearStore();
   // deleteCookie(USERTYPE_TOKEN_KEYWORD);
 }
 
@@ -63,6 +63,13 @@ export function formatFileSize(size: number): string {
   if (size < 1024 * 1024) return `${(size / 1024).toFixed(2)} KB`;
   if (size < 1024 * 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(2)} MB`;
   return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+export function formatFileType(fileType: string) {
+  if (!fileType) return "Unknown";
+  const parts = fileType.split("/");
+  if (parts.length < 2) return "Unknown";
+  return parts[1].toUpperCase();
 }
 
 export function formatRelativeDate(
@@ -493,3 +500,4 @@ export function formatFileToReadableSize(bytes: number): string {
     return `${mb.toFixed(2)} MB`;
   }
 }
+

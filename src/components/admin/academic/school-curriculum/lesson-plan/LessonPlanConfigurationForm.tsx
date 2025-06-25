@@ -14,10 +14,10 @@ import useFileUpload from "@/hooks/useFileUpload";
 import useAdminGetLessonPlanStructure from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanStructure";
 
 const FormSchema = z.object({
-  lessonPlanTemplate: z.union([z.instanceof(File), z.string().min(1, "Lesson Plan Template is required")]),
+  lessonPlanTemplate: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.string().min(1, "Lesson Plan Template is required")]),
   submissionFrequency: z.string().min(1,"Submission Frequency is Required"),
   deadlineDayOfWeek: z.string().min(1,"Deadline Day is Required"),
-  deadlineTimeOfWeek: z.string().min(1,"Deadeline Time is Required"),
+  deadlineTimeOfWeek: z.string().min(1,"Deadline Time is Required"),
   autoRemindTeacher: z.boolean().optional(),
   specialInstruction: z.string().optional(),
 });
@@ -176,7 +176,9 @@ const LessonPlanConfigurationForm: FC<LessonPlanConfigurationProp> = ({ onSubmit
                       <FormControl className="">
                         <LessonTemplateUploadDropzone
                           field={field}
-                          error={form?.formState?.errors?.lessonPlanTemplate?.message}
+                          error={typeof form?.formState?.errors?.lessonPlanTemplate?.message === "string"
+                            ? form.formState.errors.lessonPlanTemplate?.message
+                            : undefined}
                         />
                       </FormControl>
                     </FormItem>

@@ -42,10 +42,12 @@ const VirtualClass = () => {
                 Class <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="py-4 flex-1">
+
               {/* VIDEO CHAT GRID */}
+            <CardContent className="py-4 flex-1">
               <VideoGrid />
             </CardContent>
+            
             <CardFooter className="flex w-full justify-normal">
               <div className="mx-auto flex justify-center py-4 gap-6 rounded-b-lg">
                 <Button onClick={toggleAudio} className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white">

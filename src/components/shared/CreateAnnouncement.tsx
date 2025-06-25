@@ -501,6 +501,7 @@ function Attachments() {
         return <DocumentText size={24} color="#FFF" />;
     }
   }
+  
   function generateBgColor(fileType: string) {
     switch (fileType) {
       case "link":

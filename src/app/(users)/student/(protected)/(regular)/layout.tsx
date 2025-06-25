@@ -9,7 +9,7 @@ const Layout = ({ children }: PropsWithChildren) => {
       <StudentSidebar />
       <SidebarInset className="overflow-x-hidden">
         <Header />
-        <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-grey-100">
+        <main className="flex flex-1 flex-col overflow-y-auto px-12 py-[38px] bg-[#FBFBFE]">
           <Suspense>{children}</Suspense>
         </main>
       </SidebarInset>
