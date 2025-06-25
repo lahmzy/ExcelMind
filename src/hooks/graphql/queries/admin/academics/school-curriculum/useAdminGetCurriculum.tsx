@@ -51,6 +51,8 @@ export interface CurriculumType {
   created_at: string; // ISO Date string
   description?: string | null;
   id: string;
+  fileSize:string
+  fileType:string
   resources?: CurriculumResource[]; // Optional array
   status: string;
   subject?: CurriculumSubjectType | null;
@@ -109,6 +111,8 @@ const ADMIN_GET_CURRICULUM = gql`
         created_at
         description
         id
+        fileSize
+        fileType
         resources {
           description
           fileName

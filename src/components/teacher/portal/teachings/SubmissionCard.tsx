@@ -4,6 +4,8 @@ import { StaticImageData } from 'next/image'
 import  Image  from 'next/image'
 import jacob from "../../../../../public/images/jacobJones.png"
 import { useAssessmentActionStore } from '@/store/teacher-assessment-store'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 
 
 interface SubmissionCardProp {
@@ -14,13 +16,16 @@ interface SubmissionCardProp {
   score?:number | null
   isGraded:boolean
   totalQuestions?:number
+  state:string
+  setViewSubmissions:React.Dispatch<React.SetStateAction<boolean>>;
+  submissionId:string
 }
 
-const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarUrl,status,score,isGraded}) => {
+const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarUrl,status,score,isGraded,state,setViewSubmissions,submissionId}) => {
 
   // Get status styling
-  const getStatusStyle = (status:string) => {
-    switch (status) {
+  const getStatusStyle = (state:string) => {
+    switch (state) {
       case 'SUBMITTED':
         return 'text-success-green font-semibold text-sm ';
       case 'NOT_SUBMITTED':
@@ -31,6 +36,20 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
   };
 
   const {setAssessmentAction} = useAssessmentActionStore()
+
+  const pathname = usePathname()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const assessmentId = searchParams.get("assessmentId")
+
+
+
+    const handleShowAssesentAction = (actionType:"Review" | "Grade", id:string) => {
+         setViewSubmissions(false)
+   router.push(`${pathname}?tab=assignments&assessmnetId=${assessmentId}&submissionId=${id}`)
+   setAssessmentAction(actionType,id)
+  }
 
   return (
     <div className="bg-white px-6 py-3 duration-200">
@@ -53,30 +72,30 @@ const SubmissionCard:FC<SubmissionCardProp> = ({studentName,studentEmail,avatarU
         {/* Column 2: Status */}
         <div className="flex items-center space-x-2">
           <Note color="#302F37" size={16}/>
-          <span className={`${getStatusStyle(status)}`}>
-            {status === 'SUBMITTED' ? 'SUBMITTED' : 'NOT SUBMITTED'}
+          <span className={`${getStatusStyle(state)}`}>
+            {state === 'SUBMITTED' ? 'SUBMITTED' : 'NOT SUBMITTED'}
           </span>
         </div>
         
         {/* Column 3: Score */}
         <div className="text-sm font-semibold text-em-black">
-          {status === 'SUBMITTED' ? (
-            !isGraded ? <span className='text-warning-yellow'>NOT GRADED</span> : (score || '')
+          {state === 'SUBMITTED' ? (
+            !isGraded ? <span className='text-warning-yellow'>{status}</span> : (score || '')
           ) : ''}
         </div>
         
         {/* Column 4: Action */}
         <div className="flex justify-end">
-          {status === 'SUBMITTED' && (
+          {state === 'SUBMITTED' && (
             <button className="text-blue-600 hover:text-blue-800 text-sm font-semibold">
               {isGraded ? (
                 <div className='flex gap-2 items-center'>
-                  <span onClick={() => setAssessmentAction("Review","1")}>Review</span>
+                  <span onClick={() => handleShowAssesentAction("Review",submissionId)}>Review</span>
                   <ArrowRight2 size={16} color="#0000EE" />
                 </div>
               ) : (
                 <div className='flex gap-2 items-center'>
-                  <span>Grade</span>
+                  <span onClick={() => handleShowAssesentAction("Review",submissionId)}>Grade</span>
                   <ArrowRight2 size={16} color="#0000EE" />
                 </div>
               )}

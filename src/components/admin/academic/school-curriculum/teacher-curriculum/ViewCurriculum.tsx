@@ -1,16 +1,30 @@
 import { Button } from "@/components/ui/button";
 import { AttachSquare, Book, Calendar, DocumentDownload, User } from "iconsax-react";
 import Image from "next/image";
-import { FC } from "react";
+import { FC,useState } from "react";
 import jacob from "../../../../../../public/images/jacobJones.png";
+import moment from "moment";
+import useFileUpload from "@/hooks/useFileUpload";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import { ADMIN_ADD_COMMENTS_TO_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { X as CloseIcon } from "lucide-react";
+import { formatFileToReadableSize } from "@/lib/utils";
 
 interface ViewCurriculumProps {
   curriculumSubject: string;
   curriculumDescription: string;
   avatarUrl: string;
   uploadDate: string;
-  fileSize?: string;
+  fileSize?: number;
   teacherName: string;
+  curriculumId: string
+  fileLink: string
+  handleOpenModal: (
+    modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
+    state: boolean,
+  ) => void;
+  
 }
 
 const ViewCurriculum: FC<ViewCurriculumProps> = ({
@@ -20,7 +34,55 @@ const ViewCurriculum: FC<ViewCurriculumProps> = ({
   fileSize,
   teacherName,
   uploadDate,
+  curriculumId,
+  fileLink,
+  handleOpenModal
 }) => {
+
+
+  const [feedback, setFeedback] = useState("");
+   const [file, setFile] = useState<File | null>(null);
+   const [fileUrl, setFileUrl] = useState<string | null>(null);
+ 
+   const { initiateFileUpload, loading: fileLoading } = useFileUpload();
+ 
+ 
+      const [addComment, { loading }] = useMutation(ADMIN_ADD_COMMENTS_TO_CURRICULUM, {
+       onCompleted: (data) => {
+         toast.success(data?.admin_addCommentToCurriculum?.message);
+         handleOpenModal("viewCurriculum",false)
+       },
+       onError: (error) => {
+         toast.error(error.message);
+       },
+     });
+ 
+   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+     const selected = e.target.files?.[0];
+     if (!selected) return;
+     setFile(selected);
+     const uploadedUrl = await initiateFileUpload(selected);
+     if (uploadedUrl) {
+       setFileUrl(uploadedUrl);
+     }
+   };
+ 
+   const removeFile = () => {
+     setFile(null);
+     setFileUrl(null);
+   };
+ 
+   const handleSendFeedback = async () => {
+     await addComment({
+       variables: {
+         curriculumId,
+         comment:feedback,
+         attachments: fileUrl ? [fileUrl] : []
+       },
+     });
+   };
+
+
   return (
     <div className="flex flex-col gap-6 rounded-[10px] px-6 py-8 overflow-scroll default-scroll">
       <header className="class flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-4 ">
@@ -45,7 +107,7 @@ const ViewCurriculum: FC<ViewCurriculumProps> = ({
               <Calendar size={16} color="#566676" />
               <span className="inline-block">Uploaded On</span>
             </p>
-            <span>{uploadDate}</span>
+            <span>{moment(uploadDate).format("DD-MM-YYYY")}</span>
           </div>
         </div>
       </header>
@@ -53,25 +115,60 @@ const ViewCurriculum: FC<ViewCurriculumProps> = ({
         <header className="flex items-center justify-between">
           <h2 className="text-em-black font-bold text-lg">Curriculum Preview</h2>
           <div className="flex items-center gap-4">
-            <p className="text-sm text-[#6B7280] font-normal">File Size:{fileSize}</p>
-            <a className="rounded-[5px] flex gap-1 items-center border border-grey-200 p-2">
-              <DocumentDownload size={16} color="#094989" />
-              <span className="text-[#094989] font-medium text-[10.79px]">Download file</span>
-            </a>
+            {fileSize && <p className="text-sm text-[#6B7280]">Size: {formatFileToReadableSize(fileSize)}</p>}
+            {fileLink && (
+              <a
+                href={fileLink}
+                download
+                className="flex gap-1 items-center border border-grey-200 rounded-[5px] p-2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <DocumentDownload size={16} color="#094989" />
+                <span className="text-[#094989] font-medium text-[10.8px]">Download</span>
+              </a>
+            )}
           </div>
         </header>
-        <article className=" min-h-[200px] w-full overflow-y-scroll default-scroll bg-background"></article>
+        <article className=" min-h-[200px] w-full overflow-y-scroll default-scroll bg-background">
+
+           <article className="min-h-[200px] w-full">
+          {fileLink ? (
+            <embed
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(fileLink)}&embedded=true`}
+              width="100%"
+              height="400px"
+              className="w-full min-h-[520px] border-none"
+              style={{ border: "none" }}
+            />
+          ) : (
+            <p className="text-center text-grey-500 mt-4">No preview available.</p>
+          )}
+        </article>
+        </article>
       </main>
 
       <footer className="flex flex-col gap-2 mt-4 bg-[#FBFCFE] ">
         <h3 className="text-grey-500 text-base font-medium">Add a feedback</h3>
         <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
-          <input placeholder="Send a feedback on Curriculum" className="inline-block w-full outline-none border-none" />
-          <p className="flex justify-end">
-            <AttachSquare color="#107FEF" size={20} />
-          </p>
+          <input placeholder="Send a feedback on Curriculum" className="inline-block w-full font-medium rounded-sm text-grey-500 outline-none border-none" />
+          <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
+              {file ? (
+                <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">
+                  <p className="text-sm font-medium text-em-black truncate max-w-xs">{file.name}</p>
+                  <button onClick={removeFile} type="button">
+                    <CloseIcon size={12} />
+                  </button>
+                </div>
+              ) : (
+                <label className="cursor-pointer">
+                  <input type="file" hidden onChange={handleFileChange} />
+                  <AttachSquare color="#107FEF" size={20} />
+                </label>
+              )}
+            </div>
         </div>
-        <Button className="ml-auto mt-2  bg-primary-blue-300 self-end">Send Feedback</Button>
+        <Button onClick={handleSendFeedback} className="ml-auto mt-2  bg-primary-blue-300 self-end">{loading ? "submiting ..." : "Send Feedback"}</Button>
       </footer>
     </div>
   );

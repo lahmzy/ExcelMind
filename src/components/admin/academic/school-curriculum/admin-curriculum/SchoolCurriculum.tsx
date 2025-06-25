@@ -6,13 +6,13 @@ import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurr
 
 
 const SchoolCurriculum = () => {
-  const [filterOptions, setFilterOptions] = useState<{ class: string;}>({
-    class: "",
+  const [filterOptions, setFilterOptions] = useState<{ class?: string;}>({
+    class: undefined,
   });
 
    const { academicYear } = useCurrentAcademicSession();
 
-  const {data:adminCurriculum} = useAdminGetCurriculum({classLevel:filterOptions?.class ?? undefined,academicSessionId:academicYear ? academicYear?.id : undefined})
+  const {data:adminCurriculum,loading,refetch} = useAdminGetCurriculum({classLevel:filterOptions?.class ?? undefined,academicSessionId:academicYear ? academicYear?.id : undefined})
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
     setFilterOptions((prev) => ({
@@ -22,7 +22,7 @@ const SchoolCurriculum = () => {
   };
   
 
-  return <div>{adminCurriculum.length ? <CurriculumDisplay curriculums={adminCurriculum || []} filterOptions={filterOptions} handleFilterOptions={handleFilterOptions} /> : <NoCurriculumYet />}</div>;
+  return <div>{ loading ? <p className="text-em-black justify-center items-center min-h-200">Loading School Curriculm</p> : adminCurriculum.length ? <CurriculumDisplay curriculums={adminCurriculum || []} filterOptions={filterOptions} handleFilterOptions={handleFilterOptions} /> : <NoCurriculumYet />}</div>;
 };
 
 export default SchoolCurriculum;

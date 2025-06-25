@@ -13,10 +13,10 @@ const LessonPlan = () => {
     week: 0,
   });
 
-  const { data: curriculumSubmissions, loading } = useAdminGetLessonPlanSubmissions({
-    classId: filterOptions?.class ?? undefined,
-    weekNumber: filterOptions?.week ?? undefined,
-    subjectId: filterOptions?.subject ?? undefined,
+  const { data: lessonPlanSubmissions, loading } = useAdminGetLessonPlanSubmissions({
+    classId: filterOptions?.class !== "" ? filterOptions?.class :  undefined,
+    weekNumber: filterOptions?.week !== 0 ? filterOptions?.week : undefined,
+    ...(filterOptions?.subject && {subjectId:filterOptions?.subject}),
     status:
       filterOptions?.status === "APRROVED"
         ? "APPROVED"
@@ -40,8 +40,7 @@ const LessonPlan = () => {
 
   return (
     <div>
-
-        {curriculumSubmissions?.length ? <LessonPlanDisplay filterOptions={filterOptions} isLoading={loading} handleFilterOptions={handleFilterOptions} curriculumSubmissions={curriculumSubmissions || []} /> : <NoLessonPlanConfiguration /> }
+        {loading ? <p className="text-em-black justify-center items-center min-h-[200px]">Loading Lesson Plans </p> : <LessonPlanDisplay filterOptions={filterOptions} isLoading={loading} handleFilterOptions={handleFilterOptions} lessonPlanSubmissions={lessonPlanSubmissions || []} /> }
     </div>
   )
 }

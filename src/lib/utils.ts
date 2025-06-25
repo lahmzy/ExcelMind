@@ -478,3 +478,26 @@ export function getWeeksArray(
     };
   });
 }
+
+
+export function getFileTypeLabel(mimeType: string): string {
+  if (!mimeType || !mimeType.includes("/")) return "";
+  return mimeType.split("/")[1];
+}
+
+export function formatFileToReadableSize(bytes: number): string {
+  if (bytes === 0) {
+    return "0 KB";
+  }
+
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    // under 1 MB → show in KB
+    return `${kb.toFixed(2)} KB`;
+  } else {
+    // 1 MB or above → show in MB
+    const mb = kb / 1024;
+    return `${mb.toFixed(2)} MB`;
+  }
+}
+

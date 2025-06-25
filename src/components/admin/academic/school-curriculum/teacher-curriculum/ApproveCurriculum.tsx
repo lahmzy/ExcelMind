@@ -9,9 +9,13 @@ import { X as CloseIcon } from "lucide-react";
 
 interface ApproveCurriculumProps {
   curriculumId: string;
+  handleOpenModal: (
+    modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
+    state: boolean,
+  ) => void;
 }
 
-const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId }) => {
+const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId, handleOpenModal }) => {
 
   const [feedback,setFeedback] = useState("")
     const [file, setFile] = useState<File | null>(null);
@@ -22,7 +26,7 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId }) => {
   const [approveCurriculum, { loading }] = useMutation(ADMIN_APPROVE_CURRICULUM, {
     onCompleted: (data) => {
       toast.success(data?.admin_approveCurriculum?.message);
-      window.location.reload();
+     
     },
     onError: (error) => {
       toast.error(error.message);
@@ -71,7 +75,7 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId }) => {
       <section className="flex flex-col gap-2 mt-4">
         <h3 className="text-grey-500 text-base font-medium">Add a feedback</h3>
         <div className="border border-grey-300 px-4 py-3 min-h-[120px] flex flex-col justify-between rounded-[10px]">
-          <input placeholder="Send a feedback on Curriculum" className="inline-block w-full outline-none border-none" />
+          <input onChange={(e) => setFeedback(e.target.value)} placeholder="Send a feedback on Curriculum" className="inline-block w-full outline-none border-none" />
           <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
             {file ? (
               <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">

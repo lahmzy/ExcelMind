@@ -55,6 +55,8 @@ const ADMIN_GET_CURRICULUM_DETAIL = gql`
         status
         title
         updated_at
+        fileType
+        fileSize
         resources {
           description
           fileName

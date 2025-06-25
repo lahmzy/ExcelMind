@@ -8,13 +8,15 @@ import jacob from "../../../../../../public/images/jacobJones.png";
 import { ADMIN_ADD_COMMENTS_LESSON_PLAN } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client";
 import {toast} from "sonner"
+import moment from "moment";
+import { formatFileToReadableSize } from "@/lib/utils";
 
 interface ViewLessonPlanProps {
   curriculumSubject: string;
   curriculumDescription: string;
   avatarUrl: string;
   uploadDate: string;
-  fileSize?: string;
+  fileSize?: number;
   teacherName: string;
   fileLink?: string; // URL of the document to preview/download
   lessonPlanId:string
@@ -89,7 +91,7 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
           </div>
           <div className="flex items-center gap-2 text-sm text-grey-500">
             <Calendar size={16} color="#566676" />
-            <span>{uploadDate}</span>
+            <span>{moment(uploadDate).format("DD-MM-YYYY")}</span>
           </div>
         </div>
       </header>
@@ -99,7 +101,7 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
         <header className="flex items-center justify-between">
           <h2 className="text-em-black font-bold text-lg">Lesson Plan Preview</h2>
           <div className="flex items-center gap-4">
-            {fileSize && <p className="text-sm text-[#6B7280]">Size: {fileSize}</p>}
+            {fileSize && <p className="text-sm text-[#6B7280]">Size: {formatFileToReadableSize(fileSize)}</p>}
             {fileLink && (
               <a
                 href={fileLink}

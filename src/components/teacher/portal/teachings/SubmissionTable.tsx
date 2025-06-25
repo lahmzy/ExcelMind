@@ -140,10 +140,9 @@ const SubmissionTable: FC<SubmissionTableProp> = ({ setViewSubmissions, baseAsse
               score={item?.score}
               totalQuestions={item?.totalQuestions}
               isGraded={item?.status === "GRADED"}
-              // state={item?.state === "SUBMITTED" ? "SUBMITTED" : "NOT_SUBMITTED"}
-              // studentId={item?.student?.id}
-              // setViewSubmissions={setViewSubmissions}
-              // submissionId={item?.id}
+              state={item?.state === "SUBMITTED" ? "SUBMITTED" : "NOT_SUBMITTED"}
+              setViewSubmissions={setViewSubmissions}
+              submissionId={item?.id}
             />
           ))
         )}
