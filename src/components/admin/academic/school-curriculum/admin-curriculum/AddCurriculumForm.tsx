@@ -113,7 +113,7 @@ const CurriculumUploadDropzone = ({ field, error,index }: CurriculumUploadDropzo
 
 interface CurriculumUploadDropzoneProps {
   field: ControllerRenderProps<FormType, `curriculum.${number}.curriculumUpload`>;
-  error?: string;
+  error?: any;
   index:number
 }
 
