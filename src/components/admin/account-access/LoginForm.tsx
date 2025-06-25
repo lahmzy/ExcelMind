@@ -16,8 +16,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  email: z.string().email().toLowerCase(),
-  password: z.string(),
+  email: z.string().email().toLowerCase().trim(),
+  password: z.string().trim(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -30,13 +30,14 @@ const LoginForm = () => {
       email: "",
     },
     resolver: zodResolver(FormSchema),
+    reValidateMode: "onChange",
+    mode: "all",
   });
 
   const { orgInfo, isLoading } = useOrganizationInfo();
 
   const [loginOrganization, { loading }] = useMutation(LOGIN, {
     onCompleted: (data) => {
-      console.log(data, "dat")
       userCookieSetter({
         accessToken: data.login.data.accessToken,
         user_type: data.login.data.user.role,

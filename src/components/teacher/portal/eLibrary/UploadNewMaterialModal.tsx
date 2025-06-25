@@ -44,8 +44,8 @@ const uploadMaterialSchema = z
     topic: z.string().min(1, "Topic is required"),
     materialType: z.enum(["Article", "Video", "Link"]),
     linkUrl: z.string().optional(),
-    articleFile: typeof window === 'undefined' ? z.any() : z.instanceof(File).optional(),
-    videoFile: typeof window === 'undefined' ? z.any() : z.instanceof(File).optional(), // Keep this name for backward compatibility
+    articleFile: typeof window === "undefined" ? z.any() : z.instanceof(File).optional(),
+    videoFile: typeof window === "undefined" ? z.any() : z.instanceof(File).optional(), // Keep this name for backward compatibility
   })
   .superRefine((data, ctx) => {
     // Validate based on material type
@@ -118,9 +118,10 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
     subjectId: Array.isArray(param?.subject) ? param?.subject[0] : param?.subject,
   });
 
-  const {user} = useCurrentUser()
+  const { user } = useCurrentUser();
 
-  console.log(user, "skksks")
+  console.log(user, "skksks");
+  console.log({ teacherClassLevel });
 
   // const { loading: loadingSubjectById, error, subject: subjects } = useTeacherGetSubjectById(param?.subject);
 
@@ -277,7 +278,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
           input: {
             title: data.title,
             subjectId: data.subject,
-            classLevelIds: teacherClassLevel.flatMap((item)=> item?.id),
+            classLevelIds: teacherClassLevel.flatMap((item) => item?.id),
             // organizationId: param?.organizationId,
             fileExtension: data.materialType === "Link" ? "" : fileExtension,
             fileSize: data.materialType === "Link" ? 0 : fileSize,
@@ -519,7 +520,9 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
               {materialType === "Article" && errors.articleFile && (
                 <p className="text-sm text-red-500">{errors.articleFile.message?.toString()}</p>
               )}
-              {materialType === "Video" && errors.videoFile && <p className="text-sm text-red-500">{errors.videoFile.message?.toString()}</p>}
+              {materialType === "Video" && errors.videoFile && (
+                <p className="text-sm text-red-500">{errors.videoFile.message?.toString()}</p>
+              )}
             </div>
           )}
 

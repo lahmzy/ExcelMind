@@ -1,11 +1,16 @@
 "use client";
 
 import { useSidebar } from "@/components/ui/sidebar";
+import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { Menu, Message, Notification, SearchNormal } from "iconsax-react";
 import UserPopover from "./UserPopover";
 
 const Header = () => {
   const { setOpenMobile } = useSidebar();
+  const { isLiveClass } = useLiveClassStore();
+  
+  if (isLiveClass) return null;
+
   return (
     <header className="px-2 lg:px-10 flex items-center justify-between p-4 border-b border-gray-200 bg-white">
       {/* Search Bar */}

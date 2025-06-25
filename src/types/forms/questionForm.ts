@@ -9,7 +9,7 @@ export const QuestionForm = z.object({
     .nullish(),
   mediaType: z.enum(["AUDIO", "DOCUMENT", "IMAGE", "VIDEO"]).optional(),
   mediaUrl: z.string().optional(),
-  medialFile: z.instanceof(File).nullish(),
+  medialFile: typeof window === "undefined" ? z.any() : z.instanceof(File).nullish(),
   question: z.string().min(1, "Question is required"),
   questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
   options: z
