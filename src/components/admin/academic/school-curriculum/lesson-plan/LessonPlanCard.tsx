@@ -1,16 +1,18 @@
-import { Button } from "@/components/ui/button";
-import { DocumentText, More, User } from "iconsax-react";
-import Image from "next/image";
-import { FC,useState } from "react";
-import jacob from "../../../../../../public/images/jacobJones.png";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import ControlledModal from "@/components/modal/ControlledModal";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { humanizeEnum } from "@/lib/utils";
+import { DocumentText, More, User } from "iconsax-react";
+import moment from "moment";
+import Image from "next/image";
+import { FC, useState } from "react";
+import jacob from "../../../../../../public/images/jacobJones.png";
 import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
-import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
-import moment from "moment";
-import { humanizeEnum } from "@/lib/utils";
+import { AdminGetLessonPlanSubmissionsResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
+
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -21,11 +23,11 @@ interface LessonPlanCardProps {
   state: string;
   week: number;
   uploadedOn: string;
-  status:string
-  fileLink:string,
-  lessonPlanId:string
-  fileSize:number
-
+  status: string;
+  fileLink: string;
+  lessonPlanId: string;
+  fileSize: number;
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanSubmissionsResponse>>
 }
 
 const LessonPlanCard: FC<LessonPlanCardProps> = ({
@@ -40,25 +42,23 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
   status,
   fileLink,
   lessonPlanId,
-  fileSize
+  fileSize,
+  refetch
 }) => {
+  const [modals, setModals] = useState({
+    viewLessonPlan: false,
+    approveLessonPlan: false,
+    rejectLessonPlan: false,
+  });
 
-   const [modals, setModals] = useState({
-        viewLessonPlan: false,
-        approveLessonPlan: false,
-        rejectLessonPlan: false,
-      });
-    
-      const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
-        setModals((prev) => ({
-          viewLessonPlan:false,
-          approveLessonPlan:false,
-          rejectLessonPlan:false,
-          [modal]: state,
-        }));
-      };
-    
-
+  const handleOpenModal = (modal: keyof typeof modals, state: boolean) => {
+    setModals((prev) => ({
+      viewLessonPlan: false,
+      approveLessonPlan: false,
+      rejectLessonPlan: false,
+      [modal]: state,
+    }));
+  };
 
   return (
     <div className="border border-grey-300 p-4 rounded-[8px] bg-background">
@@ -87,47 +87,74 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
               {humanizeEnum(state)} {`${status === "SUBMITTED" ? "Review" : ""}`}
             </Button>
           </div>
-           <div className="self-start">
+          <div className="self-start">
             <Popover>
-            <PopoverTrigger>
+              <PopoverTrigger>
                 <More className="transform rotate-90 self-start" size={16} color="#292D32" />
-            </PopoverTrigger>
-            <PopoverContent className="sm:w-[300px] space-y-3">
-              <Button
-                onClick={() => handleOpenModal("approveLessonPlan",true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                Approve Lesson Plan
-              </Button>
-               <Button
-                onClick={() => handleOpenModal("rejectLessonPlan",true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                Reject Lesson Plan
-              </Button>
-            </PopoverContent>
-          </Popover>
-           </div>
+              </PopoverTrigger>
+              <PopoverContent className="sm:w-[300px] space-y-3">
+                <Button
+                  onClick={() => handleOpenModal("approveLessonPlan", true)}
+                  className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                >
+                  Approve Lesson Plan
+                </Button>
+                <Button
+                  onClick={() => handleOpenModal("rejectLessonPlan", true)}
+                  className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                >
+                  Reject Lesson Plan
+                </Button>
+              </PopoverContent>
+            </Popover>
+          </div>
         </section>
         <div className="flex justify-between items-center">
           <p className="flex items-center gap-1">
             <DocumentText color="#8999A9" size={16} />
-          <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
+            <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
           </p>
-          <p className="text-grey-500 text-xs font-normal">
-            Uploaded on: {moment(uploadedOn).format("DD-MM-YYYY")}
-          </p>
+          <p className="text-grey-500 text-xs font-normal">Uploaded on: {moment(uploadedOn).format("DD-MM-YYYY")}</p>
         </div>
       </main>
       <footer className="flex justify-end">
-        <Button onClick={() => handleOpenModal("viewLessonPlan",true)} className="rounded-[5px] h-[31px] bg-primary-blue-300 px-2">View Details</Button>
+        <Button
+          onClick={() => handleOpenModal("viewLessonPlan", true)}
+          className="rounded-[5px] h-[31px] bg-primary-blue-300 px-2"
+        >
+          View Details
+        </Button>
       </footer>
 
-       <ControlledModal open={modals.approveLessonPlan} handleOpen={(state) => handleOpenModal("approveLessonPlan", state)} content={<ApproveLessonPlan lessonPlanId="" />} />
-       <ControlledModal open={modals.rejectLessonPlan} handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)} content={<RejectLessonPlan lessonPlanId="" />} />
-      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan lessonPlanId={lessonPlanId || ""} fileLink={fileLink} avatarUrl={avatarUrl} curriculumSubject={subject} teacherName={teacherName} uploadDate={uploadedOn} fileSize={fileSize} curriculumDescription="Mathematics - Junior Secondary School 1" />} />
+      <ControlledModal
+        open={modals.approveLessonPlan}
+        handleOpen={(state) => handleOpenModal("approveLessonPlan", state)}
+        content={<ApproveLessonPlan refetch={refetch} lessonPlanId={lessonPlanId} handleOpenModal={handleOpenModal} />}
+      />
+      <ControlledModal
+        open={modals.rejectLessonPlan}
+        handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)}
+        content={<RejectLessonPlan refetch={refetch} lessonPlanId={lessonPlanId}  handleOpenModal={handleOpenModal} />}
+      />
+      <ControlledModal
+        className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
+        open={modals.viewLessonPlan}
+        handleOpen={(state) => handleOpenModal("viewLessonPlan", state)}
+        content={
+          <ViewLessonPlan
+            handleOpenModal={handleOpenModal}
+            lessonPlanId={lessonPlanId || ""}
+            fileLink={fileLink}
+            avatarUrl={avatarUrl}
+            curriculumSubject={subject}
+            teacherName={teacherName}
+            uploadDate={uploadedOn}
+            fileSize={fileSize}
+            curriculumDescription="Mathematics - Junior Secondary School 1"
+          />
+        }
+      />
     </div>
-    
   );
 };
 

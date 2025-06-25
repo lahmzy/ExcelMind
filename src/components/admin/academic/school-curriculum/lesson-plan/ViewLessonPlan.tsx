@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
+import { ADMIN_ADD_COMMENTS_LESSON_PLAN } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import useFileUpload from "@/hooks/useFileUpload";
+import { formatFileToReadableSize } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { AttachSquare, Book, Calendar, DocumentDownload, User } from "iconsax-react";
 import { X as CloseIcon } from "lucide-react";
+import moment from "moment";
 import Image from "next/image";
 import { FC, useState } from "react";
+import { toast } from "sonner";
 import jacob from "../../../../../../public/images/jacobJones.png";
-import { ADMIN_ADD_COMMENTS_LESSON_PLAN } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
-import { useMutation } from "@apollo/client";
-import {toast} from "sonner"
-import moment from "moment";
-import { formatFileToReadableSize } from "@/lib/utils";
 
 interface ViewLessonPlanProps {
   curriculumSubject: string;
@@ -19,7 +19,8 @@ interface ViewLessonPlanProps {
   fileSize?: number;
   teacherName: string;
   fileLink?: string; // URL of the document to preview/download
-  lessonPlanId:string
+  lessonPlanId: string;
+  handleOpenModal: (modal: "viewLessonPlan" | "approveLessonPlan" | "rejectLessonPlan", state: boolean) => void;
 }
 
 const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
@@ -30,7 +31,8 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
   teacherName,
   uploadDate,
   fileLink,
-  lessonPlanId
+  lessonPlanId,
+  handleOpenModal,
 }) => {
   const [feedback, setFeedback] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -38,16 +40,15 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
 
   const { initiateFileUpload, loading: fileLoading } = useFileUpload();
 
-
-     const [addFeedback, { loading }] = useMutation(ADMIN_ADD_COMMENTS_LESSON_PLAN, {
-      onCompleted: (data) => {
-        toast.success(data?.admin_addCommentToLessonPlan?.message);
-        window.location.reload();
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+  const [addFeedback, { loading }] = useMutation(ADMIN_ADD_COMMENTS_LESSON_PLAN, {
+    onCompleted: (data) => {
+      toast.success(data?.admin_addCommentToLessonPlan?.message);
+      handleOpenModal("viewLessonPlan", false);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -68,8 +69,8 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
     await addFeedback({
       variables: {
         lessonPlanId,
-        comment:feedback,
-        attachments: fileUrl ? [fileUrl] : []
+        comment: feedback,
+        attachments: fileUrl ? [fileUrl] : [],
       },
     });
   };
@@ -137,7 +138,7 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
         <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
           <input
             placeholder="Send a feedback on Curriculum"
-            className="w-full outline-none"
+            className="w-full outline-none text-grey-500 text-em-black"
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
           />
@@ -158,7 +159,7 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
           </div>
         </div>
         <Button onClick={handleSendFeedback} className="ml-auto mt-2 bg-primary-blue-300" disabled={fileLoading}>
-          {fileLoading ? "Submitting..." : "Send Feedback"}
+          {loading ? "Submitting..." : "Send Feedback"}
         </Button>
       </footer>
     </div>

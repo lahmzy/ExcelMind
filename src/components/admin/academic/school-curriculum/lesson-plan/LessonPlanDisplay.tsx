@@ -12,6 +12,8 @@ import { FC, useState } from "react";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
+import { AdminGetLessonPlanSubmissionsResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 
 interface LessonDisplayProps {
   lessonPlanSubmissions: LessonPlanSubmission[];
@@ -23,9 +25,10 @@ interface LessonDisplayProps {
     week: number;
   };
   handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanSubmissionsResponse>>
 }
 
-const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLoading, filterOptions, handleFilterOptions }) => {
+const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissions, isLoading, filterOptions, handleFilterOptions }) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -72,21 +75,21 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLo
           <CustomSelect
             value={filterOptions?.week}
             name="week"
-            options={getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)}
+            options={[ { label: "All", value: "" },...getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)]}
             label="Week"
             onChange={(e) => handleFilterOptions("week", Number(e.target.value))}
           />
           <CustomSelect
-            value={filterOptions?.week}
+            value={filterOptions?.class}
             name="class"
-            options={transformedLevels}
+            options={[{ label: "All", value: "" },...transformedLevels]}
             label="Class"
             onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
             value={filterOptions?.subject}
             name="subject"
-            options={transformedSchoolSubjects}
+            options={[{ label: "All", value: "" },...transformedSchoolSubjects]}
             label="Subject"
             onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
@@ -94,6 +97,7 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLo
             value={filterOptions?.status}
             name="status"
             options={[
+              { label: "All", value: "" },
               { label: "Approved", value: "APPROVED" },
               { label: "Submitted", value: "SUBMITTED" },
               { label: "Not Submitted", value: "NOT_SUBMITTED" },
@@ -110,7 +114,7 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLo
           ) : lessonPlanSubmissions?.length ? (
             lessonPlanSubmissions.map((item, index) => (
               <LessonPlanCard
-                lessonPlanId={"qwewrf"}
+                lessonPlanId={item?.lessonPlanId || ""}
                 fileSize={item?.lessonPlan?.fileSize || 0}
                 fileLink={item?.lessonPlan?.fileUrl || ""}
                 uploadedOn={item?.submittedAt || ""}
@@ -123,6 +127,7 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ lessonPlanSubmissions, isLo
                 teacherName={item?.publisher?.fullName}
                 avatarUrl={item?.publisher?.avatarUrl || ""}
                 status={item?.status || ""}
+                refetch={refetch}
               />
             ))
           ) : (
