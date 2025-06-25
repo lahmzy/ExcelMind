@@ -6,14 +6,14 @@ import { AttachSquare, TickCircle } from "iconsax-react";
 import { X as CloseIcon } from "lucide-react";
 import { FC, useState } from "react";
 import { toast } from "sonner";
-import { AdminGetLessonPlanSubmissionsResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 
 
 interface ApproveLessonPlanProps {
   lessonPlanId: string;
   handleOpenModal: (modal: "viewLessonPlan" | "approveLessonPlan" | "rejectLessonPlan", state: boolean) => void
-   refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanSubmissionsResponse>>
+ refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
 }
 
 const ApproveLessonPlan: FC<ApproveLessonPlanProps> = ({ lessonPlanId,handleOpenModal,refetch }) => {

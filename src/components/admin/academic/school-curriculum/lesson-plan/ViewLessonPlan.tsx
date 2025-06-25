@@ -92,7 +92,7 @@ const ViewLessonPlan: FC<ViewLessonPlanProps> = ({
           </div>
           <div className="flex items-center gap-2 text-sm text-grey-500">
             <Calendar size={16} color="#566676" />
-            <span>{moment(uploadDate).format("DD-MM-YYYY")}</span>
+            <span>{moment(isNaN(Number(uploadDate)) ? uploadDate : Number(uploadDate)).format("DD-MM-YYYY")}</span>
           </div>
         </div>
       </header>

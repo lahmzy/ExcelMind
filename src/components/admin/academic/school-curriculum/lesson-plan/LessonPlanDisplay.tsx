@@ -12,11 +12,12 @@ import { FC, useState } from "react";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
-import { AdminGetLessonPlanSubmissionsResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
+import { LessonPlanType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 
 interface LessonDisplayProps {
-  lessonPlanSubmissions: LessonPlanSubmission[];
+  lessonPlanSubmissions: LessonPlanType[]
   isLoading: boolean;
   filterOptions: {
     class: string;
@@ -25,7 +26,7 @@ interface LessonDisplayProps {
     week: number;
   };
   handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
-  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanSubmissionsResponse>>
+ refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
 }
 
 const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissions, isLoading, filterOptions, handleFilterOptions }) => {
@@ -114,18 +115,18 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissio
           ) : lessonPlanSubmissions?.length ? (
             lessonPlanSubmissions.map((item, index) => (
               <LessonPlanCard
-                lessonPlanId={item?.lessonPlanId || ""}
-                fileSize={item?.lessonPlan?.fileSize || 0}
-                fileLink={item?.lessonPlan?.fileUrl || ""}
-                uploadedOn={item?.submittedAt || ""}
-                subject={item?.subject?.subjectName}
-                teacherClass={item?.teacher?.classLevel?.className || ""}
-                state={item?.state || ""}
-                lessonPlanTitle={item?.lessonPlan?.title || ""}
-                week={item?.lessonPlan?.weekNumber || 0}
+                lessonPlanId={item?.id || ""}
+                fileSize={item?.fileSize || 0}
+                fileLink={item?.fileUrl || ""}
+                uploadedOn={item?.created_at|| ""}
+                subject={item?.subject?.subjectName || ""}
+                teacherClass={item?.class?.classArmName|| ""}
+                state={item?.status || ""}
+                lessonPlanTitle={item?.title || ""}
+                week={item?.weekNumber || 0}
                 key={index}
-                teacherName={item?.publisher?.fullName}
-                avatarUrl={item?.publisher?.avatarUrl || ""}
+                teacherName={item?.createdBy?.fullName || ""}
+                avatarUrl={item?.createdBy?.avatarUrl || ""}
                 status={item?.status || ""}
                 refetch={refetch}
               />

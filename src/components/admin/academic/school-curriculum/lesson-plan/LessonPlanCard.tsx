@@ -10,7 +10,7 @@ import jacob from "../../../../../../public/images/jacobJones.png";
 import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
-import { AdminGetLessonPlanSubmissionsResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 
 
@@ -27,7 +27,7 @@ interface LessonPlanCardProps {
   fileLink: string;
   lessonPlanId: string;
   fileSize: number;
-  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanSubmissionsResponse>>
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
 }
 
 const LessonPlanCard: FC<LessonPlanCardProps> = ({
@@ -82,9 +82,9 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
               <span className="inline-block">{teacherClass}</span>
             </div>
             <Button
-              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${state === "PENDING" ? "text-warning-yellow bg-[#FEEDCE]" : state === "APPROVED" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
+              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${state === "pending" ? "text-warning-yellow bg-[#FEEDCE]" : state === "approved" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-[#F8DBD7]"}`}
             >
-              {humanizeEnum(state)} {`${status === "SUBMITTED" ? "Review" : ""}`}
+              {humanizeEnum(state)} {`${state === "pending" ? "Review" : ""}`}
             </Button>
           </div>
           <div className="self-start">
@@ -114,7 +114,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
             <DocumentText color="#8999A9" size={16} />
             <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
           </p>
-          <p className="text-grey-500 text-xs font-normal">Uploaded on: {moment(uploadedOn).format("DD-MM-YYYY")}</p>
+          <p className="text-grey-500 text-xs font-normal">Uploaded on: {moment(isNaN(Number(uploadedOn)) ? uploadedOn : Number(uploadedOn)).format("DD-MM-YYYY")}</p>
         </div>
       </main>
       <footer className="flex justify-end">

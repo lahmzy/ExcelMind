@@ -1,6 +1,5 @@
-import React from 'react'
-import { ResourceType } from './useAdminGetCurriculum';
-import { gql,useMutation,useQuery } from '@apollo/client';
+import { gql, useQuery } from "@apollo/client";
+import { ResourceType } from "./useAdminGetCurriculum";
 
 export interface LessonPlanAuthorType {
   avatarUrl?: string;
@@ -53,94 +52,94 @@ export interface LessonPlanType {
   weekNumber: number;
 }
 
-interface AdminGetLessonPlanByFilter{
-    data: LessonPlanType
-    message:string
-    status:string
+interface AdminGetLessonPlanByFilter {
+  data: LessonPlanType[];
+  message: string;
+  status: string;
 }
 
 export interface AdminGetLessonPlanByFilterResponse {
-  admin_getLessonPlanByFilters: AdminGetLessonPlanByFilter
+  admin_getLessonPlanByFilters: AdminGetLessonPlanByFilter;
 }
 
 const ADMIN_GET_LESS0N_PLAN_BY_FILTER = gql`
- query Admin_getLessonPlanByFilters($filters: GetLessonPlanByFiltersInput!) {
-  admin_getLessonPlanByFilters(filters: $filters) {
-    status
-    message
-    data {
-      weekNumber
-      updated_at
-      title
+  query Admin_getLessonPlanByFilters($filters: GetLessonPlanByFiltersInput!) {
+    admin_getLessonPlanByFilters(filters: $filters) {
       status
-      objectives
-      id
-      fileUrl
-      fileType
-      fileSize
-      fileName
-      evaluationMethods
-      created_at
-      createdBy {
-        fullName
-        id
-        email
-        avatarUrl
-      }
-      approvedBy {
-        avatarUrl
-        email
-        fullName
-        id
-      }
-      class {
-        classArmName
-        className
-        id
-      }
-      subject {
-        id
-        description
-        code
-        subjectName
-      }
-      instructionalMaterials {
-        description
-        fileName
-        fileSize
-        fileType
+      message
+      data {
+        weekNumber
+        updated_at
         title
-        type
-        url
+        status
+        objectives
+        id
+        fileUrl
+        fileType
+        fileSize
+        fileName
+        evaluationMethods
+        created_at
+        createdBy {
+          fullName
+          id
+          email
+          avatarUrl
+        }
+        approvedBy {
+          avatarUrl
+          email
+          fullName
+          id
+        }
+        class {
+          classArmName
+          className
+          id
+        }
+        subject {
+          id
+          description
+          code
+          subjectName
+        }
+        instructionalMaterials {
+          description
+          fileName
+          fileSize
+          fileType
+          title
+          type
+          url
+        }
       }
     }
   }
-}
-`
+`;
 
 interface Options {
-subjectId:string
-teacherId:string
+  subjectId?: string;
+  teacherId?: string;
 }
 
-const useAdminGetLessonPlanByFilter = ({subjectId,teacherId}:Options) => {
+const useAdminGetLessonPlanByFilter = ({ subjectId, teacherId }: Options) => {
   const { data, loading, error, refetch } = useQuery<AdminGetLessonPlanByFilterResponse>(ADMIN_GET_LESS0N_PLAN_BY_FILTER, {
-      variables: {
-        filter: {
+    variables: {
+      filters: {
         subjectId,
-        teacherId
-        },
+        teacherId,
       },
-    });
-  
-    return {
-      loading,
-      refetch,
-      error,
-      data: data?.admin_getLessonPlanByFilters?.data ?? [],
-      message: data?.admin_getLessonPlanByFilters?.message,
-      status: data?.admin_getLessonPlanByFilters?.status,
-    };
-}
+    },
+  });
 
-export default useAdminGetLessonPlanByFilter
+  return {
+    loading,
+    refetch,
+    error,
+    data: data?.admin_getLessonPlanByFilters?.data ?? [],
+    message: data?.admin_getLessonPlanByFilters?.message,
+    status: data?.admin_getLessonPlanByFilters?.status,
+  };
+};
+
+export default useAdminGetLessonPlanByFilter;
