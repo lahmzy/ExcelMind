@@ -7,20 +7,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
+import { ADMIN_REQUEST_CURRICULUM_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { cn } from "@/lib/utils";
+import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
 import { ArrowRight2, Message, Messenger, Mobile, Sms } from "iconsax-react";
 import { CalendarIcon, X } from "lucide-react";
+import moment from "moment";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { schoolCurriculumOptions } from "../data";
-import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { ADMIN_REQUEST_CURRICULUM_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
-import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
-import moment from "moment";
+import { z } from "zod";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -37,11 +36,10 @@ const sendAsOptions: {
   { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
 
-
 const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
   class: z.string().min(2, "School Level is required"),
-  subject: z.string().min(2, "School Subject is required"),
+  subject: z.string().optional(),
   message: z.string().min(2, "A Message to Teachers is required"),
   sendAs: z.array(SendAsEnum).min(1, "Please select at least one delivery method"),
   date: z.string().min(1, "Date is required"),
@@ -56,17 +54,17 @@ interface RequestCurriculumProps {
     modal: "viewCurriculum" | "approveCurriculum" | "rejectCurriculum" | "requestCurriculum",
     state: boolean,
   ) => void;
-   transformedSchoolSubjects: {
+  transformedSchoolSubjects: {
     label: string;
     value: string;
   }[];
   transformedLevels: {
     value: string;
     label: string;
-}[]
+  }[];
 }
 
-const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transformedSchoolSubjects,transformedLevels }) => {
+const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal, transformedSchoolSubjects, transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -81,26 +79,22 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transfo
     },
   });
 
-   const [requestCurriculum, { loading }] = useMutation(ADMIN_REQUEST_CURRICULUM_SUBMISSION, {
-      onCompleted: (data) => {
-        toast.success(data?.admin_requestCurriculumSubmission?.message);
-        handleOpenModal("requestCurriculum",false);
-      },
-      onError: (error) => {
-        toast.error(error.message);
-      },
-    });
+  const [requestCurriculum, { loading }] = useMutation(ADMIN_REQUEST_CURRICULUM_SUBMISSION, {
+    onCompleted: (data) => {
+      toast.success(data?.admin_requestCurriculumSubmission?.message);
+      handleOpenModal("requestCurriculum", false);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
-  const formErrors = console.log(form.formState.errors)
+  const formErrors = console.log(form.formState.errors);
 
   const onSubmit = async (data: FormType) => {
-
-
-     console.log(5)
-  // parse as local time & convert to ISO string
-     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
-    .startOf('day')
-    .toISOString(); 
+    console.log(5);
+    // parse as local time & convert to ISO string
+    const submissionDeadline = moment(data.date, "YYYY-MM-DD").startOf("day").toISOString();
 
     await requestCurriculum({
       variables: {
@@ -108,17 +102,20 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal,transfo
           classLevelId: data?.class,
           message: data?.message,
           notificationChannels: data?.sendAs,
-          subjectId: data?.subject,
+          subjectId: data?.subject || null,
           submissionDeadline: submissionDeadline,
-          teacherIds: data?.sendTo,
+          teacherIds: data?.sendTo || [],
+          sendToAllTeachers: data?.allTeachers
         },
       },
     });
   };
 
-  const { data: teachers } = useTeachers();
+   const selectedSubject = form.watch("subject")
+  const { data: teachers,isLoading } = useTeachers({...(selectedSubject && {subjectIds:[selectedSubject]})});
 
-const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
+
+  const teacherList = teachers.map((item) => ({ name: item?.fullName, id: item?.id }));
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -150,22 +147,25 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
                 </FormItem>
               )}
             />
-            <SelectField
+            {!form.watch("allTeachers") && (
+              <SelectField
+                control={form.control}
+                name="subject"
+                options={transformedSchoolSubjects}
+                className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
+                placeholder="English Language"
+                label="Subject"
+                labelClassName="lg:text-base font-medium text-grey-500"
+              />
+            )}
+
+             <SelectField
               control={form.control}
               name="class"
               options={transformedLevels}
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"
-              labelClassName="lg:text-base font-medium text-grey-500"
-            />
-             <SelectField
-              control={form.control}
-              name="subject"
-              options={transformedSchoolSubjects}
-              className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
-              placeholder="English Language"
-              label="Subject"
               labelClassName="lg:text-base font-medium text-grey-500"
             />
             <FormField
@@ -234,7 +234,7 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
-                            {teacherList.map((t) => {
+                            { isLoading ? <p className="text-em-black font-medium">Loading... teacher List</p> : !teacherList ? <p className="text-em-black font-medium">No Teacher Available for selected Subject</p> :  teacherList.map((t) => {
                               const isChecked = field.value?.includes(t.id);
                               return (
                                 <label

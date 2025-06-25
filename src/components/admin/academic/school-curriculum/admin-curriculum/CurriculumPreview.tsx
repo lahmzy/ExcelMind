@@ -23,7 +23,7 @@ const CurriculumPreview: React.FC<ICurriculumPreviewProps> = ({ sections,fileLin
               src={`https://docs.google.com/gview?url=${encodeURIComponent(fileLink)}&embedded=true`}
               width="100%"
               height="400px"
-              className="w-full h-[400px] border-none"
+              className="w-full min-h-[520px] border-none"
               style={{ border: "none" }}
             />
           ) : (

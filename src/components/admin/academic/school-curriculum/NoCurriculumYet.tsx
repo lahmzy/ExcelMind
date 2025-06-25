@@ -9,7 +9,7 @@ const NoCurriculumYet = () => {
     <div className="min-h-[469px] my-16 flex flex-col gap-8 items-center justify-center border border-grey-200 rounded-[10px]">
       <main className="flex flex-col gap-3 items-center">
         <ClipboardText size="60" color="#094989" />
-        <h4 className="text-lg font-bold text-em-blac">No curriculum uploaded for this class yet. Upload documents, define subjects, and help teachers align their lesson plans seamlessly.</h4>
+        <h4 className="text-lg font-bold text-em-black text-center">No curriculum uploaded for this class yet. Upload documents, define subjects, and help teachers align their lesson plans seamlessly.</h4>
         <p className="text-grey-500 font-base font-normal text-center">
          No curriculum uploaded for this class yet. Upload documents, define subjects, and help teachers align their lesson plans seamlessly.
         </p>

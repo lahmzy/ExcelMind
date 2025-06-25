@@ -8,6 +8,7 @@ import useFileUpload from "@/hooks/useFileUpload";
 import { ADMIN_ADD_COMMENTS_TO_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client"
 import { toast } from "sonner";
+import moment from "moment";
 
 interface CommentModalProps {
   title: string;
@@ -71,12 +72,12 @@ const CommentModal: FC<CommentModalProps> = ({ title, avatarUrl, commentDate, na
             <Image src={avatarUrl || jacob} alt="avatarr image" width={24} height={24} className="size-6" />
             <h2 className="text-sm font-bold text-em-black">{name}</h2>
           </div>
-          <span className="inline-block text-grey-500 text-xs">{commentDate}</span>
+          <span className="inline-block text-grey-500 text-xs">{moment(commentDate).format("YYYY-MM-DD")}</span>
         </header>
         <p className="text-grey-500 text-sm font-medium mt-3">{comment}</p>
         <section className="flex flex-col mt-4">
           <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
-            <input placeholder="Send a reply" onChange={(e) => setFeedback(e.target.value)} className="inline-block w-full outline-none border-none" />
+            <input placeholder="Send a reply" onChange={(e) => setFeedback(e.target.value)} className="inline-block w-full font-medium text-grey-500 rounded-sm outline-none border-none" />
             <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
               {file ? (
                 <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">

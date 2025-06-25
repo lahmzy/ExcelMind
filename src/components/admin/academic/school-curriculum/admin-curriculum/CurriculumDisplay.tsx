@@ -9,7 +9,7 @@ import { CurriculumType } from "@/hooks/graphql/queries/admin/academics/school-c
 
 interface CurriculumDisplayFilterOptions {
   filterOptions: {
-    class: string;
+    class?: string;
   };
   handleFilterOptions: (name: "class", value: string) => void;
   curriculums: CurriculumType[]
@@ -50,14 +50,18 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,ha
               onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
         </div>
-        <div>
-          <CurriculumDisplayCard
-            description="Curriculum for junior secondary school 1 First Term 2024"
-            title="JSS 1 Educational Curriculum"
-            content="This curriculum outlines the key subjects and learning objectives for Junior Secondary School 1, ensuring students build a strong foundation in core subjects such as Mathematics, English, Basic Science, and Social Studies. It includes ..."
-            uploadedDate="2023-09-01"
-            fileType="PDF"
+        <div className="grid grid-cols-2 gap-4">
+         {curriculums?.map((item) => (
+           <CurriculumDisplayCard
+           id={item?.id}
+           key={item?.id}
+            description={item?.description || ""}
+            title={item?.title || ""}
+            content={item?.description || ""}
+            uploadedDate={item?.created_at}
+            fileType={item?.fileType || ""}
           />
+         ))}
         </div>
       </main>
     </div>
