@@ -132,21 +132,25 @@ const QuizMain = () => {
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-    try {
+     try {
       // We don't need to send student IDs to the backend
       // If we wanted to send them, we would need to filter by selected classes
-      // const studentIds = val?.assigneeIds?.map(item => item.id) || [];
+      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
 
+    
+      const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
+    
+  
       const formattedData = {
         id: null,
         name: val.name || "",
-        type: AssessmentType.QUIZ,
+        type: AssessmentType.ASSIGNMENT,
         subjectId: params.subjectId,
         termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds: val.classArmIds || [],
+        classArmIds:uniqueClassArmIds || [],
         // Don't send assigneeIds as they're not needed
-        // assigneeIds: studentIds,
+        assigneeIds: studentIds || [],
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
@@ -170,7 +174,7 @@ const QuizMain = () => {
 
       const result = await createOrUpdateAssessment(
         formattedData,
-        AssessmentType.QUIZ,
+        AssessmentType.ASSIGNMENT,
         params.subjectId,
         term?.termId || "",
         val.isDraft,
@@ -179,7 +183,7 @@ const QuizMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");
