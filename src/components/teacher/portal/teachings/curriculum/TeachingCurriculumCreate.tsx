@@ -90,6 +90,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
       if (response) {
         const resources = form.getValues("resources");
 
+        form.setValue("file", null); // Reset the file input after upload
         form.setValue("resources", [
           ...resources,
           {
