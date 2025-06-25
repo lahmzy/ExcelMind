@@ -124,6 +124,7 @@ interface SectionProps {
   transformedArms: { label: string; value: string }[];
 }
 
+
 const FormSection = ({ control, index, form, transformedArms }: SectionProps) => {
   const error = form.formState.errors.curriculum?.[index]?.curriculumUpload?.message;
   return (

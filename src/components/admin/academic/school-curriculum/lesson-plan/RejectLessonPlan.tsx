@@ -6,12 +6,17 @@ import { AttachSquare, CloseCircle } from "iconsax-react";
 import { X as CloseIcon } from "lucide-react";
 import React, { FC, useState } from "react";
 import { toast } from "sonner";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
+
 
 interface RejectLessonPlanProps {
   lessonPlanId: string;
+  handleOpenModal: (modal: "viewLessonPlan" | "approveLessonPlan" | "rejectLessonPlan", state: boolean) => void
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
 }
 
-const RejectLessonPlan: FC<RejectLessonPlanProps> = ({ lessonPlanId }) => {
+const RejectLessonPlan: FC<RejectLessonPlanProps> = ({ lessonPlanId,handleOpenModal,refetch }) => {
   const [feedback, setFeedback] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
@@ -21,7 +26,8 @@ const RejectLessonPlan: FC<RejectLessonPlanProps> = ({ lessonPlanId }) => {
   const [rejectLessonPlan, { loading }] = useMutation(ADMIN_REJECT_LESSON_PLAN, {
     onCompleted: (data) => {
       toast.success(data?.admin_rejectLessonPlan?.message);
-      window.location.reload();
+      handleOpenModal("rejectLessonPlan",false)
+       refetch()
     },
     onError: (error) => {
       toast.error(error.message);

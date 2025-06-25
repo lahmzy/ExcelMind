@@ -500,4 +500,3 @@ export function formatFileToReadableSize(bytes: number): string {
     return `${mb.toFixed(2)} MB`;
   }
 }
-

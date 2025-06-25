@@ -6,12 +6,17 @@ import { AttachSquare, TickCircle } from "iconsax-react";
 import { X as CloseIcon } from "lucide-react";
 import { FC, useState } from "react";
 import { toast } from "sonner";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
+
 
 interface ApproveLessonPlanProps {
   lessonPlanId: string;
+  handleOpenModal: (modal: "viewLessonPlan" | "approveLessonPlan" | "rejectLessonPlan", state: boolean) => void
+ refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
 }
 
-const ApproveLessonPlan: FC<ApproveLessonPlanProps> = ({ lessonPlanId }) => {
+const ApproveLessonPlan: FC<ApproveLessonPlanProps> = ({ lessonPlanId,handleOpenModal,refetch }) => {
   const [feedback, setFeedback] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
@@ -20,8 +25,8 @@ const ApproveLessonPlan: FC<ApproveLessonPlanProps> = ({ lessonPlanId }) => {
 
   const [approveLessonPlan, { loading }] = useMutation(ADMIN_APPROVE_LESSON_PLAN, {
     onCompleted: (data) => {
-      toast.success(data?.admin_approveLessonPlan?.message);
-      window.location.reload();
+     handleOpenModal("approveLessonPlan",false)
+     refetch()
     },
     onError: (error) => {
       toast.error(error.message);
@@ -70,7 +75,7 @@ const ApproveLessonPlan: FC<ApproveLessonPlanProps> = ({ lessonPlanId }) => {
       <section className="flex flex-col gap-2 mt-4">
         <h3 className="text-grey-500 text-base font-medium">Add a feedback</h3>
         <div className="border border-grey-300 px-4 py-3 h-[88px] flex flex-col justify-between rounded-[10px]">
-          <input placeholder="Send a feedback on Lesson Plan" className="inline-block w-full outline-none border-none" />
+          <input placeholder="Send a feedback on Lesson Plan" className="inline-block w-full text-grey-500 outline-none border-none" />
           <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
             {file ? (
               <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">
