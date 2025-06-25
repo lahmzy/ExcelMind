@@ -39,8 +39,6 @@ const ELibraryPage: React.FC = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showNewMaterialModal, setShowNewMaterialModal] = useState(false);
 
-  const { error, data, message, status, refetch } = useTeacherGetAllSubjects();
-
   const { subjects, isLoading } = useTeacherAssignedSubjects();
 
   const handleUploadClick = () => {
