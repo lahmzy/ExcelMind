@@ -235,6 +235,7 @@ const ClassLesson = () => {
   const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
 
   const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
+
   const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])]?.map(
     (timeT) => ({
       ...timeT,
@@ -257,6 +258,9 @@ const ClassLesson = () => {
 };
 
 function Lesson({ day, periods }: ITimetableDay) {
+  const params = useParams();
+    const selectedSubjectId = params.subjectId;
+
   return (
     <AccordionItem value="item-1" className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
       <AccordionTrigger>
@@ -269,7 +273,7 @@ function Lesson({ day, periods }: ITimetableDay) {
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        {periods.map((item, i) => (
+        {periods.filter(per => per.subjectId === selectedSubjectId).map((item, i) => (
           <AccordionContentItem {...item} key={i} />
         ))}
       </AccordionContent>

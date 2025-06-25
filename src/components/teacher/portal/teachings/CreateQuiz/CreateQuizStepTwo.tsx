@@ -25,7 +25,7 @@ const QuestionForm = z.object({
     .nullish(),
   mediaType: z.enum(["AUDIO", "DOCUMENT", "IMAGE", "VIDEO"]).optional(),
   mediaUrl: z.string().optional(),
-  medialFile: z.instanceof(File).nullish(),
+  medialFile: typeof window === "undefined" ? z.any() : z.instanceof(File).nullish(),
   question: z.string().min(1, "Question is required"),
   questionType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]),
   options: z
@@ -39,7 +39,7 @@ const QuestionForm = z.object({
 });
 
 export type QuestionFormType = z.infer<typeof QuestionForm>;
-  
+
 const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
 
@@ -185,8 +185,8 @@ const CreateAssignmentStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dis
                                   type="radio"
                                   onChange={(e) => {
                                     questionForm.setValue("correctAnswer", {
-                                      id: thisOption?.id||"",
-                                      text: thisOption?.text||"",
+                                      id: thisOption?.id || "",
+                                      text: thisOption?.text || "",
                                     });
                                   }}
                                   // checked={questionForm.watch(`options.${index}.id`) === questionForm.watch("correctAnswer")?.id}

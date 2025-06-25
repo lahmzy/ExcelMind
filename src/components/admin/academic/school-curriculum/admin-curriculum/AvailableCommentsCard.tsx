@@ -3,6 +3,7 @@ import React, { FC } from 'react'
 import jacob from "../../../../../../public/images/jacobJones.png"
 import { ArrowRight2 } from 'iconsax-react'
 import { truncate } from '@/lib/utils'
+import moment from 'moment'
 
 interface AvailableCommentsCardProps {
     avatarUrl: string | StaticImageData
@@ -21,7 +22,7 @@ const AvailableCommentsCard:FC<AvailableCommentsCardProps> = ({avatarUrl,comment
                 <Image src={avatarUrl || jacob} alt="avatarr image" width={24} height={24} className='size-6' />
                 <h2 className='text-sm font-bold text-em-black'>{name}</h2>
             </div>
-            <span className='inline-block text-grey-500 text-xs'>{commentDate}</span>
+            <span className='inline-block text-grey-500 text-xs'>{moment(commentDate).format("DD-MM-YYYY")}</span>
         </header>
         <p className='text-grey-500 font-medium text-sm'> {truncate(comment,56)}</p>
       </div>

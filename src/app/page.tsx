@@ -7,5 +7,5 @@ export default function Home() {
   useEffect(() => {
     redirect("/admin/login");
   }, []);
-  return <div>Excelmind ......</div>;
+  return <div>Excelmind .....</div>;
 }

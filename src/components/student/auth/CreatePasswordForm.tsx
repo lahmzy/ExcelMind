@@ -19,8 +19,9 @@ const FormSchema = z
     newPassword: z
       .string()
       .min(8, "Password must be at least 8 characters long")
-      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character"),
-    confirmNewPassword: z.string(),
+      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character").trim()
+    ,
+    confirmNewPassword: z.string().trim(),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: "Passwords don't match",
@@ -40,6 +41,8 @@ const CreatePasswordForm: FC<CreatePasswordFormProps> = ({ resetPasswordForm }) 
       newPassword: "",
       confirmNewPassword: "",
     },
+    reValidateMode: "onChange",
+    mode: "all",
   });
 
   const router = useRouter();

@@ -135,7 +135,7 @@ const ADMIN_GET_CURRICULUM = gql`
 interface Options {
   academicSessionId?: string;
   approvedById?: string;
-  classLevelId?: string;
+  classLevel?: string;
   createdById?: string;
   searchTerm?: string;
   status?: "APPROVED" | "DRAFT" | "PENDING" | "REJECTED";
@@ -145,7 +145,7 @@ interface Options {
 const useAdminGetCurriculum = ({
   academicSessionId,
   approvedById,
-  classLevelId,
+  classLevel,
   createdById,
   searchTerm,
   status,
@@ -156,7 +156,7 @@ const useAdminGetCurriculum = ({
       filters: {
         academicSessionId,
         approvedById,
-        classLevelId,
+        classLevel,
         createdById,
         searchTerm,
         status,

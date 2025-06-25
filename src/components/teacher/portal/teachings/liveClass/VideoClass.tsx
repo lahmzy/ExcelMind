@@ -12,12 +12,23 @@ import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { Call, Messages, Microphone, MicrophoneSlash, People, Video, VideoSlash } from "iconsax-react";
 import ChatRoom from "./ChatRoom";
 // import { client } from "./LiveClass";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useTeacherGetSubject } from "@/hooks/graphql/queries/teacher/useTeacherGetSubject";
+import { useParams } from "next/navigation";
 import Quizzes from "./Quizzes";
 import SideParticipants from "./SideParticipants";
 import VideoComp from "./VideoComp";
 import WhiteboardToolbar from "./WhiteboardTools";
+import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 
 const VideoClass = () => {
+  const params = useParams();
+  const classId = params.classId as string;
+  const subjectId = params.subjectId as string;
+
+  const {subjects, isLoading} = useTeacherGetAllSubjects(classId);
+  
+  const subject = subjects?.find((sub) => sub.id === subjectId);
   const {
     toggleAudio,
     toggleVideo,
@@ -58,7 +69,8 @@ const VideoClass = () => {
           <Card className="rounded-lg min-h-[75vh] bg-white flex flex-col border-none flex-1">
             <CardHeader className="border-b">
               <CardTitle className=" font-bold text-lg">
-                Physics <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
+                {isLoading ? <Skeleton className="w-20 h-8" /> : subject?.subjectName || "Class"}{" "}
+                <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="py-4 flex-1">
@@ -108,8 +120,8 @@ const VideoClass = () => {
                 >
                   <Messages size={24} color="#566676" />
                   {/* get latest message */}
-                  {totalUnreadMessages && totalUnreadMessages > 0 && (
-                    <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
+                  {totalUnreadMessages > 0 && (
+                    <span className="absolute text-black -top-1 right-1 flex items-center justify-center w-4 h-4 text-xs text-white bg-red-500 rounded-full">
                       {totalUnreadMessages}
                     </span>
                   )}

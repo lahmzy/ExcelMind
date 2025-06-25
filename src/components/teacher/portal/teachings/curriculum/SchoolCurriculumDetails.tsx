@@ -2,13 +2,20 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { formatFileType } from "@/lib/utils";
-import { RPConfig, RPDefaultLayout, RPPages, RPProvider } from "@pdf-viewer/react";
 import { ArrowDown, ArrowLeft, ArrowRight2, Messages1 } from "iconsax-react";
 import moment from "moment";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { Options } from "nuqs";
 import GiveFeedback from "./GiveFeedback";
+
+
+const PdfViewer = dynamic(() => import("../PdfViewer"), {
+  loading: () => <div className="flex items-center justify-center">Loading PDF...</div>,
+  ssr: false,
+});
+
 
 interface SchoolCurriculumCardProps {
   setActiveCurriculum: (
@@ -95,13 +102,7 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
             </CardHeader>
             <CardContent className="flex-1 ">
               <div className="border border-grey-200 rounded-[5px] h-full">
-                <RPConfig>
-                  <RPProvider src={value?.resources?.[0]?.url || ""}>
-                    <RPDefaultLayout className="h-full max-h-[70vh]">
-                      <RPPages />
-                    </RPDefaultLayout>
-                  </RPProvider>
-                </RPConfig>
+                <PdfViewer url={value?.resources?.[0]?.url || ""} />
               </div>
             </CardContent>
           </Card>

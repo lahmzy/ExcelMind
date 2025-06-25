@@ -6,7 +6,7 @@ import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TEACHER_CREATE_CURRICULUM } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
@@ -21,7 +21,7 @@ import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseCircle, Document, DocumentText, Link1, Link2, PresentionChart } from "iconsax-react";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { PropsWithChildren, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -42,25 +42,25 @@ const FormSchema = z.object({
   ),
   subjectId: z.string(),
   file: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
-  link_url: z.string(),
+  link_url: z.string().optional(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
 
-const TeachingCurriculumCreate = () => {
+const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   const [open, setOpen] = useState(false);
-  
+
   const user = useUserInfo();
 
   const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
-  
+
   const form = useForm<FormType>({
     defaultValues: {
       title: "",
       description: "",
       resources: [],
     },
-    resolver:zodResolver(FormSchema),
+    resolver: zodResolver(FormSchema),
   });
 
   const selectedClass = form.watch("classLevel");
@@ -194,7 +194,7 @@ const TeachingCurriculumCreate = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">Upload New Curriculum</Button>
+        {children}
       </DialogTrigger>
       <DialogContent className="max-w-[762px] lg:w-full max-h-[95%] overflow-y-scroll">
         <DialogHeader>
@@ -315,6 +315,7 @@ const TeachingCurriculumCreate = () => {
                         />
                       </div>
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />

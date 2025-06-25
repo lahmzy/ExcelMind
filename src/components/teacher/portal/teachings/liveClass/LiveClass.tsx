@@ -3,8 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 import {
-  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN,
-  TEACHER_START_VIRTUAL_CLASSROOM,
+  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN
 } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
@@ -272,6 +271,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       const cleanup = async () => {
         try {
+
+          setIsVirtualClass(false);
+
           if (localTracks.audioTrack) {
             await client.unpublish(localTracks.audioTrack);
             localTracks.audioTrack.close();
@@ -351,6 +353,8 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     }
   }
 
+  
+
   async function initAgoraRTC() {
     try {
       if (!appId) {
@@ -402,13 +406,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       setRTMClient(rtmClient);
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event: any) => {
-        console.log("Message received:", event);
         try {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
           const messageData = JSON.parse(parsedMessage.text);
-
-          console.log({ messageData });
 
           // Handle control messages
           if (parsedMessage.messageType === "ACTION" && messageData.type === "control") {

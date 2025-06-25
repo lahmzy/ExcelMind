@@ -19,6 +19,8 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { schoolCurriculumOptions, termWeeks } from "../data";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import moment from "moment";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -35,11 +37,7 @@ const sendAsOptions: {
   { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
 
-const teacherList = [
-  { id: "t1", name: "Alice Johnson" },
-  { id: "t2", name: "Benjamin Lee" },
-  { id: "t3", name: "Carla Smith" },
-];
+
 
 const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
@@ -61,9 +59,13 @@ interface RequestLessonPlanProps {
     label: string;
     value: string;
   }[];
+   transformedLevels: {
+    value: string;
+    label: string;
+}[]
 }
 
-const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects }) => {
+const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects,transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -92,9 +94,10 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transf
   const onSubmit = async (data: FormType) => {
     console.log(data);
 
-    const combined = `${data.date}T${data.time}`;
-  // parse as local time & convert to ISO string
-   const submissionDeadline = new Date(combined).toISOString();
+     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
+        .startOf('day')
+        .toISOString(); 
+   
 
     await requestLessonPlan({
       variables: {
@@ -113,6 +116,11 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transf
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [open, setOpen] = useState(false);
+
+
+  const { data: teachers } = useTeachers();
+
+const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
   return (
     <div className="bg-background px-8 py-8 rounded-[10px]">
       <header className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-2">
@@ -155,7 +163,7 @@ const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transf
             <SelectField
               control={form.control}
               name="class"
-              options={schoolCurriculumOptions}
+              options={transformedLevels}
               className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
               placeholder="Junior Secondary School 1"
               label="Class"

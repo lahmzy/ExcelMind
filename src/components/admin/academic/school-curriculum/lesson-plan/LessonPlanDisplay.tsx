@@ -1,12 +1,12 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import useAdminGetLessonPlanSubmissions from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import useAdminGetLessonPlanSubmissions, { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { Notification, Setting2 } from "iconsax-react";
 import Link from "next/link";
-import { useState } from "react";
+import { FC, useState } from "react";
 import { lessonPlans } from "../data";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
@@ -15,7 +15,21 @@ import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { getWeeksArray } from "@/lib/utils";
 import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 
-const LessonPlanDisplay = () => {
+interface LessonDisplayProps {
+
+curriculumSubmissions: LessonPlanSubmission[]
+isLoading:boolean,
+filterOptions: {
+    class: string;
+    subject: string;
+    status: string;
+    week: number;
+}
+handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void
+
+}
+
+const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoading,filterOptions,handleFilterOptions}) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -28,37 +42,7 @@ const LessonPlanDisplay = () => {
 
   const { data: schoolSubjects } = useSchoolSubjects();
 
-  const [filterOptions, setFilterOptions] = useState<{ class: string; subject: string; status: string; week: number }>({
-    class: "",
-    subject: "",
-    status: "",
-    week: 0,
-  });
-
-  const { data: curriculumSubmissions, loading } = useAdminGetLessonPlanSubmissions({
-    classId: filterOptions?.class ?? undefined,
-    weekNumber: filterOptions?.week ?? undefined,
-    subjectId: filterOptions?.subject ?? undefined,
-    status:
-      filterOptions?.status === "APRROVED"
-        ? "APPROVED"
-        : filterOptions?.status === "NOT_SUBMITTED"
-          ? "NOT_SUBMITTED"
-          : filterOptions?.status === "SUBMITTED"
-            ? "SUBMITTED"
-            : filterOptions?.status === "REJECTED"
-              ? "REJECTED"
-              : filterOptions?.status === "OVERDUE"
-                ? "OVERDUE"
-                : undefined,
-  });
-
-  const handleFilterOptions = (name: keyof typeof filterOptions, value: string|number) => {
-    setFilterOptions((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+ 
 
   const currentTerm = schoolTerm.find((term) => term.isActive);
 
@@ -129,14 +113,14 @@ const LessonPlanDisplay = () => {
           />
         </div>
         <div className="grid grid-cols-3 gap-4">
-          { loading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : lessonPlans?.length ? lessonPlans.map((item, index) => <LessonPlanCard key={index} {...item} />) : <NoLessonPlanYet />}
+          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : curriculumSubmissions?.length ? curriculumSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
         </div>
       </main>
       <ControlledModal
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modal}
         handleOpen={(state) => handleOpenModal(state)}
-        content={<RequestLessonPlan transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
+        content={<RequestLessonPlan transformedLevels={transformedLevels} transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
       />
     </div>
   );

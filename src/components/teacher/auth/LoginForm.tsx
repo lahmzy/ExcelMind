@@ -14,8 +14,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const FormSchema = z.object({
-  email: z.string(),
-  password: z.string(),
+  email: z.string().email().toLowerCase().trim(),
+  password: z.string().min(8, "Password must be at least 8 characters long").trim(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -29,6 +29,8 @@ const LoginForm = () => {
       password: "",
     },
     resolver: zodResolver(FormSchema),
+    reValidateMode: "onChange",
+    mode: "all",
   });
 
   const [loginTeacher, { loading }] = useMutation(TEACHER_LOGIN, {

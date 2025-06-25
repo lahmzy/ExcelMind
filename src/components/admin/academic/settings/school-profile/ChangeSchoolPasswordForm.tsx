@@ -5,6 +5,7 @@ import { Form, FormDescription, FormField, FormItem, FormLabel, FormMessage } fr
 import { ADMIN_CHANGE_PASSWORD } from "@/hooks/graphql/mutations/admin/auth/mutations";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
+import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -17,19 +18,20 @@ import SchoolProfileHeader from "./SchoolProfileHeader";
 import SetNewPassword from "./SetNewPassword";
 import SuccessPopOver from "./SuccessPopOver";
 import VerifyEmail from "./VerifyEmail";
-import { DEVELOPMENT_ORG_ID } from "@/lib/constant";
 
 const FormSchema = z
   .object({
     currentPassword: z
       .string()
       .min(8, "Password must be at least 8 characters long")
-      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character"),
+      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character")
+      .trim(),
     newPassword: z
       .string()
       .min(8, "Password must be at least 8 characters long")
-      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character"),
-    confirmPassword: z.string(),
+      .regex(/^(?=.*[0-9])(?=.*[!@#$%^&*])/, "Password must contain one number and one special character")
+      .trim(),
+    confirmPassword: z.string().trim(),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords don't match",
@@ -49,6 +51,8 @@ const ChangeSchoolPasswordForm = () => {
       newPassword: "",
       confirmPassword: "",
     },
+    reValidateMode: "onChange",
+    mode: "all",
   });
 
   const [modals, setModals] = useState({

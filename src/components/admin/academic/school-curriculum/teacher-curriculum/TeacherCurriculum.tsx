@@ -55,7 +55,7 @@ const TeacherCurriculum = () => {
 
   const { data, loading } = useAdminGetTeacherCurriculum({
     ...(filterOptions?.subject && { subjectId: filterOptions.subject }),
-    ...(filterOptions?.class && { classLevelId: filterOptions.class }),
+    ...(filterOptions?.class && { classLevel: filterOptions.class }),
     status:
       filterOptions?.status === "APPROVED"
         ? "APPROVED"
@@ -117,7 +117,7 @@ const TeacherCurriculum = () => {
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modals.requestCurriculum}
         handleOpen={(state) => handleOpenModal("requestCurriculum", state)}
-        content={<RequestCurriculum handleOpenModal={handleOpenModal} />}
+        content={<RequestCurriculum transformedSchoolSubjects={transformedSchoolSubjects} transformedLevels={transformedLevels} handleOpenModal={handleOpenModal} />}
       />
     </div>
   );
