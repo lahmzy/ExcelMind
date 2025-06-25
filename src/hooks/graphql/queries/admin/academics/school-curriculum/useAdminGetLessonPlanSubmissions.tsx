@@ -165,6 +165,10 @@ const ADMIN_GET_LESSON_PLAN_SUBMISSIONS = gql`
         }
         approvalOrRejectionFeedback
         approvedAt
+        fileSize
+        fileType
+        fileUrl
+        fileName
         approvedBy {
          
           firstName
@@ -308,7 +312,11 @@ interface Options {
 
 const useAdminGetLessonPlanSubmissions = ({ classId, isOverdue, subjectId, teacherId, termId, weekNumber, status }: Options) => {
 
+<<<<<<< adminLessonPlanNew
   
+=======
+  console.log(weekNumber)
+>>>>>>> develop
   const { data, loading, error, refetch } = useQuery<AdminGetLessonPlanSubmissionsResponse>(ADMIN_GET_LESSON_PLAN_SUBMISSIONS, {
     variables: {
       filter: {

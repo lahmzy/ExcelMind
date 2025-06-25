@@ -10,9 +10,15 @@ import jacob from "../../../../../../public/images/jacobJones.png";
 import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
+<<<<<<< adminLessonPlanNew
 import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 
+=======
+import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
+import moment from "moment";
+import { humanizeEnum } from "@/lib/utils";
+>>>>>>> develop
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -23,11 +29,19 @@ interface LessonPlanCardProps {
   state: string;
   week: number;
   uploadedOn: string;
+<<<<<<< adminLessonPlanNew
   status: string;
   fileLink: string;
   lessonPlanId: string;
   fileSize: number;
   refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
+=======
+  status:string
+  fileLink:string,
+  lessonPlanId:string
+  fileSize:number
+
+>>>>>>> develop
 }
 
 const LessonPlanCard: FC<LessonPlanCardProps> = ({
@@ -42,8 +56,12 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
   status,
   fileLink,
   lessonPlanId,
+<<<<<<< adminLessonPlanNew
   fileSize,
   refetch
+=======
+  fileSize
+>>>>>>> develop
 }) => {
   const [modals, setModals] = useState({
     viewLessonPlan: false,
@@ -82,9 +100,15 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
               <span className="inline-block">{teacherClass}</span>
             </div>
             <Button
+<<<<<<< adminLessonPlanNew
               className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${state === "pending" ? "text-warning-yellow bg-[#FEEDCE]" : state === "approved" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-[#F8DBD7]"}`}
             >
               {humanizeEnum(state)} {`${state === "pending" ? "Review" : ""}`}
+=======
+              className={`rounded-[5px] max-w-[117px] font-medium h-[27px] ${state === "PENDING" ? "text-warning-yellow bg-[#FEEDCE]" : state === "APPROVED" ? "text-success-green bg-[#E4F4E3]" : "text-error-red bg-#F8DBD7"}`}
+            >
+              {humanizeEnum(state)} {`${status === "SUBMITTED" ? "Review" : ""}`}
+>>>>>>> develop
             </Button>
           </div>
           <div className="self-start">
@@ -126,6 +150,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
         </Button>
       </footer>
 
+<<<<<<< adminLessonPlanNew
       <ControlledModal
         open={modals.approveLessonPlan}
         handleOpen={(state) => handleOpenModal("approveLessonPlan", state)}
@@ -154,6 +179,11 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
           />
         }
       />
+=======
+       <ControlledModal open={modals.approveLessonPlan} handleOpen={(state) => handleOpenModal("approveLessonPlan", state)} content={<ApproveLessonPlan lessonPlanId="" />} />
+       <ControlledModal open={modals.rejectLessonPlan} handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)} content={<RejectLessonPlan lessonPlanId="" />} />
+      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan lessonPlanId={lessonPlanId || ""} fileLink={fileLink} avatarUrl={avatarUrl} curriculumSubject={subject} teacherName={teacherName} uploadDate={uploadedOn} fileSize={fileSize} curriculumDescription="Mathematics - Junior Secondary School 1" />} />
+>>>>>>> develop
     </div>
   );
 };

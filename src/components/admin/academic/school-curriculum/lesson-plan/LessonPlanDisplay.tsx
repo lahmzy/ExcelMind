@@ -1,8 +1,7 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { useClassWithArms } from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { getWeeksArray } from "@/lib/utils";
@@ -12,12 +11,13 @@ import { FC, useState } from "react";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
+
 import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 import { LessonPlanType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 
 interface LessonDisplayProps {
-  lessonPlanSubmissions: LessonPlanType[]
+  lessonPlanSubmissions: LessonPlanType[];
   isLoading: boolean;
   filterOptions: {
     class: string;
@@ -26,10 +26,16 @@ interface LessonDisplayProps {
     week: number;
   };
   handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
- refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>;
 }
 
-const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissions, isLoading, filterOptions, handleFilterOptions }) => {
+const LessonPlanDisplay: FC<LessonDisplayProps> = ({ 
+  lessonPlanSubmissions, 
+  isLoading, 
+  filterOptions, 
+  handleFilterOptions,
+  refetch 
+}) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -37,9 +43,7 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissio
   };
 
   const { classLevels } = useClassWithArms();
-
   const { terms: schoolTerm } = useTerms();
-
   const { data: schoolSubjects } = useSchoolSubjects();
 
   const currentTerm = schoolTerm.find((term) => term.isActive);
@@ -118,9 +122,9 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({ refetch,lessonPlanSubmissio
                 lessonPlanId={item?.id || ""}
                 fileSize={item?.fileSize || 0}
                 fileLink={item?.fileUrl || ""}
-                uploadedOn={item?.created_at|| ""}
+                uploadedOn={item?.created_at || ""}
                 subject={item?.subject?.subjectName || ""}
-                teacherClass={item?.class?.classArmName|| ""}
+                teacherClass={item?.class?.classArmName || ""}
                 state={item?.status || ""}
                 lessonPlanTitle={item?.title || ""}
                 week={item?.weekNumber || 0}
