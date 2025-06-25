@@ -5,17 +5,15 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TEACHER_CREATE_LIBRARY_MATERIAL } from "@/hooks/graphql/mutations/eLibrary/create-material";
-import useTeacherGetAllSubjects from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetAllSubjects";
 import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetLibraryTopics";
-import useTeacherGetSubjectById from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetSubjectById";
+import { useTeacherAssignedSubjects } from "@/hooks/graphql/queries/teacher/useTeacherAssignedSubjects";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import useFileUpload from "@/hooks/useFileUpload";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -112,18 +110,13 @@ const getFileSizeInMB = (file: File): number => {
 export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMaterialModalProps) {
   const param = useParams();
   const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
-  const { loading: loadingSubjects, data: subjects } = useTeacherGetAllSubjects();
+  const { isLoading: loadingSubjects, subjects } = useTeacherAssignedSubjects();
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
   const { loading: loadingTopics, data: topics } = useTeacherGetLibraryTopics({
     subjectId: Array.isArray(param?.subject) ? param?.subject[0] : param?.subject,
   });
 
   const { user } = useCurrentUser();
-
-  console.log(user, "skksks");
-  console.log({ teacherClassLevel });
-
-  // const { loading: loadingSubjectById, error, subject: subjects } = useTeacherGetSubjectById(param?.subject);
 
   const client = useApolloClient();
 
@@ -350,28 +343,32 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
               <Label htmlFor="subject" className="text-sm text-gray-500">
                 Subject *
               </Label>
-              <Controller
-                name="subject"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="subject" className={`h-[54px] ${errors.subject ? "border-red-500" : ""}`}>
-                      <SelectValue placeholder="Select Subject" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {subjects?.map((subject) => (
-                        <SelectItem
-                          key={subject?.id}
-                          value={subject?.id}
-                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
-                        >
-                          {subject.subjectName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+              {loadingSubjects ? (
+                <Loader2 className="animate-spin" size={12} />
+              ) : (
+                <Controller
+                  name="subject"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="subject" className={`h-[54px] ${errors.subject ? "border-red-500" : ""}`}>
+                        <SelectValue placeholder="Select Subject" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {subjects?.map((subject) => (
+                          <SelectItem
+                            key={subject?.id}
+                            value={subject?.id}
+                            className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
+                          >
+                            {subject.subjectName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              )}
               {errors.subject && <p className="text-sm text-red-500">{errors.subject.message}</p>}
             </div>
 
@@ -379,28 +376,32 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
               <Label htmlFor="topic" className="text-sm text-gray-500">
                 Select Topic *
               </Label>
-              <Controller
-                name="topic"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="topic" className={`h-[54px] ${errors.topic ? "border-red-500" : ""}`}>
-                      <SelectValue placeholder="Select Topic" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {topics?.map((topic) => (
-                        <SelectItem
-                          key={topic?.id}
-                          value={topic?.id}
-                          className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
-                        >
-                          {topic.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+              {loadingTopics ? (
+                <Loader2 className="animate-spin" size={12} />
+              ) : (
+                <Controller
+                  name="topic"
+                  control={control}
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="topic" className={`h-[54px] ${errors.topic ? "border-red-500" : ""}`}>
+                        <SelectValue placeholder="Select Topic" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {topics?.map((topic) => (
+                          <SelectItem
+                            key={topic?.id}
+                            value={topic?.id}
+                            className="data-[state=highlighted]:bg-[#CFE5FC] focus:bg-[#CFE5FC] capitalize"
+                          >
+                            {topic.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              )}
               {errors.topic && <p className="text-sm text-red-500">{errors.topic.message}</p>}
             </div>
           </div>

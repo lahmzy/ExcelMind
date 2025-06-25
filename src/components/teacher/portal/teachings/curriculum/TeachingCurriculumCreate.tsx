@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TEACHER_CREATE_CURRICULUM } from "@/hooks/graphql/mutations/teacher/teachings/curriculum";
 import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
+import { useTeacherAssignedSubjects } from "@/hooks/graphql/queries/teacher/useTeacherAssignedSubjects";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { GET_TEACHER_CURRICULUM } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
@@ -66,7 +67,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   const selectedClass = form.watch("classLevel");
 
   const { classLevels, isLoading } = useTeacherClassLevels();
-  const { subjects, isLoading: isSubjectsLoading } = useTeacherGetAllSubjects(selectedClass);
+  const { subjects, isLoading: isSubjectLoading } = useTeacherAssignedSubjects({ classLevelId: selectedClass });
 
   const classList = classLevels?.map((cls) => ({
     label: cls.className,
@@ -193,9 +194,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-[762px] lg:w-full max-h-[95%] overflow-y-scroll">
         <DialogHeader>
           <div className="flex justify-between items-center">
@@ -245,16 +244,20 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
                     options={classList || []}
                   />
                 )}
-                <SelectField
-                  control={form.control}
-                  name="subjectId"
-                  label="Subject"
-                  placeholder="Select Subject"
-                  className="py-3 lg:py-4"
-                  options={subjectsList || []}
-                />
+                {isSubjectLoading ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <SelectField
+                    control={form.control}
+                    name="subjectId"
+                    label="Subject"
+                    placeholder="Select Subject"
+                    className="py-3 lg:py-4"
+                    options={subjectsList || []}
+                  />
+                )}
               </div>
-              {resources.map((item, index) => (
+              {resources?.map((item, index) => (
                 <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white">
                   <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
                   <div className="flex-1">
