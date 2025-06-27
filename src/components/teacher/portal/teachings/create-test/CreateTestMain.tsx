@@ -13,12 +13,12 @@ import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { default as CreateCAStepOne, default as CreateTestStepOne } from "./CreateTestStepOne";
+import CreateTestStepOne from "./CreateTestStepOne";
 import CreateTestStepTwo from "./CreateTestStepTwo";
-import { default as ScheduleCA, default as ScheduleTest } from "./ScheduleTest";
+import ScheduleTest from "./ScheduleTest";
+
 
 export const AssignmentFormSchema = z.object({
-  //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
   assigneeIds: z
     .array(
       z.object({
@@ -28,7 +28,7 @@ export const AssignmentFormSchema = z.object({
       }),
     )
     .optional(),
-  classArmIds: z.array(z.string()).optional(),
+  classArmIds: z.array(z.string()).min(1, "Please select at least one class"), // Required with at least one class
   dueDate: z
     .date()
     .transform((val) => new Date(val).toISOString())
@@ -92,7 +92,7 @@ const CreateTestMain = () => {
 
   const form = useForm<AssignmentFormType>({
     defaultValues: {
-      // assigneeIds: [],
+      assigneeIds: [],
       classArmIds: [],
       dueDate: "",
       isDraft: false,
@@ -100,8 +100,6 @@ const CreateTestMain = () => {
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
-      // scheduledPublishDate: "",
-      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
@@ -112,7 +110,7 @@ const CreateTestMain = () => {
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
 
-  console.log(form.formState.errors);
+  
 
   const { setTerm, term } = useTermSession();
 
@@ -132,62 +130,60 @@ const CreateTestMain = () => {
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-     try {
-          // We don't need to send student IDs to the backend
-          // If we wanted to send them, we would need to filter by selected classes
-          const studentIds = val?.assigneeIds?.map(item => item.id) || [];
-    
-        
-          const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
-        
+    try {
+      // Extract student IDs from assigneeIds
+      const assigneeIds = val.assigneeIds?.map(student => student.id) || [];
       
-          const formattedData = {
-            id: null,
-            name: val.name || "",
-            type: AssessmentType.ASSIGNMENT,
-            subjectId: params.subjectId,
-            termId: term?.termId || "",
-            dueDate: val.dueDate || new Date().toISOString(),
-            classArmIds:uniqueClassArmIds || [],
-            // Don't send assigneeIds as they're not needed
-            assigneeIds: studentIds || [],
-            points: Number(val.points),
-            isDraft: val.isDraft,
-            notificationChannels: val.notificationChannels || ["IN_APP"],
-            questions: val.questions.map((q, index) => ({
-              name: q.name,
-              questionType: q.questionType,
-              orderIndex: index,
-              mediaType: q.mediaType || null,
-              mediaUrl: q.medialUrl || null,
-              points: Number(val.points) / val.questions.length,
-              options: q.options || [],
-              correctAnswer: q.correctAnswer || null,
-            })),
-          };
-    
-          const settings = {
-            showAnswersImmediatelyAfterGrading: false,
-            showAnswersImmediatelyAfterSelection: false,
-            stopAcceptingSubmissions: false,
-          };
-    
-          const result = await createOrUpdateAssessment(
-            formattedData,
-            AssessmentType.ASSIGNMENT,
-            params.subjectId,
-            term?.termId || "",
-            val.isDraft,
-            settings,
-          );
-    
-          if (result?.status === "success") {
-            toast.success(result.message);
-            router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
-          }
-        } catch (error: any) {
-          toast.error(error.message || "Failed to create assignment");
-        }
+      // Get unique class arm IDs
+      const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
+
+      const formattedData = {
+        id: null,
+        name: val.name || "",
+        type: AssessmentType.TEST,
+        subjectId: params.subjectId,
+        termId: term?.termId || "",
+        dueDate: val.dueDate || new Date().toISOString(),
+        classArmIds: uniqueClassArmIds, // Ensure unique
+        points: Number(val.points),
+        isDraft: val.isDraft,
+        notificationChannels: val.notificationChannels || ["IN_APP"],
+        // Only include assigneeIds if students are explicitly selected
+        ...(assigneeIds.length > 0 && { assigneeIds }),
+        questions: val.questions.map((q, index) => ({
+          name: q.name,
+          questionType: q.questionType,
+          orderIndex: index,
+          mediaType: q.mediaType || null,
+          mediaUrl: q.medialUrl || null,
+          points: Number(val.points) / val.questions.length,
+          options: q.options || [],
+          correctAnswer: q.correctAnswer || null,
+        })),
+      };
+
+      const settings = {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: false,
+        stopAcceptingSubmissions: false,
+      };
+
+      const result = await createOrUpdateAssessment(
+        formattedData,
+        AssessmentType.TEST,
+        params.subjectId,
+        term?.termId || "",
+        val.isDraft,
+        settings,
+      );
+
+      if (result?.status === "success") {
+        toast.success(result.message);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=test`);
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to create assignment");
+    }
   }
 
   return (
@@ -208,8 +204,9 @@ const CreateTestMain = () => {
             {currentStep === "2" && (
               <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                 <div className="py-[15.5px] pl-4">
-                  <ScheduleTest />
-                  {/* loading={loading} */}
+                  <ScheduleTest
+                  // loading={loading}
+                  />
                 </div>
                 <FormButton
                   isLoading={loading}

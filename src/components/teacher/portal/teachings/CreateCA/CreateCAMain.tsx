@@ -13,12 +13,11 @@ import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import ScheduleCA from "./ScheduleCA";
 import CreateCAStepOne from "./CreateCAStepOne";
 import CreateCAStepTwo from "./CreateCAStepTwo";
-import ScheduleCA from "./ScheduleCA";
 
 export const AssignmentFormSchema = z.object({
-  //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
   assigneeIds: z
     .array(
       z.object({
@@ -28,7 +27,7 @@ export const AssignmentFormSchema = z.object({
       }),
     )
     .optional(),
-  classArmIds: z.array(z.string()).optional(),
+  classArmIds: z.array(z.string()).min(1, "Please select at least one class"), // Required with at least one class
   dueDate: z
     .date()
     .transform((val) => new Date(val).toISOString())
@@ -92,7 +91,7 @@ const CAMain = () => {
 
   const form = useForm<AssignmentFormType>({
     defaultValues: {
-      // assigneeIds: [],
+      assigneeIds: [],
       classArmIds: [],
       dueDate: "",
       isDraft: false,
@@ -100,8 +99,6 @@ const CAMain = () => {
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
-      // scheduledPublishDate: "",
-      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
@@ -112,7 +109,7 @@ const CAMain = () => {
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
 
-  console.log(form.formState.errors);
+  
 
   const { setTerm, term } = useTermSession();
 
@@ -133,27 +130,25 @@ const CAMain = () => {
     console.log(val);
 
     try {
-      // We don't need to send student IDs to the backend
-      // If we wanted to send them, we would need to filter by selected classes
-      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
-
-    
+      // Extract student IDs from assigneeIds
+      const assigneeIds = val.assigneeIds?.map(student => student.id) || [];
+      
+      // Get unique class arm IDs
       const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
-    
-  
+
       const formattedData = {
         id: null,
         name: val.name || "",
-        type: AssessmentType.ASSIGNMENT,
+        type: AssessmentType.CA,
         subjectId: params.subjectId,
         termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds:uniqueClassArmIds || [],
-        // Don't send assigneeIds as they're not needed
-        assigneeIds: studentIds || [],
+        classArmIds: uniqueClassArmIds, // Ensure unique
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
+        // Only include assigneeIds if students are explicitly selected
+        ...(assigneeIds.length > 0 && { assigneeIds }),
         questions: val.questions.map((q, index) => ({
           name: q.name,
           questionType: q.questionType,
@@ -174,7 +169,7 @@ const CAMain = () => {
 
       const result = await createOrUpdateAssessment(
         formattedData,
-        AssessmentType.ASSIGNMENT,
+        AssessmentType.CA,
         params.subjectId,
         term?.termId || "",
         val.isDraft,
@@ -183,7 +178,7 @@ const CAMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=ca`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");
@@ -208,8 +203,9 @@ const CAMain = () => {
             {currentStep === "2" && (
               <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">
                 <div className="py-[15.5px] pl-4">
-                  <ScheduleCA />
-                  {/* loading={loading} */}
+                  <ScheduleCA
+                  // loading={loading}
+                  />
                 </div>
                 <FormButton
                   isLoading={loading}
