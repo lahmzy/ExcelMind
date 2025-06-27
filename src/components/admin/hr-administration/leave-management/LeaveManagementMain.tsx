@@ -7,28 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Activity, ExportSquare, PresentionChart, SearchNormal, UserAdd } from "iconsax-react";
 import Link from "next/link";
 import DataTable, { TableColumn } from "react-data-table-component";
-
-function EmptyCard({ title, text }: { title: string; text: string }) {
-  return (
-    <Card className="border-[0.8px] border-grey-100 shadow-[#DBE5F066] shadow-md">
-      <CardHeader className="p-[18.46px]">
-        <div className="flex items-center gap-[9.23px]">
-          <div className="size-[30.7px] bg-[#CFE5FC80] rounded-full flex justify-center items-center">
-            <PresentionChart size={18.46} color="#298ECE" />
-          </div>
-          <CardTitle className="font-bold text-sm text-black">{title}</CardTitle>
-        </div>
-        <hr />
-      </CardHeader>
-      <CardContent className="grid place-items-center">
-        <div className="flex flex-col gap-6 items-center py-5 pb-10">
-          <Activity size={24} color="#4BB543" />
-          <p className="text-grey-500 font-medium text-base text-center">{text}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
+import LeaveStatistics from "./LeaveStatistics";
+import LeaveSummary from "./LeaveSummary";
 
 const LeaveManagementMain = () => {
   const columns: TableColumn<any>[] = [
@@ -83,8 +63,8 @@ const LeaveManagementMain = () => {
 
       <section className="space-y-6">
         <div className="grid sm:grid-cols-2 gap-4">
-          <EmptyCard title="Leave Statistics" text="No Statistics Yet" />
-          <EmptyCard title="Leave Summary" text="No Summary Yet" />
+          <LeaveStatistics />
+          <LeaveSummary />
         </div>
         <section className="space-y-4">
           <div className="flex justify-between items-center">
