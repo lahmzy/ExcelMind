@@ -255,8 +255,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
                 />
               </div>
               {resources.map((item, index) => (
-                <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white">
-                  <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
+                <div key={index} className="border-[0.5px] border-grey-300 rounded-[8px] p-2 flex gap-3 bg-white"> <div className={cn("size-8 rounded p-1", generateBgColor(item.type))}>{generateIcon(item.type)}</div>
                   <div className="flex-1">
                     <p className="font-medium text-xs tracking-[0%] text-black">{item.fileName}</p>
                     {item.type === "LINK" ? (

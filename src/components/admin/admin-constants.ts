@@ -75,7 +75,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   {
     icon: Data2,
     title: "HR Administration",
-    url: "/hr-administration",
+    url: "/admin/hr-administration",
     isCollapsible: true,
     items: [
       { title: "Staff Records", url: "/admin/hr-administration/staff-records" },
@@ -86,7 +86,7 @@ export const SIDEBAR_LIST: NavItems[] = [
       },
       {
         title: "Leave Management",
-        url: "/hr-administration/leave-management",
+        url: "/admin/hr-administration/leave-management",
       },
     ],
   },
