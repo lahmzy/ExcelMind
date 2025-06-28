@@ -51,7 +51,7 @@ export interface CurriculumType {
   created_at: string; // ISO Date string
   description?: string | null;
   id: string;
-  fileSize:string
+  fileSize:number
   fileType:string
   resources?: CurriculumResource[]; // Optional array
   status: string;

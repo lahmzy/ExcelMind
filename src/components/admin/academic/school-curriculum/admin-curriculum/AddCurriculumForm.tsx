@@ -4,13 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import useFileUpload from "@/hooks/useFileUpload";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Add, Building4, Check, CloseCircle, DocumentUpload, Link2,Trash } from "iconsax-react";
+import { Add, Building4, Check, CloseCircle, DocumentUpload, Link2, Trash } from "iconsax-react";
 import { FC, useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Control, ControllerRenderProps, useFieldArray, useForm,useFormContext,UseFieldArrayRemove } from "react-hook-form";
-import { z } from "zod";
+import { Control, ControllerRenderProps, useFieldArray, UseFieldArrayRemove, useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
-
+import { z } from "zod";
 
 const FormSchema = z.object({
   curriculum: z.array(
@@ -36,12 +35,12 @@ export type FormType = z.infer<typeof FormSchema>;
 
 type CurriculumUploadField = File | string;
 
-const CurriculumUploadDropzone = ({ field, error,index }: CurriculumUploadDropzoneProps) => {
+const CurriculumUploadDropzone = ({ field, error, index }: CurriculumUploadDropzoneProps) => {
   const { initiateFileUpload, loading } = useFileUpload();
-    const { setValue } = useFormContext<FormType>();
+  const { setValue } = useFormContext<FormType>();
   const [originalName, setOriginalName] = useState<string | null>(null);
 
- const onDrop = useCallback(
+  const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
       if (!acceptedFiles.length) return;
 
@@ -54,14 +53,14 @@ const CurriculumUploadDropzone = ({ field, error,index }: CurriculumUploadDropzo
         setValue(`curriculum.${index}.fileType`, file.type);
       }
     },
-    [field, initiateFileUpload, index, setValue]
+    [field, initiateFileUpload, index, setValue],
   );
 
   const onDropRejected = () => {
     toast.error("Only PDF or Word documents are allowed");
   };
 
-   const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     onDropRejected,
     multiple: false,
@@ -119,20 +118,19 @@ const CurriculumUploadDropzone = ({ field, error,index }: CurriculumUploadDropzo
 interface CurriculumUploadDropzoneProps {
   field: ControllerRenderProps<FormType, `curriculum.${number}.curriculumUpload`>;
   error?: any;
-  index:number
+  index: number;
 }
 
 interface SectionProps {
-  
   index: number;
   control: Control<FormType>;
   form: ReturnType<typeof useForm<FormType>>;
   transformedArms: { label: string; value: string }[];
-  remove: UseFieldArrayRemove
+  remove: UseFieldArrayRemove;
+  editMode?:boolean
 }
 
-
-const FormSection = ({ control, index, form, transformedArms,remove }: SectionProps) => {
+const FormSection = ({ control, index, form, transformedArms, remove,editMode }: SectionProps) => {
   const error = form.formState.errors.curriculum?.[index]?.curriculumUpload?.message;
   return (
     <section className="flex flex-col gap-4 px-5">
@@ -198,16 +196,20 @@ const FormSection = ({ control, index, form, transformedArms,remove }: SectionPr
                   <p className="size-[56px] flex items-center text-grey-500 justify-center border-r border-r-[#DBE5F0] bg-[#F2F5F8]">
                     <Link2 size={24} color="#566676" className="transform rotate-90" />
                   </p>
-                  <input placeholder="google.com" {...field} className="inline-block h-full w-full px-4 focus:outline-none font-medium text-grey-500" />
+                  <input
+                    placeholder="google.com"
+                    {...field}
+                    className="inline-block h-full w-full px-4 focus:outline-none font-medium text-grey-500"
+                  />
                 </div>
               </FormControl>
             </FormItem>
           )}
         />
       </main>
-       <footer className="flex justify-start items-center gap-4 px-5 py-3">  
+      {!editMode && <footer className="flex justify-start items-center gap-4 px-5 py-3">
         <Trash onClick={() => remove(index)} size={24} color="#E53E3E" />
-      </footer>
+      </footer>}
     </section>
   );
 };
@@ -215,21 +217,42 @@ const FormSection = ({ control, index, form, transformedArms,remove }: SectionPr
 interface AddCurriculumFormProp {
   onSubmit: (data: FormType) => void;
   transformedArms: { label: string; value: string }[];
+  classLevel?: string;
+  description?: string;
+  fileSize?: number;
+  fileType?: string;
+  resources?: string;
+  subject?: string;
+  title?: string;
+  externalLink?: string;
+  editMode?:boolean
 }
 
-const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit, transformedArms }) => {
+const AddCurriculumForm: FC<AddCurriculumFormProp> = ({
+  onSubmit,
+  transformedArms,
+  classLevel,
+  description,
+  fileSize,
+  fileType,
+  resources,
+  title,
+  subject,
+  externalLink,
+  editMode
+}) => {
   const form = useForm<FormType>({
     defaultValues: {
       curriculum: [
         {
-          schoolLevel: "",
-          title: "",
+          schoolLevel: classLevel ?? "",
+          title: title ?? "",
           id: "",
-          description: "",
-          curriculumUpload: "",
-          externalLink: "",
-          fileSize: undefined, // ← new
-          fileType: undefined, // ← new
+          description: description ?? "",
+          curriculumUpload: resources ?? "",
+          externalLink: externalLink ?? "",
+          fileSize: fileSize ?? undefined, // ← new
+          fileType: fileType ?? undefined, // ← new
         },
       ],
     },
@@ -255,26 +278,34 @@ const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit, transformedArm
       >
         <>
           {fields?.map((field, index) => (
-            <FormSection remove={remove} transformedArms={transformedArms} key={field.id} index={index} control={form.control} form={form} />
+            <FormSection
+              remove={remove}
+              transformedArms={transformedArms}
+              key={field.id}
+              index={index}
+              control={form.control}
+              form={form}
+              editMode={editMode}
+            />
           ))}
           <div className="flex ml-4 justify-between items-center">
             {/* <Trash onClick={() => remove(index)} size={24} color="#000" /> */}
-            <Badge
-            onClick={() =>
-              append({
-                schoolLevel: "",
-                title: "",
-                id: undefined,
-                description: "",
-                curriculumUpload: "", // empty string matches the z.string branch
-                externalLink: "", // empty array matches the schema
-              })
-            }
-            className="flex items-center gap-2 cursor-pointer text-foreground group bg-background rounded-full px-4 py-2 w-[145px] ml-auto whitespace-nowrap mr-4"
-          >
-            <Add size={24} color="#107FEF" />
-            <span className="inline-block text-foreground group-hover:text-white font-medium text-xs">Add School</span>
-          </Badge>
+            {!editMode && <Badge
+              onClick={() =>
+                append({
+                  schoolLevel: "",
+                  title: "",
+                  id: undefined,
+                  description: "",
+                  curriculumUpload: "", // empty string matches the z.string branch
+                  externalLink: "", // empty array matches the schema
+                })
+              }
+              className="flex items-center gap-2 cursor-pointer text-foreground group bg-background rounded-full px-4 py-2 w-[145px] ml-auto whitespace-nowrap mr-4"
+            >
+              <Add size={24} color="#107FEF" />
+              <span className="inline-block text-foreground group-hover:text-white font-medium text-xs">Add School</span>
+            </Badge>}
           </div>
         </>
       </form>
