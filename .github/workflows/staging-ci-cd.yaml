@@ -48,7 +48,7 @@ jobs:
         uses: azure/k8s-set-context@v4
         with:
           method: service-account
-          k8s-url: ${{ secrets.KUBE_SERVER_URL }}
+          k8s-url: ${{ secrets.KUBE_STAGING_SERVER_URL }}
           k8s-secret: ${{ secrets.SA_TOKEN_STAGING }}
 
       - name: Create GitHub Deployment
@@ -107,7 +107,10 @@ jobs:
   slack-notify:
     runs-on: ubuntu-latest
     needs: build-and-deploy
-    if: always()
+    if: >
+      always() &&
+      needs.build-and-deploy.result != 'skipped' &&
+      github.event.workflow_run.head_branch == 'staging'
 
     steps:
       - name: Send Slack Notification
