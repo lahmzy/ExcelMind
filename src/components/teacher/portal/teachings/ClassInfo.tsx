@@ -1,19 +1,13 @@
 "use client";
 import CustomTabs from "@/components/tabs/Tabs";
 import DailyEvent from "@/components/teacher/portal/dashboard/DailyEvent";
-import Assignment from "@/components/teacher/portal/teachings/Assignment";
+import Assessments from "@/components/teacher/portal/teachings/Assessments";
 import Events from "@/components/teacher/portal/teachings/Events";
 import Lesson from "@/components/teacher/portal/teachings/Lessons/Lesson";
 import Messages from "@/components/teacher/portal/teachings/Messages";
 import TeachingTimetable from "@/components/teacher/portal/teachings/timetable/TeachingTimetable";
-import Quiz from "@/components/teacher/portal/teachings/Quiz";
-import Test from "@/components/teacher/portal/teachings/Test";
-import Exam from "@/components/teacher/portal/teachings/Exam";
-import CA from "@/components/teacher/portal/teachings/CA";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import { Add } from "iconsax-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
@@ -43,24 +37,8 @@ const tabHeader = [
     value: "timetable",
   },
   {
-    label: "Quizzes",
-    value: "quizzes",
-  },
-  {
-    label: "Assignments",
-    value: "assignments",
-  },
-  {
-    label: "Tests",
-    value: "tests",
-  },
-  {
-    label: "Exams",
-    value: "exams",
-  },
-  {
-    label: "CA",
-    value: "ca",
+    label: "Assessments",
+    value: "assessments",
   },
   {
     label: "Grades",
@@ -144,24 +122,8 @@ const ClassInfo = () => {
       content: <TeachingTimetable />,
     },
     {
-      key: "quizzes",
-      content: <Quiz viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
-    },
-    {
-      key: "assignments",
-      content: <Assignment viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
-    },
-    {
-      key: "tests",
-      content: <Test viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
-    },
-    {
-      key: "exams",
-      content: <Exam viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
-    },
-    {
-      key: "ca",
-      content: <CA viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
+      key: "assessments",
+      content: <Assessments viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />,
     },
     {
       key: "grades",
@@ -186,48 +148,6 @@ const ClassInfo = () => {
             ) : (
               <h1 className="font-bold text-2xl text-black tracking-[0%] leading-[32.4px]">{currentClass?.className || ""}</h1>
             )}
-            <div className="flex gap-4">
-              {activeKey === "assignments" && (
-                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-assignment`}>
-                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                    <Add size={20} color="#FFF" />
-                    <span>Create New Assignment</span>
-                  </Button>
-                </Link>
-              )}
-              {activeKey === "quizzes" && (
-                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-quiz`}>
-                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                    <Add size={20} color="#FFF" />
-                    <span>Create New Quiz</span>
-                  </Button>
-                </Link>
-              )}
-              {activeKey === "tests" && (
-                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-test`}>
-                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                    <Add size={20} color="#FFF" />
-                    <span>Create New Test</span>
-                  </Button>
-                </Link>
-              )}
-              {activeKey === "exams" && (
-                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-exam`}>
-                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                    <Add size={20} color="#FFF" />
-                    <span>Create New Exam</span>
-                  </Button>
-                </Link>
-              )}
-              {activeKey === "ca" && (
-                <Link href={`/teacher/teachings/${classId}/${subjectId}/create-ca`}>
-                  <Button className="font-medium text-base text-white bg-primary-blue-300 rounded-[5px] py-[14px] px-4">
-                    <Add size={20} color="#FFF" />
-                    <span>Create New CA</span>
-                  </Button>
-                </Link>
-              )}
-            </div>
           </div>
           {/* Teaching breadcrumb navigation */}
           <div className="flex items-center gap-2 py-2 text-sm">

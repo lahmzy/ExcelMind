@@ -9,6 +9,7 @@ const httpLink = createHttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
   credentials: "include",
 });
+console.log('httpLink', httpLink);
 
 const authLink = setContext((_, { headers }) => {
   const token = getCookie(ACCESS_TOKEN_KEYWORD);
