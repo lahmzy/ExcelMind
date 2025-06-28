@@ -1,7 +1,12 @@
 "use client";
 
 import ClassInfo from "@/components/teacher/portal/teachings/ClassInfo";
-import LiveClass from "@/components/teacher/portal/teachings/liveClass/LiveClass";
+import dynamic from "next/dynamic";
+
+const LiveClass = dynamic(() => import("@/components/teacher/portal/teachings/liveClass/LiveClass"), {
+  ssr: false,
+  loading: () => <div>Loading live class...</div>
+});
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import useUserInfo from "@/hooks/useUserInfo";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";

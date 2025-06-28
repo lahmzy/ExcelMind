@@ -1,9 +1,10 @@
-import { ApolloClient, InMemoryCache, createHttpLink, from } from "@apollo/client";
+import { ApolloClient, InMemoryCache, createHttpLink, from, Observable } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { getCookie } from "cookies-next";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
+import { refreshAccessToken, startTokenRefreshTimer } from "./auth-utils";
 
 const httpLink = createHttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
@@ -30,7 +31,7 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-const errorLink = onError(({ graphQLErrors, networkError }) => {
+const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
   if (graphQLErrors) {
     for (const graphQLError of graphQLErrors) {
       if (
@@ -38,8 +39,35 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
         graphQLError.extensions?.status === 401 ||
         graphQLError.message === "Unauthorized"
       ) {
-        logoutUser();
-        window.location.href = "/login";
+        return new Observable((observer) => {
+          refreshAccessToken(client)
+            .then((newToken) => {
+              if (newToken) {
+                const oldHeaders = operation.getContext().headers;
+                operation.setContext({
+                  headers: {
+                    ...oldHeaders,
+                    authorization: `Bearer ${newToken}`,
+                  },
+                });
+                
+                const subscriber = {
+                  next: observer.next.bind(observer),
+                  error: observer.error.bind(observer),
+                  complete: observer.complete.bind(observer),
+                };
+                
+                forward(operation).subscribe(subscriber);
+              } else {
+                throw new Error("Unable to refresh token");
+              }
+            })
+            .catch(async (error) => {
+              await logoutUser();
+              window.location.href = "/login";
+              observer.error(error);
+            });
+        });
       }
     }
   }
@@ -65,5 +93,9 @@ const client = new ApolloClient({
     },
   },
 });
+
+if (typeof window !== "undefined") {
+  startTokenRefreshTimer(client);
+}
 
 export default client;

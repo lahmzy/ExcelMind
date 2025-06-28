@@ -22,7 +22,7 @@ interface Props {
 const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey, buttonClassName,activeKey,handleValueChange }: Props) => {
   return (
     <Tabs defaultValue={activeKey||tabHeader[0].value} onValueChange={handleValueChange} className="w-full">
-      <div className="flex gap-3 flex-wrap justify-between items-center max-w-[826px]">
+      <div className="flex gap-3 flex-wrap justify-between items-center w-full">
         <div className="flex gap-4">
           <TabsList className="flex w-full rounded-[100px] p-[2px] border border-grey-200 bg-[#FBFDFE]">
             {tabHeader.map((tab) => (
@@ -48,7 +48,7 @@ const CustomTabs = ({ children, tabHeader, tabContent, total, setActiveKey, butt
         <p className="font-medium text-base text-grey-500">{total}</p>
       </div>
       {tabContent.map((item) => (
-        <TabsContent key={item.key} value={item.key}>
+        <TabsContent key={item.key} value={item.key} className="min-h-[600px]">
           {item.content}
         </TabsContent>
       ))}

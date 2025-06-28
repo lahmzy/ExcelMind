@@ -5,6 +5,8 @@ export const LOGIN = gql`
     login(loginInput: $loginInput) {
       data {
         accessToken
+        refreshToken
+        lastLogin
         user {
           hasPasswordChanged
           firstName

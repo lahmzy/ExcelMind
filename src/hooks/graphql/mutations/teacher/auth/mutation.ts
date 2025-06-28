@@ -20,6 +20,8 @@ export const TEACHER_LOGIN = gql`
           userId
         }
         accessToken
+        refreshToken
+        lastLogin
       }
       message
       status

@@ -21,6 +21,8 @@ export const STUDENT_LOGIN = gql`
           classLevelId
         }
         accessToken
+        refreshToken
+        lastLogin
       }
       message
       status

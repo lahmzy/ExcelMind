@@ -51,19 +51,19 @@ const UpcomingAssignmentCard: React.FC<UpcomingAssignmentCardProps> = ({
             <path
               d="M16.6654 6.8763V15.0013C16.6654 17.5013 15.1737 18.3346 13.332 18.3346H6.66536C4.8237 18.3346 3.33203 17.5013 3.33203 15.0013V6.8763C3.33203 4.16797 4.8237 3.54297 6.66536 3.54297C6.66536 4.05964 6.87368 4.5263 7.21534 4.86797C7.55701 5.20963 8.0237 5.41797 8.54036 5.41797H11.457C12.4904 5.41797 13.332 4.5763 13.332 3.54297C15.1737 3.54297 16.6654 4.16797 16.6654 6.8763Z"
               stroke="#FFF"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
             <path
               d="M13.3346 3.54297C13.3346 4.5763 12.493 5.41797 11.4596 5.41797H8.54297C8.0263 5.41797 7.55961 5.20963 7.21795 4.86797C6.87628 4.5263 6.66797 4.05964 6.66797 3.54297C6.66797 2.50964 7.50964 1.66797 8.54297 1.66797H11.4596C11.9763 1.66797 12.443 1.87631 12.7847 2.21797C13.1263 2.55964 13.3346 3.0263 13.3346 3.54297Z"
               stroke="#FFF"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <path d="M6.66797 10.832H10.0013" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M6.66797 14.168H13.3346" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6.66797 10.832H10.0013" stroke="#FFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M6.66797 14.168H13.3346" stroke="#FFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
         <div className="flex flex-col">
