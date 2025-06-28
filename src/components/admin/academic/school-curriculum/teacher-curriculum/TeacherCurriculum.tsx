@@ -54,8 +54,8 @@ const TeacherCurriculum = () => {
   const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
 
   const { data, loading } = useAdminGetTeacherCurriculum({
-    ...(filterOptions?.subject && { subjectId: filterOptions.subject }),
-    ...(filterOptions?.class && { classLevel: filterOptions.class }),
+    ...(filterOptions?.subject !=="" && { subjectId: filterOptions.subject }),
+    ...(filterOptions?.class !=="" && { classLevel: filterOptions.class }),
     status:
       filterOptions?.status === "APPROVED"
         ? "APPROVED"
@@ -84,14 +84,14 @@ const TeacherCurriculum = () => {
           <CustomSelect
              value={filterOptions?.class}
             name="class"
-            options={transformedLevels}
+            options={[{label:"All", value:""},...transformedLevels]}
             label="Class"
               onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
              value={filterOptions?.subject}
             name="Subject"
-            options={transformedSchoolSubjects}
+            options={[ {label:"All", value:""},...transformedSchoolSubjects]}
             label="Subject"
               onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
@@ -99,6 +99,7 @@ const TeacherCurriculum = () => {
              value={filterOptions?.status}
             name="class"
             options={[
+              {label:"All", value:""},
               { label: "Approved", value: "APPROVED" },
               { label: "Pending", value: "PENDING" },
               { label: "Draft", value: "DRAFT" },

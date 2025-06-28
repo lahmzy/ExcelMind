@@ -70,7 +70,7 @@ interface AdminGetCurriculumResponse {
   admin_getCurriculum: AdminGetCurriculum;
 }
 
-const ADMIN_GET_CURRICULUM = gql`
+export const ADMIN_GET_CURRICULUM = gql`
   query Admin_getCurriculum($filters: GetCurriculumAdminFiltersInput!) {
     admin_getCurriculum(filters: $filters) {
       message
@@ -167,6 +167,7 @@ const useAdminGetCurriculum = ({
         subjectId,
       },
     },
+    fetchPolicy: "network-only"
   });
 
   return {

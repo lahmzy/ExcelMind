@@ -4,11 +4,13 @@ import { Badge } from "@/components/ui/badge";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import useFileUpload from "@/hooks/useFileUpload";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Add, Building4, Check, CloseCircle, DocumentUpload, Link2 } from "iconsax-react";
+import { Add, Building4, Check, CloseCircle, DocumentUpload, Link2,Trash } from "iconsax-react";
 import { FC, useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { Control, ControllerRenderProps, useFieldArray, useForm,useFormContext } from "react-hook-form";
+import { Control, ControllerRenderProps, useFieldArray, useForm,useFormContext,UseFieldArrayRemove } from "react-hook-form";
 import { z } from "zod";
+import { toast } from "sonner";
+
 
 const FormSchema = z.object({
   curriculum: z.array(
@@ -39,33 +41,36 @@ const CurriculumUploadDropzone = ({ field, error,index }: CurriculumUploadDropzo
     const { setValue } = useFormContext<FormType>();
   const [originalName, setOriginalName] = useState<string | null>(null);
 
-  const onDrop = useCallback(
+ const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
       if (!acceptedFiles.length) return;
 
       const file = acceptedFiles[0];
-      setOriginalName(file.name); // save the name
-      const uploadedUrl = await initiateFileUpload(file); // upload
+      setOriginalName(file.name);
+      const uploadedUrl = await initiateFileUpload(file);
       if (uploadedUrl) {
-        field.onChange(uploadedUrl); // store URL in RHF
-
-         setValue(`curriculum.${index}.fileSize`, file.size);
-      setValue(`curriculum.${index}.fileType`, file.type);
+        field.onChange(uploadedUrl);
+        setValue(`curriculum.${index}.fileSize`, file.size);
+        setValue(`curriculum.${index}.fileType`, file.type);
       }
     },
-    [field, initiateFileUpload],
+    [field, initiateFileUpload, index, setValue]
   );
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const onDropRejected = () => {
+    toast.error("Only PDF or Word documents are allowed");
+  };
+
+   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected,
     multiple: false,
     accept: {
-      "image/jpeg": [".jpeg", ".jpg"],
-      "image/png": [".png"],
       "application/pdf": [".pdf"],
+      "application/msword": [".doc"],
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
     },
   });
-
   return (
     <div className="space-y-2">
       <div
@@ -118,14 +123,16 @@ interface CurriculumUploadDropzoneProps {
 }
 
 interface SectionProps {
+  
   index: number;
   control: Control<FormType>;
   form: ReturnType<typeof useForm<FormType>>;
   transformedArms: { label: string; value: string }[];
+  remove: UseFieldArrayRemove
 }
 
 
-const FormSection = ({ control, index, form, transformedArms }: SectionProps) => {
+const FormSection = ({ control, index, form, transformedArms,remove }: SectionProps) => {
   const error = form.formState.errors.curriculum?.[index]?.curriculumUpload?.message;
   return (
     <section className="flex flex-col gap-4 px-5">
@@ -198,6 +205,9 @@ const FormSection = ({ control, index, form, transformedArms }: SectionProps) =>
           )}
         />
       </main>
+       <footer className="flex justify-start items-center gap-4 px-5 py-3">  
+        <Trash onClick={() => remove(index)} size={24} color="#E53E3E" />
+      </footer>
     </section>
   );
 };
@@ -245,9 +255,11 @@ const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit, transformedArm
       >
         <>
           {fields?.map((field, index) => (
-            <FormSection transformedArms={transformedArms} key={field.id} index={index} control={form.control} form={form} />
+            <FormSection remove={remove} transformedArms={transformedArms} key={field.id} index={index} control={form.control} form={form} />
           ))}
-          <Badge
+          <div className="flex ml-4 justify-between items-center">
+            {/* <Trash onClick={() => remove(index)} size={24} color="#000" /> */}
+            <Badge
             onClick={() =>
               append({
                 schoolLevel: "",
@@ -263,6 +275,7 @@ const AddCurriculumForm: FC<AddCurriculumFormProp> = ({ onSubmit, transformedArm
             <Add size={24} color="#107FEF" />
             <span className="inline-block text-foreground group-hover:text-white font-medium text-xs">Add School</span>
           </Badge>
+          </div>
         </>
       </form>
     </Form>
