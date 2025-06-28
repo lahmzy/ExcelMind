@@ -18,7 +18,6 @@ import CreateAssignmentStepTwo from "./CreateAssignmentStepTwo";
 import ScheduleAssignment from "./ScheduleAssignment";
 
 export const AssignmentFormSchema = z.object({
-  //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
   assigneeIds: z
     .array(
       z.object({
@@ -28,7 +27,7 @@ export const AssignmentFormSchema = z.object({
       }),
     )
     .optional(),
-  classArmIds: z.array(z.string()).optional(),
+  classArmIds: z.array(z.string()).min(1, "Please select at least one class"), // Required with at least one class
   dueDate: z
     .date()
     .transform((val) => new Date(val).toISOString())
@@ -92,7 +91,7 @@ const AssignmentMain = () => {
 
   const form = useForm<AssignmentFormType>({
     defaultValues: {
-      // assigneeIds: [],
+      assigneeIds: [],
       classArmIds: [],
       dueDate: "",
       isDraft: false,
@@ -100,8 +99,6 @@ const AssignmentMain = () => {
       notificationChannels: ["IN_APP"],
       points: 0,
       questions: [],
-      // scheduledPublishDate: "",
-      // scheduledPublishTime: "",
       subjectId: "",
       termId: "",
     },
@@ -112,12 +109,7 @@ const AssignmentMain = () => {
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
 
-  console.log(form.getValues("assigneeIds"))
-
-    console.log(form.getValues("classArmIds"))
-
-
-  console.log(form.formState.errors);
+  
 
   const { setTerm, term } = useTermSession();
 
@@ -137,19 +129,13 @@ const AssignmentMain = () => {
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
-    console.log(val?.assigneeIds?.map(item => item.id))
-
-    console.log(val.classArmIds)
-
     try {
-      // We don't need to send student IDs to the backend
-      // If we wanted to send them, we would need to filter by selected classes
-      const studentIds = val?.assigneeIds?.map(item => item.id) || [];
-
-    
+      // Extract student IDs from assigneeIds
+      const assigneeIds = val.assigneeIds?.map(student => student.id) || [];
+      
+      // Get unique class arm IDs
       const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
-    
-  
+
       const formattedData = {
         id: null,
         name: val.name || "",
@@ -157,12 +143,12 @@ const AssignmentMain = () => {
         subjectId: params.subjectId,
         termId: term?.termId || "",
         dueDate: val.dueDate || new Date().toISOString(),
-        classArmIds:uniqueClassArmIds || [],
-        // Don't send assigneeIds as they're not needed
-        assigneeIds: studentIds || [],
+        classArmIds: uniqueClassArmIds, // Ensure unique
         points: Number(val.points),
         isDraft: val.isDraft,
         notificationChannels: val.notificationChannels || ["IN_APP"],
+        // Only include assigneeIds if students are explicitly selected
+        ...(assigneeIds.length > 0 && { assigneeIds }),
         questions: val.questions.map((q, index) => ({
           name: q.name,
           questionType: q.questionType,
