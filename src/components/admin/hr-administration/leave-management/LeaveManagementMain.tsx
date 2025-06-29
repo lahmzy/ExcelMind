@@ -4,42 +4,79 @@ import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Activity, ExportSquare, PresentionChart, SearchNormal, UserAdd } from "iconsax-react";
+import { fontSize, fontWeight } from "@mui/system";
+import { Activity, Document, ExportSquare, PresentionChart, SearchNormal, UserAdd } from "iconsax-react";
+import Image from "next/image";
 import Link from "next/link";
 import DataTable, { TableColumn } from "react-data-table-component";
 import LeaveStatistics from "./LeaveStatistics";
 import LeaveSummary from "./LeaveSummary";
+import { LeaveTableMenu } from "./LeaveTableMenu";
+
+const tempData = [
+  {
+    fullName: "Jacob Jones",
+    image: "/images/jacobJones.png",
+    position: "Security",
+    leaveType: "Maternity Leave",
+    startDate: "23 Jan 2024",
+    endDate: "22 Feb 2024",
+    Reason: "Childbirth",
+    attachment: "",
+    status: "Pending",
+  },
+];
+
+type TableDataType = (typeof tempData)[0];
 
 const LeaveManagementMain = () => {
-  const columns: TableColumn<any>[] = [
+  const columns: TableColumn<TableDataType>[] = [
     {
       name: "Staff Name",
-      selector: (row: any) => row.fullName,
+      selector: (row: TableDataType) => row.fullName,
+      cell: (row: TableDataType) => (
+        <div className="flex gap-2">
+          <Image src="/images/jacobJones.png" alt="image" width={24} height={24} className="size-6 rounded-full min-w-6" />
+          <span className="font-bold text-sm text-black">Jacob Jone</span>
+        </div>
+      ),
     },
     {
       name: "Position",
-      selector: (row: any) => row.email,
+      selector: (row: TableDataType) => row.position,
     },
     {
       name: "Leave Type",
-      selector: (row: any) => row.classLevelId,
+      selector: (row: TableDataType) => row.leaveType,
     },
     {
       name: "Start and End Date",
-      selector: (row: any) => row.admissionNumber,
+      selector: (row: TableDataType) => row.startDate,
+      cell: (row: TableDataType) => <p>{`${row.startDate} - ${row.endDate}`}</p>,
     },
     {
       name: "Reason",
-      selector: (row: any) => row.parentFullName,
+      selector: (row: TableDataType) => row.Reason,
     },
     {
       name: "Attachment",
-      selector: (row: any) => row.parentEmail,
+      selector: (row: TableDataType) => row.attachment,
+      cell: (row: TableDataType) => (
+        <Button className="flex items-center justify-center gap-1 text-primary-blue-300" variant="link">
+          <Document name="" size={12} color="#107FEF" />
+          <span>Sick Leave.pdf</span>
+        </Button>
+      ),
     },
 
     {
       name: "Status",
-      selector: (row: any) => row.parentPhone,
+      selector: (row: TableDataType) => row.status,
+    },
+    {
+      name: "",
+      selector: (row: TableDataType) => row.status,
+      cell: (row: TableDataType) => <LeaveTableMenu id={row.fullName} />,
     },
   ];
   return (
@@ -100,7 +137,7 @@ const LeaveManagementMain = () => {
           </div>
           <DataTable
             columns={columns}
-            data={[]}
+            data={tempData || []}
             responsive
             fixedHeader
             fixedHeaderScrollHeight="408px"
@@ -140,6 +177,9 @@ const customStyles = {
   cells: {
     style: {
       paddingBlock: 16,
+      fontWeight: 500,
+      fontSize: 12,
+      color: "#302F37",
     },
   },
 };
