@@ -27,7 +27,7 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
             <PopoverTrigger>
                  <More className="transform rotate-90" size={20} color="#292D32" />
             </PopoverTrigger>
-            <PopoverContent className="sm:w-[300px] space-y-4">
+            <PopoverContent className="sm:w-[300px] flex flex-col gap-2">
             <Link href={`/admin/academic/school-curriculum/${id}`} className="w-full">
                <Button
            
@@ -37,12 +37,14 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
               </Button>
             </Link>
 
-              <Button
-                // onClick={() => setOpen(true)}
+               <Link href={`/admin/academic/school-curriculum/edit/${id}`} className="w-full">
+               <Button
+           
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
               >
                 Edit Curriculum
               </Button>
+            </Link>
                <Button
                 // onClick={() => setOpen(true)}
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"

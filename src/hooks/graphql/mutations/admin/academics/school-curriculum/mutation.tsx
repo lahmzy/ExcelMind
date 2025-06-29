@@ -188,3 +188,21 @@ export const ADMIN_ADD_COMMENTS_LESSON_PLAN = gql`
   }
 }
 `
+
+export const ADMIN_UPDATE_CURRICULUM = gql`
+ mutation Admin_updateCurriculum($adminUpdateCurriculumId: String!, $input: CreateCurriculumInput!) {
+  admin_updateCurriculum(id: $adminUpdateCurriculumId, input: $input) {
+    message
+    status
+    data {
+      approvedAt
+      classLevel
+      created_at
+      fileType
+      fileSize
+      id
+      description
+    }
+  }
+}
+`

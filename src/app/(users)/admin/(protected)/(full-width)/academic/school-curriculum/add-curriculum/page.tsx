@@ -10,6 +10,7 @@ import { CloseCircle, InfoCircle } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ADMIN_GET_CURRICULUM } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 
 const Page = () => {
   const [guideLines, setGuideLines] = useState<boolean>(true);
@@ -21,6 +22,9 @@ const Page = () => {
   const router = useRouter();
 
   const [addCurriculum, { loading }] = useMutation(ADMIN_CREATE_SIMPLE_CURRICULIM, {
+
+    // refetchQueries: [{ query: ADMIN_GET_CURRICULUM}],
+    // awaitRefetchQueries: true,
     onCompleted: (data) => {
       toast.success(data.admin_createSimpleCurriculum.message);
       router.back();
