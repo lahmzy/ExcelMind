@@ -62,7 +62,7 @@ jobs:
       - name: Update Deployment Image
         run: |
           set -euo pipefail
-          kubectl set image deployment/excelmind-front \
+          kubectl set image deployment/excelmind-front-deploy\
             excelmind-frontend=avancierorg/excelmind-frontend-staging:${{ env.IMAGE_TAG }} \
             -n excel-front-staging
 
@@ -70,18 +70,18 @@ jobs:
         run: |
           set -euo pipefail
           for i in {1..3}; do
-            kubectl rollout status deployment/excelmind-front \
+            kubectl rollout status deployment/excelmind-front-deploy \
               -n excel-front-staging --timeout=120s && break || sleep 5
           done
 
       - name: Confirm Deployed Image
         run: |
-          kubectl get deployment excelmind-front -n excel-front-staging \
+          kubectl get deployment excelmind-front-deploy -n excel-front-staging \
             -o=jsonpath='{.spec.template.spec.containers[0].image}'
 
       - name: Annotate Deployment
         run: |
-          kubectl annotate deployment excelmind-front \
+          kubectl annotate deployment excelmind-front-deploy \
             -n excel-front-staging \
             deploy/github-sha=${{ github.sha }} --overwrite
 
@@ -123,5 +123,5 @@ jobs:
           fi
           curl -X POST -H 'Content-type: application/json' \
           --data "{
-            \"text\": \"$TEXT\n\n*Repository:* <https://github.com/${{ github.repository }}|${{ github.repository }}>\n*Commit:* <https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>\n*Image:* \`avancierorg/excelmind-backend-staging:${{ github.sha }}\`\n*Environment:* \`staging\`\"
+            \"text\": \"$TEXT\n\n*Repository:* <https://github.com/${{ github.repository }}|${{ github.repository }}>\n*Commit:* <https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>\n*Image:* \`avancierorg/excelmind-frontend-staging:${{ github.sha }}\`\n*Environment:* \`staging\`\"
           }" ${{ secrets.SLACK_WEBHOOK_URL }}
