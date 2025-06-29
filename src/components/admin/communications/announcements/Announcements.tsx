@@ -1,7 +1,7 @@
 "use client";
 import CustomSelect from "@/components/select/CustomSelect";
 import CustomTabs from "@/components/tabs/Tabs";
-import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { useAdminAnnouncements } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -17,7 +17,7 @@ const ScheduledAnnouncement = dynamic(() => import("./ScheduledAnnouncements"), 
 
 const Announcements = () => {
   const [filter, setFilter] = useState("all");
-  const { data, isLoading } = useAnnouncements({ isPublished: filter === "inQueue" ? false : true });
+  const { data, isLoading } = useAdminAnnouncements({ isPublished: filter === "inQueue" ? false : true });
 
   console.log({ data });
   return (

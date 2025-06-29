@@ -16,7 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { DELETE_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
-import { GET_ANNOUNCEMENT, IAnnouncementItem } from "@/hooks/graphql/queries/useAnnouncements";
+import { GET_ADMIN_ANNOUNCEMENTS, IAnnouncementItem } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { More } from "iconsax-react";
@@ -60,7 +60,7 @@ function DeleteAnnouncement({ id }: { id: string }) {
     variables: { deleteAnnouncementId: id },
     refetchQueries: [
       {
-        query: GET_ANNOUNCEMENT,
+        query: GET_ADMIN_ANNOUNCEMENTS,
         variables: {
           filters: {
             classIds: [],
