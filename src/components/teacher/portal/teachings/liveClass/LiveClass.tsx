@@ -2,9 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
-import {
-  TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN
-} from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
+import { TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
@@ -250,9 +248,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     [remoteUsers, setRemoteUsers],
   );
 
+  console.log("APPID", appId);
+  
   // Add RTC Event Listeners
   useEffect(() => {
-    if (!client || !appId || !user) return;
+    if (!client || !appId || !user) {
+      console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
+      toast.error("COULD NOT FIND EITHER CLIENT, APPID or user");
+      return;
+    }
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-joined", handleUserJoined);
@@ -271,7 +275,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       const cleanup = async () => {
         try {
-
           setIsVirtualClass(false);
 
           if (localTracks.audioTrack) {
@@ -333,6 +336,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       }
       const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
       const videoTrack = await AgoraRTC.createCameraVideoTrack();
+
+      console.log({ audioTrack, videoTrack });
+
       setLocalTracks({
         videoTrack,
         audioTrack,
@@ -352,8 +358,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       showNotification("Error", "Failed to initialize audio/video tracks", "error");
     }
   }
-
-  
 
   async function initAgoraRTC() {
     try {
