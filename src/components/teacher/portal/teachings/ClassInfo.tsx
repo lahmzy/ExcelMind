@@ -170,7 +170,7 @@ const ClassInfo = () => {
 
       <div className="flex flex-col xl:flex-row items-start gap-4">
         <div className="w-full">
-          <CustomTabs handleValueChange={handleValueChange} activeKey={activeKey} buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
+          <CustomTabs viewSubmission={viewSubmissions} setViewSubmissions={setViewSubmissions} handleValueChange={handleValueChange} activeKey={activeKey} buttonClassName="px-[23.13px]" tabHeader={tabHeader} tabContent={tabContent} setActiveKey={setActiveKey} />
         </div>
 
         {!viewSubmissions && !assessmentAction && !["timetable", "grades"].includes(activeKey) && (

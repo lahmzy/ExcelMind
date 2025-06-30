@@ -139,7 +139,7 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
       </footer>
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solutionCompleted questionType="SHORT_ANSWER" />
+          <AssignmentCompleted solutionCompleted showSolution={true} questionType="SHORT_ANSWER" />
         </div>
       )}
     </div>

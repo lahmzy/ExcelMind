@@ -1,75 +1,111 @@
-"use client"
+// app/student/[assessmentId]/page.tsx
+"use client";
 
+import TheoryQuestionCard from "@/components/student/portal/assignment/TheoryQuestionCard";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import AssignmentCompletedProgress from "@/components/student/portal/assignment/AssignmentCompletedProgress";
 import QuestionCard from "@/components/student/portal/assignment/QuestionCard";
 import { Slider } from "@/components/ui/slider";
-import { assignmentQuestions, questionsWithSolutions } from "@/components/student/portal/assignment/assignmentData";
-import { useState } from "react";
+
+import useStudentGetAssessmentSolution, {
+  QuestionSolutionType,
+} from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentSolution";
 import { useQuizStore } from "@/store/quiz-store";
-import { usePathname } from "next/navigation";
-import AssignmentCompletedProgress from "@/components/student/portal/assignment/AssignmentCompletedProgress";
-import { useEffect } from "react";
-
-
-
 
 const Page = () => {
+  const params = useParams<{ assessmentId: string }>();
+  const { data, loading } = useStudentGetAssessmentSolution({
+    assessmentId: params.assessmentId,
+  });
 
-const [currentIdx, setCurrentIdx] = useState(0);
-const [completed,setCompleted] = useState(false);
+  // local pagination state
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [completed, setCompleted] = useState(false);
+  const [solutionCompleted, setSolutionCompleted] = useState(false);
 
-const [questionType,setQuestionType] = useState<"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD">("MULTIPLE_CHOICE")
+  const { setResults, results } = useQuizStore();
 
-const {setResults} = useQuizStore()
-const totalQuestions = questionsWithSolutions.length;
-const question = questionsWithSolutions[currentIdx]
+  // once data.questions arrives, push it into your zustand store
+  useEffect(() => {
+    if (!data?.questions) return;
 
+    const quizResults = data.questions.map((q) => ({
+      questionId: q.id ?? "",
+      selected: q.studentAnswer?.id ?? "",
+      correct: q.correctAnswer?.id ?? "",
+    }));
+    setResults(quizResults);
+  }, [data?.questions, setResults]);
 
-useEffect(() => {
+  if (loading) return <div>Loading assessment…</div>;
+  if (!data || data.questions.length === 0) return <div>No questions found.</div>;
 
-const results =  questionsWithSolutions.map((item) => ({
-    questionId:item.id,
-    selected:item.selected,
-    correct:item.correct
-  }))
-    setResults(results)
-  }, []);
+  const questions = data.questions as QuestionSolutionType[];
+  const totalQuestions = questions.length;
+  const question = questions[currentIdx];
 
-const answers = useQuizStore((s) => s.results);
-const allAnswered = answers.length >= totalQuestions;
-
-
-const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
-const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
-
-
-const handleFinish = () => {
-  setCompleted(true)
-  console.log("Final answers:", useQuizStore.getState().results);
-
-}
-
-
+  // handlers
+  const handlePrevious = () => setCurrentIdx((i) => Math.max(0, i - 1));
+  const handleNext = () => setCurrentIdx((i) => Math.min(totalQuestions - 1, i + 1));
+  const handleFinish = () => {
+    setCompleted(true);
+    console.log("Final answers:", useQuizStore.getState().results);
+    setSolutionCompleted(true);
+  };
 
   return (
     <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5">
-      <Slider defaultValue={[50]} max={100} step={1} className="w-full" />
+      <Slider value={[((currentIdx + 1) / totalQuestions) * 100]} max={100} step={1} className="w-full" />
       <main className="w-full mt-7">
-      <QuestionCard
-          id={question.id}
-          questionTitle={question.name}
-          options={question.options}
-          solution={true}
-          currentIndex={currentIdx}
-          totalQuestions={totalQuestions}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          onFinish={handleFinish}
-          completed={completed}
-          questionType={questionType}
-        />
-        
+        {question.questionType === "MULTIPLE_CHOICE" && (
+          <QuestionCard
+            key={question.id} // Add key prop for React optimization
+            id={question.id}
+            questionTitle={question.name}
+            options={question.options || []} // Ensure options is always an array
+            solution={true}
+            currentIndex={currentIdx}
+            totalQuestions={totalQuestions}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+            onFinish={handleFinish}
+            completed={completed}
+            questionType="MULTIPLE_CHOICE"
+            solutionCompleted={solutionCompleted}
+          />
+        )}
+
+        {question.questionType === "SHORT_ANSWER" && (
+          <TheoryQuestionCard
+            key={question.id} // Add key prop for React optimization
+            id={question.id}
+            questionTitle={question.name}
+            currentIndex={currentIdx}
+            totalQuestions={totalQuestions}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+            onFinish={handleFinish}
+            completed={completed}
+            questionType="SHORT_ANSWER"
+            solution={true}
+            correctAnswerText={question.correctAnswerText}
+            solutionCompleted={solutionCompleted}
+          />
+        )}
       </main>
-      {questionType === "MULTIPLE_CHOICE" && <AssignmentCompletedProgress totalQuestion={36} correctAnswer={28} solution className="absolute right-20 hidden lg:flex" />}
+
+      {/* show real progress from the fetched data */}
+      {question.questionType === "MULTIPLE_CHOICE" && !completed && (
+        <AssignmentCompletedProgress
+          totalQuestion={data.totalQuestions}
+          correctAnswer={data.correctAnswers}
+          progress={data?.percentage}
+          solution
+          className="absolute right-20 hidden lg:flex"
+        />
+      )}
     </div>
   );
 };
