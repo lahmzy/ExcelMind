@@ -1,27 +1,19 @@
 "use client";
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ADMIN_SAVE_MANUAL_STAFF_ATTENDANCE } from "@/hooks/graphql/mutations/admin/hr-administaration/mutation";
-import useAdminGetGetManualStaffAttendance from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetManualStaffAttendance";
-import { useAdminGetStaffAttendanceConfig } from "@/hooks/graphql/queries/admin/hr-administration/staff-attendance/useAdminGetStaffAttendanceConfig";
-import { capitalizeFirstLetter, convertTo12HourFormat, getTodayDate, to24HourFormat } from "@/lib/utils";
-import { useManualStaffRecord } from "@/store/admin-save-manual-records-store";
-import { useMutation } from "@apollo/client";
-import { format } from "date-fns";
-import { ArrowRight2, Calendar, Information } from "iconsax-react";
-import Image from "next/image";
-import React, { useState } from "react";
-import { toast } from "sonner";
-// import ronald from "../../../../../../../../public/images/ronald.png";
 import FailedModal from "@/components/admin/hr-administration/staff-records/FailedModal";
-import StaffDetailsModal from "@/components/admin/hr-administration/staff-records/StaffDetailsModal";
-import SuccessModal from "@/components/admin/hr-administration/staff-records/SuccessModal";
-import { Input } from "@/components/ui/input";
-import { isToday } from "date-fns";
-import { Plus } from "lucide-react";
 import ManualStaffDetailsModal from "@/components/admin/hr-administration/staff-records/ManualStaffDetailsModal";
+import SuccessModal from "@/components/admin/hr-administration/staff-records/SuccessModal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowRight2 } from "iconsax-react";
+import { Loader2, Plus } from "lucide-react";
+import { useState } from "react";
+import { z } from "zod";
 
+const FormSchema = z.object({
+  staff: z.array(z.object({})),
+});
 const Page = () => {
   const [open, setOpen] = useState(false);
   const [openSuccess, setOpenSuccess] = useState(false);
@@ -78,11 +70,13 @@ const Page = () => {
 
   return (
     <form id="save-other-staff" className="px-[54px] space-y-7">
-      <StepHeader formId="save-other-staff" name="Add Staff" submitText="Update staff record" />
+      <StepHeader formId="save-other-staff" name="Add Non-Academic Staff Record" submitText="saving staff record" />
 
       <main>
         {loading ? (
-          <p className="min-h-[200px] flex flex-col justify-center items-center">Loading attendance Preview...</p>
+          <div className="flex items-center justify-center">
+            <Loader2 className="animate-spin" size={20} color="#000" />
+          </div>
         ) : (
           <section className="rounded-[20px] bg-[#DBE5F0] p-8 border border-grey-100 mt-4">
             <div className="bg-background p-8 space-y-5">
