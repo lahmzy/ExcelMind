@@ -13,7 +13,16 @@ import moment from "moment";
 import dynamic from "next/dynamic";
 import { Options, useQueryState } from "nuqs";
 import TeachingCurriculumCreate from "./TeachingCurriculumCreate";
-import TeachingCurriculumEdit from "./TeachingCurriculumEdit";
+// import TeachingCurriculumEdit from "./TeachingCurriculumEdit";
+
+const TeachingCurriculumEdit = dynamic(() => import("./TeachingCurriculumEdit"), {
+  loading: () => (
+    <div className="flex items-center justify-center">
+      <Loader2 className="animate-spin" />
+    </div>
+  ),
+  ssr: false,
+});
 
 const TeachingCurriculumPreview = dynamic(() => import("./TeachingCurriculumPreview"), {
   loading: () => (

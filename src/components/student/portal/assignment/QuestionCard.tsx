@@ -19,6 +19,7 @@ interface QuestionCardProp {
   completed: boolean;
    assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number,answeredQuestions:number } | null;
   submitLoading?:boolean
+  solutionCompleted?:boolean
 }
 
 
@@ -35,7 +36,8 @@ const QuestionCard: FC<QuestionCardProp> = ({
   onFinish,
   completed,
   assignmentResult,
-  submitLoading
+  submitLoading,
+  solutionCompleted
 }) => {
   const { submissions, upsertSubmission, results } = useQuizStore();
 

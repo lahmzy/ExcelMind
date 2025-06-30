@@ -69,7 +69,7 @@ const HeaderProfile = () => {
                 setIsStudentComplete(false);
                 setIsTeacherComplete(false);
                 logoutUser();
-                router.refresh();
+                router.push("/admin/sign-in");
               }}
               className="bg-primary-blue-300 text-white h-auto py-[15.5px] px-4 rounded-[5px]"
             >

@@ -1,6 +1,6 @@
 "use client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IAnnouncementItem, useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { IAnnouncementItem } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import React, { useMemo } from "react";
 import AnnouncementSidebar from "./AnnouncementSidebar";
 import EmptyAnnouncement from "./EmptyAnnouncement";

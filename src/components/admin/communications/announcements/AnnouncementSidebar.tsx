@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { useAdminAnnouncements } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { cn } from "@/lib/utils";
 import { Check, Clock, Send, X } from "lucide-react";
 import React, { useMemo } from "react";
@@ -35,7 +35,7 @@ function StatCard({ Icon, title, value, action }: Props) {
 }
 
 const AnnouncementSidebar = () => {
-  const { data } = useAnnouncements();
+  const { data } = useAdminAnnouncements();
 
   const ScheduledAnnouncementsList = useMemo(() => {
     if (data) {

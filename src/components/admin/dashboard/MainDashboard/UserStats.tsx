@@ -1,6 +1,6 @@
 import { useStudents } from "@/hooks/graphql/queries/admin/useStudents";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import { useParents } from "@/hooks/graphql/queries/teacher/useParents";
+import { useAdminParents } from "@/hooks/graphql/queries/admin/useAdminParents";
 import Image from "next/image";
 import React from "react";
 
@@ -40,7 +40,7 @@ function Stat({ title, value, image }: Props) {
 }
 
 const UserStats = () => {
-  const { data: result, loading } = useParents();
+  const { data: result, loading } = useAdminParents();
   const { data: students } = useStudents();
   const { data: teachers } = useTeachers();
 

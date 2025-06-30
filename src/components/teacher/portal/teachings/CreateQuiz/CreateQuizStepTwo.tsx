@@ -365,7 +365,9 @@ const CreateQuizStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<
             ))
           ) : (
             <div className="h-[182px] grid place-items-center">
-              <p className="text-center italic text-sm text-grey-500">Your questions will appear here</p>
+              <p className="text-center italic text-sm text-grey-500">
+                Your questions will appear here
+              </p>
             </div>
           )}
         </div>

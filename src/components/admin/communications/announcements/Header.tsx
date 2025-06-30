@@ -1,4 +1,5 @@
 // import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
+import { GET_ADMIN_ANNOUNCEMENTS } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { VolumeHigh } from "iconsax-react";
 import { Loader } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -19,7 +20,7 @@ const Header = () => {
         <p className="font-medium text-base text-grey-500">Manage and send announcements to parents and students</p>
       </div>
 
-      <CreateAnnouncement>
+      <CreateAnnouncement isAdminContext={true}>
         <div className="bg-custom-blue flex gap-2  items-center h-auto shadow-sm py-[11.5px] px-4 rounded-[5px] shadow-[#DBE5F0] text-sm">
           Create Announcement
         </div>
