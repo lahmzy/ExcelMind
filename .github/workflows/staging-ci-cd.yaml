@@ -85,23 +85,6 @@ jobs:
             -n excel-front-staging \
             deploy/github-sha=${{ github.sha }} --overwrite
 
-      - name: Mark Deployment as Successful
-        if: success()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          environment: staging
-          ref: ${{ github.sha }}
-          state: 'success'
-
-      - name: Mark Deployment as Failed
-        if: failure()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          environment: staging
-          ref: ${{ github.sha }}
-          state: 'failure'
 
 
   slack-notify:

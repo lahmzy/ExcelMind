@@ -93,23 +93,6 @@ jobs:
             deploy/timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --overwrite
 
-      - name: Mark Deployment as Successful
-        if: success()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
-          environment: development
-          state: 'success'
-
-      - name: Mark Deployment as Failed
-        if: failure()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          deployment-id: ${{ steps.deployment.outputs.deployment_id }}
-          environment: development
-          state: 'failure'
 
   post-build-checks:
     runs-on: ubuntu-latest
