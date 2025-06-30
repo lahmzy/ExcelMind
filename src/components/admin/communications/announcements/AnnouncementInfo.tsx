@@ -62,9 +62,13 @@ function DeleteAnnouncement({ id }: { id: string }) {
       {
         query: GET_ADMIN_ANNOUNCEMENTS,
         variables: {
-          filters: {
-            classIds: [],
-          },
+          isPublished: true,
+        },
+      },
+      {
+        query: GET_ADMIN_ANNOUNCEMENTS,
+        variables: {
+          isPublished: false,
         },
       },
     ],
@@ -185,7 +189,7 @@ const AnnouncementInfo = (data: Props) => {
           {children}
         </CardContent>
       </Card>
-      <EditAnnouncement open={open} setOpen={setOpen} data={data} />
+      <EditAnnouncement open={open} setOpen={setOpen} data={data} isAdminContext={true} />
     </>
   );
 };

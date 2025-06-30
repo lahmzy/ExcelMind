@@ -11,9 +11,9 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
 import { GET_ANNOUNCEMENT } from "@/hooks/graphql/queries/useAnnouncements";
-import useUserInfo from "@/hooks/useUserInfo";
+import { GET_ADMIN_ANNOUNCEMENTS } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { cn, formatFileSize } from "@/lib/utils";
-import { useMutation } from "@apollo/client";
+import { useMutation, DocumentNode } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Modal } from "@mui/material";
 import { Document, DocumentText, Link1, Message, PresentionChart, Trash } from "iconsax-react";
@@ -149,10 +149,17 @@ const style = {
   bgcolor: "background.paper",
   boxShadow: 24,
 };
-function CreateAnnouncement({ children }: PropsWithChildren) {
+function CreateAnnouncement({ 
+  children, 
+  isAdminContext = false
+}: PropsWithChildren & { 
+  isAdminContext?: boolean;
+}) {
   const [open, setOpen] = React.useState(false);
   const handleClose = () => setOpen(false);
-  const user = useUserInfo();
+  
+  // Use context-based query selection
+  const announcementQuery = isAdminContext ? GET_ADMIN_ANNOUNCEMENTS : GET_ANNOUNCEMENT;
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -189,7 +196,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
     },
     refetchQueries: [
       {
-        query: GET_ANNOUNCEMENT,
+        query: announcementQuery,
         variables: {
           filters: {
             isPublished: true,
@@ -197,7 +204,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
         },
       },
       {
-        query: GET_ANNOUNCEMENT,
+        query: announcementQuery,
         variables: {
           filters: {
             isDraft: true,
@@ -311,7 +318,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                     render={() => (
                       <FormItem>
                         <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
-                        <RecipientSelector />
+                        <RecipientSelector isAdminContext={isAdminContext} />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -458,7 +465,7 @@ function CreateAnnouncement({ children }: PropsWithChildren) {
                       <UploadLink type="link" />
                     </div>
                     <div className="flex items-center justify-end gap-[10px]">
-                      {user?.role === "teacher" && (
+                      {!isAdminContext && (
                         <SaveDraft handleClose={handleClose} submit={SaveAsDraft} isSubmitting={loading} />
                       )}
                       <div className="w-fit text-white bg-[#094989] rounded-[5px] flex gap-2 justify-center items-center border border-grey-200">

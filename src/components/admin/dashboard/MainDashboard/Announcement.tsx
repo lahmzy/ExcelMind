@@ -3,7 +3,7 @@
 import CreateAnnouncement from "@/components/shared/CreateAnnouncement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IAnnouncementItem, useAdminAnnouncements } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
+import { IAnnouncementItem, useAdminAnnouncements, GET_ADMIN_ANNOUNCEMENTS } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { Add, VolumeMute } from "iconsax-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,7 +47,7 @@ const Announcements = () => {
             <VolumeMute size={24} color="#EB6449" />
             <CardTitle className="tracking-[0%] text-lg text-black font-bold">Announcements</CardTitle>
           </div>
-          <CreateAnnouncement>
+          <CreateAnnouncement isAdminContext={true}>
             <div className="rounded-full size-8 bg-primary-blue-100 flex items-center justify-center">
               <Add size={20} color="#107FEF" />
             </div>

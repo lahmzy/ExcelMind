@@ -7,13 +7,20 @@ import { cn } from "@/lib/utils";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParents } from "@/hooks/graphql/queries/teacher/useParents";
+import { useAdminParents } from "@/hooks/graphql/queries/admin/useAdminParents";
 import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { FormType } from "../../../shared/CreateAnnouncement";
 
-const ParentSelections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStateAction<string>> }) => {
+const ParentSelections = ({ 
+  setTitle, 
+  isAdminContext = false 
+}: { 
+  setTitle: React.Dispatch<React.SetStateAction<string>>;
+  isAdminContext?: boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const form = useFormContext<FormType>();
   const { classLevels, isLoading: isClassLoading } = useClassLevels();
@@ -23,9 +30,12 @@ const ParentSelections = ({ setTitle }: { setTitle: React.Dispatch<React.SetStat
 
   const isAllSelected = classLevelIds.includes("All");
 
-  // use for filtering
-
-  const { data, loading: isParentsLoading } = useParents();
+  // Use context-based parent hooks
+  const teacherParents = useParents();
+  const adminParents = useAdminParents();
+  
+  // Select the appropriate data source based on context
+  const { data, loading: isParentsLoading } = isAdminContext ? adminParents : teacherParents;
 
   const classes = useMemo(() => {
     return classLevels?.map((item) => ({
