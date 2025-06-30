@@ -40,6 +40,7 @@ const LoginForm = () => {
     onCompleted: (data) => {
       userCookieSetter({
         accessToken: data.login.data.accessToken,
+        refreshToken: data.login.data.refreshToken,
         user_type: data.login.data.user.role,
         user: data?.login.data.user,
         tenantId: data.login.data.user.organizationId,
@@ -64,6 +65,7 @@ const LoginForm = () => {
       context: {
         headers: {
           "x-tenant-id": process.env.NODE_ENV === "development" ? DEVELOPMENT_ORG_ID : orgInfo?.id,
+          "x-request-refresh-token": "true",
         },
       },
     });

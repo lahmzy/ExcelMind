@@ -14,7 +14,13 @@ import ParentSelections from "./ParentSelector";
 import Selections from "./Selections";
 import TeacherSelector from "./TeacherSelector";
 
-const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
+const RecipientSelector = ({ 
+  disableParent, 
+  isAdminContext = false 
+}: { 
+  disableParent?: boolean;
+  isAdminContext?: boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   return (
@@ -35,7 +41,7 @@ const RecipientSelector = ({ disableParent }: { disableParent?: boolean }) => {
         {/* <DropdownMenuItem className="py-3 px-4">Teachers</DropdownMenuItem> */}
         <Selections setTitle={setTitle} />
 
-        {!disableParent && <ParentSelections setTitle={setTitle} />}
+        {!disableParent && <ParentSelections setTitle={setTitle} isAdminContext={isAdminContext} />}
         {!disableParent && <TeacherSelector setTitle={setTitle} />}
       </DropdownMenuContent>
     </DropdownMenu>

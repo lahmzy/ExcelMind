@@ -110,7 +110,7 @@ const LessonPlanCreate = () => {
   }));
 
   const subjectsList = subjects.map((subject) => ({
-    label: subject.subjectName,
+    label: subject?.subjectName,
     value: subject.id,
   }));
 
@@ -120,7 +120,7 @@ const LessonPlanCreate = () => {
   }));
 
   const curriculumList = data?.map((item) => ({
-    label: item.subject.subjectName,
+    label: item.subject?.subjectName,
     value: item.id,
   }));
 

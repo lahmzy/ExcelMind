@@ -59,7 +59,7 @@ const ProfilePopover = () => {
         <Button
           onClick={() => {
             logoutUser();
-            router.refresh();
+            router.push("/student/sign-in");
           }}
           variant="link"
           className="p-0 h-auto text-sm font-normal text-grey-500 tracking-[0%] my-2"

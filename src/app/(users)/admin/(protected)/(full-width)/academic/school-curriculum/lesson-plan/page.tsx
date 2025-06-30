@@ -6,6 +6,7 @@ import LessonPlanConfigurationForm, {
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import { ADMIN_CREATE_LESSON_PLAN_STRUCTURE } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client";
+import { useFormContext } from "react-hook-form";
 import { toast } from "sonner";
 
 const Page = () => {
@@ -18,6 +19,9 @@ const Page = () => {
       toast.error(error.message);
     },
   });
+
+
+ 
 
   const handleSubmit = async (formData: FormType) => {
     //  console.log(formData)

@@ -248,9 +248,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     [remoteUsers, setRemoteUsers],
   );
 
+  console.log("APPID", appId);
+  
   // Add RTC Event Listeners
   useEffect(() => {
-    if (!client || !appId || !user) return;
+    if (!client || !appId || !user) {
+      console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
+      toast.error("COULD NOT FIND EITHER CLIENT, APPID or user");
+      return;
+    }
     client.on("user-published", handleUserPublished);
     client.on("user-unpublished", handleUserUnpublished);
     client.on("user-joined", handleUserJoined);
@@ -330,6 +336,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       }
       const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
       const videoTrack = await AgoraRTC.createCameraVideoTrack();
+
+      console.log({ audioTrack, videoTrack });
+
       setLocalTracks({
         videoTrack,
         audioTrack,

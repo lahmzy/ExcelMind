@@ -292,7 +292,7 @@ const VideoManagerTabs = ({ activeTopicId }: VideoManagerTabsProps) => {
     // Reset selections when data changes to prevent inconsistencies
     setSelectedVideos(new Set());
     setIsSelectionMode(false);
-  }, [data]);
+  }, [data.length]);
 
   const tabContentProps = {
     selectedVideos,

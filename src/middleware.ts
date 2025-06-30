@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { ACCESS_TOKEN_KEYWORD, USERTYPE_TOKEN_KEYWORD } from "./lib/constant";
+import { ACCESS_TOKEN_KEYWORD, USERTYPE_TOKEN_KEYWORD, REFRESH_TOKEN_KEYWORD } from "./lib/constant";
 
 // Define user types enum
 export enum USERTYPE {
@@ -59,14 +59,19 @@ const DASHBOARD_ROUTES: Record<string, string> = {
 
 export function middleware(req: NextRequest) {
   const authToken = req.cookies.get(ACCESS_TOKEN_KEYWORD)?.value;
+  const refreshToken = req.cookies.get(REFRESH_TOKEN_KEYWORD)?.value;
   const userType = req.cookies.get(USERTYPE_TOKEN_KEYWORD)?.value as USERTYPE;
   const currentPath = req.nextUrl.pathname;
 
   // Check if current path is public
   const isPublicPath = PUBLIC_PATHS.includes(currentPath);
 
+  // User is considered authenticated if they have either access token OR refresh token
+  // This allows Apollo Client's refresh logic to handle expired access tokens
+  const isAuthenticated = !!(authToken || refreshToken);
+
   // Handle authenticated users trying to access public pages
-  if (authToken && isPublicPath) {
+  if (isAuthenticated && isPublicPath) {
     const dashboardRoute = DASHBOARD_ROUTES[userType];
 
     if (currentPath.includes("/student/create-password") || currentPath.includes("/student/sign-in")) {
@@ -82,8 +87,8 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // If user is not authenticated, redirect to appropriate login
-  if (!authToken) {
+  // If user is not authenticated (no access token AND no refresh token), redirect to appropriate login
+  if (!isAuthenticated) {
     // Find the appropriate login route based on the path prefix
     for (const [routePrefix, loginPath] of Object.entries(LOGIN_ROUTES)) {
       if (currentPath.startsWith(routePrefix)) {

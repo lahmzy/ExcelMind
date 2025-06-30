@@ -1,7 +1,7 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import { CurriculumCommentType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 import { Messages } from "iconsax-react";
-import { FC, useState } from "react";
+import React, { FC, useState } from "react";
 import AvailableCommentsCard from "./AvailableCommentsCard";
 import CommentModal from "./CommentModal";
 
@@ -25,9 +25,9 @@ const AvailableComments: FC<AvailableCommentsProps> = ({ availableComments, titl
         <h3 className="text-em-black font-medium text-sm">Available Comments</h3>
       </header>
       <main className="flex flex-col gap-4">
-        {availableComments?.map((item) => {
+        {availableComments?.map((item,index) => {
           return (
-            <>
+            <React.Fragment  key={index}>
               <AvailableCommentsCard
                 handleOpenModal={handleOpenModal}
                 avatarUrl={item?.user?.avatarUrl || ""}
@@ -50,7 +50,7 @@ const AvailableComments: FC<AvailableCommentsProps> = ({ availableComments, titl
                   />
                 }
               />
-            </>
+            </React.Fragment>
           );
         })}
       </main>

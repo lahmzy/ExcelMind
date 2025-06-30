@@ -1,35 +1,40 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
-import useAdminGetLessonPlanSubmissions, { LessonPlanSubmission } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanSubmissions";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { getWeeksArray } from "@/lib/utils";
 import { Notification, Setting2 } from "iconsax-react";
 import Link from "next/link";
 import { FC, useState } from "react";
-import { lessonPlans } from "../data";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { getWeeksArray } from "@/lib/utils";
-import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
+import { LessonPlanType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 
 interface LessonDisplayProps {
-
-curriculumSubmissions: LessonPlanSubmission[]
-isLoading:boolean,
-filterOptions: {
+  lessonPlanSubmissions: LessonPlanType[];
+  isLoading: boolean;
+  filterOptions: {
     class: string;
     subject: string;
     status: string;
     week: number;
+  };
+  handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>;
 }
-handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void
 
-}
-
-const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoading,filterOptions,handleFilterOptions}) => {
+const LessonPlanDisplay: FC<LessonDisplayProps> = ({ 
+  lessonPlanSubmissions, 
+  isLoading, 
+  filterOptions, 
+  handleFilterOptions,
+  refetch 
+}) => {
   const [modal, setModal] = useState(false);
 
   const handleOpenModal = (state: boolean) => {
@@ -37,12 +42,8 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
   };
 
   const { classLevels } = useClassWithArms();
-
-  const {terms:schoolTerm} = useTerms()
-
+  const { terms: schoolTerm } = useTerms();
   const { data: schoolSubjects } = useSchoolSubjects();
-
- 
 
   const currentTerm = schoolTerm.find((term) => term.isActive);
 
@@ -52,8 +53,6 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
   }));
 
   const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
-  
-
 
   return (
     <div className="">
@@ -78,23 +77,23 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex gap-3">
           <CustomSelect
-             value={filterOptions?.week}
+            value={filterOptions?.week}
             name="week"
-            options={getWeeksArray(currentTerm?.startDate,currentTerm?.endDate)}
+            options={[ { label: "All", value: "" },...getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)]}
             label="Week"
             onChange={(e) => handleFilterOptions("week", Number(e.target.value))}
           />
           <CustomSelect
-            value={filterOptions?.week}
+            value={filterOptions?.class}
             name="class"
-            options={transformedLevels}
+            options={[{ label: "All", value: "" },...transformedLevels]}
             label="Class"
             onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
             value={filterOptions?.subject}
             name="subject"
-            options={transformedSchoolSubjects}
+            options={[{ label: "All", value: "" },...transformedSchoolSubjects]}
             label="Subject"
             onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
@@ -102,6 +101,7 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
             value={filterOptions?.status}
             name="status"
             options={[
+              { label: "All", value: "" },
               { label: "Approved", value: "APPROVED" },
               { label: "Submitted", value: "SUBMITTED" },
               { label: "Not Submitted", value: "NOT_SUBMITTED" },
@@ -112,15 +112,44 @@ const LessonPlanDisplay:FC<LessonDisplayProps> = ({curriculumSubmissions,isLoadi
             onChange={(e) => handleFilterOptions("status", e.target.value)}
           />
         </div>
-        <div className="grid grid-cols-3 gap-4">
-          { isLoading ? <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p> : curriculumSubmissions?.length ? curriculumSubmissions.map((item, index) => <LessonPlanCard uploadedOn={item?.submittedAt || ""} subject={item?.subject?.subjectName} teacherClass={item?.teacher?.classLevel?.className || ""} status={item?.status || ""} lessonPlanTitle={item?.lessonPlan?.title || ""} week={item?.lessonPlan?.weekNumber || 0} key={index} teacherName={item?.publisher?.fullName} avatarUrl={item?.publisher?.avatarUrl || ""} />) : <NoLessonPlanYet />}
+        <div className={`grid gap-4 ${lessonPlanSubmissions?.length ? "grid-cols-3" : "grid-cols-1"}`}>
+          {isLoading ? (
+            <p className="text-em-black font-medium min-h-200px">Loading Lesson Plan</p>
+          ) : lessonPlanSubmissions?.length ? (
+            lessonPlanSubmissions.map((item, index) => (
+              <LessonPlanCard
+                lessonPlanId={item?.id || ""}
+                fileSize={item?.fileSize || 0}
+                fileLink={item?.fileUrl || ""}
+                uploadedOn={item?.created_at || ""}
+                subject={item?.subject?.subjectName || ""}
+                teacherClass={item?.class?.classArmName || ""}
+                state={item?.status || ""}
+                lessonPlanTitle={item?.title || ""}
+                week={item?.weekNumber || 0}
+                key={index}
+                teacherName={item?.createdBy?.fullName || ""}
+                avatarUrl={item?.createdBy?.avatarUrl || ""}
+                status={item?.status || ""}
+                refetch={refetch}
+              />
+            ))
+          ) : (
+            <NoLessonPlanYet />
+          )}
         </div>
       </main>
       <ControlledModal
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modal}
         handleOpen={(state) => handleOpenModal(state)}
-        content={<RequestLessonPlan transformedLevels={transformedLevels} transformedSchoolSubjects={transformedSchoolSubjects} handleOpenModal={handleOpenModal} />}
+        content={
+          <RequestLessonPlan
+            transformedLevels={transformedLevels}
+            transformedSchoolSubjects={transformedSchoolSubjects}
+            handleOpenModal={handleOpenModal}
+          />
+        }
       />
     </div>
   );

@@ -10,7 +10,8 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { CREATE_OR_EDIT_ANNOUNCEMENT } from "@/hooks/graphql/mutations/announcements";
-import { GET_ANNOUNCEMENT, IAnnouncementItem } from "@/hooks/graphql/queries/useAnnouncements";
+import { IAnnouncementItem, GET_ANNOUNCEMENT } from "@/hooks/graphql/queries/useAnnouncements";
+import { GET_ADMIN_ANNOUNCEMENTS } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import { cn, formatFileSize } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -156,12 +157,17 @@ function EditAnnouncement({
   data,
   open,
   setOpen,
+  isAdminContext = false,
 }: {
   data: IAnnouncementItem;
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isAdminContext?: boolean;
 }) {
   const handleClose = () => setOpen(false);
+  
+  // Use context-based query selection
+  const announcementQuery = isAdminContext ? GET_ADMIN_ANNOUNCEMENTS : GET_ANNOUNCEMENT;
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -235,9 +241,9 @@ function EditAnnouncement({
       toast.error(error.message);
     },
     refetchQueries: [
-      { query: GET_ANNOUNCEMENT },
+      { query: announcementQuery },
       {
-        query: GET_ANNOUNCEMENT,
+        query: announcementQuery,
         variables: {
           filters: {
             isDraft: true,
@@ -315,7 +321,7 @@ function EditAnnouncement({
                     render={() => (
                       <FormItem>
                         <FormLabel className="font-medium text-sm tracking-[0%] text-black">For</FormLabel>
-                        <RecipientSelector />
+                        <RecipientSelector isAdminContext={isAdminContext} />
                       </FormItem>
                     )}
                   />

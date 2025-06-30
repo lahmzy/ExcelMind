@@ -3,6 +3,8 @@ import { FC } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import moment from "moment";
+import { getFileTypeLabel } from "@/lib/utils";
 
 interface CurriculumDisplayCardProps {
   title: string;
@@ -10,9 +12,10 @@ interface CurriculumDisplayCardProps {
   uploadedDate: string;
   fileType: string;
   content: string;
+  id:string
 }
 
-const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, description, uploadedDate, fileType, content }) => {
+const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, description, uploadedDate, fileType, content,id }) => {
   return (
     <div className="rounded-[12px] border p-4 max-w-[591px] flex flex-col gap-4 border-[#DBE5F0] bg-background shadow-[0px_4px_20px_rgba(219,229,240,0.4)]">
       <header className="flex justify-between">
@@ -24,8 +27,8 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
             <PopoverTrigger>
                  <More className="transform rotate-90" size={20} color="#292D32" />
             </PopoverTrigger>
-            <PopoverContent className="sm:w-[300px] space-y-4">
-            <Link href={"/admin/academic/school-curriculum/1"} className="w-full">
+            <PopoverContent className="sm:w-[300px] flex flex-col gap-2">
+            <Link href={`/admin/academic/school-curriculum/${id}`} className="w-full">
                <Button
            
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
@@ -34,12 +37,14 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
               </Button>
             </Link>
 
-              <Button
-                // onClick={() => setOpen(true)}
+               <Link href={`/admin/academic/school-curriculum/edit/${id}`} className="w-full">
+               <Button
+           
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
               >
                 Edit Curriculum
               </Button>
+            </Link>
                <Button
                 // onClick={() => setOpen(true)}
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
@@ -55,11 +60,11 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
       <footer className="border-t border-t-[#DBE5F0] pt-4 flex flex-col gap-2 mt-2">
         <div className="flex justify-between items-center">
           <span className="inline-block font-medium text-grey-500 text-sm">Upload date:</span>
-          <span className="inline-block text-sm text-em-black font-medium">{uploadedDate}</span>
+          <span className="inline-block text-sm text-em-black font-medium">{moment(uploadedDate).format("YYYY-MM-DD")}</span>
         </div>
         <div className="flex justify-between items-center">
           <span>File </span>
-          <span className="inline-block text-sm text-em-black font-medium">{fileType}</span>
+          <span className="inline-block text-sm text-em-black font-medium uppercase">{getFileTypeLabel(fileType)}</span>
         </div>
       </footer>
     </div>

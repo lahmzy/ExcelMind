@@ -51,6 +51,8 @@ export interface CurriculumType {
   created_at: string; // ISO Date string
   description?: string | null;
   id: string;
+  fileSize:number
+  fileType:string
   resources?: CurriculumResource[]; // Optional array
   status: string;
   subject?: CurriculumSubjectType | null;
@@ -68,7 +70,7 @@ interface AdminGetCurriculumResponse {
   admin_getCurriculum: AdminGetCurriculum;
 }
 
-const ADMIN_GET_CURRICULUM = gql`
+export const ADMIN_GET_CURRICULUM = gql`
   query Admin_getCurriculum($filters: GetCurriculumAdminFiltersInput!) {
     admin_getCurriculum(filters: $filters) {
       message
@@ -109,6 +111,8 @@ const ADMIN_GET_CURRICULUM = gql`
         created_at
         description
         id
+        fileSize
+        fileType
         resources {
           description
           fileName
@@ -163,6 +167,7 @@ const useAdminGetCurriculum = ({
         subjectId,
       },
     },
+    fetchPolicy: "network-only"
   });
 
   return {

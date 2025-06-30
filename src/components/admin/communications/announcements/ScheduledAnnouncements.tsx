@@ -1,11 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAnnouncements } from "@/hooks/graphql/queries/useAnnouncements";
+import { useAdminAnnouncements } from "@/hooks/graphql/queries/admin/useAdminAnnouncements";
 import AnnouncementSidebar from "./AnnouncementSidebar";
 import EmptyAnnouncement from "./EmptyAnnouncement";
 import ScheduledCard from "./ScheduledCard";
 
 const ScheduledAnnouncements = () => {
-  const { data, isLoading } = useAnnouncements({ isScheduled: true });
+  const { data, isLoading } = useAdminAnnouncements({ isScheduled: true });
 
   return (
     <div className="pt-4 flex gap-12 flex-wrap">

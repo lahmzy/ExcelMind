@@ -48,28 +48,31 @@ export const ADMIN_CREATE_SIMPLE_CURRICULIM = gql`
 `
 
 export const ADMIN_APPROVE_CURRICULUM = gql`
- mutation Admin_approveCurriculum($curriculumId: String!) {
-  admin_approveCurriculum(curriculumId: $curriculumId) {
-    status
+ mutation Admin_approveCurriculum($curriculumId: String!, $feedback: String!, $feedbackFiles: [String!]) {
+  admin_approveCurriculum(curriculumId: $curriculumId, feedback: $feedback, feedbackFiles: $feedbackFiles) {
     message
+    status
     data {
-      approvedAt
-      approvedBy {
-        avatarUrl
-        email
-        fullName
-        id
+      comments {
+        user {
+          id
+          avatarUrl
+          fullName
+          email
+        }
       }
+      id
+      description
       created_at
       status
-      resources {
-        description
-        fileName
-        fileSize
-        fileType
-        title
-        type
-        url
+      title
+      updated_at
+      classLevel
+      approvedBy {
+        fullName
+        email
+        avatarUrl
+        id
       }
     }
   }
@@ -135,15 +138,18 @@ export const ADMIN_REJECT_LESSON_PLAN = gql`
 export const ADMIN_REJECT_CURRICULUM = gql`
  mutation Admin_rejectCurriculum($curriculumId: String!, $feedback: String!, $feedbackFiles: [String!]!) {
   admin_rejectCurriculum(curriculumId: $curriculumId, feedback: $feedback, feedbackFiles: $feedbackFiles) {
-    message
     status
+    message
     data {
-      approvedAt
       created_at
-      status
-      title
-      updated_at
-      id
+      description
+      approvedAt
+      approvedBy {
+        avatarUrl
+        email
+        fullName
+        id
+      }
     }
   }
 }
@@ -158,7 +164,7 @@ export const ADMIN_REQUEST_LESSON_PLAN_SUBMISSION = gql`
 }
 `
 export const ADMIN_REQUEST_CURRICULUM_SUBMISSION = gql`
-  mutation Admin_requestCurriculumSubmission($input: RequestCurriculumSubmissionInput!) {
+ mutation Admin_requestCurriculumSubmission($input: RequestCurriculumSubmissionInput!) {
   admin_requestCurriculumSubmission(input: $input) {
     status
     message
@@ -179,6 +185,24 @@ export const ADMIN_ADD_COMMENTS_LESSON_PLAN = gql`
   admin_addCommentToLessonPlan(comment: $comment, lessonPlanId: $lessonPlanId, attachments: $attachments) {
     message
     status
+  }
+}
+`
+
+export const ADMIN_UPDATE_CURRICULUM = gql`
+ mutation Admin_updateCurriculum($adminUpdateCurriculumId: String!, $input: CreateCurriculumInput!) {
+  admin_updateCurriculum(id: $adminUpdateCurriculumId, input: $input) {
+    message
+    status
+    data {
+      approvedAt
+      classLevel
+      created_at
+      fileType
+      fileSize
+      id
+      description
+    }
   }
 }
 `

@@ -6,7 +6,7 @@ import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorro
 import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import client from "./apollo-client";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD } from "./constant";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD, REFRESH_TOKEN_KEYWORD } from "./constant";
 import { Term } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 export function cn(...inputs: ClassValue[]) {
@@ -20,11 +20,13 @@ interface UserData {
 
 export function userCookieSetter({
   accessToken,
+  refreshToken,
   user,
   user_type,
   tenantId,
 }: {
   accessToken: string;
+  refreshToken?: string;
   user?: UserData;
   user_type: string;
   tenantId: string;
@@ -32,6 +34,9 @@ export function userCookieSetter({
   setCookie(EXCELMIND_USER, user);
   setCookie(USERTYPE_TOKEN_KEYWORD, user_type);
   setCookie(ACCESS_TOKEN_KEYWORD, accessToken);
+  if (refreshToken) {
+    setCookie(REFRESH_TOKEN_KEYWORD, refreshToken);
+  }
   setCookie(ORG_ID, tenantId);
 }
 
@@ -51,8 +56,16 @@ export const formatTime = (seconds: number) => {
 };
 
 export function logoutUser() {
+  // Fire and forget the refresh token revocation - don't wait for it
+  import("./auth-utils").then(({ revokeRefreshToken }) => {
+    revokeRefreshToken(client).catch((error) => {
+      console.warn("Failed to revoke refresh token during logout:", error);
+    });
+  });
+  
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
+  deleteCookie(REFRESH_TOKEN_KEYWORD);
   deleteCookie(ORG_ID);
   client.clearStore();
   // deleteCookie(USERTYPE_TOKEN_KEYWORD);
@@ -477,4 +490,26 @@ export function getWeeksArray(
       value: weekNum,
     };
   });
+}
+
+
+export function getFileTypeLabel(mimeType: string): string {
+  if (!mimeType || !mimeType.includes("/")) return "";
+  return mimeType.split("/")[1];
+}
+
+export function formatFileToReadableSize(bytes: number): string {
+  if (bytes === 0) {
+    return "0 KB";
+  }
+
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    // under 1 MB → show in KB
+    return `${kb.toFixed(2)} KB`;
+  } else {
+    // 1 MB or above → show in MB
+    const mb = kb / 1024;
+    return `${mb.toFixed(2)} MB`;
+  }
 }

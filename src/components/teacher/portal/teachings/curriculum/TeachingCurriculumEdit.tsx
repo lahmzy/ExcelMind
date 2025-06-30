@@ -92,10 +92,10 @@ const TeachingCurriculumEdit = ({
         title: title,
         classLevel: classLevel,
         description,
-        subjectId: subject.id,
+        subjectId: subject?.id,
         resources: fileResources
           .filter((item) => item.type !== "LINK")
-          .map((res) => ({
+          ?.map((res) => ({
             url: res.url,
             fileName: res.fileName,
             title: res.title,
@@ -105,7 +105,7 @@ const TeachingCurriculumEdit = ({
           })),
       });
     }
-  }, [id]);
+  }, [id, subject]);
 
   const { loading: isFileLoading, initiateFileUpload } = useFileUpload();
 

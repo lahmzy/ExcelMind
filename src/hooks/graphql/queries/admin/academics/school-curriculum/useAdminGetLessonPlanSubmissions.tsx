@@ -87,6 +87,7 @@ export interface LessonPlan {
   status: LessonPlanStatus;
   title: string;
   weekNumber: number;
+  lessonPlanId?:string
 }
 
 export interface ClassLevel {
@@ -128,6 +129,7 @@ export interface LessonPlanSubmission {
   teacher: User;
   weekNumber: number;
   subject: OrganizationSubject;
+  lessonPlanId?:string
 }
 
 interface AdminGetLessonPlanSubmissions {
@@ -136,108 +138,164 @@ interface AdminGetLessonPlanSubmissions {
   status: string;
 }
 
-interface AdminGetLessonPlanSubmissionsResponse {
+export interface AdminGetLessonPlanSubmissionsResponse {
   admin_getLessonPlanSubmissions: AdminGetLessonPlanSubmissions;
 }
 
 const ADMIN_GET_LESSON_PLAN_SUBMISSIONS = gql`
  query Admin_getLessonPlanSubmissions($filter: LessonPlanSubmissionFilterInput!) {
   admin_getLessonPlanSubmissions(filter: $filter) {
-    status
-    message
     data {
       adminFeedback
-      class {
-        classArmName
-        className
-      }
+
       dueDate
       isOverdue
       lastReminderSent
+
+      remindersSent
+      state
+      status
+      submissionNotes
+      submittedAt
+      weekNumber
       lessonPlan {
+        title
+        subject {
+          subjectName
+        }
+        approvalOrRejectionFeedback
         approvedAt
+        fileSize
+        fileType
+        fileUrl
+        fileName
         approvedBy {
-          avatarUrl
+         
           firstName
           fullName
+          isHRComplete
+          lastName
+          phoneNumber
+          state
+        }
+        class {
+          classArmName
+          className
+        }
+        comments {
+          attachments
+          comment
+          createdAt
+          isAdminComment
+          updatedAt
+          user {
+            admissionNumber
+            avatarUrl
+            country
+            firstName
+            fullName
+            isHRComplete
+            lastName
+            phoneNumber
+            state
+            timeZone
+          }
         }
         createdBy {
           admissionNumber
           avatarUrl
           country
           firstName
+          fullName
+          isHRComplete
           lastName
           phoneNumber
           state
+          timeZone
         }
         curriculum {
           description
-          createdBy {
-            country
-            firstName
-            avatarUrl
-          }
           feedbackFiles
+          fileSize
+          fileType
+          resources {
+            description
+            fileName
+            fileSize
+            fileType
+            title
+            type
+            url
+          }
+          status
           subject {
             code
-            id
-            subjectName
-            passMark
-            teachers {
-              classArm {
-                classArmName
-                className
-              }
-              firstName
-              country
-              fullName
-              lastName
-              phoneNumber
-              state
-              timeZone
-              avatarUrl
-              admissionNumber
-            }
             description
+            id
+            isCompulsory
+            isEligibleForVirtualClassroom
+            passMark
+            subjectName
           }
           title
         }
+        evaluationMethods
+        feedbackFiles
+        fileName
+        fileSize
+        fileType
+        fileUrl
+        instructionalMaterials {
+          description
+          fileName
+          fileSize
+          fileType
+          title
+          type
+          url
+        }
+        objectives
+        organization {
+          defaultLocale
+          defaultTimeZone
+          logo
+          schoolName
+          schoolNameSlug
+          setupCompletion
+          setupProgress
+        }
+        status
+        term {
+          endDate
+          isActive
+          name
+          schoolFees {
+            allowInstallmentPayment
+            basePaymentAmount
+            disableFeesAfterPaymentPeriod
+            educationLevel
+            feeEntries {
+              amount
+              category
+              description
+              dueDate
+              duration
+              name
+            }
+            paymentFrequency
+          }
+          startDate
+          termPlacementPosition
+        }
         weekNumber
       }
-      teacher {
-        firstName
-        fullName
-        classArm {
-          classArmName
-          className
-        }
-        classLevel {
-          classArmName
-          className
-        }
-        phoneNumber
-        country
-        state
-      }
-      publisher {
-        fullName
-        firstName
-        avatarUrl
-        lastName
-        phoneNumber
-      }
-      submittedAt
-      submissionNotes
       subject {
         subjectName
-        passMark
-        id
-        description
-        code
       }
-      status
-      state
+      lessonPlanId
     }
+    message
+    status
   }
 }
 `;
@@ -253,9 +311,11 @@ interface Options {
 }
 
 const useAdminGetLessonPlanSubmissions = ({ classId, isOverdue, subjectId, teacherId, termId, weekNumber, status }: Options) => {
+
+  
   const { data, loading, error, refetch } = useQuery<AdminGetLessonPlanSubmissionsResponse>(ADMIN_GET_LESSON_PLAN_SUBMISSIONS, {
     variables: {
-      filters: {
+      filter: {
         classId,
         isOverdue,
         subjectId,
