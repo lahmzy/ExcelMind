@@ -20,6 +20,19 @@ RUN if [ -f pnpm-lock.yaml ]; then \
 
 FROM node:20-alpine@sha256:c0a3badbd8a0a760de903e00cedbca94588e609299820557e72cba2a53dbaa2c AS builder
 WORKDIR /app
+
+# Accept build arguments for NEXT_PUBLIC variables
+ARG NEXT_PUBLIC_GRAPHQL_API_URL
+ARG NEXT_PUBLIC_AGORA_APP_ID
+ARG NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER
+ARG NEXT_PUBLIC_AGORA_CHAT_APP_ID
+
+# Set environment variables from build args
+ENV NEXT_PUBLIC_GRAPHQL_API_URL=$NEXT_PUBLIC_GRAPHQL_API_URL
+ENV NEXT_PUBLIC_AGORA_APP_ID=$NEXT_PUBLIC_AGORA_APP_ID
+ENV NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER=$NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER
+ENV NEXT_PUBLIC_AGORA_CHAT_APP_ID=$NEXT_PUBLIC_AGORA_CHAT_APP_ID
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
@@ -28,6 +41,11 @@ ENV NEXT_OUTPUT_STANDALONE true
 ENV NEXT_OUTPUT_TRACING true
 
 RUN corepack enable && corepack prepare pnpm@latest --activate
+
+# Debug: Print environment variables during build
+RUN echo "Build-time environment variables:"
+RUN echo "NEXT_PUBLIC_GRAPHQL_API_URL=$NEXT_PUBLIC_GRAPHQL_API_URL"
+RUN echo "NEXT_PUBLIC_AGORA_APP_ID=$NEXT_PUBLIC_AGORA_APP_ID"
 
 # Added verbose logging to see more details about the build failure
 RUN set -x && pnpm build || (echo "Build failed with error $?" && exit 1)

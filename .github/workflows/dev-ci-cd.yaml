@@ -43,6 +43,11 @@ jobs:
           platforms: linux/arm64
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache,mode=max,size=500mb
+          build-args: |
+            NEXT_PUBLIC_GRAPHQL_API_URL=${{ secrets.NEXT_PUBLIC_GRAPHQL_API_URL_DEV }}
+            NEXT_PUBLIC_AGORA_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_APP_ID }}
+            NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER=${{ secrets.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER }}
+            NEXT_PUBLIC_AGORA_CHAT_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_CHAT_APP_ID }}
 
       - name: Set up Kubectl
         uses: azure/k8s-set-context@v4
@@ -94,6 +99,7 @@ jobs:
             --overwrite
 
 
+
   post-build-checks:
     runs-on: ubuntu-latest
     needs: build-and-deploy
@@ -141,7 +147,8 @@ jobs:
     needs: [build-and-deploy, post-build-checks]
     if: always() &&
       needs.build-and-deploy.result != 'skipped' &&
-      github.event.workflow_run.head_branch == 'develop'
+      github.ref_name == 'develop'
+
 
     steps:
       - name: Send Slack Notification
