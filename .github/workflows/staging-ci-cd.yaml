@@ -114,7 +114,6 @@ jobs:
 
     steps:
       - name: Send Slack Notification
-        if: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           STATUS="${{ needs.build-and-deploy.result }}"
           
