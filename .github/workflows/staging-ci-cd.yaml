@@ -114,14 +114,30 @@ jobs:
 
     steps:
       - name: Send Slack Notification
+        if: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           STATUS="${{ needs.build-and-deploy.result }}"
+          
           if [ "$STATUS" == "success" ]; then
             TEXT="✅ *Excelmind Frontend Staging Deployment Successful*"
+            COLOR="good"
           else
             TEXT="❌ *Excelmind Frontend Staging Deployment Failed*"
+            COLOR="danger"
           fi
+          
           curl -X POST -H 'Content-type: application/json' \
           --data "{
-            \"text\": \"$TEXT\n\n*Repository:* <https://github.com/${{ github.repository }}|${{ github.repository }}>\n*Commit:* <https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>\n*Image:* \`avancierorg/excelmind-frontend-staging:${{ github.sha }}\`\n*Environment:* \`staging\`\"
-          }" ${{ secrets.SLACK_WEBHOOK_URL }}
+            \"text\": \"$TEXT\",
+            \"attachments\": [{
+              \"color\": \"$COLOR\",
+              \"fields\": [
+                {\"title\": \"Repository\", \"value\": \"<https://github.com/${{ github.repository }}|${{ github.repository }}>\", \"short\": true},
+                {\"title\": \"Environment\", \"value\": \"staging\", \"short\": true},
+                {\"title\": \"Commit\", \"value\": \"<https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${GITHUB_SHA::8}>\", \"short\": true},
+                {\"title\": \"Image Tag\", \"value\": \"${GITHUB_SHA::8}\", \"short\": true},
+                {\"title\": \"Branch\", \"value\": \"${{ github.ref_name }}\", \"short\": true},
+                {\"title\": \"Author\", \"value\": \"${{ github.actor }}\", \"short\": true}
+              ]
+            }]
+          }" ${{ secrets.SLACK_WEBHOOK_URL }} || echo "Slack notification failed (webhook may not be configured)"
