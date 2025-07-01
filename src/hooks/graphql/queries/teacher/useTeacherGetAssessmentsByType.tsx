@@ -221,6 +221,8 @@ export function useTeacherGetAssessmentsByType(
     item => item.mode === "CLOSED" || new Date(item.dueDate) < new Date()
   ) || [];
 
+
+  console.log(scheduled,upcoming,past)
   return {
     scheduled,
     upcoming,

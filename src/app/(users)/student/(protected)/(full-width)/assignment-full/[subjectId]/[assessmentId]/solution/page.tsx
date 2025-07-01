@@ -16,7 +16,7 @@ import { useQuizStore } from "@/store/quiz-store";
 const Page = () => {
   const params = useParams<{ assessmentId: string }>();
   const { data, loading } = useStudentGetAssessmentSolution({
-    assessmentId: params.assessmentId!,
+    assessmentId: params.assessmentId,
   });
 
   // local pagination state
@@ -64,7 +64,7 @@ const Page = () => {
             id={question.id}
             questionTitle={question.name}
             options={question.options || []} // Ensure options is always an array
-            solution={false}
+            solution={true}
             currentIndex={currentIdx}
             totalQuestions={totalQuestions}
             onPrevious={handlePrevious}
@@ -100,6 +100,7 @@ const Page = () => {
         <AssignmentCompletedProgress
           totalQuestion={data.totalQuestions}
           correctAnswer={data.correctAnswers}
+          progress={data?.percentage}
           solution
           className="absolute right-20 hidden lg:flex"
         />

@@ -9,6 +9,7 @@ import { useParams } from "next/navigation";
 import { AssessmentType } from "@/types/assessment";
 import AssessmentWrapper from "./AssessmentWrapper";
 import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 
 interface AssessmentsProps {
   viewSubmissions: boolean;
@@ -16,7 +17,9 @@ interface AssessmentsProps {
 }
 
 const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmissions }) => {
-  const [activeAssessmentTab, setActiveAssessmentTab] = useState("assignments");
+
+  const { activeAssessmentTab,setActiveAssessmentTab} = useAssessmentActionStore();
+
   const params = useParams();
   const classId = params.classId as string;
   const subjectId = params.subjectId as string;

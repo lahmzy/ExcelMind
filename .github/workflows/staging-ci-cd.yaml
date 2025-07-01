@@ -43,6 +43,11 @@ jobs:
           platforms: linux/arm64
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache,mode=max,size=500mb
+          build-args: |
+            NEXT_PUBLIC_GRAPHQL_API_URL=${{ secrets.NEXT_PUBLIC_GRAPHQL_API_URL_STAGING }}
+            NEXT_PUBLIC_AGORA_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_APP_ID }}
+            NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER=${{ secrets.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER }}
+            NEXT_PUBLIC_AGORA_CHAT_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_CHAT_APP_ID }}
 
       - name: Set up Kubectl
         uses: azure/k8s-set-context@v4
@@ -85,23 +90,6 @@ jobs:
             -n excel-front-staging \
             deploy/github-sha=${{ github.sha }} --overwrite
 
-      - name: Mark Deployment as Successful
-        if: success()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          environment: staging
-          ref: ${{ github.sha }}
-          state: 'success'
-
-      - name: Mark Deployment as Failed
-        if: failure()
-        uses: chrnorm/deployment-action@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          environment: staging
-          ref: ${{ github.sha }}
-          state: 'failure'
 
 
   slack-notify:
@@ -110,18 +98,33 @@ jobs:
     if: >
       always() &&
       needs.build-and-deploy.result != 'skipped' &&
-      github.event.workflow_run.head_branch == 'staging'
+      github.ref_name == 'staging'
 
     steps:
       - name: Send Slack Notification
         run: |
           STATUS="${{ needs.build-and-deploy.result }}"
+          
           if [ "$STATUS" == "success" ]; then
             TEXT="✅ *Excelmind Frontend Staging Deployment Successful*"
+            COLOR="good"
           else
             TEXT="❌ *Excelmind Frontend Staging Deployment Failed*"
+            COLOR="danger"
           fi
+          
           curl -X POST -H 'Content-type: application/json' \
           --data "{
-            \"text\": \"$TEXT\n\n*Repository:* <https://github.com/${{ github.repository }}|${{ github.repository }}>\n*Commit:* <https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>\n*Image:* \`avancierorg/excelmind-frontend-staging:${{ github.sha }}\`\n*Environment:* \`staging\`\"
-          }" ${{ secrets.SLACK_WEBHOOK_URL }}
+            \"text\": \"$TEXT\",
+            \"attachments\": [{
+              \"color\": \"$COLOR\",
+              \"fields\": [
+                {\"title\": \"Repository\", \"value\": \"<https://github.com/${{ github.repository }}|${{ github.repository }}>\", \"short\": true},
+                {\"title\": \"Environment\", \"value\": \"staging\", \"short\": true},
+                {\"title\": \"Commit\", \"value\": \"<https://github.com/${{ github.repository }}/commit/${{ github.sha }}|${GITHUB_SHA::8}>\", \"short\": true},
+                {\"title\": \"Image Tag\", \"value\": \"${GITHUB_SHA::8}\", \"short\": true},
+                {\"title\": \"Branch\", \"value\": \"${{ github.ref_name }}\", \"short\": true},
+                {\"title\": \"Author\", \"value\": \"${{ github.actor }}\", \"short\": true}
+              ]
+            }]
+          }" ${{ secrets.SLACK_WEBHOOK_URL }} || echo "Slack notification failed (webhook may not be configured)"

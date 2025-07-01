@@ -1,11 +1,11 @@
-import React, { useState } from "react";
-import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { v4 as uuidv4 } from "uuid";
+import { Add, CloseCircle, Note, TaskSquare, Trash } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
-import { Add, CloseCircle, Note, TaskSquare, Trash } from "iconsax-react";
+import React, { useState } from "react";
+import { useFieldArray, useForm, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
+import { v4 as uuidv4 } from "uuid";
 
 import InputField from "@/components/form/InputField";
 import { Button } from "@/components/ui/button";
@@ -14,24 +14,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-import { AssignmentFormType } from "../CreateAssignment/AssignmentMain";
-import QuestionFile from "../CreateAssignment/QuestionFile";
 import { QuestionForm, QuestionFormType } from "@/types/forms/questionForm";
+import QuestionFile from "../CreateAssignment/QuestionFile";
+import { AssignmentFormType } from "../CreateCA/CreateCAMain";
 
-const CreateQuizStepTwo = ({
-  setCurrentStep,
-}: {
-  setCurrentStep: React.Dispatch<React.SetStateAction<string>>;
-}) => {
+const CreateQuizStepTwo = ({ setCurrentStep }: { setCurrentStep: React.Dispatch<React.SetStateAction<string>> }) => {
   const form = useFormContext<AssignmentFormType>();
-   const [lastQuestionType, setLastQuestionType] = useState<"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "MIXED" | "ESSAY">("MULTIPLE_CHOICE");
+  const [lastQuestionType, setLastQuestionType] = useState<"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "MIXED" | "ESSAY">(
+    "MULTIPLE_CHOICE",
+  );
 
   // main questions array
-  const { fields: mainFields, append: addToQuestionsList, remove: removeQuestion,  update: updateMainQuestion  } =
-    useFieldArray({
-      control: form.control,
-      name: "questions",
-    });
+  const {
+    fields: mainFields,
+    append: addToQuestionsList,
+    remove: removeQuestion,
+    update: updateMainQuestion,
+  } = useFieldArray({
+    control: form.control,
+    name: "questions",
+  });
 
   const totalPoints = form.watch("points");
   const assessmentName = form.watch("name");
@@ -57,14 +59,12 @@ const CreateQuizStepTwo = ({
   const questionMediaType = questionForm.watch("mediaType");
   const questionType = questionForm.watch("questionType");
 
-
- console.log(questionMedia)
   // options for MCQ
   const {
     fields: optionFields,
     append: appendOption,
     remove: removeOption,
-      update: updateOption,
+    update: updateOption,
   } = useFieldArray<QuestionFormType>({
     control: questionForm.control,
     name: "options",
@@ -73,7 +73,6 @@ const CreateQuizStepTwo = ({
   // Save or add handler
   const handleSaveQuestion = () => {
     const data = questionForm.getValues();
-    
 
     // validate question text
     if (!data.question.trim()) {
@@ -105,20 +104,20 @@ const CreateQuizStepTwo = ({
 
     if (editingIndex !== null) {
       // overwrite existing question
-      updateMainQuestion(editingIndex, payload as any)
+      updateMainQuestion(editingIndex, payload as any);
       toast.success("Question updated!");
     } else {
       // append new question
       addToQuestionsList(payload as any);
       toast.success("Question added!");
-        setLastQuestionType(data?.questionType);
+      setLastQuestionType(data?.questionType);
     }
 
     // reset form & exit edit mode
     setEditingIndex(null);
     questionForm.reset({
       question: "",
-      questionType:lastQuestionType,
+      questionType: lastQuestionType,
       options: [{ id: uuidv4(), text: "" }],
       correctAnswer: { id: "", text: "" },
       mediaUrl: "",
@@ -134,9 +133,7 @@ const CreateQuizStepTwo = ({
           <div className="space-y-4">
             {/* Type selector */}
             <div className="space-y-2">
-              <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">
-                Select assessment type
-              </label>
+              <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Select assessment type</label>
               <div className="flex gap-2">
                 {[
                   { type: "SHORT_ANSWER", icon: Note, label: "Short answer" },
@@ -155,10 +152,7 @@ const CreateQuizStepTwo = ({
                         : "bg-[#F48C0633] text-[#F48C06] border-[#F48C06]"
                     }`}
                   >
-                    <opt.icon
-                      size={16}
-                      color={questionType === opt.type ? "#F48C06" : "#CDDBEA"}
-                    />
+                    <opt.icon size={16} color={questionType === opt.type ? "#F48C06" : "#CDDBEA"} />
                     {opt.label}
                   </button>
                 ))}
@@ -191,7 +185,7 @@ const CreateQuizStepTwo = ({
                   onClick={() => {
                     questionForm.setValue("mediaUrl", "");
                     questionForm.setValue("mediaType", undefined);
-                    questionForm.setValue("medialFile", undefined)
+                    questionForm.setValue("medialFile", undefined);
                   }}
                   className="p-0 bg-transparent hover:bg-transparent shadow-none outline-none absolute -top-4 right-2"
                 >
@@ -211,56 +205,52 @@ const CreateQuizStepTwo = ({
             {/* MCQ options */}
             {questionType === "MULTIPLE_CHOICE" && (
               <>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-6">
-                {optionFields.map((opt, i) => {
-                  const ca = questionForm.watch("correctAnswer");
-                  const thisOpt = questionForm.watch(`options.${i}`);
-                  return (
-                    <div className="flex items-center" key={opt.id}>
-                      <div className="flex flex-col gap-2">
-                        <InputField
-                          control={questionForm.control}
-                          name={`options.${i}.text`}
-                          label={`Option ${i + 1}`}
-                          placeholder="E.g. Option"
-                        />
-                        <Label className="flex text-xs text-[#000] gap-2 items-center">
-                          <Input
-                            type="radio"
-                            name="correctAnswer"
-                            id={`opt${i}`}
-                            checked={ca?.id === thisOpt.id}
-                            onChange={() =>
-                              questionForm.setValue("correctAnswer", {
-                                id: thisOpt.id,
-                                text: thisOpt.text,
-                              })
-                            }
-                            className="size-3"
+                <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+                  {optionFields.map((opt, i) => {
+                    const ca = questionForm.watch("correctAnswer");
+                    const thisOpt = questionForm.watch(`options.${i}`);
+                    return (
+                      <div className="flex items-center" key={opt.id}>
+                        <div className="flex flex-col gap-2">
+                          <InputField
+                            control={questionForm.control}
+                            name={`options.${i}.text`}
+                            label={`Option ${i + 1}`}
+                            placeholder="E.g. Option"
                           />
-                          <span>Mark as correct answer</span>
-                        </Label>
+                          <Label className="flex text-xs text-[#000] gap-2 items-center">
+                            <Input
+                              type="radio"
+                              name="correctAnswer"
+                              id={`opt${i}`}
+                              checked={ca?.id === thisOpt.id}
+                              onChange={() =>
+                                questionForm.setValue("correctAnswer", {
+                                  id: thisOpt.id,
+                                  text: thisOpt.text,
+                                })
+                              }
+                              className="size-3"
+                            />
+                            <span>Mark as correct answer</span>
+                          </Label>
+                        </div>
+                        {optionFields.length > 1 && (
+                          <Trash size={16} color="#F48C06" className="cursor-pointer" onClick={() => removeOption(i)} />
+                        )}
                       </div>
-                      {optionFields.length > 1 && (
-                        <Trash
-                          size={16}
-                          color="#F48C06"
-                          className="cursor-pointer"
-                          onClick={() => removeOption(i)}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-               <Button
+                    );
+                  })}
+                </div>
+                <Button
                   type="button"
                   className="p-0 text-primary-blue-300 h-auto"
                   variant="link"
                   onClick={() => appendOption({ id: uuidv4(), text: "" })}
                 >
                   <Add size={16} color="#094989" /> Add more options
-                </Button></>
+                </Button>
+              </>
             )}
 
             {/* Save/Add button */}
@@ -270,8 +260,7 @@ const CreateQuizStepTwo = ({
                 onClick={handleSaveQuestion}
                 className="text-primary-blue-300 h-auto py-2.5 px-4 border-[0.5px] border-primary-blue-300 rounded-[5px] bg-transparent"
               >
-                <Add size={16} color="#094989" />{" "}
-                {editingIndex !== null ? "Save changes" : "Add question"}
+                <Add size={16} color="#094989" /> {editingIndex !== null ? "Save changes" : "Add question"}
               </Button>
             </div>
           </div>
@@ -284,9 +273,7 @@ const CreateQuizStepTwo = ({
           <p className="text-sm text-black">Assessment name:</p>
           <p className="font-medium text-sm text-[#000]">{assessmentName}</p>
           <p className="text-sm text-black">Due date:</p>
-          <p className="font-medium text-sm text-[#000]">
-            {dueDate ? moment(dueDate).format("D MMM, YYYY hh:mm A") : ""}
-          </p>
+          <p className="font-medium text-sm text-[#000]">{dueDate ? moment(dueDate).format("D MMM, YYYY hh:mm A") : ""}</p>
           <p className="text-sm text-black">Number of questions:</p>
           <p className="font-medium text-sm text-[#000]">{mainFields.length}</p>
           <p className="text-sm text-black">Total points:</p>
@@ -309,9 +296,7 @@ const CreateQuizStepTwo = ({
                         alt="question media"
                       />
                     ) : (
-                      <p className="max-w-[238px] line-clamp-1">
-                        {item.medialUrl}
-                      </p>
+                      <p className="max-w-[238px] line-clamp-1">{item.medialUrl}</p>
                     )}
                     <Button
                       onClick={() => {
@@ -328,15 +313,9 @@ const CreateQuizStepTwo = ({
                 <div className="flex gap-3 border-t py-4 border-grey-200">
                   <p>{`${index + 1}.`}</p>
                   <div className="flex-1">
-                    <p className="font-medium text-base text-black mb-3">
-                      {item.name}
-                    </p>
+                    <p className="font-medium text-base text-black mb-3">{item.name}</p>
                     {item.options && (
-                      <ol
-                        className="list-inside space-y-2 mb-4"
-                        type="A"
-                        style={{ listStyle: "" }}
-                      >
+                      <ol className="list-inside space-y-2 mb-4" type="A" style={{ listStyle: "" }}>
                         {item.options.map((opt, i) => (
                           <li className="text-sm text-black" key={i}>
                             {opt.text}
@@ -347,17 +326,11 @@ const CreateQuizStepTwo = ({
                     <div className="flex w-full gap-4 justify-between items-center">
                       {item.questionType === "MULTIPLE_CHOICE" && (
                         <p className="flex gap-1">
-                          <span className="text-sm text-grey-500">
-                            Correct answer:
-                          </span>
-                          <span className="font-semibold text-sm text-black">
-                            {item.correctAnswer?.text}
-                          </span>
+                          <span className="text-sm text-grey-500">Correct answer:</span>
+                          <span className="font-semibold text-sm text-black">{item.correctAnswer?.text}</span>
                         </p>
                       )}
-                      <p className="ml-auto">
-                        {Math.round(Number(totalPoints) / mainFields.length)} points
-                      </p>
+                      <p className="ml-auto">{Math.round(Number(totalPoints) / mainFields.length)} points</p>
                     </div>
                   </div>
 
@@ -374,28 +347,18 @@ const CreateQuizStepTwo = ({
 
                         if (item.options) {
                           questionForm.setValue("options", item.options);
-                          questionForm.setValue(
-                            "correctAnswer",
-                            item.correctAnswer || { id: "", text: "" }
-                          );
+                          questionForm.setValue("correctAnswer", item.correctAnswer || { id: "", text: "" });
                         }
                         if (item.mediaType) {
                           questionForm.setValue("mediaType", item.mediaType);
-                          questionForm.setValue(
-                            "mediaUrl",
-                            item.medialUrl || ""
-                          );
+                          questionForm.setValue("mediaUrl", item.medialUrl || "");
                         }
                       }}
                     >
                       Edit
                     </Button>
 
-                    <Trash
-                      size={20}
-                      className="cursor-pointer"
-                      onClick={() => removeQuestion(index)}
-                    />
+                    <Trash size={20} className="cursor-pointer" onClick={() => removeQuestion(index)} />
                   </div>
                 </div>
               </React.Fragment>

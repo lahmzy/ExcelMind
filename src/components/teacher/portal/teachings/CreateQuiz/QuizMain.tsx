@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 import ScheduleQuiz from "./ScheduleQuiz";
 import CreateQuizStepOne from "./CreateQuizStepOne";
-import CreateQuizStepTwo from "../liveClass/CreateQuizStepTwo";
+import CreateQuizStepTwo from "./CreateQuizStepTwo";
+
 
 
 export const AssignmentFormSchema = z.object({
@@ -179,7 +180,7 @@ const QuizMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quiz`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=quizzes`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");
