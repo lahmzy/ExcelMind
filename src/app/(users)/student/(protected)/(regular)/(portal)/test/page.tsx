@@ -126,7 +126,7 @@ const Page = () => {
                 title={item?.name}
                 questionsNumber={item?.questions?.length}
                 daysLeft={getDaysUntilDate(item?.dueDate)}
-                isCompleted={item?.isCompleted}
+                isCompleted={false}
                 key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
                 assessmentId={item?.id || ""}
                 subjectId={item?.subject?.id || ""}
