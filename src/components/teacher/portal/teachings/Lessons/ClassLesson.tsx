@@ -259,10 +259,10 @@ const ClassLesson = () => {
 
 function Lesson({ day, periods }: ITimetableDay) {
   const params = useParams();
-    const selectedSubjectId = params.subjectId;
+  const selectedSubjectId = params.subjectId;
 
   return (
-    <AccordionItem value="item-1" className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
+    <AccordionItem value={day} className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
       <AccordionTrigger>
         <div className="text-start">
           {/* TODO: replace this after lesson note and curriculum have been implemented  */}
@@ -273,9 +273,13 @@ function Lesson({ day, periods }: ITimetableDay) {
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        {periods.filter(per => per.subjectId === selectedSubjectId).map((item, i) => (
-          <AccordionContentItem {...item} key={i} />
-        ))}
+        {periods.filter((per) => per.subjectId === selectedSubjectId).length > 0 ? (
+          periods
+            .filter((per) => per.subjectId === selectedSubjectId)
+            .map((item, i) => <AccordionContentItem {...item} key={i} />)
+        ) : (
+          <p className="text-center text-black">No class scheduled</p>
+        )}
       </AccordionContent>
     </AccordionItem>
   );
@@ -291,6 +295,12 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
   const selectedSubjectClassId = params.classId;
 
   console.log(virtualClassroom);
+
+  // Check if current time is within 5 minutes before startTime and endTime
+  const now = moment();
+  const start = moment(startTime, "HH:mm").subtract(5, "minutes");
+  const end = moment(endTime, "HH:mm");
+  const isWithinClassTime = now.isBetween(start, end);
 
   return (
     <div className="border-t-[0.5px] border-grey-300 p-4">
@@ -312,23 +322,25 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
             <Plus color="#094989" /> Add Contact
           </Button>
 
-          <Button
-            className="text-white py-2 bg-primary-blue-300"
-            onClick={() => {
-              if (virtualClassroom?.roomUUID) {
-                setRoomInfo({
-                  roomToken: virtualClassroom?.roomUUID,
-                  classArmId: selectedSubjectClassId as string,
-                  periodId: id,
-                });
-                setIsLiveClass(true);
-              }
-            }}
-            disabled={!virtualClassroom?.roomUUID}
-          >
-            <Video className="" color="white" />
-            Start Class
-          </Button>
+          {isWithinClassTime && (
+            <Button
+              className="text-white py-2 bg-primary-blue-300"
+              onClick={() => {
+                if (virtualClassroom?.roomUUID) {
+                  setRoomInfo({
+                    roomToken: virtualClassroom?.roomUUID,
+                    classArmId: selectedSubjectClassId as string,
+                    periodId: id,
+                  });
+                  setIsLiveClass(true);
+                }
+              }}
+              disabled={!virtualClassroom?.roomUUID}
+            >
+              <Video className="" color="white" />
+              Start Class
+            </Button>
+          )}
         </div>
       </div>
       {/* Class Content */}
