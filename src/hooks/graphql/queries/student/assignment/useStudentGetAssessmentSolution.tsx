@@ -8,15 +8,15 @@ interface SolutionOptionType {
 }
 
 export type QuestionType =
-//   | "COMPLETION"
-//   | "ESSAY"
-//   | "LONG_ANSWER"
-//   | "MATCHING"
-//   | "MIXED"
+  //   | "COMPLETION"
+  //   | "ESSAY"
+  //   | "LONG_ANSWER"
+  //   | "MATCHING"
+  //   | "MIXED"
   | "MULTIPLE_CHOICE"
   | "SHORT_ANSWER"
-//   | "TRUE_FALSE";
-|"FILE_UPLOAD"
+  //   | "TRUE_FALSE";
+  | "FILE_UPLOAD";
 
 export interface QuestionSolutionType {
   correctAnswer?: SolutionOptionType;
@@ -122,9 +122,7 @@ interface Option {
 const useStudentGetAssessmentSolution = ({ assessmentId }: Option) => {
   const { data, loading, error, refetch } = useQuery<StudentGetAssessmentSolutionResponse>(STUDENT_GET_ASSESSMENT_SOLUTION, {
     variables: {
-      filters: {
-        assessmentId,
-      },
+      assessmentId,
     },
     skip: !assessmentId,
   });

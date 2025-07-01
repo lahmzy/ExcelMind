@@ -27,7 +27,7 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
   {
     title: "Test",
-    url: "/student/attendance",
+    url: "/student/test",
     icon: Teacher,
     isActive: false,
   },
@@ -39,13 +39,13 @@ export const SIDEBAR_LIST: NavItems[] = [
   },
    {
     title: "Quiz",
-    url: "/student/assignment",
+    url: "/student/quiz",
     icon: VolumeHigh,
     isActive: false,
   },
    {
     title: "CA",
-    url: "/student/assignment",
+    url: "/student/ca",
     icon: VolumeHigh,
     isActive: false,
   },

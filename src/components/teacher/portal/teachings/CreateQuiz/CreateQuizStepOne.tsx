@@ -42,7 +42,7 @@ const CreateQuizStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetSta
   return (
     <main className={`p-6 px-[29px] bg-background rounded-lg max-w-[546px]`}>
       <div className="space-y-4">
-        <InputField control={form.control} name="name" label="QUIZ Name" placeholder="Enter Quiz name" />
+        <InputField control={form.control} name="name" label="Quiz Name" placeholder="Enter Quiz name" />
 
         <div className="flex flex-col gap-2">
           <label className="mb-2 font-medium text-xs lg:text-sm text-gray-500 block">Due Date</label>
