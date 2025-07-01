@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import moment from "moment";
 import { getFileTypeLabel } from "@/lib/utils";
+import { ADMIN_DELETE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useMutation } from "@apollo/client";
+import { toast } from "sonner";
+import { ApolloQueryResult ,OperationVariables} from "@apollo/client";
+import { AdminGetCurriculumResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 
 interface CurriculumDisplayCardProps {
   title: string;
@@ -13,9 +18,28 @@ interface CurriculumDisplayCardProps {
   fileType: string;
   content: string;
   id:string
+   refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetCurriculumResponse>>
 }
 
-const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, description, uploadedDate, fileType, content,id }) => {
+const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, description, uploadedDate, fileType, content,id,refetch }) => {
+
+   const [deleteCurriculum, { loading }] = useMutation(ADMIN_DELETE_CURRICULUM, {
+    onCompleted: (data) => {
+      toast.success(data?.admin_deleteCurriculum?.message);
+      refetch()
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleDelete = async (id:string) => {
+     await deleteCurriculum({
+      variables: {
+        curriculumId:id,    
+      },
+    });
+  }
   return (
     <div className="rounded-[12px] border p-4 max-w-[591px] flex flex-col gap-4 border-[#DBE5F0] bg-background shadow-[0px_4px_20px_rgba(219,229,240,0.4)]">
       <header className="flex justify-between">
@@ -46,7 +70,7 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
               </Button>
             </Link>
                <Button
-                // onClick={() => setOpen(true)}
+                onClick={() => handleDelete(id)}
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
               >
                 Delete Curriculum
