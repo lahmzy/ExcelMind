@@ -25,7 +25,7 @@ const Login = () => {
           </Link>
         ) : (
           <a
-            href={"https://dev-client.avancier.org/admin/sign-up"}
+            href={`${process.env.NEXT_PUBLIC_CLIENT_BASE_URL}/admin/sign-up`}
             className="text-sm rounded-[5px] font-medium py-[10px] px-4 text-[#094989] bg-[#EDECFE] border-[0.5px] border-[#094989]"
           >
             Create an account instead
