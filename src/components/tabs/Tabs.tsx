@@ -22,7 +22,7 @@ interface Props {
   activeKey?: string;
   handleValueChange?: (value: string) => void;
   viewSubmission?: boolean;
-  setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
+  setViewSubmissions?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const CustomTabs = ({
@@ -82,7 +82,7 @@ const CustomTabs = ({
                       : AssessmentType.OTHER
           }
         />
-      ) : viewSubmission ? (
+      ) : viewSubmission && setViewSubmissions ? (
         <Submission
           assessmentType={
             activeAssessmentTab === "tests"

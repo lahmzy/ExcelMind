@@ -48,6 +48,7 @@ jobs:
             NEXT_PUBLIC_AGORA_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_APP_ID }}
             NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER=${{ secrets.NEXT_PUBLIC_AGORA_APP_WHITEBOARD_IDENTIFIER }}
             NEXT_PUBLIC_AGORA_CHAT_APP_ID=${{ secrets.NEXT_PUBLIC_AGORA_CHAT_APP_ID }}
+            NEXT_PUBLIC_CLIENT_BASE_URL=${{ secrets.NEXT_PUBLIC_CLIENT_BASE_URL_DEV }}
 
       - name: Set up Kubectl
         uses: azure/k8s-set-context@v4
