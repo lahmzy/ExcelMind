@@ -66,7 +66,7 @@ interface AdminGetCurriculum {
   data: CurriculumType[];
 }
 
-interface AdminGetCurriculumResponse {
+export interface AdminGetCurriculumResponse {
   admin_getCurriculum: AdminGetCurriculum;
 }
 

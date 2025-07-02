@@ -206,3 +206,11 @@ export const ADMIN_UPDATE_CURRICULUM = gql`
   }
 }
 `
+export const ADMIN_DELETE_CURRICULUM = gql`
+mutation Admin_deleteCurriculum($curriculumId: String!) {
+  admin_deleteCurriculum(curriculumId: $curriculumId) {
+    status
+    message
+  }
+}
+`
