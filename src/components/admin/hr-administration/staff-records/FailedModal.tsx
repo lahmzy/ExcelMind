@@ -27,7 +27,7 @@ const FailedModal = ({ onCancel, onSave, open, setOpen }: any) => {
 
           {/* Success Message */}
           <div className="mb-8 text-center">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">15 incomplete staffs records</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">15 incomplete staff records</h2>
             <p className="text-gray-600 leading-relaxed max-w-lg mx-auto">
               Some staff records are incomplete. Updating nowv will move them to &apos;Pending Staff Records.&apos; Complete missing details
               for accurate staff management.

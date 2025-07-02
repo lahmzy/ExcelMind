@@ -12,7 +12,33 @@ import { Textarea } from "@/components/ui/textarea";
 import { DocumentUpload, People } from "iconsax-react";
 import { Copy, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFormContext } from "react-hook-form";
+import { z } from "zod";
 import DialogCloseX from "./AddUsers/DialogCloseX";
+
+const FormSchema = z.object({
+  staff: z.array(
+    z.object({
+      accountNumber: z.string(),
+      address: z.string(),
+      bankName: z.string(),
+      dateOfBirth: z.string(),
+      educationLevel: z.string(),
+      email: z.string(),
+      employmentStartDate: z.string(),
+      employmentType: z.string(),
+      fullName: z.string(),
+      gender: z.enum(["FEMALE", "MALE", "OTHER"]),
+      institution: z.string(),
+      jobRole: z.string(),
+      maritalStatus: z.string(),
+      phoneNumber: z.string(),
+      salary: z.string(),
+    }),
+  ),
+});
+
+type FormType = z.infer<typeof FormSchema>;
 
 const ManualStaffDetailsModal = ({ onCancel, onSave, open, setOpen }: any) => {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -264,6 +290,8 @@ const ManualStaffDetailsModal = ({ onCancel, onSave, open, setOpen }: any) => {
     });
   };
 
+  const form = useFormContext<FormType>();
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-[1200px] h-[90%] bg-transparent gap-4 p-0 border-none shadow-none">
@@ -362,7 +390,9 @@ const ManualStaffDetailsModal = ({ onCancel, onSave, open, setOpen }: any) => {
                         </div>
 
                         <div className="flex-1">
-                          <h1 className="text-2xl font-semibold text-gray-900 mb-1">Frank Jones</h1>
+                          <h1 className="text-2xl font-semibold text-gray-900 mb-1">
+                            {/* {form.getValues()?.staff[index].fullName || ""} */}
+                          </h1>
                           <div className="flex  gap-1 cursor-pointer">
                             <p className="text-gray-600 mb-2">Jooshylola123@gmail.com </p>
                             <Copy size={14} />

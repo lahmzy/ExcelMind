@@ -16,7 +16,7 @@ const StaffStats = () => {
             <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
               <CalendarAdd className="w-5 h-5 text-blue-400" size={20} color="#298ECE" />
             </div>
-            <span className="text-gray-600 text-sm font-semibold">Total Staffs</span>
+            <span className="text-gray-600 text-sm font-semibold">Total Staff</span>
           </div>
           <hr />
           <div className="text-[24px] font-bold text-gray-900">{data?.breakdown?.totalStaff || 0}</div>
@@ -40,7 +40,7 @@ const StaffStats = () => {
             <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
               <CalendarAdd className="w-5 h-5 text-blue-400" size={20} color="#298ECE" />
             </div>
-            <span className="text-gray-600 text-sm font-semibold">Total Non-Academic Staffs</span>
+            <span className="text-gray-600 text-sm font-semibold">Total Non-Academic Staff</span>
           </div>
           <hr />
           <div className="text-[24px] font-bold text-gray-900">{data?.breakdown?.totalNonAcademicStaff || 0}</div>

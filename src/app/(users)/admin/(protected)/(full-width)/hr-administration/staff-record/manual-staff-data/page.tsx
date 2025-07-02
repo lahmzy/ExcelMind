@@ -3,25 +3,27 @@
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import FailedModal from "@/components/admin/hr-administration/staff-records/FailedModal";
 import ManualStaffDetailsModal from "@/components/admin/hr-administration/staff-records/ManualStaffDetailsModal";
+import StaffRecordUpdateAction from "@/components/admin/hr-administration/staff-records/StaffRecordUpdateAction";
 import SuccessModal from "@/components/admin/hr-administration/staff-records/SuccessModal";
 import Table from "@/components/datatable/Table";
 import InputField from "@/components/form/InputField";
 import { Button } from "@/components/ui/button";
-import { Form } from "@/components/ui/form";
 import { ArrowRight, Trash } from "iconsax-react";
 import { Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 import { TableColumn } from "react-data-table-component";
-import { useFieldArray, useForm } from "react-hook-form";
+import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
 const FormSchema = z.object({
   staff: z.array(
     z.object({
       accountNumber: z.string(),
+      accountName: z.string(),
       address: z.string(),
       bankName: z.string(),
       dateOfBirth: z.string(),
+      department: z.string(),
       educationLevel: z.string(),
       email: z.string(),
       employmentStartDate: z.string(),
@@ -33,11 +35,15 @@ const FormSchema = z.object({
       maritalStatus: z.string(),
       phoneNumber: z.string(),
       salary: z.string(),
+      nokRelationShip: z.string().optional(),
+      nokName: z.string().optional(),
+      nokPhoneNumber: z.string().optional(),
+      classOfDegree: z.string().optional(),
     }),
   ),
 });
 
-type FormType = z.infer<typeof FormSchema>;
+export type FormType = z.infer<typeof FormSchema>;
 
 const Page = () => {
   const [open, setOpen] = useState(false);
@@ -84,24 +90,14 @@ const Page = () => {
     {
       name: "Department",
       cell: (row: any, index: number) => (
-        <InputField placeholder="Department" control={form.control} name={`staff.${index}.jobRole`} />
+        <InputField placeholder="Department" control={form.control} name={`staff.${index}.department`} />
       ),
     },
     {
       name: "",
       cell: (row: any, index: number) => (
         <div className="flex gap-2 items-center">
-          <Button
-            variant="ghost"
-            type="button"
-            size="sm"
-            disabled={!form.getValues().staff[index].fullName}
-            className="text-error-red rounded-[5px]"
-            onClick={() => setOpen(true)}
-          >
-            Complete Details <ArrowRight size={12} color="red" />
-          </Button>
-
+          <StaffRecordUpdateAction index={index} />
           {fields.length > 1 && (
             <Button variant="ghost" className="p-1" onClick={() => remove(index)}>
               <Trash size={12} color="#DB4A35" />
@@ -117,6 +113,12 @@ const Page = () => {
   const addNewRow = () => {
     append({
       accountNumber: "",
+      accountName: "",
+      department: "",
+      classOfDegree: "",
+      nokName: "",
+      nokPhoneNumber: "",
+      nokRelationShip: "",
       address: "",
       bankName: "",
       dateOfBirth: "",
@@ -135,16 +137,15 @@ const Page = () => {
   };
 
   return (
-    <form id="save-other-staff" className="px-[54px] space-y-7">
-      <StepHeader formId="save-other-staff" name="Add Non-Academic Staff Record" submitText="Update staff record" />
-
-      <main>
-        {loading ? (
-          <div className="flex items-center justify-center">
-            <Loader2 className="animate-spin" size={20} color="#000" />
-          </div>
-        ) : (
-          <Form {...form}>
+    <FormProvider {...form}>
+      <form id="save-other-staff" className="px-[54px] space-y-7">
+        <StepHeader formId="save-other-staff" name="Add Non-Academic Staff Record" submitText="Update staff record" />
+        <main>
+          {loading ? (
+            <div className="flex items-center justify-center">
+              <Loader2 className="animate-spin" size={20} color="#000" />
+            </div>
+          ) : (
             <section className="rounded-[20px] bg-[#DBE5F0] p-8 border border-grey-100 mt-4">
               <div className="bg-background p-8 space-y-5">
                 <Table columns={columns} data={fields || []} />
@@ -156,13 +157,13 @@ const Page = () => {
                 </div>
               </div>
             </section>
-          </Form>
-        )}
-      </main>
-      <SuccessModal open={openSuccess} setOpen={setOpenSuccess} />
-      <ManualStaffDetailsModal open={open} setOpen={setOpen} onSuccess={openSuccess} setSuccess={setOpenSuccess} />
-      <FailedModal open={openFailed} setOpen={setOpenFailed} />
-    </form>
+          )}
+        </main>
+        <SuccessModal open={openSuccess} setOpen={setOpenSuccess} />
+        {/* <ManualStaffDetailsModal open={open} setOpen={setOpen} onSuccess={openSuccess} setSuccess={setOpenSuccess} /> */}
+        <FailedModal open={openFailed} setOpen={setOpenFailed} />
+      </form>
+    </FormProvider>
   );
 };
 
