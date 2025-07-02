@@ -1,6 +1,6 @@
 import { gql, useQuery } from "@apollo/client";
 
-interface IQueryData {
+export interface IQueryData {
   assignedClasses: string[];
   assignedSubjects: string[];
   department: string;
@@ -24,6 +24,7 @@ interface Response {
   admin_getStaffRecords: IQueryResult;
 }
 
+// gender
 const ADMIN_GET_STAFF_RECORDS = gql`
   query Admin_getStaffRecords($input: GetStaffRecordsInput!, $organizationId: String!) {
     admin_getStaffRecords(input: $input, organizationId: $organizationId) {
@@ -35,7 +36,6 @@ const ADMIN_GET_STAFF_RECORDS = gql`
         employmentStartDate
         employmentType
         fullName
-        gender
         id
         jobRole
         role

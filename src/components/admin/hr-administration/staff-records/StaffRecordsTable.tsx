@@ -13,10 +13,11 @@ const StaffRecordsTable = () => {
 
   console.log(data);
 
-  const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
+  const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string; role: string }>({
     date: "",
     classLevelId: "",
     log: "",
+    role: "",
   });
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
@@ -30,21 +31,24 @@ const StaffRecordsTable = () => {
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect
-          value="ee"
+          value=""
           name="Department"
           options={[{ value: "Academics", label: "Academics" }]}
           label="Department"
           onChange={(e) => handleFilterOptions("date", e.target.value)}
         />
         <CustomSelect
-          value="ww"
-          options={[{ value: "Teachers", label: "Teachers" }]}
+          value=""
+          options={[
+            { value: "TEACHER", label: "Teachers" },
+            { value: "STAFF", label: "Staff" },
+          ]}
           label="Position"
-          onChange={(e) => handleFilterOptions("classLevelId", e.target.value)}
+          onChange={(e) => handleFilterOptions("role", e.target.value)}
         />
       </header>
       <main className="pl-3 flex gap-7">
-        <StaffTable filterOptions={{ date: "ddd", classLevelId: "ddd", log: "dd" }} />
+        <StaffTable filterOptions={filterOptions} />
       </main>
     </div>
   );

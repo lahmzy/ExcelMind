@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdminGetStudentsSubjectClassAttendanceSummary } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSubjectClassAttendanceSummary";
+import { IQueryData } from "@/hooks/graphql/queries/admin/hr-administration/staff-records/useStaffRecords";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import useTermSession from "@/store/attendance-store";
@@ -12,17 +13,75 @@ import { EllipsisVertical } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FC, useState } from "react";
+import { TableColumn } from "react-data-table-component";
 import adamson from "../../../../../public/images/johson.png";
+import ArchiveStaffRecordModal from "./ArchiveStaffRecordModal";
 import ManualStaffDetailsModal from "./ManualStaffDetailsModal";
 import NoResultFount from "./NoResultFount";
 import StaffDetailsModal from "./StaffDetailsModal";
-import ArchiveStaffRecordModal from "./ArchiveStaffRecordModal";
 
 const headers = ["Staff Name", "Email", "Class Info", "Employment Type", "Date of Employment"];
 
 interface StudentsClassAttendanceTableProp {
-  filterOptions: { date: string; classLevelId: string; log: string };
+  filterOptions: { date: string; classLevelId: string; log: string; role: string };
 }
+
+const columns: TableColumn<IQueryData>[] = [
+  {
+    name: "Staff Name",
+    selector: (row: IQueryData) => row.fullName,
+  },
+  {
+    name: "Email",
+    selector: (row: IQueryData) => row.email,
+  },
+  {
+    name: "Class Info",
+    selector: (row: IQueryData) => row.assignedClasses?.[0] || "",
+  },
+  {
+    name: "Employment Type",
+    selector: (row: IQueryData) => row.employmentType,
+  },
+  {
+    name: "Date of Employment",
+    selector: (row: IQueryData) => row.employmentStartDate,
+  },
+  {
+    name: "",
+    cell: (row: IQueryData) => (
+      <Popover>
+        <PopoverTrigger className="cursor-pointer" asChild>
+          <EllipsisVertical />
+        </PopoverTrigger>
+        <PopoverContent className="max-w-[200px] text-sm " align="end">
+          <div className="space-y-2">
+            <p
+              className="cursor-pointer p-2 w-full hover:bg-gray-100 rounded-sm"
+              // onClick={() => setOpen(true)}
+            >
+              View Staff Card
+            </p>
+
+            <p
+              className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm"
+              // onClick={() => setOpenManualSuccess(true)}
+            >
+              Edit Staff Details
+            </p>
+
+            <p
+              className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm"
+              // onClick={() => setOpenArchive(true)}
+            >
+              Archive Staff Record
+            </p>
+          </div>
+        </PopoverContent>
+      </Popover>
+    ),
+  },
+];
 
 const StaffTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => {
   const { academicYear } = useCurrentAcademicSession();
@@ -31,7 +90,7 @@ const StaffTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => 
   const currentSchoolTerm = terms.find((item) => item.id === schoolTerm.termId);
   const [open, setOpen] = useState(false);
   const [openManualSuccess, setOpenManualSuccess] = useState(false);
-   const [openArchive, setOpenArchive] = useState(false);
+  const [openArchive, setOpenArchive] = useState(false);
 
   const data = [
     {
@@ -47,7 +106,7 @@ const StaffTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => 
     <main className="w-full mt-6 grow">
       <div className="rounded-xl border border-gray-200">
         {!data?.length ? (
-          <NoResultFount headers={headers}  />
+          <NoResultFount headers={headers} />
         ) : (
           <Table className="rounded-lg">
             <TableHeader className="bg-grey-200">
@@ -84,9 +143,16 @@ const StaffTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => 
                             View Staff Card
                           </p>
 
-                          <p className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm" onClick={() => setOpenManualSuccess(true)}>Edit Staff Details</p>
+                          <p
+                            className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm"
+                            onClick={() => setOpenManualSuccess(true)}
+                          >
+                            Edit Staff Details
+                          </p>
 
-                          <p className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm" onClick={() => setOpenArchive(true)}>Archive Staff Record</p>
+                          <p className="cursor-pointer p-2 hover:bg-gray-100 rounded-sm" onClick={() => setOpenArchive(true)}>
+                            Archive Staff Record
+                          </p>
                         </div>
                       </PopoverContent>
                     </Popover>
@@ -97,9 +163,9 @@ const StaffTable: FC<StudentsClassAttendanceTableProp> = ({ filterOptions }) => 
           </Table>
         )}
       </div>
-      <ManualStaffDetailsModal  open={openManualSuccess} setOpen={setOpenManualSuccess}  />
+      <ManualStaffDetailsModal open={openManualSuccess} setOpen={setOpenManualSuccess} />
       <StaffDetailsModal showActionButtons={false} open={open} setOpen={setOpen} onSuccess={open} setSuccess={setOpen} />
-      <ArchiveStaffRecordModal  open={openArchive} setOpen={setOpenArchive} onSuccess={open} setSuccess={setOpen}/>
+      <ArchiveStaffRecordModal open={openArchive} setOpen={setOpenArchive} onSuccess={open} setSuccess={setOpen} />
     </main>
   );
 };
