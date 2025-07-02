@@ -249,12 +249,11 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   );
 
   console.log("APPID", appId);
-  
+
   // Add RTC Event Listeners
   useEffect(() => {
     if (!client || !appId || !user) {
-      console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
-      toast.error("COULD NOT FIND EITHER CLIENT, APPID or user");
+      // console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
       return;
     }
     client.on("user-published", handleUserPublished);
