@@ -6,6 +6,8 @@ import Link from "next/link";
 import { FC } from "react";
 import CurriculumDisplayCard from "./CurriculumDisplayCard";
 import { CurriculumType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
+import { ApolloQueryResult ,OperationVariables} from "@apollo/client";
+import { AdminGetCurriculumResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 
 interface CurriculumDisplayFilterOptions {
   filterOptions: {
@@ -13,9 +15,10 @@ interface CurriculumDisplayFilterOptions {
   };
   handleFilterOptions: (name: "class", value: string) => void;
   curriculums: CurriculumType[]
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetCurriculumResponse>>
 }
 
-const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,handleFilterOptions,curriculums}) => {
+const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,handleFilterOptions,curriculums,refetch}) => {
   const { classLevels } = useClassWithArms();
 
   const transformedLevels = classLevels?.map((item) => ({
@@ -60,6 +63,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,ha
             content={item?.description || ""}
             uploadedDate={item?.created_at}
             fileType={item?.fileType || ""}
+            refetch={refetch}
           />
          ))}
         </div>

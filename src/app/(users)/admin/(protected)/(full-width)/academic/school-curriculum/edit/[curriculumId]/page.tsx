@@ -24,6 +24,8 @@ const Page = () => {
 
   const router = useRouter();
 
+  const resourcesLink = curriculumDetail?.resources?.find((item) => item?.type === "LINK")
+
   const [updateCurriculum, { loading }] = useMutation(ADMIN_UPDATE_CURRICULUM, {
     // refetchQueries: [{ query: ADMIN_GET_CURRICULUM}],
     // awaitRefetchQueries: true,
@@ -86,6 +88,7 @@ const Page = () => {
           description={curriculumDetail?.description || ""}
           transformedArms={transformedArms}
           onSubmit={handleSubmit}
+          externalLink={resourcesLink?.url}
         />
       </main>
     </section>

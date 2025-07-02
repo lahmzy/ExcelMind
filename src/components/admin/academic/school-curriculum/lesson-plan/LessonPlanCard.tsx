@@ -14,6 +14,7 @@ import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admi
 import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 
 
+
 interface LessonPlanCardProps {
   avatarUrl: string;
   teacherName: string;
@@ -59,6 +60,8 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
       [modal]: state,
     }));
   };
+
+ 
 
   return (
     <div className="border border-grey-300 p-4 rounded-[8px] bg-background">

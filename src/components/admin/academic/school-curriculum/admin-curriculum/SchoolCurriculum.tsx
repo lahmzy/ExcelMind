@@ -40,6 +40,7 @@ const SchoolCurriculum = () => {
           curriculums={adminCurriculum || []}
           filterOptions={filterOptions}
           handleFilterOptions={handleFilterOptions}
+          refetch={refetch}
         />
       ) : (
         <NoCurriculumYet />
