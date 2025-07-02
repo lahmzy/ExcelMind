@@ -127,4 +127,28 @@ export const studentGradeData: TableContent[] = [
 
 ];
 
+export const manualBasedAssignments = [
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  },
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  },
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  }
+];
+
 

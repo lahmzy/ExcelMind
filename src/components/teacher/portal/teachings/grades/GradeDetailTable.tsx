@@ -13,6 +13,7 @@ import { sortBy } from "../../class/classData";
 import { studentGradeData } from "./gradesData";
 import ProfileAssessment from "./ProfileAssessment";
 
+
 type TableContent = {
   id: string;
   studentName: string;
