@@ -34,7 +34,7 @@ const TimetableFormSchema = z.object({
     }),
   ),
   //   classLevelId: z.string(),
-  id: z.string(),
+  id: z.string().min(1, "Timetable structure ID is required"),
   schoolActivitiesEndTime: z.string(),
   schoolActivitiesStartTime: z.string(),
   schoolDays: z.array(z.object({ title: z.string(), value: z.string() })),
@@ -118,32 +118,39 @@ const EditTimetableStructureForm = ({
   }));
 
   useEffect(() => {
-    if (selectedClassId) {
+    if (selectedClassId && timetableStructure && !structureLoading) {
       // reset form values when class template changes
       const selectedStructure = timetableStructure?.find((item) => item.id === selectedClassId);
-      form.reset({
-        assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
-        assemblyEndTime: selectedStructure?.assemblyEndTime || "",
-        assemblyStartTime: selectedStructure?.assemblyStartTime || "",
-        breakPeriods: selectedStructure?.breakPeriods || [{ name: "", startTime: "", endTime: "" }],
-        isDefault: selectedStructure?.isDefault || false,
-        schoolActivitiesStartTime: selectedStructure?.schoolActivitiesStartTime || "",
-        schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
-        schoolDays:
-          selectedStructure?.schoolDays?.map(
-            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
-          ) || [],
-        id: selectedStructure?.id || "",
-        totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay.toString() || "1",
-      });
+      
+      if (selectedStructure) {
+        form.reset({
+          assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+          assemblyEndTime: selectedStructure?.assemblyEndTime || "",
+          assemblyStartTime: selectedStructure?.assemblyStartTime || "",
+          breakPeriods: selectedStructure?.breakPeriods || [{ name: "", startTime: "", endTime: "" }],
+          isDefault: selectedStructure?.isDefault || false,
+          schoolActivitiesStartTime: selectedStructure?.schoolActivitiesStartTime || "",
+          schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
+          schoolDays:
+            selectedStructure?.schoolDays?.map(
+              (day) => daysOfWeek.find((d) => d.value === day) || { title: "", value: "" },
+            ) || [],
+          id: selectedStructure?.id,
+          totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay.toString() || "1",
+        });
+      } else if (!structureLoading) {
+        // Only show error if not loading
+        console.error("Timetable structure not found with ID:", selectedClassId);
+        toast.error("Timetable structure not found. Please refresh and try again.");
+      }
     }
-  }, [selectedClassId]);
+  }, [selectedClassId, timetableStructure, structureLoading]);
 
   const [updateTimetableStructure, { loading }] = useMutation(UPDATE_TIMETABLE_STRUCTURE, {
     onCompleted: (data) => {
       if (data?.admin_updateTimetableStructure.status === "success") {
         toast.success(data?.admin_updateTimetableStructure.message);
-        setOpen(true);
+        setOpen(false); // Close the modal after successful update
       } else {
         toast.error(data?.admin_updateTimetableStructure.message);
       }
@@ -155,9 +162,13 @@ const EditTimetableStructureForm = ({
     refetchQueries: [{ query: GET_TIMETABLE_STRUCTURE }],
   });
 
-  console.log(form.getValues());
-
   function submit(val: TimetableFormType) {
+    // Validate that we have a valid ID before submitting
+    if (!val.id || val.id.trim() === "") {
+      toast.error("Unable to update: Timetable structure ID is missing. Please refresh and try again.");
+      return;
+    }
+
     const payload = {
       ...val,
       schoolDays: val.schoolDays.flatMap((day) => day.value),
@@ -168,8 +179,6 @@ const EditTimetableStructureForm = ({
       variables: { updateTimetableStructure: payload },
     });
   }
-
-  console.log(form.formState.errors);
 
   return (
     <Form {...form}>
