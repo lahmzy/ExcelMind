@@ -7,10 +7,23 @@ import GradeAssignmentTab from "./GradeAssignmentTab";
 import GradeDetailInfo from "./GradeDetailInfo";
 import GradeDetailSheetGuage from "./GradeDetailSheetGuage";
 import { Add } from "iconsax-react";
+import { FC } from "react";
+import ComputerBasedAssignmnentTab from "./ComputerBasedAssignmnentTab";
 
-const ProfileAssessment = () => {
+interface ProfileAssessmentProps{
+  handleOpenModal: (state: boolean) => void
+}
+
+const ProfileAssessment:FC<ProfileAssessmentProps> = ({handleOpenModal}) => {
   const tabs = [
     { id: "assignments", label: "Assignments (12)", component: <GradeAssignmentTab /> },
+    { id: "tests", label: "Tests (10)", component: <div>Test</div> },
+    { id: "quizzes", label: "Quizzes (05)", component: <div>Quizzes</div> },
+    { id: "exam", label: "Exam", component: <div>Exam</div> },
+  ];
+
+  const cbtTabs = [
+    { id: "assignments", label: "Assignments (12)", component: <ComputerBasedAssignmnentTab /> },
     { id: "tests", label: "Tests (10)", component: <div>Test</div> },
     { id: "quizzes", label: "Quizzes (05)", component: <div>Quizzes</div> },
     { id: "exam", label: "Exam", component: <div>Exam</div> },
@@ -59,7 +72,7 @@ const ProfileAssessment = () => {
           <AccordionItem value="item-1">
             <AccordionTrigger className="font-medium text-base text-em-black">
               <div className="w-full flex justify-between items-center">
-                Manual Based Assessment <span className="inline-block p-1 rounded-full bg-[#EDF8FF] mr-5"><Add size={24} color="#094989" /></span>
+                Manual Based Assessment <span className="inline-block p-1 rounded-full bg-[#EDF8FF] mr-5"><Add onClick={() => handleOpenModal(true)} size={24} color="#094989" /></span>
               </div>
             </AccordionTrigger>
             <AccordionContent>
@@ -80,6 +93,38 @@ const ProfileAssessment = () => {
                   </TabsList>
 
                   {tabs.map((tab) => (
+                    <TabsContent key={tab.id} value={tab.id} className="px-4">
+                      <div className="">{tab.component}</div>
+                    </TabsContent>
+                  ))}
+                </Tabs>
+              </main>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <Accordion type="single" collapsible>
+          <AccordionItem value="item-2">
+            <AccordionTrigger className="font-medium text-base text-em-black">
+             Computer Based Assessment
+            </AccordionTrigger>
+            <AccordionContent>
+              <main className="bg-background overview-shadow rounded-lg border border-grey-300 mt-4">
+                <Tabs className="w-full rounded-lg" defaultValue="assignments">
+                  <TabsList className="border-b w-full flex justify-start gap-5 bg-grey-200 rounded-t-lg rounded-none h-auto px-4">
+                    {tabs.map((tab) => (
+                      <TabsTrigger
+                        key={tab.id}
+                        value={tab.id}
+                        className="data-[state=active]:border-b-2 data-[state=active]:border-em-black data-[state=active]:shadow-none pb-3 my-0
+                                      rounded-none px-4 data-[state=active]:text-em-black
+                                      data-[state=active]:bg-transparent hover:text-blue-600 font-meidum text-grey-400 text-xs rounded-t-lg transition-colors"
+                      >
+                        {tab.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+
+                  {cbtTabs.map((tab) => (
                     <TabsContent key={tab.id} value={tab.id} className="px-4">
                       <div className="">{tab.component}</div>
                     </TabsContent>
