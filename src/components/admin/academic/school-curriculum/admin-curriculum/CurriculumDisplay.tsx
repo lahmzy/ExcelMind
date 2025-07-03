@@ -48,7 +48,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,ha
           <CustomSelect
              value={filterOptions?.class}
             name="class"
-            options={transformedLevels}
+            options={[{label:"All", value:""},...transformedLevels]}
             label="Class:"
               onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
@@ -58,7 +58,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,ha
            <CurriculumDisplayCard
            id={item?.id}
            key={item?.id}
-            description={item?.description || ""}
+            description={""}
             title={item?.title || ""}
             content={item?.description || ""}
             uploadedDate={item?.created_at}
