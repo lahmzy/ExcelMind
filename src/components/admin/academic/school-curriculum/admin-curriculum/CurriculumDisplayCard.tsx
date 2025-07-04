@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import moment from "moment";
-import { getFileTypeLabel } from "@/lib/utils";
+import { formatFileType, getFileTypeLabel } from "@/lib/utils";
 import { ADMIN_DELETE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import { useMutation } from "@apollo/client";
 import { toast } from "sonner";
@@ -57,35 +57,29 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
           <p className="text-grey-500 font-medium text-sm">{description}</p>
         </div>
         <Popover>
-            <PopoverTrigger>
-                 <More className="transform rotate-90" size={20} color="#292D32" />
-            </PopoverTrigger>
-            <PopoverContent className="sm:w-[300px] flex flex-col gap-2">
+          <PopoverTrigger>
+            <More className="transform rotate-90" size={20} color="#292D32" />
+          </PopoverTrigger>
+          <PopoverContent className="sm:w-[300px] flex flex-col gap-2">
             <Link href={`/admin/academic/school-curriculum/${id}`} className="w-full">
-               <Button
-           
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
+              <Button className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black">
                 View Curriculum
               </Button>
             </Link>
 
-               <Link href={`/admin/academic/school-curriculum/edit/${id}`} className="w-full">
-               <Button
-           
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
+            <Link href={`/admin/academic/school-curriculum/edit/${id}`} className="w-full">
+              <Button className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black">
                 Edit Curriculum
               </Button>
             </Link>
-               <Button
-                onClick={() => setOpenModal(true)}
-                className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-              >
-                Delete Curriculum
-              </Button>
-            </PopoverContent>
-          </Popover>
+            <Button
+              onClick={() => setOpenModal(true)}
+              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+            >
+              Delete Curriculum
+            </Button>
+          </PopoverContent>
+        </Popover>
       </header>
       <main className="max-w-[559px] mt-1">
         <p className="text-sm font-medium text-em-black">{content}</p>
@@ -97,11 +91,18 @@ const CurriculumDisplayCard: FC<CurriculumDisplayCardProps> = ({ title, descript
         </div>
         <div className="flex justify-between items-center">
           <span>File </span>
-          <span className="inline-block text-sm text-em-black font-medium uppercase">{getFileTypeLabel(fileType)}</span>
+          <span className="inline-block text-sm text-em-black font-medium uppercase">{formatFileType(fileType)}</span>
         </div>
       </footer>
 
-      <ControlledModal hideCancel open={openModal} handleOpen={(state) => handleOpenModal(state)} content={<DeleteCurriculumModal id={id} handleOpenModal={handleOpenModal} isPending={loading} handleDelete={handleDelete} />} />
+      <ControlledModal
+        hideCancel
+        open={openModal}
+        handleOpen={(state) => handleOpenModal(state)}
+        content={
+          <DeleteCurriculumModal id={id} handleOpenModal={handleOpenModal} isPending={loading} handleDelete={handleDelete} />
+        }
+      />
     </div>
   );
 };

@@ -91,6 +91,7 @@ const LessonPlanCreate = () => {
       subjectId: "",
       termId: "",
       title: "",
+      weekNumber: undefined,
       file: null,
     },
     resolver: zodResolver(FormSchema),

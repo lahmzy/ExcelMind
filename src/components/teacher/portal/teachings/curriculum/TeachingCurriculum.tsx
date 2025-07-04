@@ -109,12 +109,14 @@ function TeachingCurriculumCard({
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">{formatFileType(resources?.[0]?.fileType)}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {resources?.[0]?.type === "LINK" ? "LINK" : formatFileType(resources?.[0]?.fileType)}
+            </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.fileSize ? formatFileSize(Number(resources?.[0]?.fileSize)) : "N/A"}
+              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize))}
             </p>
           </div>
           {status?.toLowerCase() === "approved" && (
@@ -138,7 +140,9 @@ function TeachingCurriculumCard({
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-7">
-          <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
+          {resources?.[0]?.type !== "LINK" && (
+            <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
+          )}
           <Button
             onClick={() => {
               if (resources?.[0]?.url) {

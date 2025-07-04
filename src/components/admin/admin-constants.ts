@@ -80,14 +80,14 @@ export const SIDEBAR_LIST: NavItems[] = [
     items: [
       { title: "Staff Records", url: "/admin/hr-administration/staff-records" },
       { title: "Staff Attendance", url: "/admin/hr-administration/staff-attendance" },
-      {
-        title: "Performance Review",
-        url: "/hr-administration/performance-review",
-      },
-      {
-        title: "Leave Management",
-        url: "/hr-administration/leave-management",
-      },
+      // {
+      //   title: "Performance Review",
+      //   url: "/hr-administration/performance-review",
+      // },
+      // {
+      //   title: "Leave Management",
+      //   url: "/hr-administration/leave-management",
+      // },
     ],
   },
   {

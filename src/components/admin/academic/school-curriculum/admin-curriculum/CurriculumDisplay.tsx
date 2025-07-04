@@ -1,24 +1,26 @@
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
+import {
+  AdminGetCurriculumResponse,
+  CurriculumType,
+} from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
+import { ApolloQueryResult, OperationVariables } from "@apollo/client";
 import { Book, Information } from "iconsax-react";
 import Link from "next/link";
 import { FC } from "react";
 import CurriculumDisplayCard from "./CurriculumDisplayCard";
-import { CurriculumType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
-import { ApolloQueryResult ,OperationVariables} from "@apollo/client";
-import { AdminGetCurriculumResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 
 interface CurriculumDisplayFilterOptions {
   filterOptions: {
     class?: string;
   };
   handleFilterOptions: (name: "class", value: string) => void;
-  curriculums: CurriculumType[]
-  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetCurriculumResponse>>
+  curriculums: CurriculumType[];
+  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetCurriculumResponse>>;
 }
 
-const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,handleFilterOptions,curriculums,refetch}) => {
+const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({ filterOptions, handleFilterOptions, curriculums, refetch }) => {
   const { classLevels } = useClassWithArms();
 
   const transformedLevels = classLevels?.map((item) => ({
@@ -46,26 +48,27 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({filterOptions,ha
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex">
           <CustomSelect
-             value={filterOptions?.class}
+            value={filterOptions?.class}
             name="class"
             options={[{label:"All", value:""},...transformedLevels]}
             label="Class:"
-              onChange={(e) => handleFilterOptions("class", e.target.value)}
+            onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
-         {curriculums?.map((item) => (
-           <CurriculumDisplayCard
-           id={item?.id}
-           key={item?.id}
-            description={""}
-            title={item?.title || ""}
-            content={item?.description || ""}
-            uploadedDate={item?.created_at}
-            fileType={item?.fileType || ""}
-            refetch={refetch}
-          />
-         ))}
+          {curriculums?.map((item) => (
+            <CurriculumDisplayCard
+              id={item?.id}
+              key={item?.id}
+              description={item?.subject?.subjectName || ""}
+              title={item?.title || ""}
+              content={item?.description || ""}
+              uploadedDate={item?.created_at}
+              fileType={item?.resources?.[0].fileType || ""}
+              refetch={refetch}
+            />
+          ))}
+
         </div>
       </main>
     </div>
