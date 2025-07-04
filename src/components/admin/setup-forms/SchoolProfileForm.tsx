@@ -108,7 +108,9 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
       };
       form.reset(data);
     }
-  }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
+  }, [form, user, countries, academicYear, terms.length, academicTerms, orgInfo?.logo]);
+
+  const [startYear, endYear] = sessionYear.split("/").map(Number);
 
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
@@ -175,7 +177,13 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
 
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-gray-500">Session Duration</h3>
-                  <DateRangePicker control={form.control} name="sessionDuration" />
+                  <DateRangePicker
+                    disabled={!sessionYear}
+                    control={form.control}
+                    name="sessionDuration"
+                    fromYear={startYear}
+                    toYear={endYear}
+                  />
                 </div>
               </div>
 
@@ -200,7 +208,12 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
 
                       <div className="space-y-2">
                         <p className="text-grey-500 font-medium text-base tracking-[0%]">Term Duration</p>
-                        <DateRangePicker name={`terms.${index}.duration`} control={form.control} placeholder="start" />
+                        <DateRangePicker
+                          name={`terms.${index}.duration`}
+                          control={form.control}
+                          fromYear={startYear}
+                          toYear={endYear}
+                        />
                       </div>
                       <div className="space-y-2 flex justify-end">
                         <label className="flex items-center space-x-2">

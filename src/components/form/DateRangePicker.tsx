@@ -1,20 +1,21 @@
 // components/form/DatePicker.tsx
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CalendarProps } from "@/components/ui/calendar";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { formatDate } from "date-fns";
 import { Calendar as Calendar1 } from "iconsax-react";
+import { useState } from "react";
 import { Control, FieldValues, Path } from "react-hook-form";
 
-interface DatePickerProps<T extends FieldValues> {
+type DatePickerProps<T extends FieldValues> = CalendarProps & {
   name: Path<T>;
   label?: string;
   control: Control<T>;
   className?: string;
   placeholder?: string;
   disabled?: boolean;
-}
+};
 
 const DateRangePicker = <T extends FieldValues>({
   name,
@@ -23,11 +24,9 @@ const DateRangePicker = <T extends FieldValues>({
   className,
   placeholder = "Pick a date",
   disabled = false,
+  ...rest
 }: DatePickerProps<T>) => {
-  //   const [date, setDate] = React.useState<DateRange | undefined>({
-  //     from: new Date(),
-  //     to: addDays(new Date(), 7),
-  //   });
+  const [open, setOpen] = useState(false);
 
   return (
     <FormField
@@ -37,7 +36,7 @@ const DateRangePicker = <T extends FieldValues>({
         <FormItem className="flex flex-col">
           {label && <FormLabel className="font-medium text-xs lg:text-sm text-gray-500">{label}</FormLabel>}
           <div className="">
-            <Popover>
+            <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
                 <FormControl>
                   <button
@@ -62,8 +61,20 @@ const DateRangePicker = <T extends FieldValues>({
                   </button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-auto h-[360px]  p-0" align="start">
+              <PopoverContent
+                onInteractOutside={(event) => {
+                  // Only allow closing if both from and to are selected
+                  if (field.value?.from && !field.value?.to) {
+                    event.preventDefault();
+                  } else {
+                    setOpen(false);
+                  }
+                }}
+                className="w-auto h-[360px]  p-0"
+                align="start"
+              >
                 <Calendar
+                  {...rest}
                   mode="range"
                   initialFocus
                   defaultMonth={field?.value?.from}
@@ -75,7 +86,7 @@ const DateRangePicker = <T extends FieldValues>({
                   className="rounded-md border shadow-sm h-full"
                   classNames={{
                     day_range_start: "bg-primary-blue-200 !rounded-full",
-                      day_range_end: "bg-primary-blue-200 hover:bg-primary-blue-200 !rounded-full ",
+                    day_range_end: "bg-primary-blue-200 hover:bg-primary-blue-200 !rounded-full ",
                     // day_range_middle
                   }}
                 />
