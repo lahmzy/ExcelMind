@@ -5,6 +5,7 @@ import { useStaffRecords } from "@/hooks/graphql/queries/admin/hr-administration
 import { useOrganizationInfo } from "@/hooks/graphql/queries/useOrganizationInfo";
 import { useState } from "react";
 import StaffTable from "./StaffTable";
+import TeachersTable from "./TeachersTable";
 
 const StaffRecordsTable = () => {
   const { orgInfo } = useOrganizationInfo();
@@ -13,11 +14,18 @@ const StaffRecordsTable = () => {
 
   console.log(data);
 
-  const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string; role: string }>({
+  const [filterOptions, setFilterOptions] = useState<{
+    date: string;
+    classLevelId: string;
+    log: string;
+    role: string;
+    department: string;
+  }>({
     date: "",
     classLevelId: "",
     log: "",
     role: "",
+    department: "",
   });
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
@@ -31,15 +39,19 @@ const StaffRecordsTable = () => {
     <div className="flex flex-col">
       <header className="flex items-center gap-3 px-3">
         <CustomSelect
-          value=""
+          value={filterOptions?.department}
           name="Department"
-          options={[{ value: "Academics", label: "Academics" }]}
+          options={[
+            { value: "", label: "All" },
+            { value: "Academics", label: "Academics" },
+          ]}
           label="Department"
-          onChange={(e) => handleFilterOptions("date", e.target.value)}
+          onChange={(e) => handleFilterOptions("department", e.target.value)}
         />
         <CustomSelect
-          value=""
+          value={filterOptions?.role}
           options={[
+            { value: "", label: "All" },
             { value: "TEACHER", label: "Teachers" },
             { value: "STAFF", label: "Staff" },
           ]}
@@ -48,7 +60,11 @@ const StaffRecordsTable = () => {
         />
       </header>
       <main className="pl-3 flex gap-7">
-        <StaffTable filterOptions={filterOptions} />
+        {filterOptions.role === "TEACHER" ? (
+          <TeachersTable filterOptions={filterOptions} />
+        ) : (
+          <StaffTable filterOptions={filterOptions} />
+        )}
       </main>
     </div>
   );
