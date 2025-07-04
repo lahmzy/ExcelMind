@@ -53,13 +53,13 @@ const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmi
       createLink: `/teacher/teachings/${classId}/${subjectId}/create-exam`,
       createLabel: "Create New Exam"
     },
-    {
-      id: "ca",
-      label: "CA", 
-      assessmentType: AssessmentType.CA,
-      createLink: `/teacher/teachings/${classId}/${subjectId}/create-ca`,
-      createLabel: "Create New CA"
-    },
+    // {
+    //   id: "ca",
+    //   label: "CA", 
+    //   assessmentType: AssessmentType.CA,
+    //   createLink: `/teacher/teachings/${classId}/${subjectId}/create-ca`,
+    //   createLabel: "Create New CA"
+    // },
     {
       id: "draft",
       label: "Draft",

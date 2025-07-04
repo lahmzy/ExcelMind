@@ -4,7 +4,7 @@ import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/att
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import Image from "next/image";
-import { FC, useState } from "react";
+import { FC, useState,useEffect } from "react";
 import adamson from "../../../../../public/images/johson.png";
 import { logOptions, schoolTableDetail, studentSchoolDetailLogOptions } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
@@ -21,16 +21,18 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
   const { terms } = useTerms();
   const { academicYear } = useCurrentAcademicSession();
 
+  const { attendanceAvailableFilterDates, defaultValue } = useAvailableFilterDates({ dateFormat: 2 });
+
   const [filterOptions, setFilterOptions] = useState<{ date: { month: number; year: number }; log: string }>({
-    date: { month: 4, year: 2025 },
+    date: { month: 0, year: 0 },
     log: "ALL",
   });
 
   const { data: studentDetail, loading } = useAdminGetStudentsSchoolAttendanceDetail({
     studentId,
     academicSessionId: academicYear?.id,
-    month: filterOptions?.date?.month || 4,
-    year: filterOptions?.date?.year || 2025,
+    month: filterOptions?.date?.month || 0,
+    year: filterOptions?.date?.year || 0,
     log:filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "LATE" ? "LATE" : undefined
   });
 
@@ -68,7 +70,17 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
     });
   };
 
-  const { attendanceAvailableFilterDates } = useAvailableFilterDates({ dateFormat: 2 });
+useEffect(() => {
+  if (!defaultValue) return;
+
+  const [m, y] = defaultValue.split("-").map(str => parseInt(str, 10));
+  if (!isNaN(m) && !isNaN(y)) {
+    setFilterOptions(prev => ({
+      ...prev,
+      date: { month: m, year: y },
+    }));
+  }
+}, [defaultValue]);
  
 
   return (
@@ -106,6 +118,7 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
             options={attendanceAvailableFilterDates || []}
             label="Date:"
             onChange={(e) => handleFilterOptions("date", e.target.value)}
+            value={`${filterOptions.date.month}-${filterOptions.date.year}`}
           />
           <CustomSelect options={studentSchoolDetailLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
         </header>

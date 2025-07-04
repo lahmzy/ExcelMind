@@ -38,7 +38,6 @@ export const gradeCards: GradeCard[] = [
 ];
 
 
-
 type TableContent = {
   id: string;
   studentName: string;
@@ -46,7 +45,7 @@ type TableContent = {
   testAverage: number;
   quizAverage: number;
   examScores: number;
-  avatarUrl: string | StaticImageData; // Can be a URL string or a StaticImageData object
+  avatarUrl: string | StaticImageData;
   admissionNumber: string;
   overallScore: number;
   overallGrade: string;
@@ -56,77 +55,77 @@ type TableContent = {
 
 export const studentGradeData: TableContent[] = [
   {
-    id: '1018874471', // Example ID, can be generated
+    id: '1018874471',
     studentName: 'Jacob Jones',
-    assignmentAverage: 98,
-    testAverage: 88, // Assuming the "Test Avg (%)" column
-    quizAverage: 92,
-    examScores: 92, // Assuming "Exam Score"
-    avatarUrl: '', // Placeholder avatar URL
-    admissionNumber: 'ADM1018874471', // Example admission number
-    overallScore: 93,
+    assignmentAverage: 95,
+    testAverage: 90,
+    quizAverage: 88,
+    examScores: 92,
+    avatarUrl: '',
+    admissionNumber: 'NSS/2019/0018',
+    overallScore: 98,
     overallGrade: 'A+',
     remark: 'Great Work',
     status: 'Excellent',
   },
   {
-    id: '1018873028', // Example ID
+    id: '1018873028',
     studentName: 'Arlene McCoy',
-    assignmentAverage: 93,
-    testAverage: 92, // Assuming the "Test Avg (%)" column
+    assignmentAverage: 95,
+    testAverage: 90,
     quizAverage: 88,
-    examScores: 92, // Assuming "Exam Score"
-    avatarUrl: '', // Placeholder avatar URL
-    admissionNumber: 'ADM1018873028', // Example admission number
-    overallScore: 91, // The image shows 91%
+    examScores: 92,
+    avatarUrl: '',
+    admissionNumber: 'NSS/2019/0098',
+    overallScore: 98,
     overallGrade: 'A+',
     remark: 'Good effort',
     status: 'Excellent',
   },
   {
-    id: '1018874853', // Example ID
+    id: '1018874853',
     studentName: 'Ronald Richards',
-    assignmentAverage: 92,
-    testAverage: 88, 
-    quizAverage: 95,
-    examScores: 93, // Assuming "Exam Score"
-    avatarUrl: '', // Placeholder avatar URL
-    admissionNumber: 'ADM1018874853',
-    overallScore: 93,
+    assignmentAverage: 90,
+    testAverage: 90,
+    quizAverage: 88,
+    examScores: 92,
+    avatarUrl: '',
+    admissionNumber: 'NSS/2019/0109',
+    overallScore: 98,
     overallGrade: 'A+',
-    remark: 'Welcome',
+    remark: 'Well done',
     status: 'Excellent',
   },
   {
-    id: '1018873510', // Example ID
+    id: '1018873510',
     studentName: 'Kathryn Murphy',
     assignmentAverage: 70,
-    testAverage: 55, // Assuming the "Test Avg (%)" column
-    quizAverage: 50,
-    examScores: 51, // Assuming "Exam Score"
-    avatarUrl: '', // Placeholder avatar URL
-    admissionNumber: 'ADM1018873510', // Example admission number
+    testAverage: 50,
+    quizAverage: 55,
+    examScores: 51,
+    avatarUrl: '',
+    admissionNumber: 'NSS/2019/0108',
     overallScore: 54,
     overallGrade: 'C',
-    remark: 'Welcome',
+    remark: 'Well done',
     status: 'Average',
   },
   {
-    id: '1018873781', // Example ID
+    id: '1018873781',
     studentName: 'Floyd Miles',
-    assignmentAverage: 70,
-    testAverage: 77, 
-    quizAverage: 55,
-    examScores: 77, 
-    avatarUrl: '', 
-    admissionNumber: 'ADM1018873781', 
-    overallScore: 73,
-    overallGrade: 'C',
-    remark: 'Needs Improvement',
+    assignmentAverage: 20,
+    testAverage: 15,
+    quizAverage: 35,
+    examScores: 17,
+    avatarUrl: '',
+    admissionNumber: 'NSS/2019/0106',
+    overallScore: 28,
+    overallGrade: 'F',
+    remark: 'Needs improvement',
     status: 'Poor',
   },
-
 ];
+
 
 export const manualBasedAssignments = [
   {
