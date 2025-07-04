@@ -3,10 +3,10 @@ import { useAdminGetStudentsSchoolAttendanceDetail } from "@/hooks/graphql/queri
 import useAvailableFilterDates from "@/hooks/graphql/queries/admin/academics/attendance/useAvailableFilterDates";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
+import { getInitials } from "@/lib/utils";
 import Image from "next/image";
-import { FC, useState,useEffect } from "react";
-import adamson from "../../../../../public/images/johson.png";
-import { logOptions, schoolTableDetail, studentSchoolDetailLogOptions } from "./attendanceData";
+import { FC, useEffect, useState } from "react";
+import { studentSchoolDetailLogOptions } from "./attendanceData";
 import AttendanceDetailPieGauge from "./AttendanceDetailPieGuage";
 import GuageCard from "./GuageCard";
 import SchoolDetailTable from "./SchoolDetailTable";
@@ -15,9 +15,10 @@ interface DetailSheetProps {
   attendee?: "Students" | "Teachers";
   studentId: string;
   fullName: string;
+  avatarUrl: string;
 }
 
-const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) => {
+const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId, avatarUrl }) => {
   const { terms } = useTerms();
   const { academicYear } = useCurrentAcademicSession();
 
@@ -33,9 +34,15 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
     academicSessionId: academicYear?.id,
     month: filterOptions?.date?.month || 0,
     year: filterOptions?.date?.year || 0,
-    log:filterOptions?.log === "PRESENT" ? "PRESENT" : filterOptions.log === "ABSENT" ? "ABSENT" : filterOptions?.log === "LATE" ? "LATE" : undefined
+    log:
+      filterOptions?.log === "PRESENT"
+        ? "PRESENT"
+        : filterOptions.log === "ABSENT"
+          ? "ABSENT"
+          : filterOptions?.log === "LATE"
+            ? "LATE"
+            : undefined,
   });
-
 
   const handleFilterOptions = (name: keyof typeof filterOptions, value: string) => {
     setFilterOptions((prev) => {
@@ -70,18 +77,17 @@ const DetailSheet: FC<DetailSheetProps> = ({ attendee, fullName, studentId }) =>
     });
   };
 
-useEffect(() => {
-  if (!defaultValue) return;
+  useEffect(() => {
+    if (!defaultValue) return;
 
-  const [m, y] = defaultValue.split("-").map(str => parseInt(str, 10));
-  if (!isNaN(m) && !isNaN(y)) {
-    setFilterOptions(prev => ({
-      ...prev,
-      date: { month: m, year: y },
-    }));
-  }
-}, [defaultValue]);
- 
+    const [m, y] = defaultValue.split("-").map((str) => parseInt(str, 10));
+    if (!isNaN(m) && !isNaN(y)) {
+      setFilterOptions((prev) => ({
+        ...prev,
+        date: { month: m, year: y },
+      }));
+    }
+  }, [defaultValue]);
 
   return (
     <div className="bg-background px-12 flex flex-col gap-4 pt-2 pb-12">
@@ -89,7 +95,13 @@ useEffect(() => {
         <h1 className="font-bold text-em-black text-2xl">Attendance Details </h1>
         <hr className="w-[100%] border-grey-200 h-[0.1px] my-6" />
         <div className="flex gap-6">
-          <Image src={adamson} alt="adamson" width={80} height={80} />
+          {avatarUrl ? (
+            <Image src={avatarUrl} alt={fullName} width={80} height={80} className="rounded-full" />
+          ) : (
+            <div className=" w-20 h-20 rounded-full  bg-gray-200  flex items-center justify-center text-sm font-medium text-gray-600">
+              {getInitials(fullName)}
+            </div>
+          )}
           <div className="flex flex-col gap-1">
             <h2 className="font-bold text-lg text-em-black">{fullName}</h2>
             <p className="text-xs font-medium text-grey-500"></p>
@@ -118,9 +130,16 @@ useEffect(() => {
             options={attendanceAvailableFilterDates || []}
             label="Date:"
             onChange={(e) => handleFilterOptions("date", e.target.value)}
-            value={`${filterOptions.date.month}-${filterOptions.date.year}`}
+            value={
+              // pad month to 2 digits
+              `${String(filterOptions.date.month).padStart(2, "0")}-${filterOptions.date.year}`
+            }
           />
-          <CustomSelect options={studentSchoolDetailLogOptions} label="Log:" onChange={(e) => handleFilterOptions("log", e.target.value)} />
+          <CustomSelect
+            options={studentSchoolDetailLogOptions}
+            label="Log:"
+            onChange={(e) => handleFilterOptions("log", e.target.value)}
+          />
         </header>
         <main>
           <SchoolDetailTable isLoading={loading} filterOptions={filterOptions} tableData={studentDetail?.data || []} />

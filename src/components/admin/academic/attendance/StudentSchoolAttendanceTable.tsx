@@ -112,7 +112,7 @@ const StudentSchoolAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterO
                         className="lg:min-w-[649px]"
                         side="right"
                         content={
-                          <DetailSheet fullName={student.student.fullName} studentId={student.student.id} attendee="Students" />
+                          <DetailSheet avatarUrl={student.student.avatarUrl || ""} fullName={student.student.fullName} studentId={student.student.id} attendee="Students" />
                         }
                       >
                         <Button className="font-bold" variant="ghost">
