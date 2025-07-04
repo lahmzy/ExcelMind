@@ -50,7 +50,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({ filterOptions, 
           <CustomSelect
             value={filterOptions?.class}
             name="class"
-            options={transformedLevels}
+            options={[{label:"All", value:""},...transformedLevels]}
             label="Class:"
             onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
@@ -68,6 +68,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({ filterOptions, 
               refetch={refetch}
             />
           ))}
+
         </div>
       </main>
     </div>
