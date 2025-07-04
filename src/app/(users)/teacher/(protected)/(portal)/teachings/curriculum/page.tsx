@@ -1,4 +1,3 @@
-import CurriculumNotification from "@/components/teacher/portal/teachings/curriculum/CurriculumNotification";
 import CurriculumTabs from "@/components/teacher/portal/teachings/curriculum/CurriculumTabs";
 
 const Page = () => {

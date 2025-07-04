@@ -87,6 +87,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   async function handleUpload() {
     if (file) {
       const response = await initiateFileUpload(file);
+      console.log({ response, file });
       if (response) {
         const resources = form.getValues("resources");
 
