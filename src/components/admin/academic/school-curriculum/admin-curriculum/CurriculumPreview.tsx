@@ -10,8 +10,6 @@ interface ICurriculumPreviewProps {
   fileLink:string
 }
 
-
-
 const CurriculumPreview: React.FC<ICurriculumPreviewProps> = ({ sections,fileLink }) => {
   return (
     <div className='bg-background grow px-[29px] py-8 rounded-[10px] gap-3 flex flex-col'>
