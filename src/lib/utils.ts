@@ -80,9 +80,21 @@ export function formatFileSize(size: number): string {
 
 export function formatFileType(fileType: string) {
   if (!fileType) return "Unknown";
-  const parts = fileType.split("/");
-  if (parts.length < 2) return "Unknown";
-  return parts[1].toUpperCase();
+  switch (fileType) {
+    case "application/pdf":
+      return "PDF";
+    case "application/msword":
+      return "DOC";
+    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+      return "DOCX";
+    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+      return "PPTX";
+    default: {
+      const parts = fileType.split("/");
+      if (parts.length < 2) return "Unknown";
+      return parts[1].toUpperCase();
+    }
+  }
 }
 
 export function formatRelativeDate(

@@ -1,6 +1,6 @@
-import { FC } from "react";
+import { formatFileType, getFileTypeLabel } from "@/lib/utils";
 import moment from "moment";
-import { getFileTypeLabel } from "@/lib/utils";
+import { FC } from "react";
 
 interface AboutCurriculumProps {
   title: string;
@@ -27,7 +27,7 @@ const AboutCurriculum: FC<AboutCurriculumProps> = ({ title, description, uploade
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-grey-500">File Type</span>
-          <p className="text-em-black font-medium text-sm uppercase">{getFileTypeLabel(fileType)}</p>
+          <p className="text-em-black font-medium text-sm uppercase">{formatFileType(fileType)}</p>
         </div>
       </footer>
     </div>

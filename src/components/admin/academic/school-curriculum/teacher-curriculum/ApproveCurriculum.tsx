@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { ADMIN_APPROVE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { ADMIN_GET_CURRICULUM } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
+import useFileUpload from "@/hooks/useFileUpload";
 import { useMutation } from "@apollo/client";
 import { AttachSquare, TickCircle } from "iconsax-react";
-import { FC,useState } from "react";
-import { toast } from "sonner";
-import useFileUpload from "@/hooks/useFileUpload";
 import { X as CloseIcon } from "lucide-react";
+import { FC, useState } from "react";
+import { toast } from "sonner";
 
 interface ApproveCurriculumProps {
   curriculumId: string;
@@ -16,21 +17,31 @@ interface ApproveCurriculumProps {
 }
 
 const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId, handleOpenModal }) => {
-
-  const [feedback,setFeedback] = useState("")
-    const [file, setFile] = useState<File | null>(null);
+  const [feedback, setFeedback] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | null>(null);
 
   const { initiateFileUpload, loading: fileLoading } = useFileUpload();
 
   const [approveCurriculum, { loading }] = useMutation(ADMIN_APPROVE_CURRICULUM, {
     onCompleted: (data) => {
-      toast.success(data?.admin_approveCurriculum?.message);
-     
+      if (data?.admin_approveCurriculum?.status === "success") {
+        toast.success(data?.admin_approveCurriculum?.message);
+        setFeedback("");
+        handleOpenModal("approveCurriculum", false);
+        return;
+      }
+      toast.error(data?.admin_approveCurriculum?.message);
     },
     onError: (error) => {
       toast.error(error.message);
     },
+    refetchQueries: [
+      {
+        query: ADMIN_GET_CURRICULUM,
+        
+      },
+    ],
   });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,8 +63,8 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId, handleOpe
     await approveCurriculum({
       variables: {
         curriculumId,
-        feedback:feedback,
-        feedbackFiles: fileUrl ? [fileUrl] : []
+        feedback: feedback,
+        feedbackFiles: fileUrl ? [fileUrl] : [],
       },
     });
   };
@@ -75,24 +86,22 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId, handleOpe
       <section className="flex flex-col gap-2 mt-4">
         <h3 className="text-grey-500 text-base font-medium">Add a feedback</h3>
         <div className="border border-grey-300 px-4 py-3 min-h-[120px] flex flex-col justify-between rounded-[10px]">
-          <input onChange={(e) => setFeedback(e.target.value)} placeholder="Send a feedback on Curriculum" className="inline-block w-full outline-none border-none" />
+          <input
+            onChange={(e) => setFeedback(e.target.value)}
+            placeholder="Send a feedback on Curriculum"
+            className="inline-block w-full outline-none border-none"
+          />
           <div className={`flex items-center ${file ? "justify-between" : "justify-end"}`}>
             {file ? (
               <div className="flex items-center gap-2 bg-[#F2F5F8] rounded-[2px] px-3 py-[10px]">
-                <p className="text-sm font-medium text-em-black truncate max-w-xs">
-                  {file.name}
-                </p>
+                <p className="text-sm font-medium text-em-black truncate max-w-xs">{file.name}</p>
                 <button onClick={removeFile} type="button">
                   <CloseIcon size={12} />
                 </button>
               </div>
             ) : (
               <label className="cursor-pointer">
-                <input
-                  type="file"
-                  hidden
-                  onChange={handleFileChange}
-                />
+                <input type="file" hidden onChange={handleFileChange} />
                 <AttachSquare color="#107FEF" size={20} />
               </label>
             )}

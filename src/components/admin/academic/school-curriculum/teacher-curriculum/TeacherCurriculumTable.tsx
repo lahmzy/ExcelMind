@@ -114,18 +114,22 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
                           View Curriculum
                         </Button>
 
-                        <Button
-                          onClick={() => handleOpenModal("approveCurriculum", true)}
-                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-                        >
-                          Approve Curriculum
-                        </Button>
-                        <Button
-                          onClick={() => handleOpenModal("rejectCurriculum", true)}
-                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-                        >
-                          Reject Curriculum
-                        </Button>
+                        {item.status !== "approved" && (
+                          <Button
+                            onClick={() => handleOpenModal("approveCurriculum", true)}
+                            className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                          >
+                            Approve Curriculum
+                          </Button>
+                        )}
+                        {item.status !== "rejected" && (
+                          <Button
+                            onClick={() => handleOpenModal("rejectCurriculum", true)}
+                            className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                          >
+                            Reject Curriculum
+                          </Button>
+                        )}
                       </PopoverContent>
                     </Popover>
                   </TableCell>
@@ -151,8 +155,8 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
                 avatarUrl: selected.createdBy?.avatarUrl || "",
                 curriculumId: selected.id,
                 fileLink: selected?.resources?.[0]?.url || "",
-                handleOpenModal:handleOpenModal,
-                fileSize:selected?.resources?.[0]?.fileSize || 0
+                handleOpenModal: handleOpenModal,
+                fileSize: selected?.resources?.[0]?.fileSize || 0,
               }}
             />
           )

@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-export const ADMIN_CREATE_SIMPLE_CURRICULIM = gql`
+export const ADMIN_CREATE_SIMPLE_CURRICULUM = gql`
  mutation Admin_createSimpleCurriculum($input: CreateSimpleCurriculumInput!) {
   admin_createSimpleCurriculum(input: $input) {
     status
