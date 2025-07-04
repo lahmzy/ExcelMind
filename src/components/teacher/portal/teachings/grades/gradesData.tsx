@@ -1,4 +1,5 @@
 import { StaticImageData } from "next/image";
+import { AssessmentType } from "@/types/assessment";
 
 export interface GradeCard {
   id: string;
@@ -125,6 +126,39 @@ export const studentGradeData: TableContent[] = [
     status: 'Poor',
   },
 
+];
+
+export const manualBasedAssignments = [
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  },
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  },
+  {
+    title: "Matrix - Assignment",
+    dueDate: "08 Nov, 2025",
+    dueTime: "11:59 PM",
+    score: 99,
+    totalScore: 100
+  }
+];
+
+export const assessmentTypeOptions = [
+  { value: AssessmentType.CA, label: "Continuous Assessment" },
+  { value: AssessmentType.EXAM, label: "Exam" },
+  { value: AssessmentType.TEST, label: "Test" },
+  { value: AssessmentType.ASSIGNMENT, label: "Assignment" },
+  { value: AssessmentType.QUIZ, label: "Quiz" },
+  { value: AssessmentType.OTHER, label: "Other" },
 ];
 
 
