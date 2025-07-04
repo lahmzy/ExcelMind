@@ -19,7 +19,7 @@ const staticData = [
     grade: "A",
     remarks: "Excellent",
     link: "/admin/academic/result-management/students/123",
-     resultStatus:"PENDING"
+    resultStatus: "PENDING",
   },
   {
     image: "/images/user.png",
@@ -30,7 +30,7 @@ const staticData = [
     grade: "B",
     remarks: "Very Good",
     link: "/admin/academic/result-management/students/124",
-     resultStatus:"PENDING"
+    resultStatus: "PENDING",
   },
   {
     image: "/images/user.png",
@@ -41,7 +41,7 @@ const staticData = [
     grade: "A+",
     remarks: "Excellent",
     link: "/admin/academic/result-management/students/125",
-     resultStatus:"PENDING"
+    resultStatus: "PENDING",
   },
   {
     image: "/images/user.png",
@@ -52,7 +52,7 @@ const staticData = [
     grade: "C",
     remarks: "Fair",
     link: "/admin/academic/result-management/students/126",
-    resultStatus:"PENDING"
+    resultStatus: "PENDING",
   },
 ];
 
@@ -92,7 +92,7 @@ const StudentResults = () => {
       grade: item.grade,
       remarks: item.remark || "-",
       link: `/admin/academic/result-management/students/${item.resultId}`,
-      resultStatus: item?.resultStatus
+      resultStatus: item?.resultStatus,
     }));
   }, [apiData]);
 
@@ -104,8 +104,10 @@ const StudentResults = () => {
       <div className="space-y-3">
         {loading ? (
           <p>Loading… student result</p>
+        ) : transformedData.length ? (
+          transformedData.map((item, i) => <StudentResultItem key={i} {...item} />)
         ) : (
-          (transformedData.length ? transformedData : staticData).map((item, i) => <StudentResultItem key={i} {...item} />)
+          <p>No Students Result Available</p>
         )}
       </div>
     </div>
