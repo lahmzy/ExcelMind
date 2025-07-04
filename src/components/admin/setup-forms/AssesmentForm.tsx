@@ -108,6 +108,8 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     resolver: zodResolver(FormSchema),
   });
 
+  const selectedSubjects = form.watch("compulsorySubjects").map((item) => item.subjectName);
+
   const {
     fields: assessmentFields,
     append: appendAssessment,
@@ -154,6 +156,9 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
       }
     }
   }, [form, data]);
+
+  console.log(SCHOOL_SUBJECTS.filter((subject) => !selectedSubjects.includes(subject.name)));
+  console.log(form.getValues());
 
   if (isAssessmentLoading) {
     return (
@@ -331,7 +336,9 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                     <div className="grid border grid-cols-3 gap-4 text-sm bg-[#F2F5F8] px-4 py-3 rounded-md ">
                       <ComboBox
                         control={form.control}
-                        data={SCHOOL_SUBJECTS}
+                        data={SCHOOL_SUBJECTS.filter(
+                          (subject) => !selectedSubjects.includes(subject.name) || subject.value === field.subjectName, // allow current value to show
+                        )}
                         name={`compulsorySubjects.${index}.subjectName`}
                         placeholder="e.g. Mathematics"
                         className="lg:p-3 placeholder:text-grey-100"
