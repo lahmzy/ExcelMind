@@ -12,7 +12,7 @@ const EditTimetableStructure = ({ children, selectedClassId }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="xl:w-full max-w-[1124px] overscroll-y-auto max-h-[90vh]">
+      <DialogContent className="xl:w-full max-w-[1124px] overflow-y-auto max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="font-bold text-lg text-black mb-1">Edit Timetable Structure</DialogTitle>
           <DialogDescription className="sr-only">Edit class timetable</DialogDescription>

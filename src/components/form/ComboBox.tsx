@@ -41,7 +41,7 @@ const ComboBox = <T extends FieldValues>({ control, name, data, className, label
                   )}
                 >
                   <span className={cn("text-black text-wrap", !field.value && "text-grey-400")}>
-                    {field.value ? data?.find((item) => item.name === field.value)?.name : placeholder}
+                    {field.value ? field.value : placeholder}
                   </span>
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
