@@ -525,3 +525,12 @@ export function formatFileToReadableSize(bytes: number): string {
     return `${mb.toFixed(2)} MB`;
   }
 }
+
+// utils/getInitials.ts
+export function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map(part => part[0])
+    .join("")
+    .toUpperCase();
+}

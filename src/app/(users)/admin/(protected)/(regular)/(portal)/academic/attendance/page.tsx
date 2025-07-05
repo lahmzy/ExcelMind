@@ -20,11 +20,16 @@ const Attendance = () => {
     { id: "teachers-attendance", label: "Teachers Attendance", component: <TeachersAttendance /> },
   ];
 
-   useEffect(() => {
-     if (schoolTerm && schoolTerm.length > 0) {
-       setTerm({ termId: schoolTerm[0].id, termLabel: schoolTerm[0].name });
-     }
-   }, [schoolTerm, setTerm]);
+  useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      console.log(currentTerm);
+      if (currentTerm) {
+        setTerm({ termId: currentTerm?.id, termLabel: currentTerm.name });
+      }
+    }
+  }, [schoolTerm, setTerm]);
 
   return (
     <section>
@@ -41,7 +46,7 @@ const Attendance = () => {
               setTerm({ termId: selectedTerm.id, termLabel: selectedTerm.name });
             }
           }}
-          defaultValue={term.termId}
+          value={term.termId}
         >
           <SelectTrigger className="w-[180px] bg-grey-100 text-em-black font-medium text-xs">
             <SelectValue  className="text-em-black font-medium text-xs" placeholder="Select a term" />

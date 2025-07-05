@@ -2,29 +2,37 @@ import SheetModal from "@/components/modal/SheetModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import useAdminGetTeacherClassAttendanceSummary from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetTeacherClassAttendanceSummary";
-import { ArrowRight2, Calendar2 } from "iconsax-react";
+import { getInitials } from "@/lib/utils";
+import { ArrowRight2 } from "iconsax-react";
 import Image from "next/image";
-import { studentsAttendanceData } from "./attendanceData";
-import TeacherDetailSheet from "./TeacherDetailSheet";
 import { FC } from "react";
-import ronald from "../../../../../public/images/ronald.png"
 import NoAttendanceTaken from "./NoAttendanceTaken";
+import TeacherDetailSheet from "./TeacherDetailSheet";
 
 const headers = ["Teacher", "Class Info", "Classes to be Taught", "Attendance Info", "Classed Taught this term"];
 
 interface TeacherAttendanceTableProps {
-  filterOptions: {status:string,date:string}
+  filterOptions: { status: string; date: string };
 }
 
-const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}) => {
-  const { data: teacherAttendanceData,loading } = useAdminGetTeacherClassAttendanceSummary({ date: filterOptions?.date, status: filterOptions?.status === "MISSED" ? "MISSED" : filterOptions?.status === "LATE" ? "LATE" : filterOptions?.status === "TAUGHT" ? "TAUGHT" : undefined });
+const TeachersAttendanceTable: FC<TeacherAttendanceTableProps> = ({ filterOptions }) => {
+  const { data: teacherAttendanceData, loading } = useAdminGetTeacherClassAttendanceSummary({
+    date: filterOptions?.date,
+    status:
+      filterOptions?.status === "MISSED"
+        ? "MISSED"
+        : filterOptions?.status === "LATE"
+          ? "LATE"
+          : filterOptions?.status === "TAUGHT"
+            ? "TAUGHT"
+            : undefined,
+  });
 
- 
   return (
     <main className="w-full mt-6 grow">
       <div className="rounded-xl border border-gray-200">
         {!teacherAttendanceData?.length ? (
-         <NoAttendanceTaken headers={headers} isLoading={loading} />
+          <NoAttendanceTaken headers={headers} isLoading={loading} />
         ) : (
           <Table className="rounded-lg">
             <TableHeader className="bg-grey-200">
@@ -42,26 +50,41 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
               {teacherAttendanceData.map((teacher, index) => (
                 <TableRow key={index} className="items-center">
                   <TableCell className="flex items-center gap-3 py-4">
-                    <Image src={teacher?.avatarUrl || ronald} alt="teacher image" width={32} height={32} className="rounded-full" />
+                    {teacher.avatarUrl ? (
+                      <Image src={teacher.avatarUrl} alt={teacher.fullName} width={32} height={32} className="rounded-full" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-600">
+                        {getInitials(teacher.fullName || "")}
+                      </div>
+                    )}
                     <div className="flex flex-col gap-1">
                       <p className="font-bold text-em-black text-sm">{teacher.fullName || ""}</p>
                     </div>
                   </TableCell>
                   <TableCell className="py-4">
-                    <div>
-                      <p className="flex items-center gap-1">
-                        {teacher?.subjects?.map((title, index) => (
-                          <span key={index} className="font-bold inline-block text-sm text-em-black whitespace-nowrap">
-                            {title || ""}
+                    <div className="space-y-1 max-w-[300px]">
+                      {/* Subjects: show up to 3, then +N */}
+                      <p className="flex flex-wrap gap-2">
+                        {teacher.subjects?.slice(0, 3).map((title, i) => (
+                          <span key={i} className="font-bold text-sm text-em-black whitespace-nowrap">
+                            {title}
                           </span>
                         ))}
+                        {teacher.subjects && teacher.subjects.length > 3 && (
+                          <span className="font-bold text-sm text-grey-500">+{teacher.subjects.length - 3} more</span>
+                        )}
                       </p>
-                      <p className="flex items-center gap-1">
-                        {teacher?.assignedClasses?.map((arms, index) => (
-                          <span key={index} className="font-medium inline-block text-xs text-grey-500">
-                            {arms?.displayName || ""}
+
+                      {/* Assigned classes: similar approach if you like */}
+                      <p className="flex flex-wrap gap-2">
+                        {teacher.assignedClasses?.slice(0, 3).map((arm, i) => (
+                          <span key={i} className="font-medium text-xs text-grey-500 whitespace-nowrap">
+                            {arm.displayName}
                           </span>
                         ))}
+                        {teacher.assignedClasses && teacher.assignedClasses.length > 3 && (
+                          <span className="font-medium text-xs text-grey-400">+{teacher.assignedClasses.length - 3} more</span>
+                        )}
                       </p>
                     </div>
                   </TableCell>
@@ -75,7 +98,7 @@ const TeachersAttendanceTable:FC<TeacherAttendanceTableProps> = ({filterOptions}
                         <p className="text-grey-400 font-medium text-sm">
                           <span className="text-em-black font-semibold">{teacher?.attendanceInfo || ""}</span>{" "}
                         </p>
-                        <span className={`${teacher?.attendanceRemark !== "✔ All attended"  ? "inline-block" : "hidden"} `}>
+                        <span className={`${teacher?.attendanceRemark !== "✔ All attended" ? "inline-block" : "hidden"} `}>
                           {teacher?.attendanceRemark}
                         </span>
                       </div>
