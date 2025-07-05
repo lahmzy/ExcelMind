@@ -208,9 +208,11 @@ const FormSection = ({ control, index, form, transformedArms, remove, editMode }
                       placeholder="google.com"
                       {...field}
                       className="inline-block h-full w-full px-4 focus:outline-none font-medium text-grey-500"
+                      type="url"
                     />
                   </div>
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />

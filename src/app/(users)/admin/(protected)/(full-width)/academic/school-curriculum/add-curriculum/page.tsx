@@ -55,9 +55,7 @@ const Page = () => {
     const curriculumCreationResponse = await Promise.allSettled(curriculumCreationPromise);
 
     curriculumCreationResponse.forEach((item) => {
-      if (item.status === "fulfilled") {
-        toast.success("curriculum succefully upserted");
-      } else if (item.status === "rejected") {
+      if (item.status === "rejected") {
         toast.success("curriculum upload failed");
       }
     });
