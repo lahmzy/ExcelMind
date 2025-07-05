@@ -14,9 +14,10 @@ import {
   GET_TIMETABLE_STRUCTURE,
   useTimetableStructures,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
-import { useMutation } from "@apollo/client";
+import { ApolloQueryResult, OperationVariables, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
+import { Loader } from "lucide-react";
 import { useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -85,10 +86,12 @@ const EditTimetableStructureForm = ({
   selectedClassId,
   open,
   setOpen,
+  refetchTimetable,
 }: {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedClassId: string;
+  refetchTimetable: any;
 }) => {
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
 
@@ -121,7 +124,7 @@ const EditTimetableStructureForm = ({
     if (selectedClassId && timetableStructure && !structureLoading) {
       // reset form values when class template changes
       const selectedStructure = timetableStructure?.find((item) => item.id === selectedClassId);
-      
+
       if (selectedStructure) {
         form.reset({
           assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
@@ -133,7 +136,7 @@ const EditTimetableStructureForm = ({
           schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
           schoolDays:
             selectedStructure?.schoolDays?.map(
-              (day) => daysOfWeek.find((d) => d.value === day) || { title: "", value: "" },
+              (day) => daysOfWeek.find((d) => d.value?.toLowerCase() === day.toLowerCase()) || { title: "", value: "" },
             ) || [],
           id: selectedStructure?.id,
           totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay.toString() || "1",
@@ -150,6 +153,7 @@ const EditTimetableStructureForm = ({
     onCompleted: (data) => {
       if (data?.admin_updateTimetableStructure.status === "success") {
         toast.success(data?.admin_updateTimetableStructure.message);
+        refetchTimetable();
         setOpen(false); // Close the modal after successful update
       } else {
         toast.error(data?.admin_updateTimetableStructure.message);
@@ -182,6 +186,11 @@ const EditTimetableStructureForm = ({
 
   return (
     <Form {...form}>
+      {structureLoading ? 
+        <div className="flex items-center justify-center">
+          <Loader className="animate-spin" size={24} />
+        </div>  
+        :
       <form>
         <div className="space-y-8">
           {!timetableStructure && (
@@ -217,6 +226,7 @@ const EditTimetableStructureForm = ({
               inputStyles={{
                 paddingBlock: ".95rem !important",
               }}
+              key={Date.now()}
             />
             <div className="grid grid-cols-2 gap-6">
               <FormField
@@ -394,6 +404,7 @@ const EditTimetableStructureForm = ({
           </div>
         </div>
       </form>
+    }
     </Form>
   );
 };
