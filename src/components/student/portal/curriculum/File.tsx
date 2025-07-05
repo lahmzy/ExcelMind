@@ -14,7 +14,7 @@ const File = ({ subject, resources }: CurriculumData) => {
         )}
         <div>
           <p className="mb-1 text-sm font-medium text-black leading-normal">{subject.subjectName || ""}</p>
-          <p className="text-grey-400 text-[10px] font-medium leading-normal">{`${resources?.[0]?.fileSize || ""} . ${resources?.[0].fileType || ""}`}</p>
+          <p className="text-grey-400 text-[10px] font-medium leading-normal">{`${resources?.[0]?.fileSize || ""} . ${resources?.[0]?.fileType || ""}`}</p>
         </div>
       </div>
       <Button
