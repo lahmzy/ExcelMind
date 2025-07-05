@@ -139,7 +139,7 @@ function TeachingCurriculumCard({
               : "-----------------------"}
           </div>
         </div>
-        <div className="flex justify-end gap-3 mt-7">
+        <div className="flex flex-wrap justify-end gap-3 mt-7">
           {resources?.[0]?.type !== "LINK" && (
             <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
           )}
@@ -203,7 +203,7 @@ const TeachingCurriculum = () => {
           </div>
 
           {data?.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
               {data?.map((item) => <TeachingCurriculumCard {...item} key={item.id} setActiveCurriculum={setActiveCurriculum} />)}
             </div>
           ) : (
