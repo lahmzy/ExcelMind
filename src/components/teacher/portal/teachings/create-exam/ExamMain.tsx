@@ -179,7 +179,7 @@ const ExamMain = () => {
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=exam`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assessments&subtab=exam`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");

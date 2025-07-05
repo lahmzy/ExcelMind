@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Add } from "iconsax-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { AssessmentType } from "@/types/assessment";
 import AssessmentWrapper from "./AssessmentWrapper";
 import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
@@ -71,6 +71,9 @@ const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmi
 
   const currentTab = assessmentTabs.find(tab => tab.id === activeAssessmentTab);
 
+  const searchParams = useSearchParams()
+  const tabToShowAfterCreateAssessment = searchParams.get("subtab")
+
   return (
     <div className="w-full">
       <div className="flex justify-between items-center mb-4">
@@ -85,7 +88,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmi
         )}
       </div>
 
-      <Tabs value={activeAssessmentTab} onValueChange={setActiveAssessmentTab} className="w-full">
+      <Tabs value={tabToShowAfterCreateAssessment||activeAssessmentTab} onValueChange={setActiveAssessmentTab} className="w-full">
         <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
           {assessmentTabs.map((tab) => (
             <TabsTrigger

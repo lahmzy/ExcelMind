@@ -74,7 +74,10 @@ const Page = () => {
       toast.success(data.student_createUpdateAssessmentSubmission.message);
       setCompleted(true);
       // Save the assignment result summary from the API response
-      setAssignmentResult(data.student_createUpdateAssessmentSubmission.data?.result || null);
+       setAssignmentResult({
+        ...(data.student_createUpdateAssessmentSubmission.data?.result || {}),
+        progress: data.student_createUpdateAssessmentSubmission.data?.progress ?? null,
+      });
     },
     onError: (error) => {
       toast.error(error.message);
@@ -139,7 +142,9 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
-            // assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
+            assignmentResult={assignmentResult}
+        
           />
         )}
 

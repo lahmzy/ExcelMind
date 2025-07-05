@@ -91,6 +91,7 @@ const Page = () => {
             solution={true}
             correctAnswerText={question.correctAnswerText}
             solutionCompleted={solutionCompleted}
+            
           />
         )}
       </main>
