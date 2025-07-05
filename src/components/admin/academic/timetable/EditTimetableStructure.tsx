@@ -1,13 +1,15 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ApolloQueryResult, OperationVariables } from "@apollo/client";
 import { DialogDescription } from "@radix-ui/react-dialog";
 import React, { PropsWithChildren, useState } from "react";
 import EditTimetableStructureForm from "./EditTimetableStructureForm";
 
 interface Props extends PropsWithChildren {
   selectedClassId: string;
+  refetchTimetable: any;
 }
 
-const EditTimetableStructure = ({ children, selectedClassId }: Props) => {
+const EditTimetableStructure = ({ children, selectedClassId, refetchTimetable }: Props) => {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -19,7 +21,12 @@ const EditTimetableStructure = ({ children, selectedClassId }: Props) => {
         </DialogHeader>
         <hr className="mt-4 mb-8" />
         <div>
-          <EditTimetableStructureForm selectedClassId={selectedClassId} open={open} setOpen={setOpen} />
+          <EditTimetableStructureForm
+            refetchTimetable={refetchTimetable}
+            selectedClassId={selectedClassId}
+            open={open}
+            setOpen={setOpen}
+          />
         </div>
       </DialogContent>
     </Dialog>
