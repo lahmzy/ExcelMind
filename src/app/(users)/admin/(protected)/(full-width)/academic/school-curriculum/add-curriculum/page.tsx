@@ -3,7 +3,6 @@
 import AddCurriculumForm, { FormType } from "@/components/admin/academic/school-curriculum/admin-curriculum/AddCurriculumForm";
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import { ADMIN_CREATE_SIMPLE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
-import { ADMIN_GET_CURRICULUM } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useMutation } from "@apollo/client";
@@ -24,6 +23,11 @@ const Page = () => {
     // refetchQueries: [{ query: ADMIN_GET_CURRICULUM}],
     // awaitRefetchQueries: true,
     onCompleted: (data) => {
+      if (data?.admin_createSimpleCurriculum.status !== "success") {
+        toast.error(data?.admin_createSimpleCurriculum.message);
+        return;
+      }
+
       toast.success(data.admin_createSimpleCurriculum.message);
       router.back();
     },

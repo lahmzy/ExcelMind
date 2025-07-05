@@ -245,40 +245,57 @@ const ClassLesson = () => {
 
   return (
     <Accordion type="single" collapsible className="w-full space-y-4">
-      {timetable
-        ?.sort((a, b) => daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase()))
-        .map((day) => (
-          <div key={day.day} className="">
-            <Lesson {...day} />
-          </div>
-        ))}
+      <Lesson />
       {/* {values?.map((item, i) => <Lesson {...item} key={i} />)} */}
     </Accordion>
   );
 };
 
-function Lesson({ day, periods }: ITimetableDay) {
+function Lesson() {
   const params = useParams();
+  const selectedSubjectClassId = params.classId;
   const selectedSubjectId = params.subjectId;
 
+  const { academicYear, isLoading: isAcademicSessionLoading } = useTeacherCurrentAcademicSession();
+
+  const { data, isLoading } = useTeacherSubjectTimetable(academicYear?.id || "");
+
+  const timetable = [...(data?.filter((item) => item.classLevelId === selectedSubjectClassId)?.[0]?.days || [])]?.map(
+    (timeT) => ({
+      ...timeT,
+      classContent: [],
+    }),
+  );
+
+  const orderedTimetable = timetable?.sort(
+    (a, b) => daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase()),
+  );
+  console.log({ orderedTimetable });
   return (
-    <AccordionItem value={day} className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
+    <AccordionItem value={"1"} className="border border-red-black bg-white px-4 py-2 rounded-[8px]">
       <AccordionTrigger>
         <div className="text-start">
           {/* TODO: replace this after lesson note and curriculum have been implemented  */}
           <p className="text-base text-black font-medium mb-1">
-            Week 1 ({moment().format("DD/MM/YYYY")}) - ({moment().format("DD/MM/YYYY")})
+            Week 1{/* Week 1 ({moment().format("DD/MM/YYYY")}) - ({moment().format("DD/MM/YYYY")}) */}
           </p>
-          <p className="font-medium text-xs text-grey-500 capitalize">{day}</p>
+          {/* <p className="font-medium text-xs text-grey-500 capitalize">{day}</p> */}
         </div>
       </AccordionTrigger>
       <AccordionContent>
-        {periods.filter((per) => per.subjectId === selectedSubjectId).length > 0 ? (
-          periods
-            .filter((per) => per.subjectId === selectedSubjectId)
-            .map((item, i) => <AccordionContentItem {...item} key={i} />)
+        {orderedTimetable?.length > 0 ? (
+          // Check if selectedSubjectId exists in any period across all days
+          orderedTimetable.some((day) => day.periods.some((per) => per.subjectId === selectedSubjectId)) ? (
+            orderedTimetable.map((day) =>
+              day.periods
+                .filter((per) => per.subjectId === selectedSubjectId)
+                .map((item, i) => <AccordionContentItem {...item} key={i} day={day.day} />),
+            )
+          ) : (
+            <p className="text-center">No Class Scheduled</p>
+          )
         ) : (
-          <p className="text-center text-black">No class scheduled</p>
+          <p className="text-center">No Class Scheduled</p>
         )}
       </AccordionContent>
     </AccordionItem>
@@ -287,7 +304,11 @@ function Lesson({ day, periods }: ITimetableDay) {
 
 const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
-function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }: IPeriod) {
+interface IAccordionItemProps extends Omit<IPeriod, "day"> {
+  day: string;
+}
+
+function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }: IAccordionItemProps) {
   const [showContent, setShowContent] = useState(false);
   const { setIsLiveClass, setRoomInfo } = useLiveClassStore();
   const classContent = [];
@@ -301,6 +322,7 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
   const start = moment(startTime, "HH:mm").subtract(5, "minutes");
   const end = moment(endTime, "HH:mm");
   const isWithinClassTime = now.isBetween(start, end);
+  const isWithinClassDay = now.format("dddd").toLowerCase() === day.toLowerCase();
 
   return (
     <div className="border-t-[0.5px] border-grey-300 p-4">
@@ -309,7 +331,7 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
           <Note size={24} color="#fff" />
         </div>
         <div className="flex-1 space-y-2">
-          <span className="">{day?.day || ""}</span>
+          <span className="capitalize">{day || ""}</span>
           <span className="flex gap-1 items-center">
             <Clock color="#DB4A35" size={16} />
             <span className="text-error-red text-xs font-medium">
@@ -319,10 +341,10 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
         </div>
         <div className="flex items-center gap-4">
           <Button className="text-white bg-white py-2 border-[0.5px] border-primary-blue-300 text-primary-blue-300">
-            <Plus color="#094989" /> Add Contact
+            <Plus color="#094989" /> Add Content
           </Button>
 
-          {isWithinClassTime && (
+          {isWithinClassTime && isWithinClassDay && (
             <Button
               className="text-white py-2 bg-primary-blue-300"
               onClick={() => {

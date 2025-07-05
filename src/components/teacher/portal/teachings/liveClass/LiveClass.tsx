@@ -68,7 +68,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN, {
     onCompleted: (data) => {
-      console.log({ data });
       toast.success(data.teacher_getVirtualClassroomToken.message);
       setVideoRoomInfo({
         chatToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
@@ -525,13 +524,13 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
           <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
             <p className="font-bold text-center text-[32px]">Camera is {isVideoEnabled ? "on" : "off"}</p>
             <div className="flex gap-2.5">
-              <Button
+              {/* <Button
                 className="border-white border h-auto bg-transparent"
                 onClick={() => setRescheduleClass(true)}
                 disabled={isJoining}
               >
                 <Calendar2 size={16} color="white" /> Reschedule Class
-              </Button>
+              </Button> */}
               <Button
                 className="border border-white h-auto bg-white text-primary-blue-300"
                 disabled={isJoining || isGettingVirtualClassTokens || !videoRoomInfo.roomUUID}
