@@ -329,7 +329,7 @@ const CreateTimetableForm = () => {
               </Button>
             </EditTimetableStructure>
           </div>
-          <div className="grid grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="space-y-2">
               <p className="text-sm text-black">School Days Per Week</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
@@ -353,8 +353,11 @@ const CreateTimetableForm = () => {
             <div className="space-y-2">
               <p className="text-sm text-black">Lunch Break</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black space-x-1">
-                {currentStructure?.breakPeriods?.map((item, i) => <span key={i}>{`${item.startTime} - ${item.endTime}`}</span>) ||
-                  0}
+                {currentStructure?.breakPeriods?.map((item, i) => (
+                  <span key={i}>
+                    {`${moment(`${moment().format("YYYY-MM-DD")} ${item.startTime}`).format("h:mma")} - ${moment(`${moment().format("YYYY-MM-DD")} ${item.endTime}`).format("h:mma")}`};
+                  </span>
+                )) || 0}
               </p>
             </div>
           </div>
@@ -537,7 +540,7 @@ const TeacherSubjectSelector = React.memo(function TeacherSubjectSelector({
               ))}
           </SelectContent>
         </Select>
-       
+
         {(isEditing || isSchoolSubjectsLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
       <div className="flex">
@@ -566,7 +569,7 @@ const TeacherSubjectSelector = React.memo(function TeacherSubjectSelector({
                 ))}
           </SelectContent>
         </Select>
-      
+
         {(isEditing || isTeachersLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
     </div>
