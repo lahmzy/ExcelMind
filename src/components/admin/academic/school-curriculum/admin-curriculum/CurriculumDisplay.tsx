@@ -64,7 +64,7 @@ const CurriculumDisplay: FC<CurriculumDisplayFilterOptions> = ({ filterOptions, 
               title={item?.title || ""}
               content={item?.description || ""}
               uploadedDate={item?.created_at}
-              fileType={item?.resources?.[0].fileType || ""}
+              fileType={item?.resources?.[0]?.fileType || ""}
               refetch={refetch}
             />
           ))}

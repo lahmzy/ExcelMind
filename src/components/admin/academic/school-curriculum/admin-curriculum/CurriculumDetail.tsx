@@ -16,7 +16,7 @@ const CurriculumDetail: FC<CurriculumDetailProp> = ({ curriculumDetail }) => {
       <div className="flex flex-col gap-5 min-w-[432px]">
         <AboutCurriculum
           uploadedDate={curriculumDetail?.updated_at || ""}
-          fileType={curriculumDetail?.resources?.[0].fileType || ""}
+          fileType={curriculumDetail?.resources?.[0]?.fileType || ""}
           title={curriculumDetail?.title || ""}
           description={curriculumDetail?.description || ""}
         />
