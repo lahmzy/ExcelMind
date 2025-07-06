@@ -142,21 +142,21 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
             >
               View Submissions
             </Button>
-            <Button
+            {/* <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
             >
               Download Submissions
-            </Button>
+            </Button> */}
 
-            <SendReminder>
+            {/* <SendReminder>
               <Button
                 // onClick={() => setOpen(true)}
                 className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
               >
                 Send Reminder
               </Button>
-            </SendReminder>
+            </SendReminder> */}
             <Button
               // onClick={() => setOpen(true)}
               className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"

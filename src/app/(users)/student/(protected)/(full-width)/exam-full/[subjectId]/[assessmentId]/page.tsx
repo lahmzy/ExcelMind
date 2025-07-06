@@ -145,7 +145,8 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
-            // assignmentResult={assignmentResult}
+            assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
           />
         )}
 
