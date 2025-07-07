@@ -146,10 +146,10 @@ function TeachingCurriculumCard({
           <Button
             onClick={() => {
               if (resources?.[0]?.url) {
-                // Create an anchor element and trigger download
                 const link = document.createElement("a");
                 link.href = resources[0].url;
-                link.download = ""; // Let browser infer filename
+                link.download = "";
+                link.target = "_blank";
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
