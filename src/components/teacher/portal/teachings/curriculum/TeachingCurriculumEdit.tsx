@@ -54,21 +54,19 @@ const TeachingCurriculumEdit = ({
   resources: fileResources,
   subject,
   id,
-  title
-}: Omit<
-  Curriculum,
-   "comments" | "approvedBy" | "approvedAt" | "status" | "createdBy" | "created_at" | "updated_at"
->) => {
+  title,
+}: Omit<Curriculum, "comments" | "approvedBy" | "approvedAt" | "status" | "createdBy" | "created_at" | "updated_at">) => {
   const [open, setOpen] = useState(false);
   const user = useUserInfo();
   const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+
   const form = useForm<FormType>({
     defaultValues: {
       title: "",
       description: "",
       resources: [],
     },
-    resolver:zodResolver(FormSchema),
+    resolver: zodResolver(FormSchema),
   });
 
   const selectedClass = form.watch("classLevel");
@@ -82,7 +80,7 @@ const TeachingCurriculumEdit = ({
   }));
 
   const subjectsList = subjects.map((subject) => ({
-    label: subject.subjectName,
+    label: subject?.subjectName || "",
     value: subject.id,
   }));
 

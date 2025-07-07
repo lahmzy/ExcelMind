@@ -47,7 +47,7 @@ function SchoolCurriculumCard({
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-6 ">
-        <p className="text-black text-lg font-bold">{title || subject.subjectName || ""}</p>
+        <p className="text-black text-lg font-bold">{title || subject?.subjectName || ""}</p>
         <p className="text-sm font-normal text-black">{description || ""} </p>
         <div className="mt-6 space-y-5">
           <div className="flex justify-between">
