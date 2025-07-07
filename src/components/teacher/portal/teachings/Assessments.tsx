@@ -72,7 +72,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmi
   const currentTab = assessmentTabs.find(tab => tab.id === activeAssessmentTab);
 
   const searchParams = useSearchParams()
-  const tabToShowAfterCreateAssessment = searchParams.get("subtab")
+  const tabToShowAfterCreateAssessment = searchParams.get("subtab") || ""
 
   return (
     <div className="w-full">
@@ -88,7 +88,7 @@ const Assessments: React.FC<AssessmentsProps> = ({ viewSubmissions, setViewSubmi
         )}
       </div>
 
-      <Tabs value={tabToShowAfterCreateAssessment||activeAssessmentTab} onValueChange={setActiveAssessmentTab} className="w-full">
+      <Tabs value={activeAssessmentTab || tabToShowAfterCreateAssessment} onValueChange={setActiveAssessmentTab} className="w-full">
         <TabsList className="border-b w-full flex justify-start gap-5 bg-background rounded-t-lg rounded-none h-auto px-4">
           {assessmentTabs.map((tab) => (
             <TabsTrigger

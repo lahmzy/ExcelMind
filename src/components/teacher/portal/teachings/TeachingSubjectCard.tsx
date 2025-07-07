@@ -58,7 +58,7 @@ const TeachingSubjectCard: FC<TeachingSubjectCardProps> = ({
         ))}
         <Link className="block justify-self-center self-center" href={`/teacher/teachings/${params?.classId}/${subjectId}`}>
           <Button className="px-4 h-[39px] max-w-[136px]  rounded-[5px] text-primary-blue-300 bg-background border border-primary-blue-300">
-            View Curriculum
+            View Info
           </Button>
         </Link>
       </main>

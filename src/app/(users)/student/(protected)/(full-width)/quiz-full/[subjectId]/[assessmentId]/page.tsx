@@ -22,17 +22,7 @@ const Page = () => {
   const [completed, setCompleted] = useState(false);
   
 
-  // Local state for assignment result summary
-  const [assignmentResult, setAssignmentResult] = useState<{
-    progress: number;
-    score: number;
-    totalQuestions: number;
-    type: string;
-    maxScore: number;
-    scorePercentage: number;
-    answeredQuestions:number
-  } | null>(null);
-
+ const { setAssignmentResult,assignmentResult } = useQuizStore()
 
   
   console.log(assignmentResult)

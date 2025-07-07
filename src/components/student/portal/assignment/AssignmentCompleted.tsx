@@ -10,6 +10,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import useSubjectStore from "@/store/subject-store";
 import { assign } from "lodash";
+import { useQuizStore } from "@/store/quiz-store";
 
 interface SummaryCardProp {
   title: string;
@@ -45,6 +46,8 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
   const essay = questionType === "FILE_UPLOAD" || questionType === "SHORT_ANSWER"
 
   const { subject, setSubject } = useSubjectStore();
+
+  const {clearAssignmentResult} = useQuizStore()
 
   function getStudentRouteFromPath(pathname: string): string {
   if (pathname.includes("assignment")) return "/student/assignment";
@@ -90,7 +93,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
             <ArrowRight2 size={20} color="#094989" />
           </Button>
           </Link>}
-         <Link className="block grow" href={getStudentRouteFromPath(pathname)}>
+         <Link onClick={clearAssignmentResult} className="block grow" href={getStudentRouteFromPath(pathname)}>
          <Button className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px]">
             Go to Homepage
           </Button>
