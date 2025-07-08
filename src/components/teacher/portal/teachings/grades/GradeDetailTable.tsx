@@ -86,6 +86,12 @@ const GradeDetailTable = () => {
       center: true,
     },
     {
+      name: "Overall Grade",
+      selector: (row) => row.overallScore,
+      cell: (row: TableContent) => <p className="text-sm font-medium text-grey-500">{row.overallGrade}</p>,
+      center: true,
+    },
+    {
       name: "Remarks",
       selector: (row) => row.remark,
       cell: (row: TableContent) => <p className="text-sm font-medium text-grey-500 text-center">{row.remark}</p>,
@@ -104,6 +110,8 @@ const GradeDetailTable = () => {
       center: true,
     },
     {
+      name: "",
+      selector: (row) => "",
       cell: (row: TableContent) => (
         <SheetModal className="lg:min-w-[646px]" side="right" content={<ProfileAssessment handleOpenModal={handleOpenModal} />}>
           <ArrowRight2 size={24} fontWeight="700" fontSize={16} color="#094989" />

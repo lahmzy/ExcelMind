@@ -11,6 +11,9 @@ import { FC } from "react";
 import adamson from "../../../../../public/images/johson.png";
 import ClassAttendanceDetailSheet from "./ClassAttendanceDetailSheet";
 import NoAttendanceTaken from "./NoAttendanceTaken";
+import { getInitials } from "@/lib/utils";
+
+
 const headers = ["Student", "Class to be taken", "Attendance Info", "Classed Taken this term"];
 
 interface StudentsClassAttendanceTableProp {
@@ -55,13 +58,14 @@ const StudentClassAttendanceTable: FC<StudentsClassAttendanceTableProp> = ({ fil
               {adminClassSubjectdata.map((student, index) => (
                 <TableRow key={index} className="items-center">
                   <TableCell className="flex items-center gap-3 py-4">
-                    <Image
-                      src={student?.avatarUrl || adamson}
-                      alt={student?.fullName || ""}
-                      width={32}
-                      height={32}
-                      className="rounded-full"
-                    />
+                  
+                   {student?.avatarUrl ? (
+                                         <Image src={student.avatarUrl} alt={student.fullName} width={32} height={32} className="rounded-full" />
+                                       ) : (
+                                         <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-600">
+                                           {getInitials(student.fullName || "")}
+                                         </div>
+                                       )}
                     <div className="flex flex-col gap-1">
                       <p className="font-bold text-em-black text-sm">{student?.fullName || ""}</p>
                     </div>

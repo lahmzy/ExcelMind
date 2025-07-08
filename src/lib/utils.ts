@@ -528,3 +528,11 @@ export function downloadFromLink(url: string) {
     document.body.removeChild(link);
   }
 }
+  // utils/getInitials.ts
+export function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map(part => part[0])
+    .join("")
+    .toUpperCase();
+}
