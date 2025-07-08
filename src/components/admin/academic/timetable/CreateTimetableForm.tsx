@@ -58,16 +58,8 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-// function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
-//   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
-//     const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-//     return daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase());
-//   });
-//   return sortedDays;
-// }
-
 function getDuration(endTime: string, startTime: string) {
-  const duration = moment.duration(moment(endTime, "HH:mm").diff(moment(startTime, "HH:mm"))).asMinutes();
+  const duration = moment.duration(moment(endTime, "hh:mm a").diff(moment(startTime, "hh:mm a"))).asMinutes();
   return duration >= 60 ? `${Math.floor(duration / 60)} hours` : `${duration} minutes`;
 }
 
@@ -105,6 +97,7 @@ const CreateTimetableForm = () => {
     }
   }, [data, structureID]);
 
+  console.log({ timetableIds });
   const {
     data: timetable,
     isLoading: isFetchingTimetable,
@@ -345,8 +338,8 @@ const CreateTimetableForm = () => {
             <div className="space-y-2">
               <p className="text-sm text-black">Period Duration</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
-                {currentStructure?.schoolActivitiesEndTime
-                  ? getDuration(currentStructure?.schoolActivitiesEndTime, currentStructure?.schoolActivitiesStartTime)
+                {timePeriods && timePeriods?.length > 0
+                  ? getDuration(timePeriods?.[0]?.split("-")[1].trim(), timePeriods?.[0]?.split("-")[0].trim())
                   : "00:00"}
               </p>
             </div>
@@ -355,7 +348,8 @@ const CreateTimetableForm = () => {
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black space-x-1">
                 {currentStructure?.breakPeriods?.map((item, i) => (
                   <span key={i}>
-                    {`${moment(`${moment().format("YYYY-MM-DD")} ${item.startTime}`).format("h:mma")} - ${moment(`${moment().format("YYYY-MM-DD")} ${item.endTime}`).format("h:mma")}`};
+                    {`${moment(`${moment().format("YYYY-MM-DD")} ${item.startTime}`).format("h:mma")} - ${moment(`${moment().format("YYYY-MM-DD")} ${item.endTime}`).format("h:mma")}`}
+                    ;
                   </span>
                 )) || 0}
               </p>
@@ -369,8 +363,13 @@ const CreateTimetableForm = () => {
           <form id="timetable-form" onSubmit={submit} className="min-w-[1200px]">
             <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
               <div className="rounded-[10px] bg-white">
-                <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
-                  <div className="py-3" role="time column">
+                <div
+                  className="grid grid-cols-6 bg-grey-100 rounded-[10px]"
+                  style={{
+                    gridTemplateColumns: `repeat(${schoolDays?.length + 1 || 6}, 1fr)`,
+                  }}
+                >
+                  <div className="py-3 min-w-[200px]" role="time column">
                     <p className="text-center font-bold text-sm uppercase text-black"></p>
                   </div>
                   {schoolDays?.map((day, i) => (
@@ -380,13 +379,18 @@ const CreateTimetableForm = () => {
                   ))}
                 </div>
                 {isLoading || loading || isFetchingTimetable || isEditing ? (
-                  <div className="grid-cols-6 gap-4 grid pt-10">
+                  <div className="grid-cols-7 gap-4 grid pt-10">
                     {[...Array(42)].fill("i").map((_, i) => (
                       <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />
                     ))}
                   </div>
                 ) : (
-                  <div className="bg-grey-100 grid grid-cols-6">
+                  <div
+                    className="bg-grey-100 grid grid-cols-6"
+                    style={{
+                      gridTemplateColumns: `repeat(${schoolDays?.length + 1 || 6}, 1fr)`,
+                    }}
+                  >
                     <div
                       className="border grid"
                       style={{
@@ -394,7 +398,7 @@ const CreateTimetableForm = () => {
                       }}
                     >
                       {timePeriods.map((item) => (
-                        <div className="py-3 flex items-center justify-center" key={item}>
+                        <div className="py-3 flex items-center justify-center min-w-[200px]" key={item}>
                           <p className="text-center font-bold text-sm text-black">{item}</p>
                         </div>
                       ))}
@@ -478,8 +482,6 @@ const TeacherSubjectSelector = React.memo(function TeacherSubjectSelector({
     teacherId: teacher?.id || "",
     subjectId: subjectId || "",
   }));
-
-  // const { data: schoolSubjects, isLoading } = useSchoolSubjects();
 
   const { data: allTeachers, isLoading: isTeachersLoading } = useTeachers();
 
