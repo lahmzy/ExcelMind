@@ -112,7 +112,6 @@ const GradeDetailTable = () => {
     {
       name: "",
       selector: (row) => "",
-      omit: true,
       cell: (row: TableContent) => (
         <SheetModal className="lg:min-w-[646px]" side="right" content={<ProfileAssessment handleOpenModal={handleOpenModal} />}>
           <ArrowRight2 size={24} fontWeight="700" fontSize={16} color="#094989" />

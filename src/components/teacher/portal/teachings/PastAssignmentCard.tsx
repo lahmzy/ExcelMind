@@ -138,7 +138,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
             </Button> */}
             <Button
   onClick={() => handleViewSubmission(assessmentId||"")}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
+              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 hover:text-grey-500 text-base bg-transparent text-grey-500"
             >
               View Submissions
             </Button>
@@ -159,7 +159,7 @@ const PastAssignmentCard: React.FC<PastAssignmentCardProps> = ({
             </SendReminder> */}
             <Button
               // onClick={() => setOpen(true)}
-              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-grey-500"
+              className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 hover:text-grey-500   text-base bg-transparent text-grey-500"
             >
               Delete
             </Button>
