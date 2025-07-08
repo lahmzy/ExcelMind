@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
-import { formatFileType } from "@/lib/utils";
-import { ArrowDown, ArrowLeft, ArrowRight2, Messages1 } from "iconsax-react";
+import { downloadFromLink, formatFileType } from "@/lib/utils";
+import { ArrowDown, ArrowLeft, ArrowRight2, Messages, Messages1 } from "iconsax-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -10,12 +10,10 @@ import Link from "next/link";
 import { Options } from "nuqs";
 import GiveFeedback from "./GiveFeedback";
 
-
 const PdfViewer = dynamic(() => import("../PdfViewer"), {
   loading: () => <div className="flex items-center justify-center">Loading PDF...</div>,
   ssr: false,
 });
-
 
 interface SchoolCurriculumCardProps {
   setActiveCurriculum: (
@@ -46,15 +44,24 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
         {/* CTAs */}
         <div className="flex justify-end gap-5">
           {value && value.academicSession ? (
-            <GiveFeedback {...value} />
+            <GiveFeedback {...value}>
+              <Button className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue">
+                <Messages size={14.392} color="#094989" /> Give Feedback
+              </Button>
+            </GiveFeedback>
           ) : null}
-          <Button className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]">
+          <Button
+            onClick={() => {
+              downloadFromLink(value?.resources?.[0]?.url || "");
+            }}
+            className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
+          >
             <ArrowDown size={14.392} color="#FFF" /> Download
           </Button>
         </div>
       </div>
-      <div className="flex gap-6">
-        <div className="basis-[30%] space-y-6">
+      <div className="flex flex-col md:flex-row gap-6">
+        <div className="md:basis-[30%] space-y-6">
           <Card className="space-y-4">
             <CardHeader className="px-4 pb-0">
               <p className="text-xs font-medium text-grey-500">Curriculum Title</p>
@@ -85,17 +92,19 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
             </CardHeader>
             <CardContent>
               <div className="space-y-4 mt-4">
-                {value?.comments?.map((item, i) => <MessageCard key={i} {...item} />)}
-                <div className="flex justify-end">
-                  <Link href="/teacher/dashboard" className="text-primary-blue-300 text-xs font-medium">
-                    View all comments
-                  </Link>
-                </div>
+                {value?.comments?.slice(0, 2).map((item, i) => <MessageCard key={i} {...item} curriculum={value} />)}
+                {value && value.comments?.length > 2 && (
+                  <div className="flex justify-end">
+                    <GiveFeedback {...value}>
+                      <span className="text-primary-blue-300 text-xs font-medium">View all comments</span>
+                    </GiveFeedback>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
-        <div className="basis-[70%]">
+        <div className="md:basis-[70%]">
           <Card className="h-full flex flex-col border border-grey-200 rounded-[10px]">
             <CardHeader className="px-4 pb-0">
               <p className="text-lg font-bold text-black">Curriculum Preview</p>
@@ -112,11 +121,14 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
   );
 };
 
-function MessageCard({ comment, user, createdAt }: Curriculum["comments"][0]) {
+type MessageCardProps = Curriculum["comments"][0] & {
+  curriculum: Curriculum;
+};
+function MessageCard({ comment, user, createdAt, curriculum }: MessageCardProps) {
   return (
     <div className="flex items-center bg-grey-100 p-3 rounded-md">
       <div className="flex-1 ">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap gap-1 items-center justify-between mb-2">
           <div className="flex items-center">
             <div className="size-6 rounded-full min-w-6">
               <Image alt="sender image" src="/images/user.png" width={24} height={24} />
@@ -127,7 +139,11 @@ function MessageCard({ comment, user, createdAt }: Curriculum["comments"][0]) {
         </div>
         <p className="text-sm font-medium line-clamp-1 text-grey-500">{comment || ""} </p>
       </div>
-      <ArrowRight2 color="#302F37" size={16} />
+      <GiveFeedback {...curriculum}>
+        <Button variant="ghost" className="p-0 h-auto">
+          <ArrowRight2 color="#302F37" size={16} />
+        </Button>
+      </GiveFeedback>
     </div>
   );
 }

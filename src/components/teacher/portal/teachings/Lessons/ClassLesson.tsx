@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teacher/useAcademicSession";
 import { useTeacherSubjectTimetable } from "@/hooks/graphql/queries/teacher/useTeacherSubjectTimetable";
 import { cn } from "@/lib/utils";
-import { IPeriod, ITimetableDay } from "@/store/admin-tempTimetable-store";
+import { IPeriod } from "@/store/admin-tempTimetable-store";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
-import { ArrowDown2, ArrowUp, ArrowUp2, Book, Clock, More, Note, Video } from "iconsax-react";
+import { ArrowDown2, Book, Clock, More, Note, Video } from "iconsax-react";
 import { Plus } from "lucide-react";
 import moment from "moment";
 import { useParams } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
 
 const values = [
   {

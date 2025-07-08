@@ -75,7 +75,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   }));
 
   const subjectsList = subjects.map((subject) => ({
-    label: subject.subjectName,
+    label: subject?.subjectName || "",
     value: subject.id,
   }));
 

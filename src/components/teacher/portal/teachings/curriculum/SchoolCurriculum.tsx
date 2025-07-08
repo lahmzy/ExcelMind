@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
-import { formatFileSize, formatFileType } from "@/lib/utils";
+import { downloadFromLink, formatFileSize, formatFileType } from "@/lib/utils";
 import { ArrowDown, ClipboardText, Eye } from "iconsax-react";
 import moment from "moment";
 import { Options, useQueryState } from "nuqs";
@@ -47,12 +47,14 @@ function SchoolCurriculumCard({
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-6 ">
-        <p className="text-black text-lg font-bold">{title || subject.subjectName || ""}</p>
+        <p className="text-black text-lg font-bold">{title || subject?.subjectName || ""}</p>
         <p className="text-sm font-normal text-black">{description || ""} </p>
         <div className="mt-6 space-y-5">
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Uploaded By</p>
-            <p className="text-end text-xs font-medium text-black">{createdBy?.fullName || "Unknown"}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {(createdBy?.fullName === "null null" ? "Admin" : createdBy?.fullName) || "Unknown"}
+            </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Upload date</p>
@@ -67,7 +69,7 @@ function SchoolCurriculumCard({
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize))}
+              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize || 0))}
             </p>
           </div>
         </div>
@@ -81,13 +83,7 @@ function SchoolCurriculumCard({
           <Button
             onClick={() => {
               if (resources?.[0]?.url) {
-                // Create an anchor element and trigger download
-                const link = document.createElement("a");
-                link.href = resources[0].url;
-                link.download = ""; // Let browser infer filename
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                downloadFromLink(resources?.[0]?.url);
               }
             }}
             className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
