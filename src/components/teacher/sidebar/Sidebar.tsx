@@ -50,9 +50,9 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 
 function TeacherSidebar() {
-  const { isLiveClass } = useLiveClassStore();
+  const { isVirtualClass } = useLiveClassStore();
 
-  if (isLiveClass) {
+  if (isVirtualClass) {
     return <LiveClassSidebar />;
   }
   return <DashboardSidebar />;

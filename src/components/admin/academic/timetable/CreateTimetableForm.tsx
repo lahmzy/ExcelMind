@@ -97,6 +97,7 @@ const CreateTimetableForm = () => {
     }
   }, [data, structureID]);
 
+  console.log({ timetableIds });
   const {
     data: timetable,
     isLoading: isFetchingTimetable,
@@ -368,7 +369,7 @@ const CreateTimetableForm = () => {
                     gridTemplateColumns: `repeat(${schoolDays?.length + 1 || 6}, 1fr)`,
                   }}
                 >
-                  <div className="py-3" role="time column">
+                  <div className="py-3 min-w-[200px]" role="time column">
                     <p className="text-center font-bold text-sm uppercase text-black"></p>
                   </div>
                   {schoolDays?.map((day, i) => (
@@ -397,7 +398,7 @@ const CreateTimetableForm = () => {
                       }}
                     >
                       {timePeriods.map((item) => (
-                        <div className="py-3 flex items-center justify-center" key={item}>
+                        <div className="py-3 flex items-center justify-center min-w-[200px]" key={item}>
                           <p className="text-center font-bold text-sm text-black">{item}</p>
                         </div>
                       ))}
@@ -481,8 +482,6 @@ const TeacherSubjectSelector = React.memo(function TeacherSubjectSelector({
     teacherId: teacher?.id || "",
     subjectId: subjectId || "",
   }));
-
-  // const { data: schoolSubjects, isLoading } = useSchoolSubjects();
 
   const { data: allTeachers, isLoading: isTeachersLoading } = useTeachers();
 

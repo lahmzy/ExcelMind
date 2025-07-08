@@ -140,7 +140,7 @@ const TimetableTemplateForm = (props: { selectedClassId: string }) => {
       form.reset({
         assemblyDays:
           selectedStructure?.assemblyDays?.map(
-            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
+            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day.toLowerCase()) || { title: "", value: "" },
           ) || [],
         assemblyEndTime: selectedStructure?.assemblyEndTime || "",
         assemblyStartTime: selectedStructure?.assemblyStartTime || "",
@@ -152,7 +152,7 @@ const TimetableTemplateForm = (props: { selectedClassId: string }) => {
         schoolActivitiesEndTime: selectedStructure?.schoolActivitiesEndTime || "",
         schoolDays:
           selectedStructure?.schoolDays?.map(
-            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
+            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day.toLowerCase()) || { title: "", value: "" },
           ) || [],
         totalPeriodsPerDay: selectedStructure?.totalPeriodsPerDay?.toString() || "1",
       });

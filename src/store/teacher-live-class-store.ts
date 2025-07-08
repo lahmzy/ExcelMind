@@ -79,6 +79,8 @@ interface StoreData {
     chatToken: string | null;
     classArmId: string;
     periodId: string;
+    startTime?: string;
+    endTime?: string;
   };
   videoRoomInfo: {
     chatToken: string | null;
@@ -148,6 +150,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       roomToken: "",
       classArmId: "",
       periodId: "",
+      startTime: "",
+      endTime: "",
     },
     isVirtualClass: false,
     showRightBar: false,
@@ -312,7 +316,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         }),
       );
     },
-    
+
     incrementTotalUnreadMessages: () => {
       const { totalUnreadMessages } = get();
       set({ totalUnreadMessages: totalUnreadMessages + 1 });

@@ -80,7 +80,7 @@ export const QuizFormSchema = z.object({
 
 export type AssignmentFormType = z.infer<typeof QuizFormSchema>;
 
-const AssignmentMain = () => {
+const VirtualClassQuiz = () => {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useQueryState("step", {
     defaultValue: "1",
@@ -216,4 +216,4 @@ const AssignmentMain = () => {
   );
 };
 
-export default AssignmentMain;
+export default VirtualClassQuiz;

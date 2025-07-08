@@ -3,12 +3,12 @@
 import { Button } from "@/components/ui/button";
 import { Edit2, MagicStar, Note } from "iconsax-react";
 import React, { useState } from "react";
-import AssignmentMain from "./CreateQuiz"
+import VirtualClassQuiz from "./CreateQuiz"
 
 const Quizzes = () => {
   const [createQuiz, setCreateQuiz] = useState(false);
   if (createQuiz) {
-    return <AssignmentMain />;
+    return <VirtualClassQuiz />;
   }
   return (
     <div className="py-4 h-full  space-y-4">

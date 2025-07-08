@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 
 import { TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
 import useUserInfo from "@/hooks/useUserInfo";
@@ -10,7 +9,7 @@ import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
-import { Calendar2, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
+import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
@@ -514,6 +513,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     }
   }
 
+  console.log({ videoRoomInfo });
   if (isVirtualClass) {
     return <VideoClass />;
   }
@@ -523,7 +523,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         <div className="absolute flex flex-col z-40 inset-0 ">
           <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
             <p className="font-bold text-center text-[32px]">Camera is {isVideoEnabled ? "on" : "off"}</p>
-            <div className="flex gap-2.5">
+            <div className="flex justify-center gap-2.5">
               {/* <Button
                 className="border-white border h-auto bg-transparent"
                 onClick={() => setRescheduleClass(true)}
@@ -540,7 +540,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
               </Button>
             </div>
             {/* <Button onClick={sendTestMessage}>Test message</Button> */}
-            <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
+            {/* <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
               <div className="space-y-0.5 gap-3 items-center">
                 <p className="font-medium text-sm">Mark Attendance</p>
                 <p className="font-medium text-[10px] tracking-[0%] ">
@@ -548,15 +548,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
                 </p>
               </div>
               <Switch className="data-[state=checked]:bg-success-green" />
-            </div>
+            </div> */}
             <div className="flex gap-6">
               <div className="basis-1/2">
                 <p className="font-medium text-[10px] text-white mb-2">Start Time</p>
-                <Input type="time" className="bg-black text-white rounded-lg" />
+                <Input type="time" className="bg-black text-white rounded-lg" readOnly value={roomInfo?.startTime || ""} />
               </div>
               <div className="basis-1/2">
                 <p className="font-medium text-[10px] text-white mb-2">End Time</p>
-                <Input type="time" className="bg-black text-white rounded-lg" />
+                <Input type="time" className="bg-black text-white rounded-lg" readOnly value={roomInfo?.endTime || ""} />
               </div>
             </div>
           </div>

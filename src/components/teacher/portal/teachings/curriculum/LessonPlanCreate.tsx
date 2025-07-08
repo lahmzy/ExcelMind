@@ -15,7 +15,7 @@ import { GET_TEACHER_LESSON_PLANS } from "@/hooks/graphql/queries/teacher/useTea
 import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import useFileUpload from "@/hooks/useFileUpload";
 import useUserInfo from "@/hooks/useUserInfo";
-import { cn, formatFileSize } from "@/lib/utils";
+import { cn, formatFileSize, formatFileType } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CloseCircle, Document, DocumentText, Link1, PresentionChart } from "iconsax-react";
@@ -269,7 +269,9 @@ const LessonPlanCreate = () => {
                           {formatFileSize(currentFileSize || 0)}
                         </p>
                         <div className="size-1 rounded-full bg-[#000]"></div>
-                        <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">{currentFileType}</p>
+                        <p className="uppercase font-medium text-grey-400 text-[10px] tracking-[0%]">
+                          {formatFileType(currentFileType || "")}
+                        </p>
                       </div>
                     )}
                   </div>

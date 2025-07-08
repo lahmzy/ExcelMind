@@ -353,6 +353,8 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
                     roomToken: virtualClassroom?.roomUUID,
                     classArmId: selectedSubjectClassId as string,
                     periodId: id,
+                    startTime,
+                    endTime,
                   });
                   setIsLiveClass(true);
                 }
