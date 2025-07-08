@@ -37,13 +37,13 @@ export const SIDEBAR_LIST: NavItems[] = [
     icon: VolumeHigh,
     isActive: false,
   },
-   {
+  {
     title: "Quiz",
     url: "/student/quiz",
     icon: VolumeHigh,
     isActive: false,
   },
-   {
+  {
     title: "CA",
     url: "/student/ca",
     icon: VolumeHigh,
@@ -55,5 +55,10 @@ export const SIDEBAR_LIST: NavItems[] = [
     icon: Calendar2,
     isActive: false,
   },
-  
+  {
+    title: "Curriculum",
+    url: "/student/curriculum",
+    icon: Calendar2,
+    isActive: false,
+  },
 ];
