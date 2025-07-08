@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "prettier": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,md}\"",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "figma-server": "node figma-server.js",
+    "dev:full": "concurrently \"pnpm dev\" \"pnpm figma-server\""
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -55,12 +57,14 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "1.0.0",
+    "concurrently": "^9.2.0",
     "cookies-next": "^5.1.0",
     "countries-and-timezones": "^3.7.2",
     "country-codes-list": "^2.0.0",
     "country-state-city": "^3.2.1",
     "date-fns": "^4.1.0",
-    "embla-carousel-react": "^8.5.2",
+    "dotenv": "^17.0.1",    "embla-carousel-react": "^8.5.2",
+    "figma-developer-mcp": "^0.4.3",
     "graphql": "^16.10.0",
     "html2canvas": "^1.4.1",
     "iconsax-react": "^0.0.8",
@@ -97,6 +101,7 @@
     "turndown": "^7.2.0",
     "uuid": "^11.1.0",
     "white-web-sdk": "^2.16.53",
+    "ws": "^8.18.3",
     "xlsx": "^0.18.5",
     "zod": "^3.24.1",
     "zustand": "^5.0.3"

@@ -9,6 +9,8 @@ import AssignmentCompletedProgress from "./AssignmentCompletedProgress";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import useSubjectStore from "@/store/subject-store";
+import { assign } from "lodash";
+import { useQuizStore } from "@/store/quiz-store";
 
 interface SummaryCardProp {
   title: string;
@@ -45,6 +47,8 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
 
   const { subject, setSubject } = useSubjectStore();
 
+  const {clearAssignmentResult} = useQuizStore()
+
   function getStudentRouteFromPath(pathname: string): string {
   if (pathname.includes("assignment")) return "/student/assignment";
   if (pathname.includes("ca")) return "/student/ca";
@@ -55,6 +59,8 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
 
   return "/student/assignment"; // fallback route
 }
+
+
 
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">
@@ -76,18 +82,18 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
           <h3 className="text-lg font-medium text-[#666666]"> {essay? "summary" : "Here is your result "} :</h3>
           <div className="flex gap-4 justify-center mt-2">
             <SummaryCard title="Total Question" desc={assignmentResult?.totalQuestions ?? 0} />
-            <SummaryCard title = {essay ? "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
+            <SummaryCard title = {essay ? assignmentResult?.type === "MIXED" ? "MIXED" : "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
           </div>
         </section>
       </main>
       <footer className="flex items-center gap-[15px] mt-[26px] w-full max-w-[465px]">  
-         {!solutionCompleted &&  <Link className={`${essay ? "hidden" : !showSolution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
-          <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] bg-background">
+         {!solutionCompleted &&  <Link className={`${!showSolution ? "hidden" : "block"}`} href={`${pathname}/solution`}>
+          <Button className="flex border border-[#094989] items-center gap-2 rounded-[47px] w-[169.5px] h-[56px] hover:bg-transparent bg-background">
             <span className="text-base text-[#094989] font-bold inline-block">Solutions</span>
             <ArrowRight2 size={20} color="#094989" />
           </Button>
           </Link>}
-         <Link className="block grow" href={getStudentRouteFromPath(pathname)}>
+         <Link onClick={clearAssignmentResult} className="block grow" href={getStudentRouteFromPath(pathname)}>
          <Button className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] w-full rounded-[47px] px-[10px] h-[56px]">
             Go to Homepage
           </Button>

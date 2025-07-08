@@ -3,13 +3,16 @@
 import StudentTab from "@/components/teacher/portal/class/StudentTab";
 import SubjectTab from "@/components/teacher/portal/class/subjects/SubjectTab";
 import AllTimetable from "@/components/teacher/portal/class/timetable/TimeTableTab";
+import MyClassAssignmentAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassAssignmentAllSubject";
+import MyClassExamAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassExamAllSubject";
+import MyClassQuizAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassQuizAllSubject";
+import MyClassTestAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassTestAllSubject";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 import { Add } from "iconsax-react";
-import { useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect } from "react";
 
@@ -17,10 +20,10 @@ const tabs = [
   { id: "students", label: "Students", component: <StudentTab /> },
   { id: "subjects", label: "Subjects", component: <SubjectTab /> },
   { id: "time-table", label: "Timetable", component: <AllTimetable /> },
-  { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
-  { id: "tests", label: "Tests", component: <div>Tests</div> },
-  { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },
-  { id: "exam", label: "Exam", component: <div>Exam</div> },
+  { id: "assignments", label: "Assignments", component: <MyClassAssignmentAllSubject /> },
+  { id: "tests", label: "Tests", component: <MyClassTestAllSubject /> },
+  { id: "quizzes", label: "Quizzes", component: <MyClassQuizAllSubject /> },
+  { id: "exam", label: "Exam", component: <MyClassExamAllSubject /> },
 ];
 
 const Page = () => {

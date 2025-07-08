@@ -4,6 +4,7 @@ import { FC } from "react";
 import AssignmentCompleted from "./AssignmentCompleted";
 import { useQuizStore, QuizSubmissionEntry } from "@/store/quiz-store";
 import { Loader } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 interface QuestionCardProp {
   id: string;
@@ -65,7 +66,13 @@ const QuestionCard: FC<QuestionCardProp> = ({
     upsertSubmission(entry);
   };
 
-  console.log(solution)
+  const pathName = usePathname()
+
+  const shouldShowSolution = (() => {
+  const hiddenPaths = ["exam", "test", "ca"];
+  return !hiddenPaths.some((segment) => pathName.includes(segment));
+})();
+
   return (
     <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
       <h2 className="font-medium text-base text-foreground">{questionTitle}</h2>
@@ -148,7 +155,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solutionCompleted={solutionCompleted}  assignmentResult={assignmentResult} showSolution={true} questionType={questionType} />
+          <AssignmentCompleted solutionCompleted={solutionCompleted}  assignmentResult={assignmentResult} showSolution={shouldShowSolution||true} questionType={questionType} />
         </div>
       )} 
     </div>

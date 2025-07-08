@@ -22,6 +22,7 @@ import jacobJones from "../../../../../public/images/jacobJones.png";
 import Message from "./Message";
 import useTeacherClassWithArms from "@/hooks/graphql/queries/teacher/useTeacherClassWithArms";
 import useTransfomedToFitTable from "@/hooks/graphql/queries/teacher/useTransfomedToFitTable";
+import { getInitials } from "@/lib/utils";
 
 type TableContent = {
   id: string;
@@ -156,15 +157,42 @@ const AttendanceTable: FC<AttendanceTableProp> = ({ handleAttendanceTaken,attend
     {
       name: "Students",
       selector: (row: TableContent) => row.students,
-      cell: (row: TableContent) => (
-        <div className="flex items-center gap-2">
-          <Image src={jacobJones} alt="profile" width={44} height={44} className="size-6 w-11 h-11 rounded-full" />
-          <div>
-            <p className="font-medium text-sm text-black leading-[18.9px] whitespace-nowrap">{row.students}</p>
-            <span className="inline-block text-em-black font-medium text-sm">{row.class}</span>
+      cell: (row: TableContent) => {
+    const initials = getInitials(row.students);
+
+    return (
+      <div className="flex items-center gap-2 min-w-[170px]">
+        {row.avatarUrl ? (
+          <Image
+            src={row.avatarUrl}
+            alt={row.students}
+            width={44}
+            height={44}
+            className="w-11 h-11 rounded-full"
+          />
+        ) : (
+          <div
+            className="
+              w-11 h-11 rounded-full
+              bg-gray-200
+              flex items-center justify-center
+              text-sm font-medium text-gray-600
+            "
+          >
+            {initials}
           </div>
+        )}
+        <div>
+          <p className="font-medium text-sm  text-black leading-[18.9px] whitespace-nowrap">
+            {row.students}
+          </p>
+          <span className="inline-block text-em-black font-medium text-sm">
+            {row.class}
+          </span>
         </div>
-      ),
+      </div>
+    );
+  },
       sortable: true,
     },
     {
