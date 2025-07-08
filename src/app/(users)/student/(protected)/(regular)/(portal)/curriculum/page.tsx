@@ -1,5 +1,4 @@
 import CurriculumList from "@/components/student/portal/curriculum/CurriculumList";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft2 } from "iconsax-react";
 import Link from "next/link";
 
@@ -28,17 +27,7 @@ const Curriculum = () => {
         </p>
       </div>
 
-      <Card className="shadow-none bg-white border-none">
-        <CardHeader className="flex flex-row justify-between items-center">
-          <CardTitle>Select Academic Term</CardTitle>
-          <select className="py-2 px-4 rounded-xl border border-grey-400 h-[45px]">
-            <option value="1st">1st Term</option>
-          </select>
-        </CardHeader>
-        <CardContent>
-          <CurriculumList />
-        </CardContent>
-      </Card>
+      <CurriculumList />
     </div>
   );
 };

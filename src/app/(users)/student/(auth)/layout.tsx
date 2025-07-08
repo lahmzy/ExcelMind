@@ -13,7 +13,7 @@ const layout = ({ children }: PropsWithChildren) => {
         {children}
         <div className="relative">
           <Image
-            className=" xl:w-[702px] xl:h-[735px] lg:w-[500px] lg:h-[500px]"
+            className=" xl:w-[702px] xl:h-[735px] lg:w-[500px] lg:h-[500px] object-cover object-top"
             src={studentDesktop}
             alt="student image object-center"
             width={702}
