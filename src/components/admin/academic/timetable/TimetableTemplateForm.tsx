@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const TimetableFormSchema = z.object({
-  assemblyDays: z.array(z.string()),
+  assemblyDays: z.array(z.object({ title: z.string(), value: z.string() })),
   assemblyEndTime: z.string(),
   assemblyStartTime: z.string(),
   breakPeriods: z.array(
@@ -96,7 +96,13 @@ const TimetableTemplateForm = (props: { selectedClassId: string }) => {
 
   const form = useForm<TimetableFormType>({
     defaultValues: {
-      assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+      assemblyDays: [
+        { value: "MONDAY", title: "monday" },
+        { value: "TUESDAY", title: "tuesday" },
+        { value: "WEDNESDAY", title: "wednesday" },
+        { value: "THURSDAY", title: "thursday" },
+        { value: "FRIDAY", title: "friday" },
+      ],
       assemblyEndTime: "",
       assemblyStartTime: "",
       breakPeriods: [{ name: "", startTime: "", endTime: "" }],
@@ -132,7 +138,10 @@ const TimetableTemplateForm = (props: { selectedClassId: string }) => {
       // reset form values when class template changes
       const selectedStructure = timetableStructure?.find((item) => item.classLevelId === selectedClassTemplate);
       form.reset({
-        assemblyDays: selectedStructure?.assemblyDays || [],
+        assemblyDays:
+          selectedStructure?.assemblyDays?.map(
+            (day) => daysOfWeek.find((d) => d.value.toLowerCase() === day) || { title: "", value: "" },
+          ) || [],
         assemblyEndTime: selectedStructure?.assemblyEndTime || "",
         assemblyStartTime: selectedStructure?.assemblyStartTime || "",
         breakPeriods: selectedStructure?.breakPeriods || [{ name: "", startTime: "", endTime: "" }],
@@ -153,6 +162,7 @@ const TimetableTemplateForm = (props: { selectedClassId: string }) => {
   function submit(val: TimetableFormType) {
     const payload = {
       ...val,
+      assemblyDays: val.schoolDays.flatMap((day) => day.value), //for time period consistency, each school day will have an assembly
       schoolDays: val.schoolDays.flatMap((day) => day.value),
     };
 
