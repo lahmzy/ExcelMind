@@ -112,9 +112,6 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
   const { initiateFileUpload, loading: isFileUploading } = useFileUpload();
   const { isLoading: loadingSubjects, subjects } = useTeacherAssignedSubjects();
   const { classLevels: teacherClassLevel } = useTeacherClassLevels();
-  const { loading: loadingTopics, data: topics } = useTeacherGetLibraryTopics({
-    subjectId: Array.isArray(param?.subject) ? param?.subject[0] : param?.subject,
-  });
 
   const { user } = useCurrentUser();
 
@@ -131,13 +128,18 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
     resolver: zodResolver(uploadMaterialSchema),
     defaultValues: {
       title: "",
-      subject: "",
+      subject: param?.subject ? (param.subject as string) : "",
       topic: "",
       materialType: "Article",
       linkUrl: "",
       articleFile: undefined,
       videoFile: undefined,
     },
+  });
+  const selectedSubject = watch("subject");
+
+  const { loading: loadingTopics, data: topics } = useTeacherGetLibraryTopics({
+    subjectId: param?.subject ? (param?.subject as string) : selectedSubject,
   });
 
   const materialType = watch("materialType");
@@ -350,7 +352,7 @@ export default function UploadNewMaterialModal({ isOpen, onClose }: UploadMateri
                   name="subject"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={!!param.subject}>
                       <SelectTrigger id="subject" className={`h-[54px] ${errors.subject ? "border-red-500" : ""}`}>
                         <SelectValue placeholder="Select Subject" />
                       </SelectTrigger>
