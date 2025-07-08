@@ -61,11 +61,10 @@ const Settings = () => {
     resolver: zodResolver(FormSchema),
   });
 
-  const { data, loading: configLoading } = useTimetableConfig(academicYear?.id || "");
+  const { data, loading: configLoading, refetch } = useTimetableConfig(academicYear?.id || "");
 
   useEffect(() => {
     if (data) {
-      console.log({ data });
       form.reset({
         allowBackToBackRestrictions: data.allowBackToBackRestrictions,
         classSpecificScheduling: data?.classSpecificScheduling ? "true" : "false",
@@ -78,7 +77,6 @@ const Settings = () => {
     }
   }, [data]);
 
-  console.log(form.getValues());
   const [createTimetableConfig, { loading }] = useMutation(CREATE_TIMETABLE_CONFIG, {
     onCompleted: (data) => {
       if (data?.admin_createTimetableConfig.status === "success") {
@@ -93,6 +91,7 @@ const Settings = () => {
   const [editTimetableConfig, { loading: isEditPending }] = useMutation(EDIT_TIMETABLE_CONFIG, {
     onCompleted: (data) => {
       if (data?.admin_updateTimetableConfig.status === "success") {
+        refetch();
         toast.success(data.admin_updateTimetableConfig.message || "Config setup updated successfully");
       }
     },
@@ -107,7 +106,6 @@ const Settings = () => {
       classSpecificScheduling: val.classSpecificScheduling === "true" ? true : false,
       academicSessionId: academicYear?.id || "",
     };
-    console.log(payload);
     try {
       if (val.academicSessionId) {
         await editTimetableConfig({

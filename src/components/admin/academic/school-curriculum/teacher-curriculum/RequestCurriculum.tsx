@@ -14,7 +14,7 @@ import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
 import { ArrowRight2, Message, Messenger, Mobile, Sms } from "iconsax-react";
-import { CalendarIcon, X } from "lucide-react";
+import { CalendarIcon, Loader2, X } from "lucide-react";
 import moment from "moment";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -105,15 +105,14 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal, transf
           subjectId: data?.subject || null,
           submissionDeadline: submissionDeadline,
           teacherIds: data?.sendTo || [],
-          sendToAllTeachers: data?.allTeachers
+          sendToAllTeachers: data?.allTeachers,
         },
       },
     });
   };
 
-   const selectedSubject = form.watch("subject")
-  const { data: teachers,isLoading } = useTeachers({...(selectedSubject && {subjectIds:[selectedSubject]})});
-
+  const selectedSubject = form.watch("subject");
+  const { data: teachers, isLoading } = useTeachers({ ...(selectedSubject && { subjectIds: [selectedSubject] }) });
 
   const teacherList = teachers.map((item) => ({ name: item?.fullName, id: item?.id }));
 
@@ -159,7 +158,7 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal, transf
               />
             )}
 
-             <SelectField
+            <SelectField
               control={form.control}
               name="class"
               options={transformedLevels}
@@ -185,83 +184,92 @@ const RequestCurriculum: FC<RequestCurriculumProps> = ({ handleOpenModal, transf
                 </FormItem>
               )}
             />
-            {!form.watch("allTeachers") && (
-              <FormField
-                control={form.control}
-                name="sendTo"
-                render={({ field }) => {
-                  // convenience lookup
-                  const selectedTeachers = teacherList.filter((t) => field.value?.includes(t.id));
+            {!form.watch("allTeachers") &&
+              (isLoading ? (
+                <Loader2 className="animate-spin" size={12} />
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="sendTo"
+                  render={({ field }) => {
+                    // convenience lookup
+                    const selectedTeachers = teacherList.filter((t) => field.value?.includes(t.id));
 
-                  const toggleTeacher = (id: string) => {
-                    if (field.value?.includes(id)) {
-                      field.onChange(field.value.filter((v) => v !== id));
-                    } else {
-                      field.onChange([...(field.value || []), id]);
-                    }
-                  };
+                    const toggleTeacher = (id: string) => {
+                      if (field.value?.includes(id)) {
+                        field.onChange(field.value.filter((v) => v !== id));
+                      } else {
+                        field.onChange([...(field.value || []), id]);
+                      }
+                    };
 
-                  return (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="font-medium text-base text-grey-500">Send To</FormLabel>
+                    return (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="font-medium text-base text-grey-500">Send To</FormLabel>
 
-                      {/* 2a) Selected teacher pills */}
-                      <div className="flex flex-wrap gap-2">
-                        {selectedTeachers.map((t) => (
-                          <div
-                            key={t.id}
-                            className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
-                          >
-                            <span className="text-sm inline-block">{t.name}</span>
-                            <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
-                          </div>
-                        ))}
-                      </div>
+                        {/* 2a) Selected teacher pills */}
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTeachers.map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
+                            >
+                              <span className="text-sm inline-block">{t.name}</span>
+                              <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
+                            </div>
+                          ))}
+                        </div>
 
-                      <FormControl>
-                        <DropdownMenu open={open} onOpenChange={setOpen}>
-                          <DropdownMenuTrigger className="" asChild>
-                            <Button variant="outline" className="mt-2 w-full flex justify-between">
-                              <span className="inline-block">
-                                {" "}
-                                {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}
-                              </span>
-                              <ArrowRight2
-                                size={16}
-                                color="#302F37"
-                                className={cn(open && "rotate-90 transition-all duration-200")}
-                              />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
-                            { isLoading ? <p className="text-em-black font-medium">Loading... teacher List</p> : !teacherList ? <p className="text-em-black font-medium">No Teacher Available for selected Subject</p> :  teacherList.map((t) => {
-                              const isChecked = field.value?.includes(t.id);
-                              return (
-                                <label
-                                  key={t.id}
-                                  className="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
-                                >
-                                  <span>{t.name}</span>
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    readOnly
-                                    onClick={() => toggleTeacher(t.id)}
-                                    className="h-4 w-4"
-                                  />
-                                </label>
-                              );
-                            })}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </FormControl>
+                        <FormControl>
+                          <DropdownMenu open={open} onOpenChange={setOpen}>
+                            <DropdownMenuTrigger className="" asChild>
+                              <Button variant="outline" className="mt-2 w-full flex justify-between">
+                                <span className="inline-block">
+                                  {" "}
+                                  {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}
+                                </span>
+                                <ArrowRight2
+                                  size={16}
+                                  color="#302F37"
+                                  className={cn(open && "rotate-90 transition-all duration-200")}
+                                />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
+                              {isLoading ? (
+                                <p className="text-em-black font-medium">Loading... teacher List</p>
+                              ) : !teacherList ? (
+                                <p className="text-em-black font-medium">No Teacher Available for selected Subject</p>
+                              ) : (
+                                teacherList.map((t) => {
+                                  const isChecked = field.value?.includes(t.id);
+                                  return (
+                                    <label
+                                      key={t.id}
+                                      className="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
+                                    >
+                                      <span>{t.name}</span>
+                                      <input
+                                        type="checkbox"
+                                        checked={isChecked}
+                                        readOnly
+                                        onClick={() => toggleTeacher(t.id)}
+                                        className="h-4 w-4"
+                                      />
+                                    </label>
+                                  );
+                                })
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </FormControl>
 
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
-            )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              ))}
             <FormField
               control={form.control}
               name="sendAs"
