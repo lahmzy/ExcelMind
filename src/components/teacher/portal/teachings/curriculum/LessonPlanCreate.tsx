@@ -91,7 +91,7 @@ const LessonPlanCreate = () => {
       subjectId: "",
       termId: "",
       title: "",
-      weekNumber: undefined,
+      weekNumber: 1,
       file: null,
     },
     resolver: zodResolver(FormSchema),
@@ -250,7 +250,6 @@ const LessonPlanCreate = () => {
                   options={termList || []}
                 />
                 <InputField control={form.control} name="weekNumber" label="Week Number" placeholder="Enter Week Number" />
-                {/* <SelectField control={form.control} name="weekNumber" label="Week" placeholder="Select Week" options={[]} /> */}
               </div>
 
               {currentFileUrl && currentFileName && currentFileSize && currentFileType && (

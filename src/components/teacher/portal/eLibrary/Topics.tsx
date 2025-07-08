@@ -8,11 +8,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TEACHER_CREATE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/create-topic";
 import { TEACHER_DELETE_LIBRARY_TOPIC } from "@/hooks/graphql/mutations/eLibrary/delete-topics";
 import useTeacherGetLibraryTopics from "@/hooks/graphql/queries/teacher/eLibrary/useTeacherGetLibraryTopics";
 import { useApolloClient, useMutation } from "@apollo/client";
+import { Add } from "iconsax-react";
 import { Check, Loader, Plus, Trash } from "lucide-react";
 import { useParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
@@ -314,6 +316,13 @@ export default function Topics({ onTopicChange }: TopicsProps) {
                 }
               }}
             />
+            <Button
+              disabled={createLoading}
+              onClick={handleSaveTopic}
+              className="h-auto py-2 px-3 ml-3 bg-primary-blue-300 text-white"
+            >
+              <Add color="#FFF" size={16} />
+            </Button>
           </div>
         )}
 

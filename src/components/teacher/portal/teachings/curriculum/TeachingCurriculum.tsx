@@ -78,6 +78,7 @@ function TeachingCurriculumCard({
   academicSession,
   classLevel,
   subject,
+  approvalOrRejectionFeedback,
 }: ICurriculumCard) {
   function generateColorFromStatus(status: string) {
     switch (status.toLowerCase()) {
@@ -116,7 +117,7 @@ function TeachingCurriculumCard({
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize))}
+              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize) || 0)}
             </p>
           </div>
           {status?.toLowerCase() === "approved" && (
@@ -130,13 +131,11 @@ function TeachingCurriculumCard({
           <Message size={16} color="#302F37" />
           <div className="text-black">
             <p className="text-sm font-medium mb-1">Admin Comment</p>
-            {comments && comments?.length > 0
-              ? comments.map((comment, i) => (
-                  <p className="text-[10px] font-medium text-grey-500" key={comment.createdAt + i}>
-                    {comment.comment}
-                  </p>
-                ))
-              : "-----------------------"}
+            {approvalOrRejectionFeedback ? (
+              <p className="text-[10px] font-medium text-grey-500">{approvalOrRejectionFeedback}</p>
+            ) : (
+              "-----------------------"
+            )}
           </div>
         </div>
         <div className="flex flex-wrap justify-end gap-3 mt-7">
@@ -167,6 +166,7 @@ function TeachingCurriculumCard({
             academicSession={academicSession}
             classLevel={classLevel}
             title={title}
+            approvalOrRejectionFeedback={approvalOrRejectionFeedback}
           />
         </div>
       </CardContent>

@@ -5,6 +5,7 @@ export const GET_TEACHER_LESSON_PLANS = gql`
     teacher_getLessonPlanByFilters(filters: $filters) {
       data {
         approvedAt
+        approvalOrRejectionFeedback
         approvedBy {
           avatarUrl
           email
@@ -78,6 +79,7 @@ export const GET_TEACHER_LESSON_PLANS = gql`
 `;
 
 export interface LessonPlanData {
+  approvalOrRejectionFeedback:string;
   approvedAt: string;
   approvedBy: {
     avatarUrl: string;

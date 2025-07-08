@@ -10,6 +10,7 @@ import useUserInfo from "@/hooks/useUserInfo";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Book, Calendar, Messages, Send2 } from "iconsax-react";
+import { Loader2 } from "lucide-react";
 import moment from "moment";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -22,7 +23,11 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-const GiveFeedback = ({ title, subject, created_at, description, id, comments }: Curriculum) => {
+interface Props extends Curriculum {
+  children: React.ReactNode;
+}
+
+const GiveFeedback = ({ title, subject, created_at, description, id, comments, children }: Props) => {
   const form = useForm<FormType>({
     defaultValues: {
       comment: "",
@@ -65,11 +70,7 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
   }
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue">
-          <Messages size={14.392} color="#094989" /> Give Feedback
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <Modal
         contentProps={{
           className: "max-w-[800px] xl:w-full",
@@ -94,7 +95,7 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
             {comments && comments.length > 0 ? (
               comments?.map((item, i) => (
                 <CardContent className="pt-6" key={i}>
-                  <div className="flex-1 ">
+                  <div className="flex-1 mb-4 ">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex gap-2 items-center">
                         <div className="size-6 rounded-full min-w-6">
@@ -106,8 +107,8 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
                     </div>
                     <p className="text-sm font-medium text-grey-500">{item?.comment || ""}</p>
                   </div>
-                  <hr />
                   {/* replies */}
+
                   {/* <div className="mb-3">
                       <Button className="text-sm font-medium text-primary-blue-200" variant="link">
                         Replies
@@ -127,48 +128,55 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
                         </div>
                       </div>
                     </div> */}
-                  {/* Send Message */}
 
-                  <div className="flex">
-                    <Form {...form}>
-                      <form onSubmit={form.handleSubmit(handleSendComment)}>
-                        <div className="flex-1 flex items-center gap-3">
-                          <FormField
-                            name="comment"
-                            control={form.control}
-                            render={({ field }) => (
-                              <FormItem>
-                                <div className="relative border rounded-lg flex-1">
-                                  <FormControl>
-                                    <Input
-                                      className="border-none outline-none focus:border-none focus:outline-none focus-visible:outline-none focus-visible:border-none "
-                                      placeholder="Send a reply"
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                </div>
-                              </FormItem>
-                            )}
-                          />
-                          <Button
-                            type="submit"
-                            className="size-12 rounded-full p-3 flex items-center justify-center bg-primary-blue-100"
-                          >
-                            <Send2 size={24} fill="#107FEF" color="#107FEF" />
-                          </Button>
-                        </div>
-                      </form>
-                    </Form>
-                    <div className=""></div>
-                  </div>
+                  {/* Send Reply */}
+                  {/* {item.isAdminComment && (
+                    <div className="flex border-t rounded-xl py-3 px-4">
+                      <Form {...form}>
+                        <form onSubmit={form.handleSubmit(handleSendComment)} className="flex-1">
+                          <div className="flex-1 flex items-center gap-3">
+                            <FormField
+                              name="comment"
+                              control={form.control}
+                              render={({ field }) => (
+                                <FormItem className="flex-1">
+                                  <div className="relative border rounded-lg flex-1">
+                                    <FormControl>
+                                      <Input
+                                        className="border-none outline-none focus:border-none focus:outline-none focus-visible:outline-none focus-visible:border-none "
+                                        placeholder="Send a reply"
+                                        {...field}
+                                      />
+                                    </FormControl>
+                                  </div>
+                                </FormItem>
+                              )}
+                            />
+                            <Button
+                              disabled={loading}
+                              type="submit"
+                              className="size-12 rounded-full p-3 flex items-center justify-center bg-primary-blue-100"
+                            >
+                              {true ? (
+                                <Loader2 className="animate-spin" size={24} />
+                              ) : (
+                                <Send2 size={24} fill="#107FEF" color="#107FEF" />
+                              )}
+                            </Button>
+                          </div>
+                        </form>
+                      </Form>
+                      <div className=""></div>
+                    </div>
+                  )} */}
                 </CardContent>
               ))
             ) : (
               <p className="text-center py-10">No comment found</p>
             )}
-            <div className="flex w-full">
+            <div className="flex w-full px-4 pb-3">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleSendComment)} className="w-full flex">
+                <form onSubmit={form.handleSubmit(handleSendComment)} className="w-full gap-3 flex">
                   <div className="flex-1 flex items-center gap-3">
                     <FormField
                       name="comment"
@@ -179,7 +187,7 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
                             <FormControl>
                               <Input
                                 className="border-none outline-none focus:border-none focus:outline-none focus-visible:outline-none focus-visible:border-none "
-                                placeholder="Send a reply"
+                                placeholder="Send a message"
                                 {...field}
                               />
                             </FormControl>
@@ -188,8 +196,12 @@ const GiveFeedback = ({ title, subject, created_at, description, id, comments }:
                       )}
                     />
                   </div>
-                  <Button type="submit" className="size-12 rounded-full p-3 flex items-center justify-center bg-primary-blue-100">
-                    <Send2 size={24} fill="#107FEF" color="#107FEF" />
+                  <Button type="submit" className="size-12 rounded-full  flex items-center justify-center bg-primary-blue-100">
+                    {loading ? (
+                      <Loader2 className="animate-spin" color="#107FEF" size={24} />
+                    ) : (
+                      <Send2 size={24} fill="#107FEF" color="#107FEF" />
+                    )}{" "}
                   </Button>
                 </form>
               </Form>

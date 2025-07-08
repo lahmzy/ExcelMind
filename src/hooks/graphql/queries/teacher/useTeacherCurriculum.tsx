@@ -10,6 +10,7 @@ export const GET_TEACHER_CURRICULUM = gql`
           sessionYear
           startDate
         }
+        approvalOrRejectionFeedback
         approvedAt
         approvedBy {
           avatarUrl
@@ -38,6 +39,8 @@ export const GET_TEACHER_CURRICULUM = gql`
         }
         created_at
         description
+        fileSize
+        fileType
         id
         resources {
           description
@@ -71,7 +74,7 @@ export interface Curriculum {
     sessionYear: string;
     startDate: string;
   };
-
+  approvalOrRejectionFeedback: string;
   approvedAt: string | null;
   approvedBy: {
     avatarUrl: string;
@@ -121,7 +124,7 @@ export interface Curriculum {
     id: string;
     subjectName: string;
   };
-  
+
   title: string;
   updated_at: string;
 }
