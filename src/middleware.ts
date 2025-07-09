@@ -28,11 +28,11 @@ const PUBLIC_PATHS = [
   "/student/reset-success",
   "/student/create-password",
   "/student/reset-password",
-  "/parent/sign-in",
-  "/parent/forgot-password",
-  "/parent/verify-otp",
-  "/parent/reset-password",
-  "/parent/change-password",
+  // "/parent/sign-in",
+  // "/parent/forgot-password",
+  // "/parent/verify-otp",
+  // "/parent/reset-password",
+  // "/parent/change-password",
   "/",
 ];
 
