@@ -38,13 +38,12 @@ const labels = [
   },
 ];
 
-
-
 const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
   const { data: response, isLoading } = useStudentTimetable();
 
+  console.log({ response });
   const currentDayClasses = response?.[0].days.find((day) => day.day.toLowerCase() === currentDate.format("dddd").toLowerCase());
 
   function handlePreviousDay() {
@@ -115,11 +114,14 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
         return { iconColor: "#302F37", bgClr: "", textClr: "text-[#302F37]" };
     }
   }
-  const status = moment().isBetween(moment(startTime, "HH:mm"), moment(endTime, "HH:mm"))
+  const windowStart = moment(startTime, "HH:mm").subtract(15, "minutes");
+  const classEnd = moment(endTime, "HH:mm");
+  const now = moment();
+  const status = now.isBetween(windowStart, classEnd, undefined, "[]")
     ? "active"
-    : moment().isBefore(moment(startTime, "HH:mm"))
-      ? "inactive"
-      : "completed";
+    : now.isAfter(classEnd)
+      ? "completed"
+      : "inactive";
 
   return (
     <Card className="rounded-[25px] shadow-sm shadow-[#4545451F]">
@@ -152,10 +154,9 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
             </span>
           </Badge>
         </div>
-        {subject?.subjectName && <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />}
-        {/* {status === "active" && subject?.subjectName && (
+        {subject?.subjectName && status === "active" && (
           <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
-        )} */}
+        )}
       </CardContent>
     </Card>
   );

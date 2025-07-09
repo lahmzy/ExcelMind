@@ -64,7 +64,8 @@ interface StoreData {
   };
   handRaised: boolean;
   roomInfo: {
-    classroomId: string;
+    // classroomId: string;
+    periodId: string;
     userUUID: string | null;
   };
   videoRoomInfo: {
@@ -114,7 +115,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
   const initialState: StoreData = {
     totalUnreadMessages: 0,
     roomInfo: {
-      classroomId: "",
+      periodId: "",
       userUUID: "",
     },
     videoRoomInfo: {
@@ -208,6 +209,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         localUser: { ...localUser, hasVideo: newState },
       }));
       if (isVirtualClass) {
+        console.log({ currentClient });
         if (newState && localTracks.videoTrack) {
           await currentClient.publish([localTracks.videoTrack]);
         } else if (!newState && localTracks.videoTrack) {

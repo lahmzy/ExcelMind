@@ -7,13 +7,20 @@ import { useStudentClassCurriculum } from "@/hooks/graphql/queries/student/useSt
 import { useStudentSchoolSessionInfo } from "@/hooks/graphql/queries/student/useStudentSchoolSessionInfo";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import File from "./File";
 
 const CurriculumList = () => {
-  const { isLoading, data } = useStudentClassCurriculum();
   const { isLoading: isSessionInfoLoading, terms } = useStudentSchoolSessionInfo();
-  const [term, setTerm] = useState(terms?.find((item) => item.isCurrent)?.id || "");
+  const [term, setTerm] = useState("");
+
+  const { isLoading, data } = useStudentClassCurriculum({ termId: term, });
+
+  useEffect(() => {
+    if (terms && terms.length > 0) {
+      setTerm(terms?.find((item) => item.isCurrent)?.id || "");
+    }
+  }, [terms]);
 
   return (
     <Card className="shadow-none bg-white border-none">
