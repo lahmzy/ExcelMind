@@ -15,7 +15,7 @@ const Curriculum = () => {
           </Link>
         </div>
         <div className="space-y-2">
-          <h1 className="font-bold text-2xl text-black tracking-[0%]">Curriculum</h1>
+          <h1 className="font-bold text-2xl text-black tracking-[0%]">Scheme Of Work</h1>
         </div>
       </div>
       <div className="bg-[#EDF8FF] rounded-lg py-4 px-6">

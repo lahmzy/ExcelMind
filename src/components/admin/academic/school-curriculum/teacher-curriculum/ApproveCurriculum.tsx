@@ -39,7 +39,9 @@ const ApproveCurriculum: FC<ApproveCurriculumProps> = ({ curriculumId, handleOpe
     refetchQueries: [
       {
         query: ADMIN_GET_CURRICULUM,
-        
+        variables: {
+          filters: {},
+        },
       },
     ],
   });
