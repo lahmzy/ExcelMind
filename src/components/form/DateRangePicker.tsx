@@ -1,12 +1,16 @@
 // components/form/DatePicker.tsx
-import { Calendar, CalendarProps } from "@/components/ui/calendar";
+import { Calendar } from "@/components/ui/calendar";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { formatDate } from "date-fns";
 import { Calendar as Calendar1 } from "iconsax-react";
 import { useState } from "react";
+import { DayPicker } from "react-day-picker";
 import { Control, FieldValues, Path } from "react-hook-form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+
+type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
 type DatePickerProps<T extends FieldValues> = CalendarProps & {
   name: Path<T>;
@@ -28,6 +32,7 @@ const DateRangePicker = <T extends FieldValues>({
 }: DatePickerProps<T>) => {
   const [open, setOpen] = useState(false);
 
+  const [dropdown, setDropdown] = useState<React.ComponentProps<typeof Calendar>["captionLayout"]>("dropdown");
   return (
     <FormField
       control={control}
@@ -57,6 +62,7 @@ const DateRangePicker = <T extends FieldValues>({
                     ) : (
                       <span>Date from - Date to</span>
                     )}
+
                     <Calendar1 size={14} color="#8999A9" className="ml-auto text-gray-500 shrink-0" />
                   </button>
                 </FormControl>
@@ -70,7 +76,7 @@ const DateRangePicker = <T extends FieldValues>({
                     setOpen(false);
                   }
                 }}
-                className="w-auto h-[360px]  p-0"
+                className="w-auto sm:min-w-[300px] h-[360px]  p-0"
                 align="start"
               >
                 <Calendar
@@ -83,12 +89,13 @@ const DateRangePicker = <T extends FieldValues>({
                   }}
                   selected={field.value}
                   disabled={disabled}
-                  className="rounded-md border shadow-sm h-full"
+                  className="rounded-md border shadow-sm h-full w-full"
                   classNames={{
                     day_range_start: "bg-primary-blue-200 !rounded-full",
                     day_range_end: "bg-primary-blue-200 hover:bg-primary-blue-200 !rounded-full ",
                     // day_range_middle
                   }}
+                  captionLayout={dropdown}
                 />
               </PopoverContent>
             </Popover>

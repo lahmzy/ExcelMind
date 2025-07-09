@@ -6,6 +6,7 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
+import { Calendar } from "@/components/ui/calendar";
 import { Form } from "@/components/ui/form";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
@@ -123,8 +124,9 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 name="logo"
                 control={form.control}
                 accept="image/jpeg,image/jpg,image/png"
-                maxSize={5}
+                maxSize={1}
                 className="bg-white"
+                supportedFilesLabel="Supported Formats: JPEG, JPG, PNG.  Max Size: 1MB"
                 initialImage={currentLogo}
               />
             </div>
