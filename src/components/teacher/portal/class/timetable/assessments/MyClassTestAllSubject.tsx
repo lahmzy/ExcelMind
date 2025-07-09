@@ -41,13 +41,13 @@ const MyClassTestAllSubject = () => {
         <TableHeader className="bg-grey-100">
           <TableRow>
             <TableHead className="text-grey-500 font-medium text-sm leading-[18.9px] py-6  ">
-              <p className="flex items-center gap-2">
-                <input type="checkbox" className="mr-2 size-5 rounded-[4px]" />
+              {/* <p className="flex items-center gap-2"> */}
+                {/* <input type="checkbox" className="mr-2 size-5 rounded-[4px]" /> */}
                 <span>Student Name</span>
-              </p>
+              {/* </p> */}
             </TableHead>
-            <TableHead>Assignments Given</TableHead>
-            <TableHead>Completed Assignments</TableHead>
+            <TableHead>Test Given</TableHead>
+            <TableHead>Completed Tests</TableHead>
             <TableHead>Overall Score (Average)</TableHead>
             <TableHead>Remark</TableHead>
             <TableHead></TableHead>

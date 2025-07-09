@@ -4,7 +4,8 @@ import { ArrowLeft2 } from "iconsax-react";
 import { FC, useEffect, useState } from "react";
 import AssignmentCompleted from "./AssignmentCompleted";
 import { Loader } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname,useSearchParams } from "next/navigation";
+import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
 
 interface QuestionCardProp {
   id: string;
@@ -106,6 +107,12 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
     return !hiddenPaths.some((segment) => pathName.includes(segment));
   })();
 
+  const searchParams = useSearchParams()
+  const assessmentId = searchParams.get("assessmentId") || ""
+  
+  const { data } = useTeacherGetAssessmentSettings({ assessmentId: assessmentId });
+  
+
   return (
     <div
       className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}
@@ -154,7 +161,7 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
       </footer>
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solutionCompleted={solutionCompleted} showSolution={ shouldShowSolution||true} assignmentResult={assignmentResult} questionType="SHORT_ANSWER" />
+          <AssignmentCompleted solutionCompleted={solutionCompleted} showSolution={( data?.showAnswersImmediatelyAfterSelection && shouldShowSolution)||false} assignmentResult={assignmentResult} questionType="SHORT_ANSWER" />
         </div>
       )}
     </div>

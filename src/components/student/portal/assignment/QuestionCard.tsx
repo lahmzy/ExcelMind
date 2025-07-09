@@ -4,7 +4,8 @@ import { FC } from "react";
 import AssignmentCompleted from "./AssignmentCompleted";
 import { useQuizStore, QuizSubmissionEntry } from "@/store/quiz-store";
 import { Loader } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
 
 interface QuestionCardProp {
   id: string;
@@ -72,6 +73,12 @@ const QuestionCard: FC<QuestionCardProp> = ({
   const hiddenPaths = ["exam", "test", "ca"];
   return !hiddenPaths.some((segment) => pathName.includes(segment));
 })();
+
+const searchParams = useSearchParams()
+
+const assessmentId = searchParams.get("assessmentId") || ""
+
+const { data } = useTeacherGetAssessmentSettings({ assessmentId: assessmentId });
 
   return (
     <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>
@@ -155,7 +162,7 @@ const QuestionCard: FC<QuestionCardProp> = ({
 
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solutionCompleted={solutionCompleted}  assignmentResult={assignmentResult} showSolution={shouldShowSolution||true} questionType={questionType} />
+          <AssignmentCompleted solutionCompleted={solutionCompleted}  assignmentResult={assignmentResult} showSolution={(data?.showAnswersImmediatelyAfterSelection && shouldShowSolution)||false} questionType={questionType} />
         </div>
       )} 
     </div>
