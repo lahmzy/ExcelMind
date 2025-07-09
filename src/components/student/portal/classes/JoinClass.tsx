@@ -24,6 +24,11 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
     setIsMounted(true);
   }, []);
 
+  // const now = moment();
+  // const start = moment(startTime, "HH:mm").subtract(15, "minutes");
+  // const end = moment(endTime, "HH:mm");
+  // const isWithinClassTime = now.isBetween(start, end);
+
   // Prevent SSR rendering this part until it's mounted
   if (!isMounted || !user) return null;
 
@@ -69,7 +74,7 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
               <Button
                 onClick={() => {
                   setRoomInfo({
-                    classroomId: virtualClassroom?.roomUUID,
+                    periodId: id,
                     userUUID: user?.userId,
                   });
                   router.push("classes/live");

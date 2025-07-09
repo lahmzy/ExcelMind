@@ -157,9 +157,6 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
     }
   }, [form, data]);
 
-  console.log(SCHOOL_SUBJECTS.filter((subject) => !selectedSubjects.includes(subject.name)));
-  console.log(form.getValues());
-
   if (isAssessmentLoading) {
     return (
       <div className="flex justify-center items-center h-screen">

@@ -344,22 +344,21 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
             <Plus color="#094989" /> Add Content
           </Button>
 
-          {isWithinClassTime && isWithinClassDay && (
+          {/* {isWithinClassTime && isWithinClassDay && ( */}
+          {isWithinClassDay && (
             <Button
               className="text-white py-2 bg-primary-blue-300"
               onClick={() => {
-                if (virtualClassroom?.roomUUID) {
-                  setRoomInfo({
-                    roomToken: virtualClassroom?.roomUUID,
-                    classArmId: selectedSubjectClassId as string,
-                    periodId: id,
-                    startTime,
-                    endTime,
-                  });
-                  setIsLiveClass(true);
-                }
+                setRoomInfo({
+                  // roomToken: virtualClassroom?.roomUUID,
+                  classArmId: selectedSubjectClassId as string,
+                  periodId: id,
+                  startTime,
+                  endTime,
+                });
+                setIsLiveClass(true);
               }}
-              disabled={!virtualClassroom?.roomUUID}
+              disabled={!id}
             >
               <Video className="" color="white" />
               Start Class

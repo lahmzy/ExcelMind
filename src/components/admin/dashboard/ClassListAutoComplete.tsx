@@ -38,6 +38,11 @@ const ClassListAutoComplete = ({ name, onFieldChange, inputStyles, placeholder, 
   // set existing values to state
   useEffect(() => {
     if (defaultValues?.length > 0 && classes.length > 0) {
+      // if existing values length and class length are the same use 'all items' instead
+      if (defaultValues.length === classes.length) {
+        setValue([{ title: "All", value: "all items" }]);
+        return;
+      }
       setValue(() => {
         const valuesWithTitle = defaultValues.map((defVal) => classes.find((item) => item.value === defVal));
         return valuesWithTitle.filter((item): item is { value: string; title: string } => item !== undefined);
@@ -55,16 +60,16 @@ const ClassListAutoComplete = ({ name, onFieldChange, inputStyles, placeholder, 
             multiple
             disableCloseOnSelect
             id={name}
-            options={[{ title: "All", value: "all items" }, ...classes]}
+            options={value.find((item) => item.value === "all items") ? [] : [{ title: "All", value: "all items" }, ...classes]}
             getOptionKey={(option) => option.value}
             getOptionLabel={(option) => option.title?.split("_").join(" ")}
             filterSelectedOptions
             isOptionEqualToValue={(option, value) => option.value === value?.value}
             onChange={(_, val) => {
               if (val.find((item) => item.value === "all items")) {
-                val = classes.filter((item) => item.value !== "all items");
                 setValue(val);
-                const idsOnly = val.flatMap((value) => value.value);
+                const allClasses = classes.filter((item) => item.value !== "all items");
+                const idsOnly = allClasses.flatMap((value) => value.value);
                 onFieldChange(idsOnly);
               } else {
                 setValue(val);

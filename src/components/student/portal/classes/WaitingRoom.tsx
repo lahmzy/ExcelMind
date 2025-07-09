@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
-// import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { useMutation } from "@apollo/client";
@@ -98,6 +97,7 @@ const WaitingRoom = () => {
     },
     onError: (error) => {
       toast.error(error.message);
+      router.replace("/student/classes");
     },
   });
 
@@ -105,22 +105,21 @@ const WaitingRoom = () => {
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
   const msChannelName = videoRoomInfo?.roomUUID || "";
 
-  console.log({ chatRoomUserToken });
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    if (roomInfo?.classroomId && roomInfo.userUUID && !hasInitialized.current) {
+    if (roomInfo?.periodId && roomInfo.userUUID && !hasInitialized.current) {
       hasInitialized.current = true;
       getVirtualClassTokens({
         variables: {
           input: {
-            classroomId: roomInfo.classroomId,
-            userUUID: roomInfo.userUUID,
+            periodId: roomInfo.periodId,
           },
         },
       });
     }
-  }, [roomInfo?.classroomId, roomInfo?.userUUID]);
+  }, [roomInfo?.periodId, roomInfo?.userUUID]);
+  // userUUID: roomInfo.userUUID,
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(

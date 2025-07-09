@@ -121,19 +121,19 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    if (roomInfo?.roomToken && roomInfo.periodId && !hasInitialized.current) {
+    if (roomInfo.periodId && !hasInitialized.current) {
       hasInitialized.current = true;
       getVirtualClassTokens({
         variables: {
           input: {
-            classArmId: roomInfo.classArmId,
             periodId: roomInfo.periodId,
-            roomUUID: roomInfo.roomToken,
           },
         },
       });
     }
-  }, [roomInfo?.roomToken]);
+    // classArmId: roomInfo.classArmId,
+    // roomUUID: roomInfo.roomToken,
+  }, [roomInfo?.periodId]);
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
