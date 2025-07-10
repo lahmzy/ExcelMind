@@ -1,7 +1,5 @@
 "use client";
 
-// import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
 import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import useUserInfo from "@/hooks/useUserInfo";
@@ -9,7 +7,7 @@ import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { useMutation } from "@apollo/client";
-import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
+import type { IAgoraRTC, IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import { Loader } from "lucide-react";
@@ -17,6 +15,16 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import VirtualClass from "./VirtualClass";
+
+// Initialize client only on client-side
+const initializeAgoraClient = async () => {
+  let AgoraRTC;
+  if (typeof window !== "undefined") {
+    const AgoraRTCModule = await import("agora-rtc-sdk-ng");
+    AgoraRTC = AgoraRTCModule.default;
+  }
+  return AgoraRTC;
+};
 
 const { RTM } = AgoraRTM;
 
@@ -52,8 +60,8 @@ const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { handleChatLogin } = useVirtualClass();
-
+  const { handleChatLogin, agoraRTC: AgoraRTC, client } = useVirtualClass();
+  // const [AgoraRTC, setAgoraRTC] = useState<IAgoraRTC | null>(null);
   const {
     isVirtualClass,
     setIsVirtualClass,
@@ -78,7 +86,15 @@ const WaitingRoom = () => {
     roomInfo,
   } = useLiveClassStore();
 
-  console.log({ videoRoomInfo, roomInfo });
+  // useEffect(() => {
+  //   const init = async () => {
+  //     const response = await initializeAgoraClient();
+  //     if (response) {
+  //       setAgoraRTC(response);
+  //     }
+  //   };
+  //   init();
+  // }, []);
   const user = useUserInfo();
   // const uid = user?.userId || "";
   const videoRef = useRef<HTMLDivElement>(null);
@@ -120,11 +136,8 @@ const WaitingRoom = () => {
         },
       });
     }
-    return () => {
-      router.replace("/student/classes");
-    };
+    return () => {};
   }, [roomInfo?.periodId, roomInfo?.userUUID]);
-  // userUUID: roomInfo.userUUID,
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
@@ -542,14 +555,14 @@ const WaitingRoom = () => {
               <div className="bg-black mt-auto flex justify-center py-1 gap-12 rounded-b-lg">
                 <Button
                   disabled={isJoining}
-                  onClick={toggleAudio}
+                  onClick={(e) => toggleAudio(e, client)}
                   className="p-3 size-12 rounded-full border-[0.5px] border-white"
                 >
                   {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
                 </Button>
                 <Button
                   disabled={isJoining}
-                  onClick={toggleVideo}
+                  onClick={(e) => toggleVideo(e, client)}
                   className="p-3 size-12 rounded-full border-[0.5px] border-white"
                 >
                   {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}

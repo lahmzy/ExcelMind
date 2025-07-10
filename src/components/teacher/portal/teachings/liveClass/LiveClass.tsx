@@ -7,15 +7,13 @@ import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { useMutation } from "@apollo/client";
-import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
+import { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
 import VideoClass from "./VideoClass";
-
-export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
 const { RTM } = AgoraRTM;
 
@@ -34,7 +32,7 @@ const showNotification = (title: string, message: string, type: "success" | "err
 
 const LiveClass = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
+  const { chatClient, handleChatLogin, chatRoomId, client, agoraRTC: AgoraRTC } = useVirtualClass();
 
   const {
     roomInfo,
@@ -502,10 +500,15 @@ const LiveClass = () => {
 
           {/* button controls */}
           <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
-            <Button onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+            <Button onClick={(e) => toggleAudio(e, client)} className="p-3 size-12 rounded-full border-[0.5px] border-white">
               {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
             </Button>
-            <Button onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+            <Button
+              onClick={(e) => {
+                toggleVideo(e, client);
+              }}
+              className="p-3 size-12 rounded-full border-[0.5px] border-white"
+            >
               {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
             </Button>
           </div>

@@ -258,12 +258,12 @@ function LiveClassSidebar() {
       action: "mute-all",
       fn: muteAll,
     },
-    {
-      title: "Start Video",
-      icon: VideoSlash,
-      action: "start-video",
-      fn: toggleVideo,
-    },
+    // {
+    //   title: "Start Video",
+    //   icon: VideoSlash,
+    //   action: "start-video",
+    //   fn: toggleVideo,
+    // },
     {
       // title: "Record",
       title: isRecording ? "Stop Recording" : "Record",

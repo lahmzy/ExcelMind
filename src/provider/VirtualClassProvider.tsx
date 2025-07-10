@@ -18,7 +18,6 @@ import { toast } from "sonner";
 import { type AgoraChat as AgoraChatType } from "agora-chat";
 let AgoraChat: any = null;
 type AgoraChatType = any;
-
 // Initialize AgoraChat only on client-side
 const initializeAgoraChat = async () => {
   if (typeof window !== "undefined" && !AgoraChat) {
@@ -41,6 +40,8 @@ interface ChatLog {
 }
 
 interface VirtualClassContextType {
+  client: any;
+  agoraRTC: any;
   chatRoomId: string;
   logs: ChatLog[];
   setLogs: React.Dispatch<React.SetStateAction<ChatLog[]>>;
@@ -70,10 +71,12 @@ export const useVirtualClass = () => {
 export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   // Hooks and State
   const user = useUserInfo();
+  const [agoraRTC, setAgoraRTC] = useState<any>(null);
+  const [client, setClient] = useState<any>(null);
+
   const chatClient = useRef<AgoraChatType.Connection | null>(null);
   const [logs, setLogs] = useState<ChatLog[]>([]);
   const [isAgoraChatReady, setIsAgoraChatReady] = useState(false);
-
   const {
     videoRoomInfo,
     setWhiteboardInstance,
@@ -81,10 +84,35 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     isRecording,
     sendMessage,
     setIsRecording,
+    setAgoraRTCClient,
     incrementTotalUnreadMessages,
   } = useLiveClassStore();
   const { videoRoomInfo: studentVideoRoomInfo, setWhiteboardInstance: setStudentStudentWhiteboardInstance } =
     useStudentLiveClassStore();
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadAgoraRTC = async () => {
+      if (typeof window !== "undefined" && !agoraRTC) {
+        try {
+          const AgoraRTCModule = await import("agora-rtc-sdk-ng");
+          if (isMounted) {
+            const AG_RTC = AgoraRTCModule.default;
+            setAgoraRTC(AG_RTC);
+            setClient(AG_RTC.createClient({ mode: "rtc", codec: "vp8" }));
+            setAgoraRTCClient(AG_RTC.createClient({ mode: "rtc", codec: "vp8" }));
+          }
+        } catch (error) {
+          console.error("Failed to initialize AgoraRTC:", error);
+        }
+      }
+    };
+    loadAgoraRTC();
+    return () => {
+      isMounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Derived values
   const userId = user?.userId || "";
@@ -93,6 +121,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const roomID = isStudent ? studentVideoRoomInfo?.roomUUID : videoRoomInfo?.roomUUID;
   const chatRoomAuthUUID = isStudent ? studentVideoRoomInfo?.chatroomUUID : videoRoomInfo?.chatroomUUID;
   const uid = isStudent ? studentVideoRoomInfo?.userId : videoRoomInfo?.userId;
+
   console.log("chat room Id", { chatRoomAuthUUID }, { roomID }, { videoRoomInfo });
 
   // Initialize AgoraChat when component mounts
@@ -321,6 +350,8 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         chatRoomId: chatRoomAuthUUID || "",
         isAgoraChatReady,
         sendRTMMessage,
+        client,
+        agoraRTC,
       }}
     >
       <Script
