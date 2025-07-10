@@ -6,6 +6,7 @@ import { useQuizStore, QuizSubmissionEntry } from "@/store/quiz-store";
 import { Loader } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
+import useStudentGetAssessmentSettings from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentSettings";
 
 interface QuestionCardProp {
   id: string;
@@ -78,7 +79,7 @@ const searchParams = useSearchParams()
 
 const assessmentId = searchParams.get("assessmentId") || ""
 
-const { data } = useTeacherGetAssessmentSettings({ assessmentId: assessmentId });
+const { data } = useStudentGetAssessmentSettings({ assessmentId: assessmentId });
 
   return (
     <div className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}>

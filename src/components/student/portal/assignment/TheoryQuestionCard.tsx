@@ -6,6 +6,7 @@ import AssignmentCompleted from "./AssignmentCompleted";
 import { Loader } from "lucide-react";
 import { usePathname,useSearchParams } from "next/navigation";
 import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
+import useStudentGetAssessmentSettings from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentSettings";
 
 interface QuestionCardProp {
   id: string;
@@ -110,7 +111,7 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
   const searchParams = useSearchParams()
   const assessmentId = searchParams.get("assessmentId") || ""
   
-  const { data } = useTeacherGetAssessmentSettings({ assessmentId: assessmentId });
+  const { data } = useStudentGetAssessmentSettings({ assessmentId: assessmentId });
   
 
   return (
