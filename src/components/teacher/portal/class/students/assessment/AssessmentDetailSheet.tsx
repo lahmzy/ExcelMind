@@ -8,12 +8,13 @@ import AssignmentTab from "./assignment/AssignmentTab";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Image from "next/image";
 import React, { useState } from "react";
-import matrix from "../../../../../../../../public/images/matrix.png";
+import matrix from "../../../../../../../public/images/matrix.png";
 import { assignmentsList } from "../../classData";
 import josh from "../../../../../../../../public/images/jacobJones.png"
 import { ArrowLeft2 } from "iconsax-react";
 import { Button } from "@/components/ui/button";
 import noteLesson from "../../../../../../../public/images/lessonNote.png"
+import StudentDetailHeader from "../StudentDetailHeader";
 
 const tabs = [
   { id: "assignments", label: "Assignments (12)", component: <AssignmentTab /> },
@@ -31,7 +32,8 @@ const AssessmentDetailSheet = () => {
   }
 
   return (
-    <div>
+    <div className="py-8 px-6 flex flex-col gap-6 overflow-y-scroll default-scroll">
+        <StudentDetailHeader avatarUrl="" admissionNumber="ANS/2019/056" fullName="Cameron Williamson" />
       <header className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
           <AssessmentPie />
@@ -49,21 +51,21 @@ const AssessmentDetailSheet = () => {
       </header>
 
       <main className="bg-background overview-shadow rounded-lg border border-grey-300 mt-4">
-        <Accordion type="single" collapsible>
+        <Accordion className="" type="single" collapsible>
           {assignmentsList.map((weekData, index) => (
             <AccordionItem key={index} value={`week-${index}`}>
               <AccordionTrigger>
-                <div className="flex items-start flex-col gap-1">
+                <div className="flex items-start flex-col gap-1 px-4">
                   <p>{weekData.week}</p>
                   <span className="inline-block text-xs text-em-black font-normal">{weekData.subject}</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent className="flex flex-col gap-2">
-                <header>
+                <header className="flex items-center gap-2 px-4 ">
                     <Image src={noteLesson} className="size-8" width={32} height={32} alt="lesson-note" />
                     <p className="flex flex-col gap-2">
                         <span className="inline-block font-medium text-xs text-grey-500">Lesson Note</span>
-                        <h3 className="font-medium text-base text-grey-500">Introduction to Biostatistic</h3>
+                        <span className="font-medium text-base text-grey-500">Introduction to Biostatistic</span>
                     </p>
                 </header>
                 {weekData.assignments.map((assignment, i) => (

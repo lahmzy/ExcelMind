@@ -73,22 +73,23 @@ const TEACHER_GET_MY_CLASS_STUDENT_RESPONSE = gql`
 interface Options {
  classLevelId: string
  termId:string
- paginationsArgs?:{
+ paginationArgs?:{
     page:number,
     pageSize:number
  }
 }
 
-const useTeacherGetMyClassStudents = ({classLevelId,termId,paginationsArgs}:Options) => {
+const useTeacherGetMyClassStudents = ({classLevelId,termId,paginationArgs}:Options) => {
     const { data, loading, error, refetch } = useQuery<TeacherGetMyClassStudentsResponse>(TEACHER_GET_MY_CLASS_STUDENT_RESPONSE, {
             variables: {
               classLevelId,
               termId,
-              paginationsArgs
+              paginationArgs: paginationArgs
             },
             skip: !classLevelId || !termId,
           });
         
+          
           return {
             loading,
             refetch,

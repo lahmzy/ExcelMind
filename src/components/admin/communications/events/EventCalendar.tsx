@@ -11,12 +11,12 @@ type CustomDayProps = DayProps & {
   events?: Events[];
 };
 
-function DayContent({ day, events, ...props }: CustomDayProps) {
+function DayContent({ date, events, ...props }: CustomDayProps) {
   const eventDays = useMemo(() => {
     return events?.map((event) => moment(event.date).format("YYYY-MM-DD"));
   }, [events?.length]);
 
-  const date = day.date;
+  const day = { date };
 
   const colors = ["#49D3FF", "#23DDB0", "#EB421D", "#F545E4", "#6E26E3", "#24B7C9"];
   const randomColor = useMemo(() => colors[Math.floor(Math.random() * colors.length)], [date]);

@@ -29,7 +29,7 @@ interface TeacherGetStudentsAssessment {
 }
 
 interface TeacherGetStudentsAssessmentResponse {
-  teacher_getStudentsAssessment: TeacherGetStudentsAssessment;
+  teacher_getStudentAssessments: TeacherGetStudentsAssessment;
 }
 
 
@@ -84,13 +84,14 @@ const useTeacherGetStudentsAssessment = ({termId,classLevelId,search,assessmentT
               skip: !termId || !termId || !assessmentType
             });
           
+           
             return {
               loading,
               refetch,
               error,
-              data: data?.teacher_getStudentsAssessment?.data?.items ?? [],
-              message: data?.teacher_getStudentsAssessment?.message,
-              status: data?.teacher_getStudentsAssessment?.status,
+              data: data?.teacher_getStudentAssessments?.data?.items ?? [],
+              message: data?.teacher_getStudentAssessments?.message,
+              status: data?.teacher_getStudentAssessments?.status,
             };
  
 }

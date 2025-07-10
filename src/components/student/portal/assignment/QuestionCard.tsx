@@ -153,7 +153,7 @@ const { data } = useStudentGetAssessmentSettings({ assessmentId: assessmentId })
           <Button
             onClick={onPrevious}
             disabled={currentIndex === 0}
-            className="flex items-center gap-2 border border-[#094989] bg-background sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
+            className="flex items-center gap-2 border hover:bg-transparent border-[#094989] bg-background sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
           >
             <ArrowLeft2 size={16} color="#094989" />
             <span className="text-[#094989] text-base">Previous Question</span>

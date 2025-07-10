@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/global/Avatar";
+import SheetModal from "@/components/modal/SheetModal";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -6,7 +7,9 @@ import useTeacherGetStudentsAssessment from "@/hooks/graphql/queries/teacher/use
 import useTermSession from "@/store/attendance-store";
 import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 import { ArrowRight2, ExportSquare, Trash } from "iconsax-react";
+import React from "react";
 import NoMyClassData from "../../NoMyClassData";
+import AssessmentDetailSheet from "../../students/assessment/AssessmentDetailSheet";
 
 const MyClassTestAllSubject = () => {
   const { setData, data, setCurrentClassId, currentClassId } = useClassTeacherClassesStore();
@@ -39,7 +42,29 @@ const MyClassTestAllSubject = () => {
     }
   };
 
-  const headers = ["Test Given", "Completed Tests", "Overall Score (Average)", "Remark", ""];
+  const headers = ["Student Name", "Test Given", "Completed Tests", "Overall Score (Average)", "Remark", ""];
+
+  // State for selected students (for export)
+  const [selected, setSelected] = React.useState<string[]>([]);
+
+  // Export to Excel helper
+  const handleExport = async () => {
+    const exportStudents = selected.length ? (studentData || []).filter((s) => selected.includes(s.id)) : studentData || [];
+    const rows = exportStudents.map((s) => [
+      s.fullName ?? "",
+      s.admissionNumber ?? "",
+      s.assignmentsGiven ?? "",
+      s.completedAssignments ?? "",
+      s.overallScore ?? "",
+      s.remark ?? "",
+    ]);
+    const data = [["Student Name", "Admission Number", "Test Given", "Completed Tests", "Overall Score", "Remark"], ...rows];
+    const XLSX = await import("xlsx");
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Tests");
+    XLSX.writeFile(workbook, "class-tests.xlsx");
+  };
 
   return (
     <div className="w-full">
@@ -65,7 +90,10 @@ const MyClassTestAllSubject = () => {
             <Trash size={16} color="#8999A9" />
             <span>Remove</span>
           </Button>
-          <Button className="h-[39px] inline-flex gap-2 rounded-sm px-2 border border-grey-300 bg-background text-xs text-em-black font-medium">
+          <Button
+            onClick={handleExport}
+            className="h-[39px] inline-flex gap-2 rounded-sm px-2 border border-grey-300 bg-background text-xs text-em-black font-medium"
+          >
             <ExportSquare size={16} color="#8999A9" />
             <span>Export</span>
           </Button>
@@ -96,7 +124,18 @@ const MyClassTestAllSubject = () => {
             {studentData.map((student) => (
               <TableRow className="border-b border-b-grey-200" key={student.id}>
                 <TableCell className="flex items-center gap-2">
-                  <input type="checkbox" className="mr-2 size-5 rounded-[4px]" />
+                  <input
+                    type="checkbox"
+                    className="mr-2 size-5 rounded-[4px]"
+                    checked={selected.includes(student.id)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelected((prev) => [...prev, student.id]);
+                      } else {
+                        setSelected((prev) => prev.filter((id) => id !== student.id));
+                      }
+                    }}
+                  />
                   <Avatar width={44} height={44} src={student.avatarUrl} alt={student.fullName} />
                   <div className="flex flex-col gap-1">
                     <label htmlFor={student.fullName} className="font-bold text-em-black text-sm">
@@ -116,9 +155,11 @@ const MyClassTestAllSubject = () => {
                   </button>
                 </TableCell>
                 <TableCell>
-                  <button>
-                    <ArrowRight2 size={20} className="text-[#094989]" />
-                  </button>
+                  <SheetModal className="lg:min-w-[658px]" side="right" content={<AssessmentDetailSheet />}>
+                    <button className="h-6 px-3">
+                      <ArrowRight2 size={20} color="#094989" />
+                    </button>
+                  </SheetModal>
                 </TableCell>
               </TableRow>
             ))}

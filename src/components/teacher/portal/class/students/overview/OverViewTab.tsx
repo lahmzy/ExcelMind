@@ -43,13 +43,13 @@ const OverViewTab: FC<OverViewTabProps> = ({ studentId }) => {
       <BasicInfo basicInfo={data?.basicInfo || basicInfo} />
       <ClassAndYear classInfo={data?.classInfo || classInfo} />
       <footer className="flex flex-col gap-2">
-        <h3 className="text-grey-400 text-lg font-medium">Write a remark</h3>
+        <h3 className="text-grey-400 text-lg font-medium">Remark</h3>
         {/* <textarea
           rows={4}
           className="p-4 h-[93px] text-em-black font-medium border border-grey-200 rounded-[5px]"
           placeholder="Excellent participation in class discussions"
         /> */}
-        <p className="text-grey-400 font-medium text-base">{data?.remarks || ""}</p>
+        <p className="text-grey-400 font-medium text-base">{data?.remarks || "None"}</p>
       </footer>
     </div>
   );
