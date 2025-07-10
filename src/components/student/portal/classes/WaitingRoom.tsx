@@ -1,5 +1,6 @@
 "use client";
 
+// import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
 import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
@@ -79,7 +80,7 @@ const WaitingRoom = () => {
 
   console.log({ videoRoomInfo, roomInfo });
   const user = useUserInfo();
-  const uid = user?.userId || "";
+  // const uid = user?.userId || "";
   const videoRef = useRef<HTMLDivElement>(null);
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(STUDENT_GET_CLASS_TOKEN, {
@@ -89,6 +90,7 @@ const WaitingRoom = () => {
         chatToken: data?.student_joinVirtualClassroom.data.chatToken,
         chatroomUUID: data?.student_joinVirtualClassroom.data.virtualClassroom.chatroomUUID || "",
         roomUUID: data?.student_joinVirtualClassroom.data.roomUUID,
+        userId: data?.student_joinVirtualClassroom.data.userId,
         signalToken: data?.student_joinVirtualClassroom.data.signalToken,
         token: data?.student_joinVirtualClassroom.data.token,
         whiteboardToken: data?.student_joinVirtualClassroom.data.whiteboardToken,
@@ -313,7 +315,7 @@ const WaitingRoom = () => {
       });
 
       setLocalUser({
-        uid: uid.toString(),
+        uid: videoRoomInfo.userId,
         audioTrack,
         videoTrack,
         hasAudio: audioTrack.enabled,
@@ -336,8 +338,8 @@ const WaitingRoom = () => {
         return;
       }
 
-      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
-      await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, uid);
+      // const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`
+      await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo.token, videoRoomInfo.userId);
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
@@ -369,7 +371,7 @@ const WaitingRoom = () => {
       }
 
       const userId = `${user?.firstName?.toLowerCase()}_${user?.lastName?.toLowerCase()}`;
-      const rtmClient = new RTM(appId, userId);
+      const rtmClient = new RTM(appId, videoRoomInfo?.userId);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
       rtmClient.addEventListener("message", (event: any) => {

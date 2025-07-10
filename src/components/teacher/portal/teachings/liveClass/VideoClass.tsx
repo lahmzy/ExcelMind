@@ -20,6 +20,7 @@ import SideParticipants from "./SideParticipants";
 import VideoComp from "./VideoComp";
 import WhiteboardToolbar from "./WhiteboardTools";
 import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
+import VideoGrid from "./VideoGrid";
 
 const VideoClass = () => {
   const params = useParams();
@@ -60,7 +61,6 @@ const VideoClass = () => {
     },
   ];
 
-  // console.log({ clientRemoteUsers: client.remoteUsers });
   return (
     <div className="overflow-x-hidden flex gap-4 w-full h-full ">
       <div className="flex gap-6 flex-1 ">
@@ -73,9 +73,14 @@ const VideoClass = () => {
                 <span className="text-base font-normal text-black">({remoteUsers?.length + 1} Participants)</span>
               </CardTitle>
             </CardHeader>
+
+            {/* VIDEO GRID */}
             <CardContent className="py-4 flex-1">
-              <VideoComp />
+              <div className=" h-full">
+                <VideoGrid  />
+              </div>
             </CardContent>
+
             <CardFooter className="flex w-full justify-normal">
               <div className="mx-auto flex justify-center py-4 gap-6 rounded-b-lg">
                 <Button onClick={toggleAudio} className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
