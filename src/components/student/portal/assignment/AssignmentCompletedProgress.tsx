@@ -12,8 +12,8 @@ interface CompletedProgressProps{
 
 const AssignmentCompletedProgress:FC<CompletedProgressProps> = ({correctAnswer,totalQuestion,className,solution,progress}) => {
 
-  const percentCorrect = ((28 / 36) * 100);
-  const percentRemaining = 100 - percentCorrect
+  const percentCorrect = progress;
+  const percentRemaining = 100 - (percentCorrect||0)
 
     const data = [
         { name: "Correct", value: percentCorrect ||0 , color: "#776DDE" },

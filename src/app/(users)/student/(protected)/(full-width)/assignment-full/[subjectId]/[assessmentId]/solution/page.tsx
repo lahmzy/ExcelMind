@@ -19,6 +19,8 @@ const Page = () => {
     assessmentId: params.assessmentId,
   });
 
+  console.log(data)
+
   // local pagination state
   const [currentIdx, setCurrentIdx] = useState(0);
   const [completed, setCompleted] = useState(false);

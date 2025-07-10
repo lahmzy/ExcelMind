@@ -46,8 +46,8 @@ const MyClassExamAllSubject = () => {
                 <span>Student Name</span>
               </p>
             </TableHead>
-            <TableHead>Assignments Given</TableHead>
-            <TableHead>Completed Assignments</TableHead>
+            <TableHead>Exams Given</TableHead>
+            <TableHead>Completed Examss</TableHead>
             <TableHead>Overall Score (Average)</TableHead>
             <TableHead>Remark</TableHead>
             <TableHead></TableHead>

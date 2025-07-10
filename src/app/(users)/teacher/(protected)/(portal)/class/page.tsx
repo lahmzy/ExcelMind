@@ -15,6 +15,8 @@ import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store
 import { Add } from "iconsax-react";
 import { useQueryState } from "nuqs";
 import { useEffect } from "react";
+import useTermSession from "@/store/attendance-store";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 const tabs = [
   { id: "students", label: "Students", component: <StudentTab /> },
@@ -32,6 +34,12 @@ const Page = () => {
 
   const [activeTab, setActiveTab] = useQueryState("tab");
 
+
+  const { setTerm, term } = useTermSession();
+
+  const { terms: schoolTerm } = useTeacherTerms();
+  
+
   useEffect(() => {
     if (classTeacherFor) {
       const formatted = classTeacherFor.flatMap((cls) =>
@@ -44,6 +52,16 @@ const Page = () => {
       setCurrentClassId(formatted[0]?.classArmId || "");
     }
   }, [classTeacherFor.length]);
+
+   useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+      }
+    }
+  }, [schoolTerm, setTerm]);
 
   return (
     <section className="flex flex-col gap-[45px]">
