@@ -118,8 +118,8 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const termsDuration = form.watch("terms");
 
   function getNextTermDuration(index: number): { before: Date; after: Date } {
-    const previousTermFrom = termsDuration[index - 1]["duration"]["from"];
-    const previousTermTo = termsDuration[index - 1]["duration"]["to"];
+    const previousTermFrom = termsDuration[index - 1]?.duration?.from;
+    const previousTermTo = termsDuration[index - 1]?.duration?.to;
 
     return {
       before: new Date(
