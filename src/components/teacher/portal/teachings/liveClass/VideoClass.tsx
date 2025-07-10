@@ -13,22 +13,22 @@ import { Call, Messages, Microphone, MicrophoneSlash, People, Video, VideoSlash 
 import ChatRoom from "./ChatRoom";
 // import { client } from "./LiveClass";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import { useTeacherGetSubject } from "@/hooks/graphql/queries/teacher/useTeacherGetSubject";
+import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useParams } from "next/navigation";
 import Quizzes from "./Quizzes";
 import SideParticipants from "./SideParticipants";
 import VideoComp from "./VideoComp";
-import WhiteboardToolbar from "./WhiteboardTools";
-import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import VideoGrid from "./VideoGrid";
+import WhiteboardToolbar from "./WhiteboardTools";
 
 const VideoClass = () => {
   const params = useParams();
   const classId = params.classId as string;
   const subjectId = params.subjectId as string;
-
-  const {subjects, isLoading} = useTeacherGetAllSubjects(classId);
-  
+  const { subjects, isLoading } = useTeacherGetAllSubjects(classId);
+  const { client } = useVirtualClass();
   const subject = subjects?.find((sub) => sub.id === subjectId);
   const {
     toggleAudio,
@@ -77,16 +77,22 @@ const VideoClass = () => {
             {/* VIDEO GRID */}
             <CardContent className="py-4 flex-1">
               <div className=" h-full">
-                <VideoGrid  />
+                <VideoGrid />
               </div>
             </CardContent>
 
             <CardFooter className="flex w-full justify-normal">
               <div className="mx-auto flex justify-center py-4 gap-6 rounded-b-lg">
-                <Button onClick={toggleAudio} className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
+                <Button
+                  onClick={(e) => toggleAudio(e, client)}
+                  className="p-3 size-12 rounded bg-white border-[0.5px] border-white"
+                >
                   {isAudioEnabled ? <Microphone size={24} color="#566676" /> : <MicrophoneSlash size={24} color="#566676" />}
                 </Button>
-                <Button onClick={toggleVideo} className="p-3 size-12 rounded bg-white border-[0.5px] border-white">
+                <Button
+                  onClick={(e) => toggleVideo(e, client)}
+                  className="p-3 size-12 rounded bg-white border-[0.5px] border-white"
+                >
                   {isVideoEnabled ? <Video size={24} color="#566676" /> : <VideoSlash size={24} color="#566676" />}
                 </Button>
                 <DropdownMenu>

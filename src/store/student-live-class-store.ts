@@ -1,18 +1,17 @@
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
 import { toast } from "sonner";
 import { create } from "zustand";
 
 // Don't initialize client at module level
-// export let client: any = null;
+let client: any = null;
 let AgoraRTC: any = null;
 
 // Initialize client only on client-side
 const initializeAgoraClient = async () => {
-  if (typeof window !== "undefined" && !client) {
+  if (typeof window !== "undefined") {
     const AgoraRTCModule = await import("agora-rtc-sdk-ng");
     AgoraRTC = AgoraRTCModule.default;
-    // client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+    client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
   }
   return client;
 };
@@ -92,8 +91,8 @@ interface StoreAction {
   setSelectedAction: (action: string) => void;
   setLocalTracks: (val: Partial<StoreData["localTracks"]>) => void;
   setLocalUserControls: (val: Partial<StoreData["localUserControls"]>) => void;
-  toggleVideo: VoidFunction;
-  toggleAudio: VoidFunction;
+  toggleVideo: (_: any, val: any) => void;
+  toggleAudio: (_: any, val: any) => void;
   toggleScreenShare: VoidFunction;
   leave: VoidFunction;
   setWhiteboardRoom: (val: any) => void;
@@ -198,8 +197,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Media control methods
   const mediaControls = {
-    toggleVideo: async () => {
-      const currentClient = await initializeAgoraClient();
+    toggleVideo: async (e: any, currentClient: any) => {
+      // const currentClient = await initializeAgoraClient();
       if (!currentClient) return;
 
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();
@@ -221,8 +220,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       }
     },
 
-    toggleAudio: async () => {
-      const currentClient = await initializeAgoraClient();
+    toggleAudio: async (e: any, currentClient: any) => {
+      // const currentClient = await initializeAgoraClient();
       if (!currentClient) return;
 
       const { localTracks, localUserControls, localUser, isVirtualClass } = get();

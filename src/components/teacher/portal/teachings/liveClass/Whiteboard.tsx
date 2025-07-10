@@ -13,7 +13,6 @@ const Whiteboard = () => {
   const { remoteUsers, localUser, videoRoomInfo, whiteboardInstance, sendMessage, setWhiteboardRoom } = useLiveClassStore();
   const [app, setApp] = useState<any>(null);
 
-  console.log("runign");
   const {
     remoteUsers: studentRemoteUsers,
     localUser: studentLocalUser,
@@ -201,7 +200,7 @@ const Whiteboard = () => {
               userName={
                 item?.uid === localUser?.uid
                   ? `${user?.firstName} ${user?.lastName} - You`
-                  : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
+                  : item?.name?.toString() || "User"
               }
               isLocal={item?.uid === localUser?.uid}
               isVideoEnabled={!!item?.videoTrack}
