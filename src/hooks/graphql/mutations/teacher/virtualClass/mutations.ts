@@ -8,6 +8,7 @@ export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN = gql`
         roomUUID
         signalToken
         token
+        userId
         whiteboardToken
         virtualClassroom {
           attendanceSessions {

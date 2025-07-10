@@ -80,6 +80,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
           to: new Date(item.endDate).toISOString(),
         },
         id: item.id,
+        isActive: item.isActive,
       };
     });
   }, [terms?.length]);
@@ -112,7 +113,27 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   }, [form, user, countries, academicYear, terms.length, academicTerms, orgInfo?.logo]);
 
   const [startYear, endYear] = sessionYear.split("/").map(Number);
+  const startDate = form.watch("sessionDuration.from");
+  const endDate = form.watch("sessionDuration.to");
+  const termsDuration = form.watch("terms");
 
+  function getNextTermDuration(index: number): { before: Date; after: Date } {
+    const previousTermFrom = termsDuration[index - 1]["duration"]["from"];
+    const previousTermTo = termsDuration[index - 1]["duration"]["to"];
+
+    return {
+      before: new Date(
+        new Date(previousTermTo).getFullYear(),
+        new Date(previousTermTo).getMonth(),
+        new Date(previousTermTo).getDate(),
+      ),
+      after: new Date(
+        new Date(previousTermFrom).getFullYear(),
+        new Date(previousTermFrom).getMonth(),
+        new Date(previousTermFrom).getDate(),
+      ),
+    };
+  }
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
       <div className="p-4 lg:p-8 space-y-8">
@@ -183,8 +204,9 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                     disabled={!sessionYear}
                     control={form.control}
                     name="sessionDuration"
-                    fromYear={startYear}
+                    // fromYear={startYear}
                     toYear={endYear}
+                    startMonth={new Date(startYear, 0)}
                   />
                 </div>
               </div>
@@ -213,8 +235,23 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                         <DateRangePicker
                           name={`terms.${index}.duration`}
                           control={form.control}
-                          fromYear={startYear}
-                          toYear={endYear}
+                          disabled={{
+                            before:
+                              index === 0
+                                ? new Date(
+                                    new Date(startDate).getFullYear(),
+                                    new Date(startDate).getMonth(),
+                                    new Date(startDate).getDate(),
+                                  )
+                                : getNextTermDuration(index).before,
+                            after: new Date(
+                              new Date(endDate).getFullYear(),
+                              new Date(endDate).getMonth(),
+                              new Date(endDate).getDate(),
+                            ),
+                          }}
+                          startMonth={new Date(new Date(startDate).getFullYear(), new Date(startDate).getMonth())}
+                          endMonth={new Date(new Date(endDate).getFullYear(), new Date(endDate).getMonth())}
                         />
                       </div>
                       <div className="space-y-2 flex justify-end">
