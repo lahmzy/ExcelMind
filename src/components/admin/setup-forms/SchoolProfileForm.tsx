@@ -118,20 +118,26 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
   const termsDuration = form.watch("terms");
 
   function getNextTermDuration(index: number): { before: Date; after: Date } {
-    const previousTermFrom = termsDuration[index - 1]["duration"]["from"];
-    const previousTermTo = termsDuration[index - 1]["duration"]["to"];
+    if (termsDuration) {
+      const previousTermFrom = termsDuration[index - 1]?.duration?.from;
+      const previousTermTo = termsDuration[index - 1]?.duration?.to;
 
+      return {
+        before: new Date(
+          new Date(previousTermTo).getFullYear(),
+          new Date(previousTermTo).getMonth(),
+          new Date(previousTermTo).getDate(),
+        ),
+        after: new Date(
+          new Date(previousTermFrom).getFullYear(),
+          new Date(previousTermFrom).getMonth(),
+          new Date(previousTermFrom).getDate(),
+        ),
+      };
+    }
     return {
-      before: new Date(
-        new Date(previousTermTo).getFullYear(),
-        new Date(previousTermTo).getMonth(),
-        new Date(previousTermTo).getDate(),
-      ),
-      after: new Date(
-        new Date(previousTermFrom).getFullYear(),
-        new Date(previousTermFrom).getMonth(),
-        new Date(previousTermFrom).getDate(),
-      ),
+      before: new Date(),
+      after: new Date(),
     };
   }
   return (

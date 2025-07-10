@@ -1,11 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { People } from "iconsax-react";
-import React from "react";
 import AddUsers from "./MainDashboard/AddUsers";
 import Announcements from "./MainDashboard/Announcement";
 import Attendance from "./MainDashboard/Attendance";

@@ -120,6 +120,9 @@ const WaitingRoom = () => {
         },
       });
     }
+    return () => {
+      router.replace("/student/classes");
+    };
   }, [roomInfo?.periodId, roomInfo?.userUUID]);
   // userUUID: roomInfo.userUUID,
 
@@ -468,17 +471,6 @@ const WaitingRoom = () => {
         } else if (event.eventType === "REMOTE_JOIN") {
           // Add new user to the room
           console.log("REMOTE PRESENCE EVENT,", event);
-
-          // setRemoteUsers([
-          //   ...remoteUsers,
-          //   {
-          //     uid: event.publisher,
-          //     name: event.publisher.includes("teacher") ? "Teacher" : `User ${event.publisher}`,
-          //     hasAudio: false,
-          //     hasVideo: false,
-          //     // isLocal: false,
-          //   },
-          // ]);
 
           if (event.publisher.includes("teacher")) {
             showNotification("Teacher Joined", "The teacher has joined the class", "success");
