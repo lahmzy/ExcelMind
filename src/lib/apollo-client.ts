@@ -63,6 +63,7 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
               }
             })
             .catch(async (error) => {
+              console.log(error)
               await logoutUser();
               window.location.href = "/login";
               observer.error(error);

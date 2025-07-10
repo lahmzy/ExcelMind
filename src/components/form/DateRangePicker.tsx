@@ -18,7 +18,7 @@ type DatePickerProps<T extends FieldValues> = CalendarProps & {
   control: Control<T>;
   className?: string;
   placeholder?: string;
-  popoverdDisabled?: boolean;
+  popoverDisabled?: boolean;
 };
 
 const DateRangePicker = <T extends FieldValues>({
@@ -28,7 +28,7 @@ const DateRangePicker = <T extends FieldValues>({
   className,
   placeholder = "Pick a date",
   disabled = false,
-  popoverdDisabled= false,
+  popoverDisabled = false,
   ...rest
 }: DatePickerProps<T>) => {
   const [open, setOpen] = useState(false);
@@ -43,11 +43,11 @@ const DateRangePicker = <T extends FieldValues>({
           {label && <FormLabel className="font-medium text-xs lg:text-sm text-gray-500">{label}</FormLabel>}
           <div className="">
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger disabled={popoverdDisabled} asChild>
+              <PopoverTrigger disabled={popoverDisabled} asChild>
                 <FormControl>
                   <button
                     type="button"
-                    disabled={popoverdDisabled}
+                    disabled={popoverDisabled}
                     className={cn(
                       "flex flex-1 h-auto  items-center text-left font-medium text-gray-700 placeholder:text-gray-400 px-5 py-2 lg:p-3 w-full text-sm border bg-white ring-offset-white border-grey-200 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 lg:text-base rounded-md border-gray-300",
                       !field.value && "text-gray-400",
@@ -94,7 +94,6 @@ const DateRangePicker = <T extends FieldValues>({
                   classNames={{
                     day_range_start: "bg-primary-blue-200 !rounded-full",
                     day_range_end: "bg-primary-blue-200 hover:bg-primary-blue-200 !rounded-full ",
-                    // day_range_middle
                   }}
                   captionLayout={dropdown}
                 />

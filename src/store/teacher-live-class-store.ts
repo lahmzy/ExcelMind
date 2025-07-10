@@ -88,6 +88,7 @@ interface StoreData {
     roomUUID: string | null;
     signalToken: string | null;
     token: string | null;
+    userId: string;
     whiteboardToken: string | null;
     whiteboardRoomUUID: string | null;
   };
@@ -141,6 +142,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       roomUUID: null,
       signalToken: null,
       token: null,
+      userId: "",
       whiteboardToken: null,
       whiteboardRoomUUID: null,
     },

@@ -92,14 +92,13 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
   const isStudent = user?.role === "student";
   const roomID = isStudent ? studentVideoRoomInfo?.roomUUID : videoRoomInfo?.roomUUID;
   const chatRoomAuthUUID = isStudent ? studentVideoRoomInfo?.chatroomUUID : videoRoomInfo?.chatroomUUID;
-
+  const uid = isStudent ? studentVideoRoomInfo?.userId : videoRoomInfo?.userId;
   console.log("chat room Id", { chatRoomAuthUUID }, { roomID }, { videoRoomInfo });
 
   // Initialize AgoraChat when component mounts
   useEffect(() => {
     const initChat = async () => {
       const chat = await initializeAgoraChat();
-      console.log(chat);
       if (chat) {
         setIsAgoraChatReady(true);
       }
@@ -142,13 +141,11 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  console.log("AGORA CHAT INSTANCE", chatClient.current);
-
   const handleLogin = async (token: string) => {
     if (!chatClient.current || !chatRoomAuthUUID) {
       throw Error("Error joining room. Client or Room ID not found");
     }
-    const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
+
     try {
       await chatClient.current.open({
         user: uid,
@@ -162,6 +159,7 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
 
       console.log("USER JOINED CHAT SUCCESSFULLY", joiningChat);
     } catch (error: any) {
+      console.log(error);
       console.error("Error in chat login process:", error.message);
     }
   };
