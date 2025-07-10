@@ -9,7 +9,7 @@ interface NoAttendanceTakenProp {
 const NoMyClassData: FC<NoAttendanceTakenProp> = ({ headers, isLoading }) => {
   return (
     <div>
-      <header className="flex items-center justify-around bg-grey-200 rounded-t-xl">
+      <header className="flex items-center justify-around bg-[#F2F5F8]">
         {headers?.map((item, index) => (
           <p className="text-grey-500 font-medium text-sm leading-[18.9px] rounded-t-xl px-4 py-4" key={index}>
             {item}

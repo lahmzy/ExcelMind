@@ -1,4 +1,4 @@
-import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
+
 import { ArrowRight2 } from "iconsax-react";
 import { CheckCircle } from "lucide-react";
 import Image from "next/image";
@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FC, useState } from "react";
 import chalkBoard from "../../../../../public/images/Chalkboard.png";
 import StraightToSolution from "./StraightToSolution";
+import useStudentGetAssessmentSettings from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentSettings";
 
 interface AssignmentCardProp {
   title: string;
@@ -24,7 +25,7 @@ const AssignmentCard: FC<AssignmentCardProp> = ({ title, daysLeft, isCompleted, 
     setOpenModal(state);
   };
 
-  const { data } = useTeacherGetAssessmentSettings({ assessmentId: assessmentId });
+  const { data } = useStudentGetAssessmentSettings({ assessmentId: assessmentId });
 
   const handleClick = () => {
 

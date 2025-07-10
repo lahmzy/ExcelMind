@@ -12,7 +12,7 @@ const StudentTab = () => {
   const { data: studentData, loading } = useTeacherGetMyClassStudents({
     termId: term?.termId,
     classLevelId: currentClassId || "",
-    paginationsArgs: { page: 1, pageSize: 10 },
+    paginationArgs: { page: 1, pageSize: 10 },
   });
 
   // Export to Excel helper (moved here to pass to top)
