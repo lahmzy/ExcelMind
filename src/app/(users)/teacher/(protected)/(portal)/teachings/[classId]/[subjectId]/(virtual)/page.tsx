@@ -44,7 +44,7 @@ const Page = () => {
 
         <div className="flex flex-col xl:flex-row items-start gap-4">
           {/* <ClassroomPage /> */}
-          <LiveClass channelName={""} uid={user?.userId || ""} userName="Teacher" onLeave={onLeave} />
+          <LiveClass />
         </div>
       </div>
     );

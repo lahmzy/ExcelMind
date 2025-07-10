@@ -22,6 +22,7 @@ export default function OnboardingCards() {
       {/* Card 1 */}
       <section className="space-y-4 w-full  lg:col-span-3">
         <h1>1.</h1>
+        {/* Onboarding Steps */}
         <StepTracker steps={steps} />
       </section>
 
