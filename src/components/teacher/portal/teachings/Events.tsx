@@ -149,9 +149,7 @@ const Events = () => {
             day_selected: "bg-primary-teal-100 !text-black hover:",
           }}
           components={{
-            Day: (props) => (
-              <DayContent events={events} onDateClick={handleDateClick} onDateHover={handleDateHover} {...props} />
-            ),
+            Day: (props) => <DayContent events={events} onDateClick={handleDateClick} onDateHover={handleDateHover} {...props} />,
           }}
         />
 
