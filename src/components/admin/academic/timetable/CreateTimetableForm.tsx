@@ -15,6 +15,7 @@ import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useCla
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { ICompulsorySubject, useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import { IClassSubject, useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
@@ -68,7 +69,8 @@ const CreateTimetableForm = () => {
   const { academicYear } = useCurrentAcademicSession();
   const [currentClass, setCurrentClass] = useState<ClassLevel | null>(null);
   const [currentStructure, setCurrentStructure] = useState<TimetableStructureQueryData>();
-  const { data: schoolSubjects, isLoading: isSchoolSubjectsLoading } = useSchoolSubjects();
+  const { subjects, isLoading: isSchoolSubjectsLoading } = useTeacherGetAllSubjects(currentClass?.id || "");
+
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -81,6 +83,7 @@ const CreateTimetableForm = () => {
     setDays,
     schoolDays,
     updateTimetableIds,
+    replaceTimetableIds,
     timetableIds,
     setLoading,
     loading: isEditing,
@@ -89,6 +92,9 @@ const CreateTimetableForm = () => {
 
   useEffect(() => {
     refetch();
+    return () => {
+      clearAll();
+    };
   }, []);
 
   useEffect(() => {
@@ -97,7 +103,6 @@ const CreateTimetableForm = () => {
     }
   }, [data, structureID]);
 
-  console.log({ timetableIds });
   const {
     data: timetable,
     isLoading: isFetchingTimetable,
@@ -422,7 +427,7 @@ const CreateTimetableForm = () => {
                                   isEditing={isEditing}
                                   {...period}
                                   timetableId={currentTimetable.id}
-                                  schoolSubjects={schoolSubjects}
+                                  schoolSubjects={subjects}
                                   isSchoolSubjectsLoading={isSchoolSubjectsLoading}
                                 />
                               </div>
@@ -456,7 +461,7 @@ interface SelectorProps extends IPeriod {
   editTimetable: (
     options?: MutationFunctionOptions<any, OperationVariables, DefaultContext, ApolloCache<any>> | undefined,
   ) => Promise<any>;
-  schoolSubjects: ICompulsorySubject[];
+  schoolSubjects: IClassSubject[];
   isSchoolSubjectsLoading: boolean;
 }
 
