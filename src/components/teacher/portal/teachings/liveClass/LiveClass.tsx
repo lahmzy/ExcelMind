@@ -2,12 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
-import { GET_PARTICIPANT_USER_INFO } from "@/hooks/graphql/queries/virtualClass";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
-import { useLazyQuery, useMutation } from "@apollo/client";
+import { useMutation } from "@apollo/client";
 import { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
@@ -33,7 +32,7 @@ const showNotification = (title: string, message: string, type: "success" | "err
 
 const LiveClass = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { chatClient, handleChatLogin, chatRoomId, client, setClient, agoraRTC: AgoraRTC } = useVirtualClass();
+  const { chatClient, handleChatLogin, chatRoomId, client, agoraRTC: AgoraRTC } = useVirtualClass();
 
   const {
     roomInfo,
@@ -74,7 +73,6 @@ const LiveClass = () => {
     },
   });
 
-  const [loadUserInfo, { data, loading, error }] = useLazyQuery(GET_PARTICIPANT_USER_INFO);
   const user = useUserInfo();
   const uid = videoRoomInfo?.userId || "";
 
@@ -114,12 +112,9 @@ const LiveClass = () => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
-          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
-
           updatedUsers.push({
             uid: user.uid,
-            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
-            // name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -144,15 +139,16 @@ const LiveClass = () => {
     async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
       try {
         const result = await client.subscribe(user, mediaType);
+
         const updatedUsers = remoteUsers.map((u) =>
           u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
         );
+
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
-          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
           updatedUsers.push({
             uid: user.uid,
-            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
+            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -173,14 +169,12 @@ const LiveClass = () => {
   );
 
   const handleUserJoined = useCallback(
-    async (user: IAgoraRTCRemoteUser) => {
+    (user: IAgoraRTCRemoteUser) => {
       console.log("USER JOINED CHAT:", user);
-      const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
-        console.log("NEW JOINING INFO", data?.getVirtualClassroomUserInfo, { response });
         const newJoining = {
           uid: user.uid,
-          name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "user"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || ""}`,
+          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,
@@ -318,8 +312,6 @@ const LiveClass = () => {
       }
 
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo?.token || "", uid);
-      setClient(client);
-      console.log({ client });
 
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");

@@ -209,7 +209,7 @@ const DashboardSidebar = () => {
 
 function LiveClassSidebar() {
   const pathname = usePathname();
-  const { recordClass, client } = useVirtualClass();
+  const { recordClass } = useVirtualClass();
 
   const {
     isLiveClass,
@@ -245,7 +245,7 @@ function LiveClassSidebar() {
       title: isScreenShare ? "Stop Screen Share" : "Share Screen",
       icon: Share,
       action: "share-screen",
-      fn: () => toggleScreenShare(client),
+      fn: toggleScreenShare,
     },
     {
       title: "Quiz",

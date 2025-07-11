@@ -51,7 +51,6 @@ interface VirtualClassContextType {
   recordClass: VoidFunction;
   stopRecordClass: VoidFunction;
   isAgoraChatReady: boolean;
-  setClient: React.Dispatch<React.SetStateAction<any>>;
   sendRTMMessage: (val: string) => void;
 }
 
@@ -351,7 +350,6 @@ export const VirtualClassProvider = ({ children }: { children: ReactNode }) => {
         chatRoomId: chatRoomAuthUUID || "",
         isAgoraChatReady,
         sendRTMMessage,
-        setClient,
         client,
         agoraRTC,
       }}

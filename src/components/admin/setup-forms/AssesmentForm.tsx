@@ -192,10 +192,10 @@ const AssessmentForm = ({ onSubmit }: AssessmentFormProps) => {
                         label: "Assignment",
                         value: "ASSIGNMENT",
                       },
-                      // {
-                      //   label: "Continuous Assessment",
-                      //   value: "CA",
-                      // },
+                      {
+                        label: "Continuous Assessment",
+                        value: "CA",
+                      },
                       {
                         label: "Test",
                         value: "TEST",
