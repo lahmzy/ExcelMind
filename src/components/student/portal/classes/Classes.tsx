@@ -154,7 +154,8 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
           </Badge>
         </div>
         {/* {subject?.subjectName && ( */}
-         {subject?.subjectName && status === "active" && (
+          {subject?.subjectName && status === "active" && (
+
           <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
         )}
       </CardContent>

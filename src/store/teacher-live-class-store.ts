@@ -1,3 +1,4 @@
+import { client } from "@/lib/agora-sdk";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
 import { toast } from "sonner";
@@ -5,13 +6,13 @@ import { create } from "zustand";
 
 // Don't import client directly - we'll handle this dynamically
 // import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass"
-let client: any = null;
+// let client: any = null;
 let AgoraRTC: any = null;
 let AgoraChat: any = null;
 
 // Initialize client only on client-side
 const initializeClient = async () => {
-  if (typeof window !== "undefined" && !client) {
+  if (typeof window !== "undefined") {
     try {
       // Import AgoraRTC
       const AgoraRTCModule = await import("agora-rtc-sdk-ng");
@@ -25,7 +26,6 @@ const initializeClient = async () => {
       console.error("Failed to initialize Agora modules:", error);
     }
   }
-  return client;
 };
 
 interface RemoteUser extends IAgoraRTCRemoteUser {
@@ -108,9 +108,9 @@ interface StoreAction {
   setSelectedAction: (action: string) => void;
   setLocalTracks: (val: Partial<StoreData["localTracks"]>) => void;
   setLocalUserControls: (val: Partial<StoreData["localUserControls"]>) => void;
-  toggleVideo: (_: any, val: any) => void;
-  toggleAudio: (_: any, val: any) => void;
-  toggleScreenShare: VoidFunction;
+  toggleVideo: () => void;
+  toggleAudio: () => void;
+  toggleScreenShare: () => void;
   leave: VoidFunction;
   setWhiteboardRoom: (val: any) => void;
   setMessagingChannelName: (val: string) => void;
@@ -210,7 +210,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
 
   // Media control methods
   const mediaControls = {
-    toggleVideo: async (e: any, client: any) => {
+    toggleVideo: async () => {
       const { localTracks, localUserControls, localUser, isVirtualClass, agoraRTCClient } = get();
       if (!localTracks.videoTrack) return;
       const newState = !localUserControls.isVideoEnabled;
@@ -233,8 +233,8 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       }
     },
 
-    toggleAudio: async (e: any, client: any) => {
-      const { localTracks, localUserControls, localUser, isVirtualClass, agoraRTCClient } = get();
+    toggleAudio: async () => {
+      const { localTracks, localUserControls, localUser, isVirtualClass } = get();
       if (!localTracks.audioTrack) return;
       const newState = !localUserControls.isAudioEnabled;
       await localTracks.audioTrack.setEnabled(newState);
@@ -246,21 +246,22 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       if (isVirtualClass) {
         if (newState && localTracks.audioTrack) {
           // If audio is being enabled, publish the audio track
-          await agoraRTCClient.publish([localTracks.audioTrack]);
+          await client.publish([localTracks.audioTrack]);
         } else if (!newState && localTracks.audioTrack) {
           // If audio is being disabled, unpublish the audio track
-          await agoraRTCClient.unpublish([localTracks.audioTrack]);
+          await client.unpublish([localTracks.audioTrack]);
         }
       }
     },
 
     toggleScreenShare: async () => {
+      console.log("screen share client", client);
       const { localTracks, localUserControls, localUser } = get();
-      console.log({ localUser });
+      console.log({ localUser, localUserControls });
       if (localUserControls.isScreenSharing) {
-        await handleStopScreenSharing(localTracks, set, get);
+        await handleStopScreenSharing(client, localTracks, set, get);
       } else {
-        await handleStartScreenSharing(localTracks, localUser?.uid || "", set, get);
+        await handleStartScreenSharing(client, localTracks, localUser?.uid || "", set, get);
       }
     },
 
@@ -324,13 +325,12 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
   // Session management methods
   const sessionControls = {
     leave: async () => {
-      const currentClient = await initializeClient();
-      if (!currentClient) return;
+      if (!client) return;
 
       const { localTracks } = get();
       try {
         await cleanupTracks(localTracks);
-        await currentClient.leave();
+        await client.leave();
         resetState(set);
 
         // Use safe window access
@@ -412,18 +412,16 @@ interface ScreenShareState {
 
 // Helper functions
 const handleStopScreenSharing = async (
+  client: any,
   localTracks: StoreData["localTracks"],
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
   get: () => StoreData & StoreAction,
 ) => {
-  const currentClient = await initializeClient();
-  if (!currentClient) return;
-
   const { localUser } = get();
   if (!localTracks.screenTrack) return;
 
   try {
-    await currentClient.unpublish(localTracks.screenTrack);
+    await client.unpublish(localTracks.screenTrack);
     localTracks.screenTrack.close();
     const { RTMClient, messagingChannelName, videoRoomInfo } = get();
     try {
@@ -455,6 +453,7 @@ const handleStopScreenSharing = async (
 };
 
 const handleStartScreenSharing = async (
+  client: any,
   localTracks: StoreData["localTracks"],
   localUserId: string,
   set: (fn: (state: ScreenShareState) => Partial<ScreenShareState>) => void,
@@ -462,23 +461,20 @@ const handleStartScreenSharing = async (
 ) => {
   if (typeof window === "undefined") return;
 
-  const currentClient = await initializeClient();
-  if (!currentClient || !AgoraRTC) return;
-
   try {
+    await initializeClient();
     if (localTracks.videoTrack) {
-      await currentClient.unpublish(localTracks.videoTrack);
+      await client.unpublish(localTracks.videoTrack);
     }
     const screenTrackResult = await AgoraRTC.createScreenVideoTrack({
       displaySurface: "browser",
       encoderConfig: "1080p_1",
       optimizationMode: "detail",
     });
-    console.log({ screenTrackResult });
     // AgoraRTC.createScreenVideoTrack can return an array or a single track
     const screenTrack = Array.isArray(screenTrackResult) ? screenTrackResult[0] : screenTrackResult;
     console.log("Screen track created:", screenTrack);
-    await currentClient.publish(screenTrack);
+    await client.publish(screenTrack);
 
     // send message that user with userId is sharing their screen
     const { RTMClient, messagingChannelName, localUser, videoRoomInfo } = get();

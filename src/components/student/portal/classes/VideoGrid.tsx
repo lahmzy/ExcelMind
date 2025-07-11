@@ -138,7 +138,7 @@ export default function VideoGrid() {
             key={item ? item.uid : ""}
             videoTrack={item?.videoTrack ?? null}
             audioTrack={item?.audioTrack ?? null}
-            userName={item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : `${item?.name || ""}`}
+            userName={item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : item?.name || ""}
             isLocal={item?.uid?.toString()?.toLowerCase() === localUser?.uid}
             isVideoEnabled={item?.hasVideo ? true : false}
             isAudioEnabled={item?.hasAudio ? true : false}
@@ -166,7 +166,7 @@ export default function VideoGrid() {
               userName={
                 screenSharingUser?.uid === localUser?.uid
                   ? `${user?.firstName} ${user?.lastName} - You (Screen Share)`
-                  : `${screenSharingUser?.uid} (Screen Share)`
+                  : screenSharingUser?.name || ""
               }
               // userName={
               //   screenSharingUser?.uid === localUser?.uid
@@ -201,11 +201,13 @@ export default function VideoGrid() {
                       videoTrack={item?.videoTrack ?? null}
                       audioTrack={item?.audioTrack ?? null}
                       // userName={
-                      //   item?.uid === localUser?.uid
-                      //     ? `${user?.firstName} ${user?.lastName} - You`
+                      // item?.uid === localUser?.uid
+                      //   ? `${user?.firstName} ${user?.lastName} - You`
                       //     : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
                       // }
-                      userName={item?.uid.toString() || "User"}
+                      userName={
+                        item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : item?.name || "User"
+                      }
                       isLocal={item?.uid?.toString()?.toLowerCase() === localUser?.uid}
                       isVideoEnabled={item?.hasVideo ? true : false}
                       isAudioEnabled={item?.hasAudio ? true : false}
@@ -240,7 +242,7 @@ export default function VideoGrid() {
               userName={
                 screenSharingUser?.uid === localUser?.uid
                   ? `${user?.firstName} ${user?.lastName} - You (Screen Share)`
-                  : `${getLiveUserInfo(screenSharingUser?.uid.toString())?.firstName} ${getLiveUserInfo(screenSharingUser?.uid.toString())?.lastName} ${getLiveUserInfo(screenSharingUser?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""} (Screen Share)`
+                  : screenSharingUser?.name || "User"
               }
               isLocal={screenSharingUser?.uid?.toString()?.toLowerCase() === localUser?.uid}
               isVideoEnabled={screenSharingUser?.hasVideo ? true : false}
@@ -267,7 +269,8 @@ export default function VideoGrid() {
                 key={item ? item.uid : ""}
                 videoTrack={item?.videoTrack ?? null}
                 audioTrack={item?.audioTrack ?? null}
-                userName={item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : `${item?.name || ""}`}
+                userName={item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : item?.name || ""}
+
                 isLocal={item?.uid?.toString()?.toLowerCase() === localUser?.uid}
                 isVideoEnabled={item?.hasVideo ? true : false}
                 isAudioEnabled={item?.hasAudio ? true : false}
