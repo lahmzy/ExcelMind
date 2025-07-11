@@ -29,11 +29,12 @@ const AssignmentCard: FC<AssignmentCardProp> = ({ title, daysLeft, isCompleted, 
 
   const handleClick = () => {
 
-    console.log(data?.showAnswersImmediatelyAfterSelection)
     if (data?.showAnswersImmediatelyAfterGrading) {
       handleOpenModal(true);
     }
   };
+
+  console.log(data)
 
   return (
     <>
@@ -49,8 +50,8 @@ const AssignmentCard: FC<AssignmentCardProp> = ({ title, daysLeft, isCompleted, 
             <span className="inline-block text-error-red font-bold">{daysLeft} days Left</span>
           </div>
         </div>
-        {isCompleted ? (
-          <CheckCircle onClick={handleClick} size={15} color="#00BF71" />
+        { (data?.showAnswersImmediatelyAfterGrading && isCompleted )? <span onClick={handleClick} className="text-[#111A24] font-normal text-base inline-block cursor-pointer">Solution</span> : isCompleted ? (
+          <CheckCircle  size={15} color="#00BF71" />
         ) : (
           <Link href={link}>
             <ArrowRight2 size={16} color="#094989" />

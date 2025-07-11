@@ -458,12 +458,11 @@ export function getDaysUntilDate(isoString?: string): string {
     return "0";
   }
 
-  const now = moment();
-  const dueDate = moment(isoString);
+  const today = moment().startOf("day");
+  const dueDate = moment(isoString).startOf("day");
+  const daysDiff = dueDate.diff(today, "days");
 
-  const diffInDays = dueDate.diff(now, "days");
-
-  return diffInDays > 0 ? diffInDays.toString() : "0";
+  return daysDiff > 0 ? daysDiff.toString() : "0";
 }
 
 export function truncate(text: string, maxLength: number): string {

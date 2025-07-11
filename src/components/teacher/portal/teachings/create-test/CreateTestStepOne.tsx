@@ -3,7 +3,8 @@
 import DatePicker from "@/components/form/DatePicker";
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
-import { Button } from "@/components/ui/button";
+import { Button, } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dispatch, SetStateAction } from "react";
 import { useFormContext } from "react-hook-form";
@@ -90,6 +91,50 @@ const CreateTestStepOne = ({ setCurrentStep }: { setCurrentStep: Dispatch<SetSta
           type="number"
           otherProps={{ min: 0, max: 100 }}
         />
+
+         {/* Settings Switches */}
+
+        <div className="flex gap-2 mt-2 mb-2">
+          <div className="flex justify-between items-center gap-1 flex-1 border border-grey-300 rounded-[4px] p-2">
+            <label className="text-xs font-medium text-gray-700 mb-1">Show answers immediately after selections</label>
+            <FormField
+              control={form.control}
+              name="settings.showAnswersImmediatelyAfterSelection"
+              render={({ field }) => (
+                <Switch
+                  checked={!!field.value}
+                  className="data-[state=checked]:bg-success-green"
+                  onCheckedChange={(checked) => {
+                    field.onChange(checked);
+                    if (checked) {
+                      form.setValue("settings.showAnswersImmediatelyAfterGrading", false);
+                    }
+                  }}
+                />
+              )}
+            />
+          </div>
+          <div className="flex justify-between items-center gap-1 flex-1 border border-grey-300 rounded-[4px] p-2">
+            <label className="text-xs font-medium text-gray-700 mb-1">Show answers only after grading</label>
+            <FormField
+              control={form.control}
+              name="settings.showAnswersImmediatelyAfterGrading"
+              render={({ field }) => (
+                <Switch
+                  className="data-[state=checked]:bg-success-green"
+                  checked={!!field.value}
+                  onCheckedChange={(checked) => {
+                    field.onChange(checked);
+                    if (checked) {
+                      form.setValue("settings.showAnswersImmediatelyAfterSelection", false);
+                    }
+                  }}
+                />
+              )}
+            />
+          </div>
+        </div>
+
 
         <div className="flex items-center justify-end gap-[10px]">
           <FormButton

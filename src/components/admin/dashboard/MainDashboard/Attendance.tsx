@@ -13,8 +13,12 @@ import { format, parseISO } from "date-fns";
 import { ArrowRight, Calendar2 } from "iconsax-react";
 import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import DashboardPieGauge from "./DashboardPieGuage";
+import useUserInfo from "@/hooks/useUserInfo";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
+import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 
 function EmptyList() {
   return (
@@ -41,18 +45,22 @@ const Attendance = () => {
   const renderLabel = (dateStr: string) => (dateStr === todayStr ? "Today" : format(parseISO(dateStr), "yyyy-MM-dd"));
 
   const { term: termId, setTerm } = useTermSession();
+
+  const { terms:schoolTerm } = useTerms();
   const { academicYear } = useCurrentAcademicSession();
 
-  const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
-    academicSessionId: academicYear?.id,
-    termId: termId.termId,
-    dateRange: {
-      startDate: studentDate,
-      endDate: studentDate,
-    },
-  });
 
-  console.log(attendanceSummary)
+
+  // const { data: attendanceSummary, loading } = useAdminGetStudentsSchoolAttendanceSummary({
+  //   academicSessionId: academicYear?.id,
+  //   termId: termId.termId,
+  //   dateRange: {
+  //     startDate: studentDate,
+  //     endDate: studentDate,
+  //   },
+  // });
+
+
 
 
   const data = [
@@ -67,6 +75,19 @@ const Attendance = () => {
   ];
 
   const [value, setValue] = useState("junior");
+
+
+   useEffect(() => {
+      if (schoolTerm && schoolTerm.length > 0) {
+        const currentTerm = schoolTerm.find((term) => term.isActive);
+  
+        console.log(currentTerm);
+        if (currentTerm) {
+          setTerm({ termId: currentTerm?.id, termLabel: currentTerm.name });
+        }
+      }
+    }, [schoolTerm, setTerm]);
+  
 
   return (
     <Card className="pt-4">
