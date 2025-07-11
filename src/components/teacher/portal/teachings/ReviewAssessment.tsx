@@ -1,4 +1,7 @@
-import useTeacherGetAssessmentSubmission,{StandardAssessmentSubmissionEntry} from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmission";
+import { Button } from "@/components/ui/button";
+import useTeacherGetAssessmentSubmission, {
+  StandardAssessmentSubmissionEntry,
+} from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmission";
 import useTeacherGetAssessmentSubmissions from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmissions";
 import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 import { AssessmentType } from "@/types/assessment";
@@ -161,7 +164,11 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
           <main>
             <h1 className="font-semibold text-lg text-black mt-4">Questions</h1>
             <div className="mt-4">
-              <ReviewAssessmentCard entries={data?.entries || []} submissionId={paramsSubmissionId || submissionId} />
+              <ReviewAssessmentCard
+                submissionListLoading={submissionListLoading}
+                entries={data?.entries || []}
+                submissionId={paramsSubmissionId || submissionId}
+              />
             </div>
           </main>
         </section>
@@ -188,19 +195,19 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
               </p>
             </div>
           </header>
-          <div className="grid grid-cols-3 mt-4 px-4">
+          <div className="grid grid-cols-2 mt-4 px-4">
             <div className="border-r flex flex-col gap-2 border-r-[#F48C06] px-4">
               <p className="text-sm font-normal text-em-black">Total Question</p>
               <span className="inline-block text-sm font-semibold text-em-black">{data?.totalQuestions || 0}</span>
             </div>
-            <div className="border-r flex flex-col gap-2 border-r-[#F48C06] px-4">
+            <div className="flex flex-col gap-2  px-4">
               <p className="text-sm font-normal text-em-black">Total Points</p>
               <span className="inline-block text-sm font-semibold text-em-black">{data?.assessment?.points || 0}</span>
             </div>
-            <div className=" flex flex-col gap-2 px-4">
+            {/* <div className=" flex flex-col gap-2 px-4">
               <p className="text-sm font-normal text-em-black">Skipped</p>
               <span className="inline-block text-sm font-semibold text-em-black">4</span>
-            </div>
+            </div> */}
           </div>
           <main className="mt-6">
             <header className="flex justify-between border-t border-t-grey-200 py-4 px-6">
@@ -225,7 +232,7 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
               </div>
               <p className="text-grey-400 font-semibold text-xs">{data?.score || 0} points</p>
             </header>
-            <div className="px-6 flex flex-col gap-4">
+            {/* <div className="px-6 flex flex-col gap-4">
               <h2 className="font-medium text-base text-em-black">Private Comment</h2>
               <div className="flex items-center space-x-3">
                 <Image
@@ -241,7 +248,8 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
                 </div>
               </div>
               <input className="inline-block w-full px-4 h-12 border border-grey-200 rounded-[5px]" placeholder="welldone " />
-            </div>
+              <Button className="ml-auto bg-primary-blue-300">Send</Button>
+            </div> */}
           </main>
         </aside>
       </main>

@@ -17,6 +17,7 @@ const initializeClient = async () => {
       // Import AgoraRTC
       const AgoraRTCModule = await import("agora-rtc-sdk-ng");
       AgoraRTC = AgoraRTCModule.default;
+      client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
       // Import AgoraChat
       const AgoraChatModule = await import("agora-chat");

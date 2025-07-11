@@ -28,7 +28,7 @@ const Page = () => {
           <span className="hidden lg:block font-semibold">{curriculumDetail?.title || ""}</span>
         </div>
         <div className="flex items-center gap-3">
-          <Button className="h-[39px] px-4 py-[10px] text-primary-blue-300 bg-background rounded-[5px]">Cancel</Button>
+          {/* <Button className="h-[39px] px-4 py-[10px] text-primary-blue-300 bg-background rounded-[5px]">Cancel</Button> */}
           <Link href={`/admin/academic/school-curriculum/edit/${params?.curriculumId}`}>
             {" "}
             <Button className="h-[39px] px-4 py-[10px] bg-primary-blue-300 text-background rounded-[5px]">Edit</Button>

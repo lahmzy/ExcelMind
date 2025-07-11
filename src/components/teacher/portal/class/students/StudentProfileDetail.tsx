@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import React from "react";
+import React, { FC } from "react";
 import AchievementsTab from "./achivements/AchievementsTab";
 import OverViewTab from "./overview/OverViewTab";
 import SponsorTab from "./SponsorTab";
@@ -10,9 +10,20 @@ import StudentDetailHeader from "./StudentDetailHeader";
 import AssessmentTab from "./assessment/AssessmentTab";
 import AttendanceTab from "./attendance/AttendanceTab";
 import PaymentTab from "./payments/PaymentTab";
+import useTermSession from "@/store/attendance-store";
 
-const tabs = [
-  { id: "overview", label: "Overview", component: <OverViewTab /> },
+
+interface StudentProfileDetailProps {
+  id:string
+  admissionNumber:string
+  fullName:string
+  avatarUrl:string
+}
+
+const StudentProfileDetail:FC<StudentProfileDetailProps> = ({id,admissionNumber,fullName,avatarUrl}) => {
+
+ const tabs = [
+  { id: "overview", label: "Overview", component: <OverViewTab studentId={id} /> },
   { id: "sponsor", label: "Sponsor", component: <SponsorTab /> },
   { id: "achievements", label: "Achievements", component: <AchievementsTab /> },
   { id: "assessments", label: "Assessments", component: <AssessmentTab /> },
@@ -20,10 +31,10 @@ const tabs = [
   { id: "payments", label: "Payments", component: <PaymentTab /> }
 ];
 
-const StudentProfileDetail = () => {
+
   return (
     <div className="py-8 px-6 flex flex-col gap-6 overflow-y-scroll default-scroll">
-      <StudentDetailHeader />
+      <StudentDetailHeader admissionNumber={admissionNumber} fullName={fullName} avatarUrl={avatarUrl} />
       <main>
         <Tabs className="w-full" defaultValue="overview">
           <TabsList className="border-b w-full bg-background flex justify-start gap-1 rounded-t-lg rounded-none h-auto pb-3 px-0">

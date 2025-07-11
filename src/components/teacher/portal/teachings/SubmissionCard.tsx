@@ -81,7 +81,7 @@ const SubmissionCard: FC<SubmissionCardProp> = ({
 
         {/* Column 3: Score */}
         <div className="text-sm font-semibold text-em-black">
-          {state === "SUBMITTED" ? !isGraded ? <span className={`${status === "APPROVED" ? "text-success-green" : "text-warning-yellow"}`}>{status}</span> : score || "" : ""}
+          {state === "SUBMITTED" ? (!isGraded ? <span className={`${status === "APPROVED" ? "text-success-green" : "text-warning-yellow"}`}>{status}</span> : score || "" ): ""}
         </div>
 
         {/* Column 4: Action */}
