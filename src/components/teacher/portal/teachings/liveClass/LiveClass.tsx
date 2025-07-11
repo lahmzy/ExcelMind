@@ -2,11 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
+import { GET_PARTICIPANT_USER_INFO } from "@/hooks/graphql/queries/virtualClass";
 import useUserInfo from "@/hooks/useUserInfo";
+import { client } from "@/lib/agora-sdk";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
@@ -14,8 +16,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
 import VideoClass from "./VideoClass";
-
-export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
 const { RTM } = AgoraRTM;
 
@@ -75,6 +75,8 @@ const LiveClass = () => {
     },
   });
 
+  const [loadUserInfo, { data, loading, error }] = useLazyQuery(GET_PARTICIPANT_USER_INFO);
+
   const user = useUserInfo();
   const uid = videoRoomInfo?.userId || "";
 
@@ -114,9 +116,10 @@ const LiveClass = () => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -148,9 +151,10 @@ const LiveClass = () => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -171,12 +175,12 @@ const LiveClass = () => {
   );
 
   const handleUserJoined = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
-      console.log("USER JOINED CHAT:", user);
+    async (user: IAgoraRTCRemoteUser) => {
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
         const newJoining = {
           uid: user.uid,
-          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
+          name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,
@@ -196,14 +200,14 @@ const LiveClass = () => {
   );
 
   const handleUserLeft = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
+    async (user: IAgoraRTCRemoteUser) => {
       console.log("USER LEFT CHAT:", user);
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
         setRemoteUsers(remoteUsers.filter((u) => u.uid !== user.uid));
       }
+      const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
       showNotification(
-        "User left",
-        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} left the class`,
+        `User left: ${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid} left the class`,
         "success",
       );
     },

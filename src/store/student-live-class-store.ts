@@ -1,4 +1,4 @@
-import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
+import { client } from "@/lib/agora-sdk";
 import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
 import { toast } from "sonner";
 import { create } from "zustand";
@@ -12,7 +12,6 @@ const initializeAgoraClient = async () => {
   if (typeof window !== "undefined" && !client) {
     const AgoraRTCModule = await import("agora-rtc-sdk-ng");
     AgoraRTC = AgoraRTCModule.default;
-    // client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
   }
   return client;
 };
