@@ -13,7 +13,6 @@ const Whiteboard = () => {
   const { remoteUsers, localUser, videoRoomInfo, whiteboardInstance, sendMessage, setWhiteboardRoom } = useLiveClassStore();
   const [app, setApp] = useState<any>(null);
 
-  console.log("runign");
   const {
     remoteUsers: studentRemoteUsers,
     localUser: studentLocalUser,

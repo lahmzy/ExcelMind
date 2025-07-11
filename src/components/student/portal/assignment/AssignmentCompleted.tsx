@@ -7,10 +7,11 @@ import bookQuestion from "../../../../../public/images/bookQustion.png";
 import flame from "../../../../../public/images/flame.png";
 import AssignmentCompletedProgress from "./AssignmentCompletedProgress";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname,useSearchParams } from "next/navigation";
 import useSubjectStore from "@/store/subject-store";
 import { assign } from "lodash";
 import { useQuizStore } from "@/store/quiz-store";
+import useStudentGetAssessmentDetail from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentDetail";
 
 interface SummaryCardProp {
   title: string;
@@ -60,7 +61,10 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
   return "/student/assignment"; // fallback route
 }
 
+  const searchParams = useSearchParams()
+  const assessmentId = searchParams.get("assessmentId") || ""
 
+const { data, loading } = useStudentGetAssessmentDetail({ assessmentId: assessmentId });
 
   return (
     <div className="bg-[url('/images/assignmentCompletedBg.png')] sm:w-[522px] w-full object-cover bg-no-repeat bg-center flex flex-col items-center gap-4 sm:rounded-[25px] pt-[46px] pb-[20px]">
@@ -72,7 +76,7 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
         <h1 className="font-bold text-2xl">{subject?.subjectName || "Chemistry"}</h1>
         <div className="flex flex-col gap-4 items-center">
           <p className={`text-[#6F66DA] font-bold text-base ${essay ? "hidden" : "block"}`}>Overall Progress</p>
-          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress||0} correctAnswer={assignmentResult?.score||0} totalQuestion={assignmentResult?.totalQuestions||0} /> :
+          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress || data?.percentage||0} correctAnswer={assignmentResult?.score || data?.score||0} totalQuestion={assignmentResult?.totalQuestions || data?.totalQuestions ||0} /> :
            <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
             Your Teacher would review your work and get mark to you
            </p>
@@ -81,8 +85,8 @@ const AssignmentCompleted:FC<AssignmentCompletedProp> = ({questionType,showSolut
         <section className={`flex flex-col items-center gap-2 ${essay ? "mt-[81.33px]" : "" }`}>
           <h3 className="text-lg font-medium text-[#666666]"> {essay? "summary" : "Here is your result "} :</h3>
           <div className="flex gap-4 justify-center mt-2">
-            <SummaryCard title="Total Question" desc={assignmentResult?.totalQuestions ?? 0} />
-            <SummaryCard title = {essay ? assignmentResult?.type === "MIXED" ? "MIXED" : "Essay" : "Assignment Score"} desc={assignmentResult?.score ?? 0} />
+            <SummaryCard title="Total Question" desc={(assignmentResult?.totalQuestions || data?.totalQuestions) ?? 0} />
+            <SummaryCard title = {essay ? assignmentResult?.type === "MIXED" ? "MIXED" : "Essay" : "Assignment Score"} desc={(assignmentResult?.score || data?.score) ?? 0} />
           </div>
         </section>
       </main>

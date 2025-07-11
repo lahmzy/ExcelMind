@@ -7,7 +7,7 @@ import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL,
   credentials: "include",
 });
 
@@ -63,7 +63,7 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
               }
             })
             .catch(async (error) => {
-              console.log(error)
+              console.log(error);
               await logoutUser();
               window.location.href = "/login";
               observer.error(error);

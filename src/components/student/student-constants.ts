@@ -43,12 +43,12 @@ export const SIDEBAR_LIST: NavItems[] = [
     icon: VolumeHigh,
     isActive: false,
   },
-  //  {
-  //   title: "CA",
-  //   url: "/student/ca",
-  //   icon: VolumeHigh,
-  //   isActive: false,
-  // },
+   {
+    title: "Exam",
+    url: "/student/exam",
+    icon: VolumeHigh,
+    isActive: false,
+  },
   {
     title: "E-Library",
     url: "/student/e-library",
