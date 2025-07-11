@@ -97,7 +97,7 @@ export default function VideoGrid() {
               key={user.uid}
               videoTrack={user.videoTrack as IRemoteVideoTrack}
               audioTrack={user.audioTrack as IRemoteAudioTrack}
-              userName={user.uid.toString()}
+              userName={user.name}
               // userName={`${getLiveUserInfo(user.uid.toString())?.firstName} ${getLiveUserInfo(user.uid.toString())?.lastName} ${getLiveUserInfo(user.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`}
               isLocal={false}
               // isVideoEnabled={!!user.videoTrack}

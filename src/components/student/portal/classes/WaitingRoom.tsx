@@ -2,11 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
+import { GET_PARTICIPANT_USER_INFO } from "@/hooks/graphql/queries/virtualClass";
 import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/student-live-class-store";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import type { IAgoraRTC, IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
 import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
@@ -119,6 +120,8 @@ const WaitingRoom = () => {
     },
   });
 
+  const [loadUserInfo, { data, loading, error }] = useLazyQuery(GET_PARTICIPANT_USER_INFO);
+
   const router = useRouter();
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
   const msChannelName = videoRoomInfo?.roomUUID || "";
@@ -154,9 +157,11 @@ const WaitingRoom = () => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
+
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -190,9 +195,11 @@ const WaitingRoom = () => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
+
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -214,12 +221,14 @@ const WaitingRoom = () => {
   );
 
   const handleUserJoined = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
+    async (user: IAgoraRTCRemoteUser) => {
       console.log("USER JOINED CHAT:", user);
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
+
         const newJoining = {
           uid: user.uid,
-          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
+          name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,

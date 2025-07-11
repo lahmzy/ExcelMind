@@ -344,8 +344,8 @@ function AccordionContentItem({ day, virtualClassroom, endTime, startTime, id }:
             <Plus color="#094989" /> Add Content
           </Button>
 
-          {isWithinClassTime && isWithinClassDay && (
-            // {isWithinClassDay && (
+          {/* {isWithinClassTime && isWithinClassDay && ( */}
+            {isWithinClassDay && (
             <Button
               className="text-white py-2 bg-primary-blue-300"
               onClick={() => {
