@@ -28,6 +28,9 @@ export const CREATE_TIMETABLE_STRUCTURE = gql`
 export const UPDATE_TIMETABLE_STRUCTURE = gql`
   mutation Admin_updateTimetableStructure($updateTimetableStructure: UpdateTimetableStructureInput!) {
     admin_updateTimetableStructure(updateTimetableStructure: $updateTimetableStructure) {
+      data {
+        regeneratedTimetableIds
+      }
       message
       status
     }

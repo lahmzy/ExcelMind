@@ -14,6 +14,7 @@ import {
   GET_TIMETABLE_STRUCTURE,
   useTimetableStructures,
 } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
+import { useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloQueryResult, OperationVariables, useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Add, Information } from "iconsax-react";
@@ -94,6 +95,7 @@ const EditTimetableStructureForm = ({
   refetchTimetable: any;
 }) => {
   const { data: timetableStructure, isLoading: structureLoading } = useTimetableStructures();
+  const { replaceTimetableIds } = useTempTimetableStore();
 
   const form = useForm<TimetableFormType>({
     defaultValues: {
@@ -162,6 +164,8 @@ const EditTimetableStructureForm = ({
     onCompleted: (data) => {
       if (data?.admin_updateTimetableStructure.status === "success") {
         toast.success(data?.admin_updateTimetableStructure.message);
+        console.log("REPLACED IDS", data?.admin_updateTimetableStructure.data.regeneratedTimetableIds);
+        replaceTimetableIds(data?.admin_updateTimetableStructure.data.regeneratedTimetableIds);
         refetchTimetable();
         setOpen(false); // Close the modal after successful update
       } else {
