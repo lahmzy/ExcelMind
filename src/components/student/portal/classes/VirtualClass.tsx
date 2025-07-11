@@ -11,7 +11,6 @@ import { useLiveClassStore } from "@/store/student-live-class-store";
 
 import ChatRoom from "@/components/teacher/portal/teachings/liveClass/ChatRoom";
 import useUserInfo from "@/hooks/useUserInfo";
-import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { Call, Messages, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import VideoGrid from "./VideoGrid";
 
@@ -28,7 +27,7 @@ const VirtualClass = () => {
     totalUnreadMessages,
     resetTotalUnreadMessages,
   } = useLiveClassStore();
-  const { client } = useVirtualClass();
+
   const user = useUserInfo();
 
   // quiz created
@@ -44,23 +43,17 @@ const VirtualClass = () => {
               </CardTitle>
             </CardHeader>
 
-            {/* VIDEO CHAT GRID */}
+              {/* VIDEO CHAT GRID */}
             <CardContent className="py-4 flex-1">
               <VideoGrid />
             </CardContent>
-
+            
             <CardFooter className="flex w-full justify-normal">
               <div className="mx-auto flex justify-center py-4 gap-6 rounded-b-lg">
-                <Button
-                  onClick={(e) => toggleAudio(e, client)}
-                  className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white"
-                >
+                <Button onClick={toggleAudio} className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white">
                   {isAudioEnabled ? <Microphone size={24} color="#566676" /> : <MicrophoneSlash size={24} color="#566676" />}
                 </Button>
-                <Button
-                  onClick={(e) => toggleVideo(e, client)}
-                  className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white"
-                >
+                <Button onClick={toggleVideo} className="p-3 size-12 rounded-full bg-white border-[0.5px] border-white">
                   {isVideoEnabled ? <Video size={24} color="#566676" /> : <VideoSlash size={24} color="#566676" />}
                 </Button>
                 <Button onClick={leave} className="p-3 size-12 rounded-full bg-error-red border-[0.5px] border-white">

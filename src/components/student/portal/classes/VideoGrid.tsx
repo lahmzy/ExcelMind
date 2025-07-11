@@ -3,17 +3,15 @@ import Whiteboard from "@/components/teacher/portal/teachings/liveClass/Whiteboa
 import { Button } from "@/components/ui/button";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import useUserInfo from "@/hooks/useUserInfo";
-import { cn, getLiveUserInfo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useLiveClassStore } from "@/store/student-live-class-store";
 import { Maximize2 } from "iconsax-react";
 import { Minimize2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function VideoGrid() {
   const user = useUserInfo();
-  const [room, setRoom] = useState<any>(null);
   const [isFullScreenShare, setIsFullScreenShare] = useState(true);
-  const whiteBoardRef = useRef<HTMLDivElement>(null);
 
   const {
     remoteUsers,
@@ -31,20 +29,9 @@ export default function VideoGrid() {
     }
   }, [screenShareUser]);
 
-  // Determine grid layout based on participant count
-  const getGridClass = (count: number) => {
-    if (count === 1) return "grid-cols-1";
-    if (count === 2) return "grid-cols-2";
-    if (count <= 4) return "grid-cols-2";
-    if (count <= 9) return "grid-cols-3";
-    return "grid-cols-4";
-  };
-
   const users = [localUser, ...remoteUsers];
   const otherUsers = users.filter((user) => user?.uid !== screenShareUser?.toLowerCase());
   console.log({ otherUsers });
-
-  console.log({ localUser, screenShareUser, remoteUsers, users });
 
   const isMobile = useMediaQuery("(max-width: 768px)");
   const isTablet = useMediaQuery("(max-width: 1024px)");
@@ -200,11 +187,6 @@ export default function VideoGrid() {
                     <VideoTile
                       videoTrack={item?.videoTrack ?? null}
                       audioTrack={item?.audioTrack ?? null}
-                      // userName={
-                      // item?.uid === localUser?.uid
-                      //   ? `${user?.firstName} ${user?.lastName} - You`
-                      //     : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
-                      // }
                       userName={
                         item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : item?.name || "User"
                       }

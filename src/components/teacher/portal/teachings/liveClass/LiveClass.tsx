@@ -34,7 +34,7 @@ const showNotification = (title: string, message: string, type: "success" | "err
 
 const LiveClass = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { chatClient, handleChatLogin, chatRoomId, client, agoraRTC: AgoraRTC } = useVirtualClass();
+  const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
   const {
     roomInfo,
@@ -506,15 +506,10 @@ const LiveClass = () => {
 
           {/* button controls */}
           <div className="bg-black mt-auto flex justify-center py-4 gap-12 rounded-b-lg">
-            <Button onClick={(e) => toggleAudio(e, client)} className="p-3 size-12 rounded-full border-[0.5px] border-white">
+            <Button onClick={toggleAudio} className="p-3 size-12 rounded-full border-[0.5px] border-white">
               {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
             </Button>
-            <Button
-              onClick={(e) => {
-                toggleVideo(e, client);
-              }}
-              className="p-3 size-12 rounded-full border-[0.5px] border-white"
-            >
+            <Button onClick={toggleVideo} className="p-3 size-12 rounded-full border-[0.5px] border-white">
               {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
             </Button>
           </div>

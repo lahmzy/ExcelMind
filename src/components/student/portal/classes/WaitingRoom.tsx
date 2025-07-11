@@ -1,5 +1,6 @@
 "use client";
 
+// import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass";
 import { Button } from "@/components/ui/button";
 import { STUDENT_GET_CLASS_TOKEN } from "@/hooks/graphql/mutations/students/auth/mutation";
 import { GET_PARTICIPANT_USER_INFO } from "@/hooks/graphql/queries/virtualClass";
@@ -17,16 +18,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import VirtualClass from "./VirtualClass";
-
-// Initialize client only on client-side
-const initializeAgoraClient = async () => {
-  let AgoraRTC;
-  if (typeof window !== "undefined") {
-    const AgoraRTCModule = await import("agora-rtc-sdk-ng");
-    AgoraRTC = AgoraRTCModule.default;
-  }
-  return AgoraRTC;
-};
 
 const { RTM } = AgoraRTM;
 
@@ -62,8 +53,8 @@ const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 
 const WaitingRoom = () => {
   const [isJoining, setIsJoining] = useState(false);
-  const { handleChatLogin, agoraRTC: AgoraRTC, client } = useVirtualClass();
-  // const [AgoraRTC, setAgoraRTC] = useState<IAgoraRTC | null>(null);
+  const { handleChatLogin } = useVirtualClass();
+
   const {
     isVirtualClass,
     setIsVirtualClass,
@@ -88,15 +79,7 @@ const WaitingRoom = () => {
     roomInfo,
   } = useLiveClassStore();
 
-  // useEffect(() => {
-  //   const init = async () => {
-  //     const response = await initializeAgoraClient();
-  //     if (response) {
-  //       setAgoraRTC(response);
-  //     }
-  //   };
-  //   init();
-  // }, []);
+  console.log({ videoRoomInfo, roomInfo });
   const user = useUserInfo();
   // const uid = user?.userId || "";
   const videoRef = useRef<HTMLDivElement>(null);
@@ -142,6 +125,7 @@ const WaitingRoom = () => {
     }
     return () => {};
   }, [roomInfo?.periodId, roomInfo?.userUUID]);
+  // userUUID: roomInfo.userUUID,
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
@@ -563,14 +547,14 @@ const WaitingRoom = () => {
               <div className="bg-black mt-auto flex justify-center py-1 gap-12 rounded-b-lg">
                 <Button
                   disabled={isJoining}
-                  onClick={(e) => toggleAudio(e, client)}
+                  onClick={toggleAudio}
                   className="p-3 size-12 rounded-full border-[0.5px] border-white"
                 >
                   {isAudioEnabled ? <Microphone size={24} color="white" /> : <MicrophoneSlash size={24} color="white" />}
                 </Button>
                 <Button
                   disabled={isJoining}
-                  onClick={(e) => toggleVideo(e, client)}
+                  onClick={toggleVideo}
                   className="p-3 size-12 rounded-full border-[0.5px] border-white"
                 >
                   {isVideoEnabled ? <Video size={24} color="white" /> : <VideoSlash size={24} color="white" />}
