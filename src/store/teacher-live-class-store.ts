@@ -1,12 +1,8 @@
 import { client } from "@/lib/agora-sdk";
-import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
 import { toast } from "sonner";
 import { create } from "zustand";
 
-// Don't import client directly - we'll handle this dynamically
-// import { client } from "@/components/teacher/portal/teachings/liveClass/LiveClass"
-// let client: any = null;
 let AgoraRTC: any = null;
 let AgoraChat: any = null;
 
@@ -15,8 +11,8 @@ const initializeClient = async () => {
   if (typeof window !== "undefined") {
     try {
       // Import AgoraRTC
-      const AgoraRTCModule = await import("agora-rtc-sdk-ng");
-      AgoraRTC = AgoraRTCModule.default;
+      const AgoraRTCMod = await import("agora-rtc-sdk-ng");
+      AgoraRTC = AgoraRTCMod.default;
 
       // Import AgoraChat
       const AgoraChatModule = await import("agora-chat");

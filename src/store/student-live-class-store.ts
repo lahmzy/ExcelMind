@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { create } from "zustand";
 
 // Don't initialize client at module level
-// export let client: any = null;
 let AgoraRTC: any = null;
 
 // Initialize client only on client-side
