@@ -76,6 +76,13 @@ export const AssignmentFormSchema = z.object({
   scheduledPublishTime: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
+   settings: z
+    .object({
+      showAnswersImmediatelyAfterGrading: z.boolean().optional(),
+      showAnswersImmediatelyAfterSelection: z.boolean().optional(),
+      stopAcceptingSubmissions: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
@@ -103,6 +110,11 @@ const QuizMain = () => {
       questions: [],
       subjectId: "",
       termId: "",
+      settings: {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: true,
+        stopAcceptingSubmissions: false,
+      },
     },
     resolver: zodResolver(AssignmentFormSchema),
   });
@@ -163,11 +175,7 @@ const QuizMain = () => {
         })),
       };
 
-      const settings = {
-        showAnswersImmediatelyAfterGrading: false,
-        showAnswersImmediatelyAfterSelection: false,
-        stopAcceptingSubmissions: false,
-      };
+    
 
       const result = await createOrUpdateAssessment(
         formattedData,
@@ -175,7 +183,7 @@ const QuizMain = () => {
         params.subjectId,
         term?.termId || "",
         val.isDraft,
-        settings,
+        val.settings,
       );
 
       if (result?.status === "success") {
