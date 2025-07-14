@@ -1,7 +1,10 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 import { humanizeEnum } from "@/lib/utils";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 import { DocumentText, More, User } from "iconsax-react";
 import moment from "moment";
 import Image from "next/image";
@@ -10,10 +13,6 @@ import jacob from "../../../../../../public/images/jacobJones.png";
 import ApproveLessonPlan from "./ApproveLessonPlan";
 import RejectLessonPlan from "./RejectLessonPlan";
 import ViewLessonPlan from "./ViewLessonPlan";
-import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
-import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
-
-
 
 interface LessonPlanCardProps {
   avatarUrl: string;
@@ -28,7 +27,9 @@ interface LessonPlanCardProps {
   fileLink: string;
   lessonPlanId: string;
   fileSize: number;
-  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>
+  refetch: (
+    variables?: Partial<OperationVariables> | undefined,
+  ) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>;
 }
 
 const LessonPlanCard: FC<LessonPlanCardProps> = ({
@@ -44,7 +45,7 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
   fileLink,
   lessonPlanId,
   fileSize,
-  refetch
+  refetch,
 }) => {
   const [modals, setModals] = useState({
     viewLessonPlan: false,
@@ -60,8 +61,6 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
       [modal]: state,
     }));
   };
-
- 
 
   return (
     <div className="border border-grey-300 p-4 rounded-[8px] bg-background">
@@ -112,12 +111,14 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
             </Popover>
           </div>
         </section>
-        <div className="flex justify-between items-center">
+        <div className="flex gap-1 flex-wrap justify-between items-center">
           <p className="flex items-center gap-1">
             <DocumentText color="#8999A9" size={16} />
             <span className="inline-block text-em-black font-medium text-sm">Week {week}</span>
           </p>
-          <p className="text-grey-500 text-xs font-normal">Uploaded on: {moment(isNaN(Number(uploadedOn)) ? uploadedOn : Number(uploadedOn)).format("DD-MM-YYYY")}</p>
+          <p className="text-grey-500 text-xs font-normal">
+            Uploaded on: {moment(isNaN(Number(uploadedOn)) ? uploadedOn : Number(uploadedOn)).format("DD-MM-YYYY")}
+          </p>
         </div>
       </main>
       <footer className="flex justify-end">
@@ -129,9 +130,34 @@ const LessonPlanCard: FC<LessonPlanCardProps> = ({
         </Button>
       </footer>
 
-       <ControlledModal open={modals.approveLessonPlan} handleOpen={(state) => handleOpenModal("approveLessonPlan", state)} content={<ApproveLessonPlan refetch={refetch} handleOpenModal={handleOpenModal} lessonPlanId={lessonPlanId || ""} />} />
-       <ControlledModal open={modals.rejectLessonPlan} handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)} content={<RejectLessonPlan refetch={refetch} handleOpenModal={handleOpenModal} lessonPlanId={lessonPlanId || ""} />} />
-      <ControlledModal className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll" open={modals.viewLessonPlan} handleOpen={(state) => handleOpenModal("viewLessonPlan", state)} content={<ViewLessonPlan handleOpenModal={handleOpenModal} lessonPlanId={lessonPlanId || ""} fileLink={fileLink} avatarUrl={avatarUrl} curriculumSubject={subject} teacherName={teacherName} uploadDate={uploadedOn} fileSize={fileSize} curriculumDescription="Mathematics - Junior Secondary School 1" />} />
+      <ControlledModal
+        open={modals.approveLessonPlan}
+        handleOpen={(state) => handleOpenModal("approveLessonPlan", state)}
+        content={<ApproveLessonPlan refetch={refetch} handleOpenModal={handleOpenModal} lessonPlanId={lessonPlanId || ""} />}
+      />
+      <ControlledModal
+        open={modals.rejectLessonPlan}
+        handleOpen={(state) => handleOpenModal("rejectLessonPlan", state)}
+        content={<RejectLessonPlan refetch={refetch} handleOpenModal={handleOpenModal} lessonPlanId={lessonPlanId || ""} />}
+      />
+      <ControlledModal
+        className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
+        open={modals.viewLessonPlan}
+        handleOpen={(state) => handleOpenModal("viewLessonPlan", state)}
+        content={
+          <ViewLessonPlan
+            handleOpenModal={handleOpenModal}
+            lessonPlanId={lessonPlanId || ""}
+            fileLink={fileLink}
+            avatarUrl={avatarUrl}
+            curriculumSubject={subject}
+            teacherName={teacherName}
+            uploadDate={uploadedOn}
+            fileSize={fileSize}
+            curriculumDescription="Mathematics - Junior Secondary School 1"
+          />
+        }
+      />
     </div>
   );
 };

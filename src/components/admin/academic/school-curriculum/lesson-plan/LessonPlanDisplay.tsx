@@ -1,19 +1,21 @@
 import ControlledModal from "@/components/modal/ControlledModal";
 import CustomSelect from "@/components/select/CustomSelect";
 import { Button } from "@/components/ui/button";
+import {
+  AdminGetLessonPlanByFilterResponse,
+  LessonPlanType,
+} from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
+import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
 import { getWeeksArray } from "@/lib/utils";
+import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
 import { Notification, Setting2 } from "iconsax-react";
 import Link from "next/link";
 import { FC, useState } from "react";
 import LessonPlanCard from "./LessonPlanCard";
 import NoLessonPlanYet from "./NoLessonPlanYet";
 import RequestLessonPlan from "./RequestLessonPlan";
-import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
-import { AdminGetLessonPlanByFilterResponse } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
-import type { ApolloQueryResult, OperationVariables } from "@apollo/client";
-import { LessonPlanType } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetLessonPlanByFilter";
 
 interface LessonDisplayProps {
   lessonPlanSubmissions: LessonPlanType[];
@@ -25,15 +27,17 @@ interface LessonDisplayProps {
     week: number;
   };
   handleFilterOptions: (name: "class" | "week" | "subject" | "status", value: string | number) => void;
-  refetch: (variables?: Partial<OperationVariables> | undefined) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>;
+  refetch: (
+    variables?: Partial<OperationVariables> | undefined,
+  ) => Promise<ApolloQueryResult<AdminGetLessonPlanByFilterResponse>>;
 }
 
-const LessonPlanDisplay: FC<LessonDisplayProps> = ({ 
-  lessonPlanSubmissions, 
-  isLoading, 
-  filterOptions, 
+const LessonPlanDisplay: FC<LessonDisplayProps> = ({
+  lessonPlanSubmissions,
+  isLoading,
+  filterOptions,
   handleFilterOptions,
-  refetch 
+  refetch,
 }) => {
   const [modal, setModal] = useState(false);
 
@@ -57,7 +61,7 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({
   return (
     <div className="">
       <header className="flex justify-end">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/admin/academic/school-curriculum/lesson-plan">
             <Button className="flex items-center text-primary-blue-300 bg-background rounded-[5px] border border-grey-200 h-[39px] px-4 py-[10px]">
               <Setting2 size={16} color="#094989" />
@@ -75,25 +79,25 @@ const LessonPlanDisplay: FC<LessonDisplayProps> = ({
         </div>
       </header>
       <main className="flex flex-col gap-4 mt-4">
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <CustomSelect
             value={filterOptions?.week}
             name="week"
-            options={[ { label: "All", value: "" },...getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)]}
+            options={[{ label: "All", value: "" }, ...getWeeksArray(currentTerm?.startDate, currentTerm?.endDate)]}
             label="Week"
             onChange={(e) => handleFilterOptions("week", Number(e.target.value))}
           />
           <CustomSelect
             value={filterOptions?.class}
             name="class"
-            options={[{ label: "All", value: "" },...transformedLevels]}
+            options={[{ label: "All", value: "" }, ...transformedLevels]}
             label="Class"
             onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
             value={filterOptions?.subject}
             name="subject"
-            options={[{ label: "All", value: "" },...transformedSchoolSubjects]}
+            options={[{ label: "All", value: "" }, ...transformedSchoolSubjects]}
             label="Subject"
             onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />

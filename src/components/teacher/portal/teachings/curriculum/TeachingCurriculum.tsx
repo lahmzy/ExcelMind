@@ -95,7 +95,7 @@ function TeachingCurriculumCard({
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-4 ">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3 justify-between">
           <p className="text-black text-lg font-bold">{subject?.subjectName || ""}</p>
           <Badge
             className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}

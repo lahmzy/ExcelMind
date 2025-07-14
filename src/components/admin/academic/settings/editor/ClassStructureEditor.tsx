@@ -45,7 +45,6 @@ export const ClassStructureEditor = () => {
     const newAdditions = formData.classStructure.filter((item) => !item.id);
     const rest = formData.classStructure.filter((item) => item.id);
 
-    console.log({ all: formData.classStructure, newAdditions });
 
     if (newAdditions?.length > 0) {
       await createClassStructure({

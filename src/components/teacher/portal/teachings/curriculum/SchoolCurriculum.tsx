@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { downloadFromLink, formatFileSize, formatFileType } from "@/lib/utils";
-import { ArrowDown, ClipboardText, Eye } from "iconsax-react";
+import { ArrowDown, ClipboardText, Eye, Link1 } from "iconsax-react";
 import moment from "moment";
+import Link from "next/link";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
 
@@ -42,8 +43,11 @@ function SchoolCurriculumCard({
   createdBy,
   created_at,
   resources,
+
   id,
 }: SchoolCurriculumCardProps) {
+  const isLinkResource = resources?.find((item) => item.type === "LINK");
+  const isFileResource = resources?.find((item) => item.type === "FILE");
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-6 ">
@@ -63,33 +67,48 @@ function SchoolCurriculumCard({
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.type === "LINK" ? "LINK" : formatFileType(resources?.[0]?.fileType)}
+              {isFileResource
+                ? isFileResource?.fileType
+                  ? formatFileType(isFileResource?.fileType)
+                  : isFileResource.url?.substring(isFileResource.url.lastIndexOf(".") + 1)
+                : isLinkResource
+                  ? "LINK"
+                  : "N/A"}
             </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize || 0))}
+              {isFileResource ? formatFileSize(Number(isFileResource?.fileSize || 0)) : "N/A"}
             </p>
           </div>
         </div>
-        <div className="flex justify-end gap-5 mt-7">
+        <div className="flex flex-wrap justify-end gap-5 mt-7">
           <Button
             onClick={() => setActiveCurriculum(id)}
             className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue"
           >
             <Eye size={14.392} color="#094989" /> View Details
           </Button>
-          <Button
-            onClick={() => {
-              if (resources?.[0]?.url) {
-                downloadFromLink(resources?.[0]?.url);
-              }
-            }}
-            className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
-          >
-            <ArrowDown size={14.392} color="#FFF" /> Download
-          </Button>
+          {isFileResource && (
+            <Button
+              onClick={() => {
+                if (isFileResource?.url) {
+                  downloadFromLink(isFileResource?.url);
+                }
+              }}
+              className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
+            >
+              <ArrowDown size={14.392} color="#FFF" /> Download
+            </Button>
+          )}
+          {isLinkResource && (
+            <Link target="_blank" href={isLinkResource?.url}>
+              <Button className="bg-primary-blue-300 flex min-w-[50px] text-white p-2 h-auto text-[10.794px]">
+                <Link1 size={14.392} color="#FFF" /> Open Link
+              </Button>
+            </Link>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -103,6 +122,7 @@ const SchoolCurriculum = () => {
   return (
     <div>
       {activeCurriculum ? (
+        // CURRICULUM INFO
         <SchoolCurriculumDetails setActiveCurriculum={setActiveCurriculum} id={activeCurriculum} />
       ) : isLoading ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

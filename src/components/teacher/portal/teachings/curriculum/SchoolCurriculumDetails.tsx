@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
 import { downloadFromLink, formatFileType } from "@/lib/utils";
-import { ArrowDown, ArrowLeft, ArrowRight2, Messages, Messages1 } from "iconsax-react";
+import { ArrowDown, ArrowLeft, ArrowRight2, Link1, Messages, Messages1 } from "iconsax-react";
 import moment from "moment";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -27,7 +27,8 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
   const { data, isLoading } = useTeacherCurriculum();
 
   const value: Curriculum | null = data?.find((item) => item.id === id) || null;
-
+  const isFileResource = value?.resources?.find((item) => item.type === "FILE");
+  const isLinkResource = value?.resources?.find((item) => item.type === "LINK");
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -50,14 +51,23 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
               </Button>
             </GiveFeedback>
           ) : null}
-          <Button
-            onClick={() => {
-              downloadFromLink(value?.resources?.[0]?.url || "");
-            }}
-            className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
-          >
-            <ArrowDown size={14.392} color="#FFF" /> Download
-          </Button>
+          {isFileResource && (
+            <Button
+              onClick={() => {
+                downloadFromLink(isFileResource?.url || "");
+              }}
+              className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
+            >
+              <ArrowDown size={14.392} color="#FFF" /> Download
+            </Button>
+          )}
+          {isLinkResource && (
+            <Link target="_blank" href={isLinkResource?.url}>
+              <Button className="bg-primary-blue-300 flex min-w-[50px] text-white p-2 h-auto text-[10.794px]">
+                <Link1 size={14.392} color="#FFF" /> Open Link
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
       <div className="flex flex-col md:flex-row gap-6">
@@ -78,7 +88,15 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
               <hr />
               <div className="">
                 <p className="text-grey-500 text-xs font-medium">File Type</p>
-                <p className="text-sm font-medium text-black">{formatFileType(value?.resources?.[0]?.fileType || "")}</p>
+                <p className="text-sm font-medium text-black">
+                  {isFileResource
+                    ? isFileResource?.fileType
+                      ? formatFileType(isFileResource?.fileType)
+                      : isFileResource.url?.substring(isFileResource.url.lastIndexOf(".") + 1)
+                    : isLinkResource
+                      ? "LINK"
+                      : "N/A"}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -111,7 +129,11 @@ const SchoolCurriculumDetails = ({ setActiveCurriculum, id }: SchoolCurriculumCa
             </CardHeader>
             <CardContent className="flex-1 ">
               <div className="border border-grey-200 rounded-[5px] h-full">
-                <PdfViewer url={value?.resources?.[0]?.url || ""} />
+                {isFileResource?.url ? (
+                  <PdfViewer url={isFileResource?.url || ""} />
+                ) : (
+                  <p className="text-center py-5 items-center">No preview available</p>
+                )}
               </div>
             </CardContent>
           </Card>
