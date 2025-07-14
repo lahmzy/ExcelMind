@@ -21,7 +21,6 @@ const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
   const { data: response, isLoading } = useStudentTimetable();
-
   const { user } = useCurrentUser();
   const classLevelId = user?.classLevelId || "";
 
@@ -80,7 +79,7 @@ const Classes = () => {
           setValue={setValue}
           value={value}
         />
-        {isLoading ? (
+        {isLoading || loading ? (
           <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
             {[...Array(8)].fill("i").map((_, i) => (
               <Skeleton key={i} className="w-full bg-white h-72 rounded-[25px]" />
@@ -154,8 +153,7 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
           </Badge>
         </div>
         {/* {subject?.subjectName && ( */}
-          {subject?.subjectName && status === "active" && (
-
+        {subject?.subjectName && status === "active" && (
           <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
         )}
       </CardContent>

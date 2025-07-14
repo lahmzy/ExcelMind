@@ -12,14 +12,9 @@ interface CurriculumDetailProp {
 const CurriculumDetail: FC<CurriculumDetailProp> = ({ curriculumDetail }) => {
   return (
     <div className="flex gap-6 flex-row-reverse flex-wrap-reverse">
-      <CurriculumPreview fileLink={curriculumDetail?.resources?.[0].url || ""} sections={curriculumData} />;
+      {curriculumDetail && <CurriculumPreview value={curriculumDetail} />}
       <div className="flex flex-col gap-5 min-w-[432px]">
-        <AboutCurriculum
-          uploadedDate={curriculumDetail?.updated_at || ""}
-          fileType={curriculumDetail?.resources?.[0]?.fileType || ""}
-          title={curriculumDetail?.title || ""}
-          description={curriculumDetail?.description || ""}
-        />
+        {curriculumDetail && <AboutCurriculum {...curriculumDetail} />}
         {curriculumDetail?.comments?.length ? (
           <AvailableComments
             curriculumId={curriculumDetail?.id || ""}

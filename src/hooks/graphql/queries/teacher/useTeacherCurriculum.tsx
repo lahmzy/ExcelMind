@@ -113,7 +113,7 @@ export interface Curriculum {
     fileSize: number;
     fileType: string;
     title: string;
-    type: string;
+    type: "LINK" | "FILE";
     url: string;
   }[];
 

@@ -33,7 +33,7 @@ const Page = () => {
   }, [schoolTerm, setTerm]);
   return (
     <section>
-      <header className="flex justify-between items-center px-12 pt-6">
+      <header className="flex gap-4 flex-wrap justify-between items-center px-12 pt-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold leading-8 text-em-black">School Curriculum</h1>
           <p className="text-[#566676] text-base font-normal leading-5">Customize your school’s structure, fees, and assessments to match your academic model.</p>

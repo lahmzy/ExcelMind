@@ -13,7 +13,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
-const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClassroom }: ITimetableDay["periods"][0]) => {
+const JoinClass = ({
+  subject,
+  endTime,
+  startTime,
+  isFreePeriod,
+  id,
+  virtualClassroom,
+  subjectId,
+}: ITimetableDay["periods"][0]) => {
   const router = useRouter();
   const { setRoomInfo } = useLiveClassStore();
   const user = useUserInfo();
@@ -70,7 +78,7 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
                   <span className="text-xs text-[#4BB543]">{`${moment(startTime, "HH:mm").format("hh:mmA")}- ${moment(endTime, "HH:mm").format("hh:mmA")}`}</span>
                 </Badge>
               </div>
-              <p className="mb-6">Others are currently in the class</p>
+              {/* <p className="mb-6">Others are currently in the class</p> */}
               <Button
                 onClick={() => {
                   setRoomInfo({
