@@ -1,10 +1,14 @@
 import { ApolloClient, InMemoryCache, createHttpLink, from, Observable } from "@apollo/client";
+import { split } from "@apollo/client/link/core";
+import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
+import { createClient } from 'graphql-ws';
 import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { getCookie } from "cookies-next";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
 import { refreshAccessToken, startTokenRefreshTimer } from "./auth-utils";
+import { getMainDefinition } from "@apollo/client/utilities";
 
 const httpLink = createHttpLink({
   uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
@@ -73,8 +77,49 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
   }
 });
 
+const wsLink = typeof window !== 'undefined'
+  ? new GraphQLWsLink(
+      createClient({
+        url: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
+        connectionParams: () => {
+          const token = getCookie(ACCESS_TOKEN_KEYWORD);
+          return {
+            Authorization: token ? `Bearer ${token}` : "",
+          };
+        },
+        retryAttempts: Infinity,
+         lazy: false,
+        retryWait: async (retries) => {
+    // Exponential backoff, up to 10 seconds
+          await new Promise(res => setTimeout(res, Math.min(1000 * 2 ** retries, 10000)));
+        },
+        on: {
+      connected: () => console.log('WebSocket Connected'),
+      closed: () => console.log('WebSocket Disconnected'),
+      error: (error) => console.error('WebSocket Error:', error),
+    },
+      })
+    )
+  : null;
+
+
+// Split links based on operation type
+const splitLink = typeof window !== 'undefined' && wsLink
+  ? split(
+      ({ query }) => {
+        const definition = getMainDefinition(query);
+        return (
+          definition.kind === 'OperationDefinition' && definition.operation === 'subscription'
+        );
+      },
+      wsLink,
+      authLink.concat(httpLink)
+    )
+  : authLink.concat(httpLink);
+
+
 const client = new ApolloClient({
-  link: from([errorLink, authLink.concat(httpLink)]),
+  link: from([errorLink, splitLink]),
   cache: new InMemoryCache({
     typePolicies: {
       ClassLevelType: { keyFields: false },

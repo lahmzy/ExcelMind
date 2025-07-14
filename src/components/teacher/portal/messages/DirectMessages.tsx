@@ -1,104 +1,150 @@
-"use client"
-
-import { Microphone2 } from "iconsax-react";
-import { Archive, Ban, Camera, Check, Paperclip, SendHorizontal, ShieldAlert, Trash } from "lucide-react";
-import Image from "next/image";
-import React, { useState } from "react";
-import annet from "../../../../../public/images/brunneteAnnet.png";
-import { directMessages } from "./communicationsData";
-import ControlledModal from "@/components/modal/ControlledModal";
-import DeleteConversation from "./DeleteConversation";
+'use client'
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useParams } from "next/navigation";
+import { AttachSquare, Send2, EmojiHappy, More } from "iconsax-react";
+import { useConversationDetails, useConversationMessages } from "@/hooks/graphql/queries/useConversations";
+import { useMutation, useSubscription } from "@apollo/client";
+import { DELETE_MESSAGE, MARK_ALL_AS_READ } from "@/hooks/graphql/mutations/chat/mutation";
+import useUserInfo from "@/hooks/useUserInfo";
+import { formatDateLabel } from "@/lib/utils";
+import { MessageActions } from "@/components/shared/MessageActions";
+import { Message, Participant } from "@/app/lib/chatTypes";
+import { useChat } from "@/hooks/useChat";
+import { useChatConnection } from "@/hooks/useChatConnection";
+import { ON_MESSAGE_RECEIVED } from "@/hooks/graphql/queries/useConversations";
 
 const DirectMessages = () => {
+  const params = useParams();
+  const user = useUserInfo();
+  const conversationId = params?.chatId as string;
 
-  const [modals,setModals] = useState({
-    deleteConvo: false,
-    blockUser: false
-  })
+  // Chat WebSocket lifecycle
+  useChatConnection();
+ const input = { conversationId, limit: 20, direction: "BACKWARD" };
+  // Chat logic: get messages, send messages, and subscribe
+  const { messages: chatMessages, loading, error, sendMessage, refetch } = useChat(conversationId, input );
 
-  const handleOpen = (modal: keyof typeof modals, state: boolean) => {
-    setModals((prev) => ({
-      ...prev,[modal]:state
-    }))
-  }
+  // Delete/Read mutations
+  const [deleteMessage] = useMutation(DELETE_MESSAGE);
+  // const [markAllAsRead] = useMutation(MARK_ALL_AS_READ);
+
+  // Local state for new message input
+  const [messageInput, setMessageInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Conversation details (e.g., participants)
+  const { conversation: detailsConversation } = useConversationDetails(conversationId);
+
+  // Scroll to bottom on new message
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatMessages.length]);
+
+  // Handle send message
+  const handleSend = useCallback(async (e?: React.FormEvent | React.KeyboardEvent) => {
+    if (e) e.preventDefault();
+    const content = messageInput.trim();
+    if (!content) return;
+    try {
+      await sendMessage(content);
+      setMessageInput('');
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+  }, [messageInput, sendMessage]);
+
+  // Handle delete message
+  const handleDelete = async (messageId: string) => {
+    try {
+      await deleteMessage({ variables: { messageId } });
+      refetch();
+    } catch (err) {
+      console.error("Delete message error:", err);
+    }
+  };
+
+  // Helpers
+  const isMe = (msg: Message) => msg.senderId === user?.userId;
+  const chatTitle = detailsConversation?.participants?.find((item: Participant) => item?.user?.id !== user?.userId);
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+  // Loading/Error UI
+  if (!user) return <div>Loading user...</div>;
+  if (!detailsConversation) return <div>Loading conversation...</div>;
 
   return (
     <div className="rounded-[10px] border border-grey-200 grow">
-      <header className="bg-background py-3 px-4 flex justify-between items-center border-b border-b-grey-200 rounded-t-[10px]">
-        <div className="flex items-center gap-2">
-          <Image src={annet} alt="dammy" />
-          <h2 className="font-bold text-em-black whitespace-nowrap">Anmet Black</h2>
-        </div>
-        <div className="flex items center gap-4">
-          <span className="inline-block p-1">
-            <Check size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
-          </span>
-          <span className="inline-block p-1">
-            <Archive size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
-          </span>
-          <span className="inline-block p-1">
-            <Ban onClick={() => setModals((prev) => ({...prev,blockUser:true}))} size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400 border-[0.5px]" />
-          </span>
-          <span className="inline-block p-1">
-            <ShieldAlert size={16} className="rounded-[4px] h-6 w-6 text-grey-400 border-grey-400  border-[0.5px]" />
-          </span>
-          <span className="inline-block p-1">
-            <Trash onClick={() => setModals((prev) => ({...prev,deleteConvo:true}))} size={16} className="rounded-[4px] h-6 w-6 text-error-red border-error-red  border-[0.5px]" />
-          </span>
-        </div>
-      </header>
-      <main className="bg-background min-h-[634px] py-6 px-4">
-        {directMessages.map((msg, index) => {
-          const isSent = msg.sender === "them"; // Received messages
-          const isFirstOfGroup = index === 0 || directMessages[index - 1].sender !== msg.sender;
-
-          return (
-            <div key={msg.id} className={`flex items-start ${isSent ? "justify-end" : "justify-start"}`}>
-              {/* Show image only for received messages ("them") */}
-              {isFirstOfGroup && !isSent && (
-                <Image
-                  src={msg.imageUrl || "/default-avatar.png"}
-                  alt="User Avatar"
-                  width={32}
-                  height={32}
-                  className="rounded-full mx-2 w-[40.25px] h-[40.25px]"
-                />
-              )}
-              <div
-                className={` text-xs bg-grey-100 rounded-full
-            ${isSent ? " font-medium px-3 py-2 my-1 max-w-[334px]" : "px-3 py-2 my-1"} 
-            ${isFirstOfGroup ? (isSent ? "rounded-full" : "rounded-full") : ""}
-            ${!isFirstOfGroup && !isSent ? "ml-14" : ""}
-          `}
-              >
-                {msg.text}
-                <span className="block text-xs text-gray-500 mt-1 text-right">{msg.timestamp}</span>
-              </div>
+      {/* Header */}
+      <div className="bg-background py-3 px-4 flex justify-between items-center border-b border-b-grey-200 rounded-t-[10px]">
+        <div className="flex gap-3 items-center ">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-bold text-em-black whitespace-nowrap">
+              {detailsConversation?.type == 'DIRECT'
+                ? `${chatTitle?.user?.firstName || 'Admin'} ${chatTitle?.user?.lastName || ''}`
+                : detailsConversation?.title}
+            </h2>
+            <div className="flex items-center gap-2">
+              <span className={`bg-success-green w-[6px] h-[6px] inline-block rounded-full`}></span>
+              <span className="text-xs font-medium">Online</span>
             </div>
-          );
-        })}
+          </div>
+        </div>
+        <More className="rotate-90 transform" size={16} color="#000" />
+      </div>
+      {/* Messages List */}
+      <main className="bg-background min-h-[634px] py-6 px-4 ">
+        <div className="flex flex-col-reverse min-h-[634px] max-h-[600px] overflow-y-auto h-full px-4 py-6 pb-32 gap-2">
+          <div ref={messagesEndRef} />
+          {chatMessages?.map((msg: Message, index: number) => {
+            const mine = isMe(msg);
+            const prevMsg = chatMessages[index - 1];
+            const isFirstOfGroup =
+              index === 0 ||
+              (prevMsg && prevMsg.senderId !== msg.senderId);
+
+            return (
+              <div key={msg.id} className={`flex items-start gap-x-3 ${mine ? "justify-end" : "justify-start"} animate-fadeInUp`}>
+                <div
+                  className={`max-w-[70%] flex gap-x-4 p-3 rounded-lg text-sm font-medium relative ${mine ? "bg-[#0E3147] text-background" : "bg-slate-200 text-black"} ${isFirstOfGroup ? (mine ? "rounded-tr-none" : "rounded-tl-none") : ""}`}
+                >
+                  {msg.content}
+                  <div className="text-right">
+                    <div className="relative">
+                      <MessageActions user={mine} onDelete={() => handleDelete(msg.id)} />
+                    </div>
+                    <span className="block text-xs text-gray-500 mt-1 text-right">{formatDateLabel(msg.created_at)}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </main>
-      <footer className="p-4 flex justify-between items-center border-t border-t-grey-200 bg-background rounded-b-[10px]">
-        <div className="flex items-center w-full border border-gray-200 px-4 py-3 rounded-full lg:max-w-[542px]">
-          <p>
-            <Microphone2 color="#094989" size={24} />
-          </p>
+      {/* Input */}
+      <footer className="p-4 flex justify-between items-center border-t gap-3 border-t-grey-200">
+        <div className="flex items-center w-full border border-gray-200 px-4 py-3 rounded-[10px] flex-1">
           <input
             type="text"
-            placeholder="Write something"
-            className="ml-2 w-full bg-transparent  text-gray-600 placeholder-gray-400 inline-block focus:outline-none"
+            value={messageInput}
+            onChange={e => setMessageInput(e.target.value)}
+            placeholder="Type your message"
+            className="ml-2 w-full bg-transparent text-gray-600 placeholder-gray-400 inline-block focus:outline-none"
+            onKeyDown={handleInputKeyDown}
           />
           <p className="flex items-center gap-2 ml-auto">
-            <Camera size={24} color="#094989" />
-            <Paperclip size={24} color="#094989" />
+            <EmojiHappy size={18} color="#107FEF" />
+            <AttachSquare size={18} color="#FF8A65" />
           </p>
         </div>
-        <span className="inline-flex justify-center p-3 bg-primary-blue-100  rounded-full">
-          <SendHorizontal />
-        </span>
+        <button onClick={handleSend} type="button" className="inline-flex justify-center p-3 bg-primary-blue-100  rounded-full">
+          <Send2 size={24} fill="#107fef" color="#107fef" />
+        </button>
       </footer>
-     <ControlledModal hideCancel open={modals.deleteConvo} handleOpen={(state) => handleOpen("deleteConvo",state)} content={< DeleteConversation handleClose={() => handleOpen("deleteConvo", false)} />} />
-     <ControlledModal hideCancel open={modals.blockUser} handleOpen={(state) => handleOpen("blockUser",state)} content={< DeleteConversation block handleClose={() => handleOpen("blockUser", false)} />} />
     </div>
   );
 };
