@@ -4,7 +4,7 @@ import useAdminGetStudentResult from '@/hooks/graphql/queries/admin/result-manag
 import { Student, useSharedStudents, useStudents } from '@/hooks/graphql/queries/admin/useStudents';
 import { useSharedTeachers } from '@/hooks/graphql/queries/admin/useTeachers';
 import { useTeacherStudents } from '@/hooks/graphql/queries/teacher/useTeacherStudents';
-import { getInitials } from '@/lib/utils';
+import { getInitials, getUsersInitials } from '@/lib/utils';
 import Image, { StaticImageData } from 'next/image';
 import React from 'react'
 
@@ -43,7 +43,7 @@ function StudentList({ selected, setSelected, user }: ListProps) {
                 <div className="flex gap-2 items-center">
                   <Avatar>
                     <AvatarImage src={avatarUrl} alt={fullName} />
-                    <AvatarFallback>{getInitials(firstName, lastName)}</AvatarFallback>
+                    <AvatarFallback>{getUsersInitials(firstName, lastName)}</AvatarFallback>
                   </Avatar>
                   <label className="font-bold text-sm text-em-black">{fullName}</label>
                 </div>

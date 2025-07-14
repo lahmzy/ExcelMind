@@ -10,6 +10,7 @@ type ClassLevel = {
 type ClassStructureInput = {
   structureType: string;
   classLevels: ClassLevel[];
+  id?: string;
 };
 
 export type ClassFormData = {

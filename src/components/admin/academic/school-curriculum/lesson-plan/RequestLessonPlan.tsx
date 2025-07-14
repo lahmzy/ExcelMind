@@ -8,19 +8,19 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { ADMIN_REQUEST_LESSON_PLAN_SUBMISSION } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
 import { cn } from "@/lib/utils";
 import { useMutation } from "@apollo/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO } from "date-fns";
 import { ArrowRight2, Message, Messenger, Mobile, Sms } from "iconsax-react";
-import { CalendarIcon, X } from "lucide-react";
+import { CalendarIcon, Loader2, X } from "lucide-react";
+import moment from "moment";
 import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { schoolCurriculumOptions, termWeeks } from "../data";
-import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
-import moment from "moment";
 
 export const SendAsEnum = z.enum(["IN_APP", "WHATSAPP", "SMS", "EMAIL"]);
 
@@ -36,8 +36,6 @@ const sendAsOptions: {
   { value: "SMS", label: "SMS", Icon: Messenger },
   { value: "EMAIL", label: "Email", Icon: Mobile },
 ];
-
-
 
 const FormSchema = z.object({
   allTeachers: z.boolean().optional(),
@@ -59,13 +57,13 @@ interface RequestLessonPlanProps {
     label: string;
     value: string;
   }[];
-   transformedLevels: {
+  transformedLevels: {
     value: string;
     label: string;
-}[]
+  }[];
 }
 
-const  RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects,transformedLevels }) => {
+const RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, transformedSchoolSubjects, transformedLevels }) => {
   const form = useForm<FormType>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -94,10 +92,7 @@ const  RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, trans
   const onSubmit = async (data: FormType) => {
     console.log(data);
 
-     const submissionDeadline = moment(data.date, 'YYYY-MM-DD')
-        .startOf('day')
-        .toISOString(); 
-   
+    const submissionDeadline = moment(data.date, "YYYY-MM-DD").startOf("day").toISOString();
 
     await requestLessonPlan({
       variables: {
@@ -109,22 +104,19 @@ const  RequestLessonPlan: FC<RequestLessonPlanProps> = ({ handleOpenModal, trans
           submissionDeadline: submissionDeadline,
           teacherIds: data?.sendTo || [],
           weekNumber: data?.termWeek,
-          sendToAllTeachers:data?.allTeachers
+          sendToAllTeachers: data?.allTeachers,
         },
       },
     });
   };
 
-  const selectedSubject = form.watch("subject")
+  const selectedSubject = form.watch("subject");
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const { data: teachers, isLoading } = useTeachers({ ...(selectedSubject && { subjectIds: [selectedSubject] }) });
 
-  const { data: teachers } = useTeachers({...(selectedSubject && {subjectIds:[selectedSubject]})});
-
-
-
-const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
+  const teacherList = teachers.map((item) => ({ name: item?.fullName, id: item?.id }));
   return (
     <div className="bg-background px-8 py-8 rounded-[10px]">
       <header className="flex flex-col gap-2 border-b border-b-[#DBE5F0] pb-2">
@@ -174,15 +166,17 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
               labelClassName="lg:text-base font-medium text-grey-500"
             />
 
-            {!form.watch("allTeachers") &&  <SelectField
-              control={form.control}
-              name="subject"
-              options={transformedSchoolSubjects}
-              className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
-              placeholder="English Language"
-              label="Subject"
-              labelClassName="lg:text-base font-medium text-grey-500"
-            /> }
+            {!form.watch("allTeachers") && (
+              <SelectField
+                control={form.control}
+                name="subject"
+                options={transformedSchoolSubjects}
+                className="placeholder:text-sm rounded-[5px] text-sm mt-2 "
+                placeholder="English Language"
+                label="Subject"
+                labelClassName="lg:text-base font-medium text-grey-500"
+              />
+            )}
             <FormField
               control={form.control}
               name={`message`}
@@ -200,83 +194,86 @@ const teacherList = teachers.map((item) => ({name:item?.fullName,id:item?.id}))
                 </FormItem>
               )}
             />
-            {!form.watch("allTeachers") && (
-              <FormField
-                control={form.control}
-                name="sendTo"
-                render={({ field }) => {
-                  // convenience lookup
-                  const selectedTeachers = teacherList.filter((t) => field.value?.includes(t.id));
+            {!form.watch("allTeachers") &&
+              (isLoading ? (
+                <Loader2 className="animate-spin" size={12} />
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="sendTo"
+                  render={({ field }) => {
+                    // convenience lookup
+                    const selectedTeachers = teacherList.filter((t) => field.value?.includes(t.id));
 
-                  const toggleTeacher = (id: string) => {
-                    if (field.value?.includes(id)) {
-                      field.onChange(field.value.filter((v) => v !== id));
-                    } else {
-                      field.onChange([...(field.value || []), id]);
-                    }
-                  };
+                    const toggleTeacher = (id: string) => {
+                      if (field.value?.includes(id)) {
+                        field.onChange(field.value.filter((v) => v !== id));
+                      } else {
+                        field.onChange([...(field.value || []), id]);
+                      }
+                    };
 
-                  return (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="font-medium text-base text-grey-500">Send To</FormLabel>
+                    return (
+                      <FormItem className="space-y-2">
+                        <FormLabel className="font-medium text-base text-grey-500">Send To</FormLabel>
 
-                      {/* 2a) Selected teacher pills */}
-                      <div className="flex flex-wrap gap-2">
-                        {selectedTeachers.map((t) => (
-                          <div
-                            key={t.id}
-                            className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
-                          >
-                            <span className="text-sm inline-block">{t.name}</span>
-                            <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
-                          </div>
-                        ))}
-                      </div>
+                        {/* 2a) Selected teacher pills */}
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTeachers.map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-center gap-4 border-[#F48C06] border bg-[#FDE8CD] rounded-full px-2 py-1"
+                            >
+                              <span className="text-sm inline-block">{t.name}</span>
+                              <X size={14} className="cursor-pointer mt-[2px]" onClick={() => toggleTeacher(t.id)} />
+                            </div>
+                          ))}
+                        </div>
 
-                      <FormControl>
-                        <DropdownMenu open={open} onOpenChange={setOpen}>
-                          <DropdownMenuTrigger className="" asChild>
-                            <Button variant="outline" className="mt-2 w-full flex justify-between">
-                              <span className="inline-block">
-                                {" "}
-                                {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}
-                              </span>
-                              <ArrowRight2
-                                size={16}
-                                color="#302F37"
-                                className={cn(open && "rotate-90 transition-all duration-200")}
-                              />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
-                            {teacherList.map((t) => {
-                              const isChecked = field.value?.includes(t.id);
-                              return (
-                                <label
-                                  key={t.id}
-                                  className="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
-                                >
-                                  <span>{t.name}</span>
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    readOnly
-                                    onClick={() => toggleTeacher(t.id)}
-                                    className="h-4 w-4"
-                                  />
-                                </label>
-                              );
-                            })}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </FormControl>
+                        <FormControl>
+                          <DropdownMenu open={open} onOpenChange={setOpen}>
+                            <DropdownMenuTrigger className="" asChild>
+                              <Button variant="outline" className="mt-2 w-full flex justify-between">
+                                <span className="inline-block">
+                                  {" "}
+                                  {field?.value?.length ? `+ ${field.value.length} selected` : "Select Teachers"}
+                                </span>
+                                <ArrowRight2
+                                  size={16}
+                                  color="#302F37"
+                                  className={cn(open && "rotate-90 transition-all duration-200")}
+                                />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="max-h-48 md:min-w-[700px] w-[600px] overflow-auto space-y-1 p-2">
+                              {teacherList.map((t) => {
+                                const isChecked = field.value?.includes(t.id);
+                                return (
+                                  <label
+                                    key={t.id}
+                                    className="flex items-center justify-between px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
+                                  >
+                                    <span>{t.name}</span>
+                                    <input
+                                      type="checkbox"
+                                      checked={isChecked}
+                                      readOnly
+                                      onClick={() => toggleTeacher(t.id)}
+                                      className="h-4 w-4"
+                                    />
+                                  </label>
+                                );
+                              })}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </FormControl>
 
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
-            )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              ))}
             <FormField
               control={form.control}
               name="sendAs"

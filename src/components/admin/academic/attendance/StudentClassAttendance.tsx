@@ -27,7 +27,7 @@ const StudentClassAttendance:FC<StudentClassAttendanceProps> = ({transformedArms
 
   const [filterOptions, setFilterOptions] = useState<{ date: string; classLevelId: string; log: string }>({
     date: getTodayDate() || "",
-    classLevelId: transformedArms[0].value,
+    classLevelId: transformedArms?.[0]?.value,
     log: "",
   });
 

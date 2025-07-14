@@ -1,31 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 
 import { TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN } from "@/hooks/graphql/mutations/teacher/virtualClass/mutations";
+import { GET_PARTICIPANT_USER_INFO } from "@/hooks/graphql/queries/virtualClass";
 import useUserInfo from "@/hooks/useUserInfo";
+import { client } from "@/lib/agora-sdk";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useVirtualClass } from "@/provider/VirtualClassProvider";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
-import { useMutation } from "@apollo/client";
+import { useLazyQuery, useMutation } from "@apollo/client";
 import AgoraRTC, { IAgoraRTCRemoteUser } from "agora-rtc-sdk-ng";
 import AgoraRTM from "agora-rtm-sdk";
-import { Calendar2, Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
+import { Microphone, MicrophoneSlash, Video, VideoSlash } from "iconsax-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import RescheduleClass from "./RescheduleClass";
 import VideoClass from "./VideoClass";
 
-export const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-
 const { RTM } = AgoraRTM;
-
-interface VideoRoomProps {
-  channelName: string;
-  uid: string;
-  userName: string;
-  onLeave: () => void;
-}
 
 const appId = process.env.NEXT_PUBLIC_AGORA_APP_ID!;
 
@@ -40,7 +32,7 @@ const showNotification = (title: string, message: string, type: "success" | "err
   }
 };
 
-const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
+const LiveClass = () => {
   const [isJoining, setIsJoining] = useState(false);
   const { chatClient, handleChatLogin, chatRoomId } = useVirtualClass();
 
@@ -50,9 +42,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     setIsVirtualClass,
     localTracks,
     setLocalTracks,
-    localUser,
     setLocalUser,
-    isJoiningMeeting,
     setRemoteUsers,
     remoteUsers,
     localUserControls: { isAudioEnabled, isScreenSharing, isVideoEnabled },
@@ -68,7 +58,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN, {
     onCompleted: (data) => {
-      console.log({ data });
       toast.success(data.teacher_getVirtualClassroomToken.message);
       setVideoRoomInfo({
         chatToken: data?.teacher_getVirtualClassroomToken.data.chatToken,
@@ -76,6 +65,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         roomUUID: data?.teacher_getVirtualClassroomToken.data.roomUUID,
         signalToken: data?.teacher_getVirtualClassroomToken.data.signalToken,
         token: data?.teacher_getVirtualClassroomToken.data.token,
+        userId: data?.teacher_getVirtualClassroomToken.data.userId,
         whiteboardToken: data?.teacher_getVirtualClassroomToken.data.whiteboardToken,
         whiteboardRoomUUID: data?.teacher_getVirtualClassroomToken.data.virtualClassroom.whiteboardRoomUUID,
       });
@@ -85,37 +75,14 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     },
   });
 
-  // const [startVirtualClassTokens, { loading: isStartingClassRoom }] = useMutation(TEACHER_START_VIRTUAL_CLASSROOM, {
-  //   onCompleted: (data) => {
-  //     console.log({ data });
-  //     toast.success(data.teacher_startVirtualClassroom.message);
-  //     getVirtualClassTokens({
-  //       variables: {
-  //         input: {
-  //           classArmId: roomInfo.classArmId,
-  //           periodId: roomInfo.periodId,
-  //           roomUUID: roomInfo.roomToken,
-  //         },
-  //       },
-  //     });
-  //   },
-  //   onError: (error) => {
-  //     toast.error(error.message);
-  //   },
-  // });
+  const [loadUserInfo, { data, loading, error }] = useLazyQuery(GET_PARTICIPANT_USER_INFO);
 
   const user = useUserInfo();
-
-  const uid = user?.userId || "";
-
-  // const msChannelName = "Chat_room";
-  // const chatRoomUserToken = videoRoomInfo?.chatToken || "";
+  const uid = videoRoomInfo?.userId || "";
 
   // TODO: uncomment
   const msChannelName = videoRoomInfo?.roomUUID || "";
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
-
-  // const msChannelName = "Chat_room";
 
   const videoRef = useRef<HTMLDivElement>(null);
   const [rescheduleClass, setRescheduleClass] = React.useState(false);
@@ -123,19 +90,17 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   const hasInitialized = useRef(false);
 
   useEffect(() => {
-    if (roomInfo?.roomToken && roomInfo.periodId && !hasInitialized.current) {
+    if (roomInfo.periodId && !hasInitialized.current) {
       hasInitialized.current = true;
       getVirtualClassTokens({
         variables: {
           input: {
-            classArmId: roomInfo.classArmId,
             periodId: roomInfo.periodId,
-            roomUUID: roomInfo.roomToken,
           },
         },
       });
     }
-  }, [roomInfo?.roomToken]);
+  }, [roomInfo?.periodId]);
 
   // Update handleUserPublished to only update media status
   const handleUserPublished = useCallback(
@@ -151,9 +116,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -178,7 +144,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     async (user: IAgoraRTCRemoteUser, mediaType: "audio" | "video") => {
       try {
         const result = await client.subscribe(user, mediaType);
-        console.log({ result });
 
         const updatedUsers = remoteUsers.map((u) =>
           u.uid === user.uid ? { ...u, [mediaType === "audio" ? "hasAudio" : "hasVideo"]: true } : u,
@@ -186,9 +151,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
         // If user doesn't exist in the array, add them
         if (!remoteUsers.some((u) => u.uid === user.uid)) {
+          const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
           updatedUsers.push({
             uid: user.uid,
-            name: String(user.uid).includes("teacher") ? "Teacher" : `User ${user.uid}`,
+            name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
             hasAudio: mediaType === "audio",
             hasVideo: mediaType === "video",
             videoTrack: user.videoTrack,
@@ -209,12 +175,12 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   );
 
   const handleUserJoined = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
-      console.log("USER JOINED CHAT:", user);
+    async (user: IAgoraRTCRemoteUser) => {
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
+        const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
         const newJoining = {
           uid: user.uid,
-          name: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
+          name: `${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid}`,
           hasAudio: isAudioEnabled,
           hasVideo: isVideoEnabled,
           isLocal: false,
@@ -234,27 +200,24 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
   );
 
   const handleUserLeft = useCallback(
-    (user: IAgoraRTCRemoteUser) => {
+    async (user: IAgoraRTCRemoteUser) => {
       console.log("USER LEFT CHAT:", user);
       if (!remoteUsers.some((u) => u.uid === user.uid)) {
         setRemoteUsers(remoteUsers.filter((u) => u.uid !== user.uid));
       }
+      const response = await loadUserInfo({ variables: { userId: Number(user.uid) } });
       showNotification(
-        "User left",
-        `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""} left the class`,
+        `User left: ${response?.data?.getVirtualClassroomUserInfo?.user?.firstName || "User"} ${response?.data?.getVirtualClassroomUserInfo?.user?.lastName || user.uid} left the class`,
         "success",
       );
     },
     [remoteUsers, setRemoteUsers],
   );
 
-  console.log("APPID", appId);
-  
   // Add RTC Event Listeners
   useEffect(() => {
-    if (!client || !appId || !user) {
-      console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
-      toast.error("COULD NOT FIND EITHER CLIENT, APPID or user");
+    if (!client || !appId || !user || !videoRoomInfo.userId) {
+      // console.log("COULD NOT FIND EITHER CLIENT, APPID or User", client, appId, user);
       return;
     }
     client.on("user-published", handleUserPublished);
@@ -302,7 +265,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
       cleanup();
     };
-  }, [client, appId, user]);
+  }, [client, appId, user, videoRoomInfo]);
 
   // Play local video track when available
   useEffect(() => {
@@ -316,19 +279,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
     }
   }, [localTracks.videoTrack]);
 
-  // Add local user to usersInRoom when tracks are initialized
-  // useEffect(() => {
-  //   if (localTracks.audioTrack && localTracks.videoTrack) {
-  //     setLocalUser({
-  //       uid: uid,
-  //       name: user?.firstName || "You",
-  //       hasAudio: isAudioEnabled,
-  //       hasVideo: isVideoEnabled,
-  //       isLocal: true,
-  //     });
-  //   }
-  // }, [localTracks, uid, user, isAudioEnabled, isVideoEnabled]);
-
   async function initAudioVideo() {
     try {
       if (!appId) {
@@ -337,8 +287,6 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
       const videoTrack = await AgoraRTC.createCameraVideoTrack();
 
-      console.log({ audioTrack, videoTrack });
-
       setLocalTracks({
         videoTrack,
         audioTrack,
@@ -346,7 +294,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       });
 
       setLocalUser({
-        uid: `${user?.firstName || ""}_${user?.lastName || ""}` || "anonymous",
+        uid: videoRoomInfo.userId || "anonymous",
         audioTrack,
         videoTrack,
         hasAudio: audioTrack.enabled,
@@ -368,14 +316,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         toast.error("Video Id and token not found");
         return;
       }
-      const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
 
       await client.join(appId, videoRoomInfo?.roomUUID || "", videoRoomInfo?.token || "", uid);
 
-      // await client.join(appId, "Ikoto", rtcToken, uid);
-      // Create data stream to send username
-
-      // Unique user ID for Agora that can be split using '_'
       if (!localTracks.audioTrack || !localTracks.videoTrack) {
         throw new Error("Local tracks not initialized");
       }
@@ -401,11 +344,10 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
 
   async function initializeRTM() {
     try {
-      // const rtmClient = new RTM(appId, userId || "");
-
-      // TODO: uncomment
+      console.log("calling RTM init");
       const userId = `${user?.firstName?.toLowerCase()}_${user?.lastName?.toLowerCase()}`;
-      const rtmClient = new RTM(appId, userId);
+      console.log("init Video room", videoRoomInfo);
+      const rtmClient = new RTM(appId, videoRoomInfo?.userId);
       console.log("RTMClient created successfully", rtmClient);
       setRTMClient(rtmClient);
       // Set up RTM event listeners
@@ -473,10 +415,9 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       });
     } catch (error: any) {
       console.error("Error initializing RTM:", error);
-      showNotification("Chat Error", error?.message || "Failed to initialize RTM", error);
+      showNotification("RTM Error", error?.message || "Failed to initialize RTM", error);
     }
   }
-
   // join messaging channel
   async function joinChannel() {
     try {
@@ -489,7 +430,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
       setMessagingChannelName(msChannelName);
     } catch (error: any) {
       console.error("Error joining RTM:", error);
-      showNotification("Chat Error", error?.message || "Failed to join RTM", "error");
+      showNotification("RTM JOIN ERROR", error?.message || "Failed to join RTM", "error");
     }
   }
 
@@ -525,14 +466,14 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
         <div className="absolute flex flex-col z-40 inset-0 ">
           <div className="flex flex-col m-auto text-white space-y-6 max-w-[301px] w-full">
             <p className="font-bold text-center text-[32px]">Camera is {isVideoEnabled ? "on" : "off"}</p>
-            <div className="flex gap-2.5">
-              <Button
+            <div className="flex justify-center gap-2.5">
+              {/* <Button
                 className="border-white border h-auto bg-transparent"
                 onClick={() => setRescheduleClass(true)}
                 disabled={isJoining}
               >
                 <Calendar2 size={16} color="white" /> Reschedule Class
-              </Button>
+              </Button> */}
               <Button
                 className="border border-white h-auto bg-white text-primary-blue-300"
                 disabled={isJoining || isGettingVirtualClassTokens || !videoRoomInfo.roomUUID}
@@ -542,7 +483,7 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
               </Button>
             </div>
             {/* <Button onClick={sendTestMessage}>Test message</Button> */}
-            <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
+            {/* <div className="flex px-4 py-2 items-center rounded-lg gap-2.5 bg-black">
               <div className="space-y-0.5 gap-3 items-center">
                 <p className="font-medium text-sm">Mark Attendance</p>
                 <p className="font-medium text-[10px] tracking-[0%] ">
@@ -550,15 +491,15 @@ const LiveClass = ({ channelName, userName, onLeave }: VideoRoomProps) => {
                 </p>
               </div>
               <Switch className="data-[state=checked]:bg-success-green" />
-            </div>
+            </div> */}
             <div className="flex gap-6">
               <div className="basis-1/2">
                 <p className="font-medium text-[10px] text-white mb-2">Start Time</p>
-                <Input type="time" className="bg-black text-white rounded-lg" />
+                <Input type="time" className="bg-black text-white rounded-lg" readOnly value={roomInfo?.startTime || ""} />
               </div>
               <div className="basis-1/2">
                 <p className="font-medium text-[10px] text-white mb-2">End Time</p>
-                <Input type="time" className="bg-black text-white rounded-lg" />
+                <Input type="time" className="bg-black text-white rounded-lg" readOnly value={roomInfo?.endTime || ""} />
               </div>
             </div>
           </div>

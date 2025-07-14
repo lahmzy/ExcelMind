@@ -1,13 +1,13 @@
 import { TimetableResultData } from "@/hooks/graphql/queries/admin/academics/timetable/useAdminTimetable";
 import { TeacherAttendanceStudentSummary } from "@/hooks/graphql/queries/teacher/useClassAttendanceSummary";
+import { Term } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import { clsx, type ClassValue } from "clsx";
 import { deleteCookie, setCookie } from "cookies-next";
 import { differenceInCalendarWeeks, differenceInDays, format, isToday, isTomorrow } from "date-fns";
 import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import client from "./apollo-client";
-import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, USERTYPE_TOKEN_KEYWORD, REFRESH_TOKEN_KEYWORD } from "./constant";
-import { Term } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
+import { ACCESS_TOKEN_KEYWORD, EXCELMIND_USER, ORG_ID, REFRESH_TOKEN_KEYWORD, USERTYPE_TOKEN_KEYWORD } from "./constant";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -62,7 +62,7 @@ export function logoutUser() {
       console.warn("Failed to revoke refresh token during logout:", error);
     });
   });
-  
+
   deleteCookie(EXCELMIND_USER);
   deleteCookie(ACCESS_TOKEN_KEYWORD);
   deleteCookie(REFRESH_TOKEN_KEYWORD);
@@ -80,9 +80,21 @@ export function formatFileSize(size: number): string {
 
 export function formatFileType(fileType: string) {
   if (!fileType) return "Unknown";
-  const parts = fileType.split("/");
-  if (parts.length < 2) return "Unknown";
-  return parts[1].toUpperCase();
+  switch (fileType) {
+    case "application/pdf":
+      return "PDF";
+    case "application/msword":
+      return "DOC";
+    case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+      return "DOCX";
+    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+      return "PPTX";
+    default: {
+      const parts = fileType.split("/");
+      if (parts.length < 2) return "Unknown";
+      return parts[1].toUpperCase();
+    }
+  }
 }
 
 export function formatRelativeDate(
@@ -161,9 +173,9 @@ export const capitalizeFirstLetter = (text: string) => {
 
 export const humanizeEnum = (value: string): string =>
   value
-    .split("_")                      // ["NO", "SUBMISSION"]
+    .split("_") // ["NO", "SUBMISSION"]
     .map((word) => capitalizeFirstLetter(word))
-    .join(" ");   
+    .join(" ");
 
 export function getDateRangeLabels(startDateStr?: string, endDateStr?: string) {
   if (!startDateStr || !endDateStr) return [];
@@ -394,11 +406,9 @@ export function getLiveUserInfo(uid?: string) {
 export function toCamelCase(str: string) {
   return str
     .toLowerCase()
-    .replace(/[^a-zA-Z0-9 ]/g, '')
-    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) =>
-      index === 0 ? word.toLowerCase() : word.toUpperCase()
-    )
-    .replace(/\s+/g, '');
+    .replace(/[^a-zA-Z0-9 ]/g, "")
+    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word, index) => (index === 0 ? word.toLowerCase() : word.toUpperCase()))
+    .replace(/\s+/g, "");
 }
 
 export function getOrdinalSuffix(n: number): string {
@@ -412,18 +422,18 @@ export function getNextTermStartDate(terms: Term[]): string {
     return "End of Academic Session";
   }
 
-  const currentTermIndex = terms.findIndex(term => term.isActive);
-  
+  const currentTermIndex = terms.findIndex((term) => term.isActive);
+
   if (currentTermIndex === -1 || currentTermIndex === terms.length - 1) {
     return "End of Academic Session";
   }
 
   const nextTerm = terms[currentTermIndex + 1];
-  
+
   try {
-    return moment(nextTerm.startDate).format('DD,MMM YYYY');
+    return moment(nextTerm.startDate).format("DD,MMM YYYY");
   } catch (error) {
-    console.error('Error formatting date:', error);
+    console.error("Error formatting date:", error);
     return "Invalid date format";
   }
 }
@@ -448,24 +458,19 @@ export function getDaysUntilDate(isoString?: string): string {
     return "0";
   }
 
-  const now = moment();
-  const dueDate = moment(isoString);
+  const today = moment().startOf("day");
+  const dueDate = moment(isoString).startOf("day");
+  const daysDiff = dueDate.diff(today, "days");
 
-  const diffInDays = dueDate.diff(now, "days");
-
-  return diffInDays > 0 ? diffInDays.toString() : "0";
+  return daysDiff > 0 ? daysDiff.toString() : "0";
 }
 
 export function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength) + '…';  // you can use '...' if you prefer
+  return text.slice(0, maxLength) + "…"; // you can use '...' if you prefer
 }
 
-export function getWeeksArray(
-  startIso?: string,
-  endIso?: string
-): { label: string; value: string }[] {
-
+export function getWeeksArray(startIso?: string, endIso?: string): { label: string; value: string }[] {
   if (!startIso || !endIso) {
     return [];
   }
@@ -480,7 +485,6 @@ export function getWeeksArray(
   const msPerDay = 1000 * 60 * 60 * 24;
   const dayDiff = (end.getTime() - start.getTime()) / msPerDay;
 
-
   const weekCount = Math.ceil(dayDiff / 7);
 
   return Array.from({ length: weekCount }, (_, idx) => {
@@ -491,7 +495,6 @@ export function getWeeksArray(
     };
   });
 }
-
 
 export function getFileTypeLabel(mimeType: string): string {
   if (!mimeType || !mimeType.includes("/")) return "";
@@ -514,8 +517,28 @@ export function formatFileToReadableSize(bytes: number): string {
   }
 }
 
+export function downloadFromLink(url: string) {
+  if (url) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+}
 
-export function getInitials(firstName: string, lastName: string) {
+  // utils/getInitials.ts
+export function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map(part => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+
+export function getUsersInitials(firstName: string, lastName: string) {
   const first = firstName?.[0] || "";
   const last = lastName?.[0] || "";
   return (first + last).toUpperCase();

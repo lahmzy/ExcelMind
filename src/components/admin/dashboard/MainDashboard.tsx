@@ -1,11 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
-import { People } from "iconsax-react";
-import React from "react";
 import AddUsers from "./MainDashboard/AddUsers";
 import Announcements from "./MainDashboard/Announcement";
 import Attendance from "./MainDashboard/Attendance";
@@ -37,15 +33,15 @@ const MainDashboard = () => {
       </div>
       <section className="flex flex-col xl:flex-row gap-[21px]">
         <main className="flex-1 space-y-6">
-          <Leaderboard />
-          <PaymentSummary />
+          {/* <Leaderboard />
+          <PaymentSummary /> */}
           <Attendance />
         </main>
         <aside className="lg:max-w-[457px] w-full xl:w-auto xl:min-w-[457px] space-y-6 ">
-          <Events />
+          {/* <Events />
           <Announcements />
-          <Notifications />
-          <PayrollSummary />
+          <Notifications /> */}
+          {/* <PayrollSummary /> */}
         </aside>
       </section>
     </div>

@@ -1,20 +1,19 @@
 "use client";
 
 import AssignmentCard from "@/components/student/portal/assignment/AssignmentCard";
-import { assignments, assignmentTabsLabel } from "@/components/student/portal/assignment/assignmentData";
+import { assignmentTabsLabel } from "@/components/student/portal/assignment/assignmentData";
 import CustomRadio from "@/components/tab-like-radio-button/CustomRadio";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import useStudentGetAssignments from "@/hooks/graphql/queries/student/assignment/useStudentGetAssignments";
 import useStudentSubject from "@/hooks/graphql/queries/student/assignment/useStudentSubject";
+import useStudentGetAssessments from "@/hooks/graphql/queries/student/useStudentGetAssessments";
 import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
+import { getDaysUntilDate } from "@/lib/utils";
 import useSubjectStore from "@/store/subject-store";
 import { Record, RecordCircle } from "iconsax-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import pencil from "../../../../../../../../public/images/pencil.png";
-import useStudentGetAssessments from "@/hooks/graphql/queries/student/useStudentGetAssessments";
-import { getDaysUntilDate } from "@/lib/utils";
 
 const tabs = [
   { id: "all", label: "All", component: <></> },
@@ -34,8 +33,11 @@ const Page = () => {
   const { user } = useCurrentUser();
 
   const { data: studentSubject, loading } = useStudentSubject({ classLevelId: user?.classLevelId });
-  const {data:studentAssessment, loading:isLoading} = useStudentGetAssessments({subjectId:subject?.id, assessmentType:"QUIZ",statusFilter:value})
- 
+  const { data: studentAssessment, loading: isLoading } = useStudentGetAssessments({
+    subjectId: subject?.id,
+    assessmentType: "QUIZ",
+    statusFilter: value,
+  });
 
   useEffect(() => {
     if (studentSubject.length > 0 && subject === null) {
@@ -45,13 +47,11 @@ const Page = () => {
   }, [studentSubject, subject, setSubject]);
 
   return (
-    <section>
+    <section className="">
       <header className="flex justify-between items-center">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold leading-8 text-em-black">Quiz</h1>
-          <p className="text-[#566676] text-base font-normal leading-5">
-            Attend to your individual Quiz as allocated to you
-          </p>
+          <p className="text-[#566676] text-base font-normal leading-5">Attend to your individual Quiz as allocated to you</p>
         </div>
         <Image src={pencil} className="hidden sm:inline-block" alt="pencil" width={92} height={94} />
       </header>
@@ -96,7 +96,7 @@ const Page = () => {
             })}
           </div>
         </aside>
-        <section className="grow flex flex-col gap-4">
+        <section className="grow flex flex-col gap-4 ">
           {/* DesktopTabs */}
           <header className="sm:flex items-center justify-between hidden">
             <CustomRadio assignmentRadio data={assignmentTabsLabel} setValue={setValue} value={value} />
@@ -121,18 +121,24 @@ const Page = () => {
             </Tabs>
           </header>
           <main className="flex flex-col gap-[23px]">
-            { isLoading ? <div>Loading... Quizs</div>  : !studentAssessment?.length ? <p className="min-h-200 flex  items-center text-em-balck">No Quiz for this subject</p> : studentAssessment.map((item,index) => (
-              <AssignmentCard
-                title={item?.name}
-                questionsNumber={item?.questions?.length}
-                daysLeft={getDaysUntilDate(item?.dueDate)}
-                isCompleted={item?.isCompleted}
-         key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
-                assessmentId={item?.id || ""}
-                subjectId={item?.subject?.id || ""}
-                link={`/student/quiz-full/${item?.subject?.id}/${item?.id}`}
-              />
-            ))}
+            {isLoading ? (
+              <div>Loading... Quizs</div>
+            ) : !studentAssessment?.length ? (
+              <p className="min-h-200 flex  items-center text-em-balck">No Quiz for this subject</p>
+            ) : (
+              studentAssessment.map((item, index) => (
+                <AssignmentCard
+                  title={item?.name}
+                  questionsNumber={item?.questions?.length}
+                  daysLeft={getDaysUntilDate(item?.dueDate)}
+                  isCompleted={item?.isCompleted}
+                  key={`${item.id}::${index}`} // Use item.id or fallback to a unique identifier
+                  assessmentId={item?.id || ""}
+                  subjectId={item?.subject?.id || ""}
+                  link={`/student/quiz-full/${item?.subject?.id}/${item?.id}`}
+                />
+              ))
+            )}
           </main>
         </section>
       </main>

@@ -120,7 +120,7 @@ const LessonPlanEdit = ({
     resolver: zodResolver(FormSchema),
   });
 
-  console.log({classInfo})
+  console.log({ classInfo });
   const { loading: isFileLoading, initiateFileUpload } = useFileUpload();
 
   const selectedClass = form.watch("classId");
@@ -134,19 +134,19 @@ const LessonPlanEdit = ({
     value: cls.id,
   }));
 
-  const subjectsList = subjects.map((subject) => ({
-    label: subject.subjectName,
-    value: subject.id,
+  const subjectsList = subjects?.map((subject) => ({
+    label: subject?.subjectName || "",
+    value: subject?.id || "",
   }));
 
   const termList = terms?.map((item) => ({
-    label: item.name,
-    value: item.id,
+    label: item?.name || "",
+    value: item?.id || "",
   }));
 
   const curriculumList = data?.map((item) => ({
-    label: item.subject.subjectName,
-    value: item.id,
+    label: item?.subject?.subjectName || "",
+    value: item?.id || "",
   }));
 
   const file = form.watch("file");

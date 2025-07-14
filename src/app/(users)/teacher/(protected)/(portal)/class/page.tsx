@@ -3,24 +3,29 @@
 import StudentTab from "@/components/teacher/portal/class/StudentTab";
 import SubjectTab from "@/components/teacher/portal/class/subjects/SubjectTab";
 import AllTimetable from "@/components/teacher/portal/class/timetable/TimeTableTab";
+import MyClassAssignmentAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassAssignmentAllSubject";
+import MyClassExamAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassExamAllSubject";
+import MyClassQuizAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassQuizAllSubject";
+import MyClassTestAllSubject from "@/components/teacher/portal/class/timetable/assessments/MyClassTestAllSubject";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
 import { useClassTeacherClassesStore } from "@/store/class-teacher-classes-store";
 import { Add } from "iconsax-react";
-import { useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect } from "react";
+import useTermSession from "@/store/attendance-store";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 
 const tabs = [
   { id: "students", label: "Students", component: <StudentTab /> },
   { id: "subjects", label: "Subjects", component: <SubjectTab /> },
   { id: "time-table", label: "Timetable", component: <AllTimetable /> },
-  { id: "assignments", label: "Assignments", component: <div>Assignments</div> },
-  { id: "tests", label: "Tests", component: <div>Tests</div> },
-  { id: "quizzes", label: "Quizzes", component: <div>Quizzes</div> },
-  { id: "exam", label: "Exam", component: <div>Exam</div> },
+  { id: "assignments", label: "Assignments", component: <MyClassAssignmentAllSubject /> },
+  { id: "tests", label: "Tests", component: <MyClassTestAllSubject /> },
+  { id: "quizzes", label: "Quizzes", component: <MyClassQuizAllSubject /> },
+  { id: "exam", label: "Exam", component: <MyClassExamAllSubject /> },
 ];
 
 const Page = () => {
@@ -28,6 +33,12 @@ const Page = () => {
   const { setData, data, setCurrentClassId, currentClassId } = useClassTeacherClassesStore();
 
   const [activeTab, setActiveTab] = useQueryState("tab");
+
+
+  const { setTerm, term } = useTermSession();
+
+  const { terms: schoolTerm } = useTeacherTerms();
+  
 
   useEffect(() => {
     if (classTeacherFor) {
@@ -41,6 +52,16 @@ const Page = () => {
       setCurrentClassId(formatted[0]?.classArmId || "");
     }
   }, [classTeacherFor.length]);
+
+   useEffect(() => {
+    if (schoolTerm && schoolTerm.length > 0) {
+      const currentTerm = schoolTerm.find((term) => term.isActive);
+
+      if (currentTerm) {
+        setTerm({ termId:currentTerm?.id, termLabel: currentTerm.name});
+      }
+    }
+  }, [schoolTerm, setTerm]);
 
   return (
     <section className="flex flex-col gap-[45px]">

@@ -25,7 +25,7 @@ const Page = () => {
   const [completed, setCompleted] = useState(false);
   const [solutionCompleted, setSolutionCompleted] = useState(false);
 
-  const { setResults, results } = useQuizStore();
+  const { setResults, results ,assignmentResult} = useQuizStore();
 
   // once data.questions arrives, push it into your zustand store
   useEffect(() => {
@@ -74,6 +74,7 @@ const Page = () => {
             completed={completed}
             questionType="MULTIPLE_CHOICE"
             solutionCompleted={solutionCompleted}
+            assignmentResult={assignmentResult}
           />
         )}
 
@@ -92,6 +93,7 @@ const Page = () => {
             solution={true}
             correctAnswerText={question.correctAnswerText}
             solutionCompleted={solutionCompleted}
+            assignmentResult={assignmentResult}
           />
         )}
       </main>

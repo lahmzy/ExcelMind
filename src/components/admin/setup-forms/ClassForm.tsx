@@ -69,17 +69,17 @@ const FormSection = React.memo(({ control, removeStructure, index, form }: Secti
             />
           </div>
         </div>
-        {/* <button
+        <button
           type="button"
           onClick={() => {
             removeStructure(index);
-            toast.success("You removed a class structure");
+            // toast.success("You removed a class structure");
           }}
           className="bg-[#EFDBDB] hover:bg-red-50 rounded-full p-2 "
           // disabled={fields.length === 1}
         >
           <TrashIcon />
-        </button> */}
+        </button>
       </div>
 
       <div className="bg-[#DBE5F0] text-sm px-10 py-4 grid grid-cols-2 gap-6 font-semibold">

@@ -23,16 +23,7 @@ const Page = () => {
   
 
   // Local state for assignment result summary
-  const [assignmentResult, setAssignmentResult] = useState<{
-    progress: number;
-    score: number;
-    totalQuestions: number;
-    type: string;
-    maxScore: number;
-    scorePercentage: number;
-    answeredQuestions:number
-  } | null>(null);
-
+  const { setAssignmentResult,assignmentResult } = useQuizStore()
   const params = useParams<{ assessmentId: string }>();
   const { data, loading } = useStudentGetAssessment({
     assessmentId: params?.assessmentId,
@@ -145,7 +136,8 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
-            // assignmentResult={assignmentResult}
+            assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
           />
         )}
 

@@ -40,6 +40,8 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
     handleOpenModal(type, true);
   };
 
+  const selectedSubjectFile = selected?.resources?.find((item) => item.type === "FILE");
+  const selectedSubjectLink = selected?.resources?.find((item) => item.type === "LINK");
   return (
     <div className="border-x border-x-grey-200 rounded-t-xl border-b border-b-grey-200">
       {!curriculums?.length ? (
@@ -57,12 +59,13 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {curriculums.map((item, index) => {
+            {curriculums?.map((item, index) => {
+              const isFileResource = item.resources?.find((resource) => resource.type === "FILE");
               return (
                 <TableRow onClick={() => setCurrentCurriculumId(item?.id)} key={item?.id} className="items-center  ">
                   <TableCell className="text-sm font-medium text-em-black py-4 ">{item?.title}</TableCell>
                   <TableCell className="text-sm font-medium text-em-black">{item?.subject?.subjectName}</TableCell>
-                  <TableCell className="flex items-center gap-3 ">
+                  <TableCell className="flex flex-wrap items-center gap-3 ">
                     <Image
                       src={item?.createdBy?.avatarUrl || devon}
                       alt={"student name"}
@@ -70,23 +73,22 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
                       height={24}
                       className="rounded-full size-6"
                     />
-                    <p className="font-bold text-em-black text-sm">{item?.createdBy?.fullName}</p>
+                    <p className="font-bold text-em-black text-sm">{item.createdBy?.fullName || item.createdBy?.email}</p>
                   </TableCell>
-                  <TableCell className="text-sm font-medium text-em-black">
+                  <TableCell className="text-sm min-w-[140px] font-medium text-em-black">
                     {moment(item?.created_at).format("DD-MM-YYYY")}
                   </TableCell>
                   <TableCell className="text-sm font-medium text-[#107fef]">
-                    <p className="flex items-center gap-1">
-                      <Document size={12} color="#107FEF" />
-                      <a
-                        className="inline-block self-start"
-                        href={item?.resources?.[0]?.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {item?.resources?.[0]?.fileName}
+                    {isFileResource ? (
+                      <a className="inline-block self-start" href={isFileResource?.url} target="_blank" rel="noopener noreferrer">
+                        <p className="flex flex-wrap items-center gap-1">
+                          <Document size={12} color="#107FEF" />
+                          <span>{isFileResource?.fileName || ""}</span>
+                        </p>
                       </a>
-                    </p>
+                    ) : (
+                      <span className="text-black text-xs">N/A</span>
+                    )}
                   </TableCell>
                   <TableCell className="">
                     <span
@@ -114,18 +116,22 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
                           View Curriculum
                         </Button>
 
-                        <Button
-                          onClick={() => handleOpenModal("approveCurriculum", true)}
-                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-                        >
-                          Approve Curriculum
-                        </Button>
-                        <Button
-                          onClick={() => handleOpenModal("rejectCurriculum", true)}
-                          className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
-                        >
-                          Reject Curriculum
-                        </Button>
+                        {item.status !== "approved" && (
+                          <Button
+                            onClick={() => handleOpenModal("approveCurriculum", true)}
+                            className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                          >
+                            Approve Curriculum
+                          </Button>
+                        )}
+                        {item.status !== "rejected" && (
+                          <Button
+                            onClick={() => handleOpenModal("rejectCurriculum", true)}
+                            className="py-1.5 px-2 w-full flex justify-start hover:bg-grey-100 text-base bg-transparent text-em-black"
+                          >
+                            Reject Curriculum
+                          </Button>
+                        )}
                       </PopoverContent>
                     </Popover>
                   </TableCell>
@@ -150,9 +156,9 @@ const TeacherCurriculumTable: FC<TeacherCurriculumTableProps> = ({ curriculums, 
                 uploadDate: selected.created_at,
                 avatarUrl: selected.createdBy?.avatarUrl || "",
                 curriculumId: selected.id,
-                fileLink: selected?.resources?.[0]?.url || "",
-                handleOpenModal:handleOpenModal,
-                fileSize:selected?.resources?.[0]?.fileSize || 0
+                fileLink: selectedSubjectFile?.url || "",
+                handleOpenModal: handleOpenModal,
+                fileSize: selectedSubjectFile?.fileSize || 0,
               }}
             />
           )

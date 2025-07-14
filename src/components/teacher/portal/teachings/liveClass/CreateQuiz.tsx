@@ -18,7 +18,7 @@ import CreateQuizStepOne from "../CreateQuiz/CreateQuizStepOne";
 import CreateQuizStepTwo from "../CreateQuiz/CreateQuizStepTwo";
 // import ScheduleAssignment from "./ScheduleAssignment";
 
-export const AssignmentFormSchema = z.object({
+export const QuizFormSchema = z.object({
   //   assessmentType: z.enum(["ESSAY", "MIXED", "MULTIPLE_CHOICE", "SHORT_ANSWER"]), //remove from form during submission
   assigneeIds: z
     .array(
@@ -78,9 +78,9 @@ export const AssignmentFormSchema = z.object({
   termId: z.string(),
 });
 
-export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
+export type AssignmentFormType = z.infer<typeof QuizFormSchema>;
 
-const AssignmentMain = () => {
+const VirtualClassQuiz = () => {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useQueryState("step", {
     defaultValue: "1",
@@ -104,7 +104,7 @@ const AssignmentMain = () => {
       subjectId: "",
       termId: "",
     },
-    resolver: zodResolver(AssignmentFormSchema),
+    resolver: zodResolver(QuizFormSchema),
   });
 
   const totalPoints = form.watch("points");
@@ -216,4 +216,4 @@ const AssignmentMain = () => {
   );
 };
 
-export default AssignmentMain;
+export default VirtualClassQuiz;

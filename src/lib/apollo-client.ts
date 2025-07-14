@@ -1,20 +1,19 @@
-import { ApolloClient, InMemoryCache, createHttpLink, from, Observable } from "@apollo/client";
+import { ApolloClient, createHttpLink, from, InMemoryCache, Observable } from "@apollo/client";
 import { split } from "@apollo/client/link/core";
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { getCookie } from "cookies-next";
+import { refreshAccessToken, startTokenRefreshTimer } from "./auth-utils";
 import { ACCESS_TOKEN_KEYWORD, ORG_ID } from "./constant";
 import { logoutUser } from "./utils";
-import { refreshAccessToken, startTokenRefreshTimer } from "./auth-utils";
 import { getMainDefinition } from "@apollo/client/utilities";
 
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL || "https://api-dev.avancier.org/graphql",
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_API_URL,
   credentials: "include",
 });
-console.log('httpLink', httpLink);
 
 const authLink = setContext((_, { headers }) => {
   const token = getCookie(ACCESS_TOKEN_KEYWORD);
@@ -43,6 +42,7 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
         graphQLError.extensions?.status === 401 ||
         graphQLError.message === "Unauthorized"
       ) {
+        console.log({ graphQLError });
         return new Observable((observer) => {
           refreshAccessToken(client)
             .then((newToken) => {
@@ -54,19 +54,20 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
                     authorization: `Bearer ${newToken}`,
                   },
                 });
-                
+
                 const subscriber = {
                   next: observer.next.bind(observer),
                   error: observer.error.bind(observer),
                   complete: observer.complete.bind(observer),
                 };
-                
+
                 forward(operation).subscribe(subscriber);
               } else {
                 throw new Error("Unable to refresh token");
               }
             })
             .catch(async (error) => {
+              console.log(error);
               await logoutUser();
               window.location.href = "/login";
               observer.error(error);

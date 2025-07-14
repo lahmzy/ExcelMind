@@ -5,46 +5,19 @@ import useUserInfo from "@/hooks/useUserInfo";
 import { getLiveUserInfo } from "@/lib/utils";
 import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { IRemoteAudioTrack, IRemoteVideoTrack } from "agora-rtc-sdk-ng";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import VideoTile from "./VideoTile";
 import Whiteboard from "./Whiteboard";
 
-interface Participant {
-  id: number;
-  name: string;
-  isScreenSharing: boolean;
-  isSelf: boolean;
-}
-
-interface VideoGridProps {
-  participants: Participant[];
-  toggleScreenSharing: (id: number) => void;
-}
-
-export default function VideoGrid({ participants, toggleScreenSharing }: VideoGridProps) {
-  const [screenSharingParticipant, setScreenSharingParticipant] = useState<Participant | null>(null);
-  const [otherParticipants, setOtherParticipants] = useState<Participant[]>([]);
-
-  const [room, setRoom] = useState<any>(null);
-  const whiteBoardRef = useRef<HTMLDivElement>(null);
-
+export default function VideoGrid() {
   const {
     remoteUsers,
-    localTracks,
     localUser,
     localUserControls: { isScreenSharing },
     selectedAction,
-    setWhiteboardRoom,
-    setWhiteboardInstance,
   } = useLiveClassStore();
 
   const user = useUserInfo();
-
-  useEffect(() => {
-    const sharingParticipant = participants.find((p) => p.isScreenSharing) || null;
-    setScreenSharingParticipant(sharingParticipant);
-    setOtherParticipants(participants.filter((p) => !p.isScreenSharing));
-  }, [participants]);
 
   // Determine grid layout based on participant count
   const getGridClass = (count: number) => {
@@ -102,17 +75,13 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
     };
   }, [gridLayout]);
 
-  console.log({ localUser });
+  console.log({ remoteUsers });
   return (
     <>
       {selectedAction === "whiteboard" ? (
         <Whiteboard />
       ) : (
-        <div
-          className={`grid ${getGridClass(users?.length || 1)} gap-4 h-full auto-rows-fr`}
-          // style={{ gridTemplateColumns: `repeat(${users?.length || 1}, 1fr)` }}
-          style={gridStyle}
-        >
+        <div className={`grid ${getGridClass(users?.length || 1)} gap-4 h-full auto-rows-fr`} style={gridStyle}>
           <VideoTile
             key={localUser ? localUser.uid : ""}
             videoTrack={localUser ? localUser.videoTrack : null}
@@ -128,7 +97,8 @@ export default function VideoGrid({ participants, toggleScreenSharing }: VideoGr
               key={user.uid}
               videoTrack={user.videoTrack as IRemoteVideoTrack}
               audioTrack={user.audioTrack as IRemoteAudioTrack}
-              userName={`${getLiveUserInfo(user.uid.toString())?.firstName} ${getLiveUserInfo(user.uid.toString())?.lastName} ${getLiveUserInfo(user.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`}
+              userName={user.name || "User"}
+              // userName={`${getLiveUserInfo(user.uid.toString())?.firstName} ${getLiveUserInfo(user.uid.toString())?.lastName} ${getLiveUserInfo(user.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`}
               isLocal={false}
               // isVideoEnabled={!!user.videoTrack}
               // isAudioEnabled={!!localUser?.audioTrack}

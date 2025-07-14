@@ -78,6 +78,7 @@ function TeachingCurriculumCard({
   academicSession,
   classLevel,
   subject,
+  approvalOrRejectionFeedback,
 }: ICurriculumCard) {
   function generateColorFromStatus(status: string) {
     switch (status.toLowerCase()) {
@@ -94,7 +95,7 @@ function TeachingCurriculumCard({
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-4 ">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3 justify-between">
           <p className="text-black text-lg font-bold">{subject?.subjectName || ""}</p>
           <Badge
             className={cn("px-2 py-1 text-success-green text-xs font-medium bg-[#4BB54326]", generateColorFromStatus(status))}
@@ -109,12 +110,14 @@ function TeachingCurriculumCard({
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">{formatFileType(resources?.[0]?.fileType)}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {resources?.[0]?.type === "LINK" ? "LINK" : formatFileType(resources?.[0]?.fileType)}
+            </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
             <p className="text-end text-xs font-medium text-black">
-              {resources?.[0]?.fileSize ? formatFileSize(Number(resources?.[0]?.fileSize)) : "N/A"}
+              {resources?.[0]?.type === "LINK" ? "N/A" : formatFileSize(Number(resources?.[0]?.fileSize) || 0)}
             </p>
           </div>
           {status?.toLowerCase() === "approved" && (
@@ -128,24 +131,24 @@ function TeachingCurriculumCard({
           <Message size={16} color="#302F37" />
           <div className="text-black">
             <p className="text-sm font-medium mb-1">Admin Comment</p>
-            {comments && comments?.length > 0
-              ? comments.map((comment, i) => (
-                  <p className="text-[10px] font-medium text-grey-500" key={comment.createdAt + i}>
-                    {comment.comment}
-                  </p>
-                ))
-              : "-----------------------"}
+            {approvalOrRejectionFeedback ? (
+              <p className="text-[10px] font-medium text-grey-500">{approvalOrRejectionFeedback}</p>
+            ) : (
+              "-----------------------"
+            )}
           </div>
         </div>
-        <div className="flex justify-end gap-3 mt-7">
-          <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
+        <div className="flex flex-wrap justify-end gap-3 mt-7">
+          {resources?.[0]?.type !== "LINK" && (
+            <TeachingCurriculumPreview title={title} description={description} url={resources?.[0]?.url || ""} />
+          )}
           <Button
             onClick={() => {
               if (resources?.[0]?.url) {
-                // Create an anchor element and trigger download
                 const link = document.createElement("a");
                 link.href = resources[0].url;
-                link.download = ""; // Let browser infer filename
+                link.download = "";
+                link.target = "_blank";
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -163,6 +166,7 @@ function TeachingCurriculumCard({
             academicSession={academicSession}
             classLevel={classLevel}
             title={title}
+            approvalOrRejectionFeedback={approvalOrRejectionFeedback}
           />
         </div>
       </CardContent>
@@ -199,7 +203,7 @@ const TeachingCurriculum = () => {
           </div>
 
           {data?.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
               {data?.map((item) => <TeachingCurriculumCard {...item} key={item.id} setActiveCurriculum={setActiveCurriculum} />)}
             </div>
           ) : (

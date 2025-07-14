@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Parent, useAdminParents } from '@/hooks/graphql/queries/admin/useAdminParents';
 import { Teacher } from '@/hooks/graphql/queries/admin/useTeachers';
-import { getInitials } from '@/lib/utils';
+import { getInitials, getUsersInitials } from '@/lib/utils';
 import { StaticImageData } from 'next/image';
 import React from 'react'
 
@@ -41,7 +41,7 @@ function ParentList({ selected, setSelected, ...props }: ListProps) {
                 <div className="flex gap-2 items-center">
                   <Avatar>
                     <AvatarImage src={avatarUrl} alt={fullName} />
-                    <AvatarFallback>{getInitials(firstName, lastName)}</AvatarFallback>
+                    <AvatarFallback>{getUsersInitials(firstName, lastName)}</AvatarFallback>
                   </Avatar>
                   <label className="font-bold text-sm text-em-black">{fullName}</label>
                 </div>

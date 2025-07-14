@@ -22,16 +22,10 @@ const Page = () => {
   const [completed, setCompleted] = useState(false);
   
 
-  // Local state for assignment result summary
-  const [assignmentResult, setAssignmentResult] = useState<{
-    progress: number;
-    score: number;
-    totalQuestions: number;
-    type: string;
-    maxScore: number;
-    scorePercentage: number;
-    answeredQuestions:number
-  } | null>(null);
+ const { setAssignmentResult,assignmentResult } = useQuizStore()
+
+  
+  console.log(assignmentResult)
 
   const params = useParams<{ assessmentId: string }>();
   const { data, loading } = useStudentGetAssessment({
@@ -110,6 +104,8 @@ const Page = () => {
   // Add safety check for question existence
   if (!question) return <div>Question not found.</div>;
 
+  console.log(assignmentResult,"five")
+
   return (
     <div className="mx-auto max-w-[560px] flex flex-col items-center mt-5 z-10 relative">
       <Slider value={[((currentIdx + 1) / totalQuestions) * 100]} max={100} step={1} className="w-full" />
@@ -145,7 +141,8 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
-            // assignmentResult={assignmentResult}
+            assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
           />
         )}
 

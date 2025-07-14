@@ -8,6 +8,7 @@ export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN = gql`
         roomUUID
         signalToken
         token
+        userId
         whiteboardToken
         virtualClassroom {
           attendanceSessions {
@@ -202,6 +203,78 @@ export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN = gql`
   }
 `;
 
+export const TEACHER_GET_VIRTUAL_CLASSROOM_TOKEN_BY_PERIOD = gql`
+  mutation GenerateVirtualClassroomTokenByPeriod($input: GenerateTokenByPeriodInput!) {
+    generateVirtualClassroomTokenByPeriod(input: $input) {
+      data {
+        token
+        virtualClassroom {
+          attendanceSessions {
+            action
+            entryTime
+            exitTime
+            id
+            userId
+            username
+            virtualClassroomId
+          }
+          autoAttendanceEnabled
+          chatroomUUID
+          classLevel {
+            classArmName
+            className
+          }
+          classLevelId
+          createdBy {
+            fullName
+            avatarUrl
+          }
+          createdById
+          created_at
+          description
+          endTime
+          forceAudioOn
+          forceVideoOn
+          isActive
+          isRecurring
+          name
+          organizationId
+          period {
+            endTime
+            id
+            isFreePeriod
+            startTime
+            subjectId
+          }
+          periodId
+          recordingMeta {
+            recordingChannelName
+            recordingResourceId
+            recordingSavedFilePath
+            recordingSessionId
+            recordingUserIdCreated
+            roomUUID
+            virtualClassroomId
+          }
+          roomUUID
+          startTime
+          subject {
+            code
+            id
+            subjectName
+            description
+            isEligibleForVirtualClassroom
+          }
+          subjectId
+          updated_at
+          whiteboardRoomUUID
+        }
+      }
+      message
+      status
+    }
+  }
+`;
 export const TEACHER_START_VIRTUAL_CLASSROOM = gql`
   mutation Teacher_startVirtualClassroom($roomUuid: String!) {
     teacher_startVirtualClassroom(roomUUID: $roomUuid) {

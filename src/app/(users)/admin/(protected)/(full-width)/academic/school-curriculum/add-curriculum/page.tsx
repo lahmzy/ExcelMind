@@ -2,7 +2,7 @@
 
 import AddCurriculumForm, { FormType } from "@/components/admin/academic/school-curriculum/admin-curriculum/AddCurriculumForm";
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
-import { ADMIN_CREATE_SIMPLE_CURRICULIM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
+import { ADMIN_CREATE_SIMPLE_CURRICULUM } from "@/hooks/graphql/mutations/admin/academics/school-curriculum/mutation";
 import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useMutation } from "@apollo/client";
@@ -10,22 +10,24 @@ import { CloseCircle, InfoCircle } from "iconsax-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ADMIN_GET_CURRICULUM } from "@/hooks/graphql/queries/admin/academics/school-curriculum/useAdminGetCurriculum";
 
 const Page = () => {
   const [guideLines, setGuideLines] = useState<boolean>(true);
 
   const { classesWithArms, classLevels } = useClassWithArms();
-  const {academicYear} = useCurrentAcademicSession()
-
+  const { academicYear } = useCurrentAcademicSession();
 
   const router = useRouter();
 
-  const [addCurriculum, { loading }] = useMutation(ADMIN_CREATE_SIMPLE_CURRICULIM, {
-
+  const [addCurriculum, { loading }] = useMutation(ADMIN_CREATE_SIMPLE_CURRICULUM, {
     // refetchQueries: [{ query: ADMIN_GET_CURRICULUM}],
     // awaitRefetchQueries: true,
     onCompleted: (data) => {
+      if (data?.admin_createSimpleCurriculum.status !== "success") {
+        toast.error(data?.admin_createSimpleCurriculum.message);
+        return;
+      }
+
       toast.success(data.admin_createSimpleCurriculum.message);
       router.back();
     },
@@ -48,7 +50,7 @@ const Page = () => {
             externalUrl: item?.externalLink,
             academicSessionId: academicYear?.id,
             fileSize: item?.fileSize,
-            fileType: item?.fileType
+            fileType: item?.fileType,
           },
         },
       });
@@ -57,9 +59,7 @@ const Page = () => {
     const curriculumCreationResponse = await Promise.allSettled(curriculumCreationPromise);
 
     curriculumCreationResponse.forEach((item) => {
-      if (item.status === "fulfilled") {
-        toast.success("curriculum succefully upserted");
-      } else if (item.status === "rejected") {
+      if (item.status === "rejected") {
         toast.success("curriculum upload failed");
       }
     });

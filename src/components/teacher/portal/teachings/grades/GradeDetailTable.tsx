@@ -1,4 +1,5 @@
 import Table from "@/components/datatable/Table";
+import ControlledModal from "@/components/modal/ControlledModal";
 import SheetModal from "@/components/modal/SheetModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,11 @@ import useDocumentDownload from "@/hooks/useDocumentDownload";
 import { ArrowRight2, ExportSquare } from "iconsax-react";
 import { Search } from "lucide-react";
 import Image, { StaticImageData } from "next/image";
+import { useState } from "react";
 import { TableColumn } from "react-data-table-component";
 import jacobJones from "../../../../../../public/images/jacobJones.png";
 import { sortBy } from "../../class/classData";
+import AddAssessmentScoreForm from "./AddAssessentScoreForm";
 import { studentGradeData } from "./gradesData";
 import ProfileAssessment from "./ProfileAssessment";
 
@@ -30,6 +33,12 @@ type TableContent = {
 
 const GradeDetailTable = () => {
   const { downloadAsCSV } = useDocumentDownload();
+
+  const [openModal, setOpenModal] = useState(false);
+
+  const handleOpenModal = (state: boolean) => {
+    setOpenModal(state);
+  };
 
   const columns: TableColumn<TableContent>[] = [
     {
@@ -77,6 +86,12 @@ const GradeDetailTable = () => {
       center: true,
     },
     {
+      name: "Overall Grade",
+      selector: (row) => row.overallScore,
+      cell: (row: TableContent) => <p className="text-sm font-medium text-grey-500">{row.overallGrade}</p>,
+      center: true,
+    },
+    {
       name: "Remarks",
       selector: (row) => row.remark,
       cell: (row: TableContent) => <p className="text-sm font-medium text-grey-500 text-center">{row.remark}</p>,
@@ -95,8 +110,10 @@ const GradeDetailTable = () => {
       center: true,
     },
     {
+      name: "",
+      selector: (row) => "",
       cell: (row: TableContent) => (
-        <SheetModal className="lg:min-w-[646px]" side="right" content={<ProfileAssessment />}>
+        <SheetModal className="lg:min-w-[646px]" side="right" content={<ProfileAssessment handleOpenModal={handleOpenModal} />}>
           <ArrowRight2 size={24} fontWeight="700" fontSize={16} color="#094989" />
         </SheetModal>
       ),
@@ -144,6 +161,13 @@ const GradeDetailTable = () => {
       <main>
         <Table columns={columns} data={studentGradeData} customStyles={customStyles} />
       </main>
+      <ControlledModal
+        className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
+        hideCancel
+        open={openModal}
+        handleOpen={(state) => handleOpenModal(state)}
+        content={<AddAssessmentScoreForm handleOpenModal={handleOpenModal} />}
+      />
     </div>
   );
 };
