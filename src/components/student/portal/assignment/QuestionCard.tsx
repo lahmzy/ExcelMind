@@ -19,7 +19,7 @@ interface QuestionCardProp {
   onNext: () => void;
   onFinish: () => void;
   completed: boolean;
-  assignmentResult?: { score: number; totalQuestions: number; type: string; progress: number; answeredQuestions: number } | null;
+  assignmentResult?: { score: number; totalQuestions: number; type: string; progress: number; answeredQuestions: number;maxScore:number } | null;
   submitLoading?: boolean;
   solutionCompleted?: boolean;
 }

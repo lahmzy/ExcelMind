@@ -17,10 +17,12 @@ const Submission = ({
   viewSubmissions,
   setViewSubmissions,
   assessmentType,
+  refreshSubmissions,
 }: {
   viewSubmissions: boolean;
   setViewSubmissions: React.Dispatch<React.SetStateAction<boolean>>;
   assessmentType: AssessmentType;
+  refreshSubmissions?: number;
 }) => {
   const searchParams = useSearchParams();
   const paramsAssessmentId = searchParams.get("assessmetId") || "";
@@ -68,12 +70,11 @@ const Submission = ({
     paginationArgs: { page: 1, pageSize: 10 },
   });
 
-  // React.useEffect(() => {
-  //   if(assessmentAction){
-  //     refetch()
-  //   }
-
-  // }, [assessmentAction]);
+  React.useEffect(() => {
+    if (refreshSubmissions !== undefined) {
+      refetch();
+    }
+  }, [refreshSubmissions]);
 
   const gradedCount = data?.submissions?.items?.filter((item) => item?.status === "GRADED");
 

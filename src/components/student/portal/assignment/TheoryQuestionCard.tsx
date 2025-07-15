@@ -22,7 +22,7 @@ interface QuestionCardProp {
   correctAnswerText?: string;
   solutionCompleted?:boolean
   submitLoading?:boolean
-  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number,answeredQuestions:number } | null;
+  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number,answeredQuestions:number;maxScore:number } | null;
 }
 
 const TheoryQuestionCard: FC<QuestionCardProp> = ({

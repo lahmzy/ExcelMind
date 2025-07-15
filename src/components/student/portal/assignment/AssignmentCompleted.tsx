@@ -35,7 +35,7 @@ const SummaryCard: FC<SummaryCardProp> = ({ title, desc }) => {
 interface AssignmentCompletedProp {
    questionType?:"MULTIPLE_CHOICE" | "SHORT_ANSWER" | "FILE_UPLOAD"
    showSolution?:boolean
-  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number } | null;
+  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number,maxScore:number } | null;
   solutionCompleted?:boolean
 }
 
@@ -76,7 +76,7 @@ const { data, loading } = useStudentGetAssessmentDetail({ assessmentId: assessme
         <h1 className="font-bold text-2xl">{subject?.subjectName || "Chemistry"}</h1>
         <div className="flex flex-col gap-4 items-center">
           <p className={`text-[#6F66DA] font-bold text-base ${essay ? "hidden" : "block"}`}>Overall Progress</p>
-          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress || data?.percentage||0} correctAnswer={assignmentResult?.score || data?.score||0} totalQuestion={assignmentResult?.totalQuestions || data?.totalQuestions ||0} /> :
+          {!essay ? <AssignmentCompletedProgress progress={assignmentResult?.progress || data?.percentage||0} correctAnswer={assignmentResult?.score || data?.score||0} totalQuestion={assignmentResult?.maxScore || data?.maxScore ||0} /> :
            <p className="text-center leading-6 text-[#3448A2] text-base font-bold max-w-[246px] mt-6">
             Your Teacher would review your work and get mark to you
            </p>
