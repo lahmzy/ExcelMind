@@ -87,6 +87,8 @@ const WaitingRoom = () => {
   const [getVirtualClassTokens, { loading: isGettingVirtualClassTokens }] = useMutation(STUDENT_GET_CLASS_TOKEN, {
     onCompleted: (data) => {
       toast.success(data.student_joinVirtualClassroom.message);
+
+      console.log({ tokens: data?.student_joinVirtualClassroom.data });
       setVideoRoomInfo({
         chatToken: data?.student_joinVirtualClassroom.data.chatToken,
         chatroomUUID: data?.student_joinVirtualClassroom.data.virtualClassroom.chatroomUUID || "",
@@ -105,6 +107,8 @@ const WaitingRoom = () => {
   });
 
   const [loadUserInfo, { data, loading, error }] = useLazyQuery(GET_PARTICIPANT_USER_INFO);
+
+  console.log({ videoRoomInfo });
 
   const router = useRouter();
   const chatRoomUserToken = videoRoomInfo?.chatToken || "";
@@ -523,7 +527,7 @@ const WaitingRoom = () => {
       setIsJoining(true);
       await initAgoraRTC();
       await joinChannel();
-      handleChatLogin(chatRoomUserToken);
+      await handleChatLogin(chatRoomUserToken);
       setIsVirtualClass(true);
     } catch (error) {
       console.error("Error starting class:", error);
