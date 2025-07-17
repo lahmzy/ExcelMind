@@ -61,4 +61,10 @@ export const SIDEBAR_LIST: NavItems[] = [
     icon: Calendar2,
     isActive: false,
   },
+  {
+    title: "Messages",
+    url: "/student/messages",
+    icon: MessageText,
+    isActive: false,
+  },
 ];

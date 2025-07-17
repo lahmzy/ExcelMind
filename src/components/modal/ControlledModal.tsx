@@ -1,8 +1,16 @@
 "use client";
 
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTrigger,AlertDialogCancel,AlertDialogTitle,AlertDialogPortal} from "@/components/ui/alert-dialog";
-import { X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
 import { useRef } from "react";
 
 interface ModalProps {
@@ -11,26 +19,39 @@ interface ModalProps {
   handleOpen?: (state: boolean) => void;
   className?: string;
   children?: React.ReactNode;
-  hideCancel?:boolean
+  hideCancel?: boolean;
+  showFooter?: boolean;
+  showAction?: boolean;
+  actionLabel?: string;
+  onAction?: (payload?: any) => void;
+  loading?: boolean;
 }
 
-function ControlledModal({ content, open, handleOpen, className, children,hideCancel }: ModalProps) {
+function ControlledModal({
+  content,
+  open,
+  handleOpen,
+  className,
+  children,
+  hideCancel,
+  showFooter,
+  showAction,
+  actionLabel,
+  onAction,
+  loading
+}: ModalProps) {
   const ref = useRef<HTMLButtonElement>(null);
 
   const handleClick = () => {
-    
-      ref.current?.click();
-  
+    ref.current?.click();
   };
 
   return (
-    <AlertDialog  open={open} onOpenChange={handleOpen}>
+    <AlertDialog open={open} onOpenChange={handleOpen}>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogTitle></AlertDialogTitle>
       <AlertDialogDescription></AlertDialogDescription>
-      <AlertDialogContent
-        className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}
-      >
+      <AlertDialogContent className={cn("p-0 rounded-lg max-w-[90vw] md:min-w-[700px] sm:max-w-lg", className)}>
         <X
           fontSize={28}
           width={28}
@@ -43,10 +64,29 @@ function ControlledModal({ content, open, handleOpen, className, children,hideCa
           }`}
         />
         {content}
+        {showFooter && (
+          <div className="flex justify-end gap-2 p-4 border-t border-gray-100 bg-white">
+            {!hideCancel && (
+              <AlertDialogCancel ref={ref} className="px-4 py-2 rounded bg-gray-100 text-gray-700 hover:bg-gray-200">
+                Cancel
+              </AlertDialogCancel>
+            )}
+            {showAction && (
+              <button
+                disabled={loading}
+                type="button"
+                className="px-4 py-2 rounded bg-primary-blue-300 text-white font-semibold hover:bg-primary-blue-400"
+                onClick={onAction}
+              >
+                {actionLabel || "Proceed"}
+              </button>
+            )}
+          </div>
+        )}
         <AlertDialogCancel ref={ref} className="hidden"></AlertDialogCancel>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
 
-export default ControlledModal
+export default ControlledModal;

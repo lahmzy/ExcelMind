@@ -527,6 +527,7 @@ export function downloadFromLink(url: string) {
     document.body.removeChild(link);
   }
 }
+
   // utils/getInitials.ts
 export function getInitials(name: string) {
   return name
@@ -534,4 +535,11 @@ export function getInitials(name: string) {
     .map(part => part[0])
     .join("")
     .toUpperCase();
+}
+
+
+export function getUsersInitials(firstName: string, lastName: string) {
+  const first = firstName?.[0] || "";
+  const last = lastName?.[0] || "";
+  return (first + last).toUpperCase();
 }
