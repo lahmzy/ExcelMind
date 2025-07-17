@@ -4,10 +4,11 @@ import Image, { StaticImageData } from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { FC } from "react";
 import jacob from "../../../../../public/images/jacobJones.png";
+import { Avatar } from "@/components/global/Avatar";
 
 interface SubmissionCardProp {
   studentName: string;
-  avatarUrl: string | StaticImageData;
+  avatarUrl?: string;
   status: string;
   studentEmail: string;
   score?: number | null;
@@ -60,13 +61,7 @@ const SubmissionCard: FC<SubmissionCardProp> = ({
       <div className="grid grid-cols-4 items-center gap-4">
         {/* Column 1: Student Details */}
         <div className="flex items-center space-x-3">
-          <Image
-            src={avatarUrl || jacob}
-            alt={`${studentName} avatar`}
-            className="w-11 h-11 rounded-full object-cover bg-gray-200"
-            width={44}
-            height={44}
-          />
+          <Avatar width={44} height={44} src={avatarUrl} alt={studentName} />
           <div>
             <h3 className="font-bold text-em-black text-sm">{studentName}</h3>
             <p className="text-sm font-normal text-grey-500">{studentEmail}</p>

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import useTeacherGetAssessmentSubmission, {
   StandardAssessmentSubmissionEntry,
 } from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSubmission";
@@ -64,9 +63,10 @@ export const sampleEntries: StandardAssessmentSubmissionEntry[] = [
 
 interface ReviewAssesmentProp {
   assessmentType: AssessmentType;
+  onAssessmentReviewedOrGraded?: () => void;
 }
 
-const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
+const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType, onAssessmentReviewedOrGraded }) => {
   const { clearAssessmentAction, submissionId } = useAssessmentActionStore();
 
   const searchParams = useSearchParams();
@@ -155,7 +155,7 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
             </div>
             <div className="flex gap-2 items-center">
               <p className="bg-[#FBDDDD] text-em-black font-semibold text-lg rounded-[5px] p-2">
-                {data?.score || 0}/{data?.maxPosssiblePoints || 0}
+                {data?.score || 0}/{data?.assessment?.points || 0}
               </p>
 
               <ArrowCircleRight onClick={handleNext} size={42} color="#094989" />
@@ -168,6 +168,8 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
                 submissionListLoading={submissionListLoading}
                 entries={data?.entries || []}
                 submissionId={paramsSubmissionId || submissionId}
+                onAssessmentReviewedOrGraded={onAssessmentReviewedOrGraded}
+                isLoading={loading}
               />
             </div>
           </main>
@@ -191,7 +193,7 @@ const ReviewAssessment: FC<ReviewAssesmentProp> = ({ assessmentType }) => {
                 </div>
               </div>
               <p className="bg-[#FBDDDD] text-em-black font-semibold text-lg rounded-[5px] p-2">
-                {data?.score || 0}/{data?.maxPosssiblePoints || 0}
+                {data?.score || 0}/{data?.assessment?.points || 0}
               </p>
             </div>
           </header>

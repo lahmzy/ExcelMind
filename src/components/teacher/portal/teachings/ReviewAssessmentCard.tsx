@@ -5,11 +5,14 @@ import { useMutation } from "@apollo/client";
 import { CloseCircle, TickCircle } from "iconsax-react";
 import { FC, useState } from "react";
 import { toast } from "sonner";
+import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
 
 interface ReviewAssessmentCardProps {
   entries: StandardAssessmentSubmissionEntry[];
   submissionId?: string;
   submissionListLoading: boolean;
+  onAssessmentReviewedOrGraded?: () => void;
+  isLoading?:boolean
 }
 
 type ReviewEntryInput = {
@@ -21,16 +24,23 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({
   entries: reviewEnteries,
   submissionId,
   submissionListLoading,
+  onAssessmentReviewedOrGraded,
+  isLoading
 }) => {
   const [inputs, setInputs] = useState<ReviewEntryInput[]>([]);
 
   // Determine assessment type: 'mcq' if all are MULTIPLE_CHOICE, 'mixed' if any SHORT_ANSWER
   const assessmentType = reviewEnteries.some((e) => e.question.questionType === "SHORT_ANSWER") ? "mixed" : "mcq";
 
+  const { clearAssessmentAction} = useAssessmentActionStore();
+
   const [reviewAssessment, { loading }] = useMutation(TEACHER_REVIEW_ASSESSMENT_SUBMISSION, {
     onCompleted: (data) => {
       toast.success(data.teacher_reviewAssessmentSubmission.message);
-
+      if (onAssessmentReviewedOrGraded) {
+        onAssessmentReviewedOrGraded();
+        clearAssessmentAction()
+      }
       // window.location.reload();
     },
     onError: (error) => {
@@ -62,7 +72,7 @@ const ReviewAssessmentCard: FC<ReviewAssessmentCardProps> = ({
 
   return (
     <div className="space-y-6">
-      {submissionListLoading ? (
+      {isLoading ? (
         <p className="text-em-black font-medium min-h-[200px] flex justify-center items-center">Loading Questions and Answers</p>
       ) : (
         reviewEnteries.map((entry, index) => {
