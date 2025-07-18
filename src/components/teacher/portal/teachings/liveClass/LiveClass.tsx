@@ -356,7 +356,6 @@ const LiveClass = () => {
           const messageStr = typeof event.message === "string" ? event.message : new TextDecoder().decode(event.message);
           const parsedMessage = JSON.parse(messageStr);
           const messageData = JSON.parse(parsedMessage.text);
-
           // Handle control messages
           if (parsedMessage.messageType === "ACTION" && messageData.type === "control") {
             if (messageData.action === "handRaised") {

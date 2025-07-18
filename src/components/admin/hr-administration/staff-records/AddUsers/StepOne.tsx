@@ -4,21 +4,17 @@ import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import useAdminCreateUserStore from "@/store/admin-create-user-store";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import DialogCloseButton from "./DialogCloseButton";
 import DialogCloseX from "./DialogCloseX";
-import { useRouter } from "next/navigation";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const StepOne = ({ cards, title }: { cards: any[]; title: string }) => {
   const { setSelector, setStudentStep } = useAdminCreateUserStore();
-  const router = useRouter()
-
- 
+  const router = useRouter();
 
   const handleManualClick = () => {
-    // setSelector("manual");
-     router.push("/admin/hr-administration/staff-record/manual-staff-data");
-    // setStudentStep(2);
+    router.push("/admin/hr-administration/staff-record/manual-staff-data");
   };
   return (
     <DialogContent showCloseButton={false} className={"bg-transparent gap-4 p-0 border-none shadow-none min-w-[700px]"}>
