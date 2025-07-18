@@ -6,7 +6,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import useStudentGetSubjects from "@/hooks/graphql/queries/student/e-library/useStudentGetSubjects";
 import { useStudentTimetable } from "@/hooks/graphql/queries/student/useStudentTimetable";
+import { useCurrentUser } from "@/hooks/graphql/queries/useCurrenUser";
 import { cn } from "@/lib/utils";
 import { ITimetableDay } from "@/store/admin-tempTimetable-store";
 import { ArrowLeft2, ArrowRight2, Clock } from "iconsax-react";
@@ -15,35 +17,19 @@ import Image from "next/image";
 import React, { useState } from "react";
 import JoinClass from "./JoinClass";
 
-const labels = [
-  {
-    label: "All",
-    value: "all",
-  },
-  {
-    label: "Mathematics",
-    value: "maths",
-  },
-  {
-    label: "English",
-    value: "eng",
-  },
-  {
-    label: "Physics",
-    value: "phy",
-  },
-  {
-    label: "Chemistry",
-    value: "Che",
-  },
-];
-
-
-
 const Classes = () => {
   const [value, setValue] = useState("all");
   const [currentDate, setCurrentDate] = useState(moment());
   const { data: response, isLoading } = useStudentTimetable();
+  const { user } = useCurrentUser();
+  const classLevelId = user?.classLevelId || "";
+
+  const { data, loading } = useStudentGetSubjects(classLevelId);
+
+  const allSubjects = data?.map((item) => ({
+    label: item.subjectName,
+    value: item.id,
+  }));
 
   const currentDayClasses = response?.[0].days.find((day) => day.day.toLowerCase() === currentDate.format("dddd").toLowerCase());
 
@@ -82,9 +68,18 @@ const Classes = () => {
         </div>
       </div>
       <section className="space-y-8">
-        <CustomRadio data={labels} setValue={setValue} value={value} />
-
-        {isLoading ? (
+        <CustomRadio
+          data={[
+            {
+              label: "All",
+              value: "all",
+            },
+            ...allSubjects,
+          ]}
+          setValue={setValue}
+          value={value}
+        />
+        {isLoading || loading ? (
           <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
             {[...Array(8)].fill("i").map((_, i) => (
               <Skeleton key={i} className="w-full bg-white h-72 rounded-[25px]" />
@@ -94,7 +89,9 @@ const Classes = () => {
           <p className="text-center mt-10 text-black">No Class Today</p>
         ) : (
           <div className="grid justify-center md:justify-start grid-cols-[repeat(auto-fit,minmax(min(100%,260px),260px))] gap-5">
-            {currentDayClasses?.periods?.map((item, index) => <ClassCard {...item} key={index} />)}
+            {currentDayClasses?.periods
+              ?.filter((period) => value === "all" || period?.subject?.id === value)
+              ?.map((item, index) => <ClassCard {...item} key={index} />)}
           </div>
         )}
       </section>
@@ -115,11 +112,14 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
         return { iconColor: "#302F37", bgClr: "", textClr: "text-[#302F37]" };
     }
   }
-  const status = moment().isBetween(moment(startTime, "HH:mm"), moment(endTime, "HH:mm"))
+  const windowStart = moment(startTime, "HH:mm").subtract(15, "minutes");
+  const classEnd = moment(endTime, "HH:mm");
+  const now = moment();
+  const status = now.isBetween(windowStart, classEnd, undefined, "[]")
     ? "active"
-    : moment().isBefore(moment(startTime, "HH:mm"))
-      ? "inactive"
-      : "completed";
+    : now.isAfter(classEnd)
+      ? "completed"
+      : "inactive";
 
   return (
     <Card className="rounded-[25px] shadow-sm shadow-[#4545451F]">
@@ -152,10 +152,10 @@ function ClassCard({ subject, startTime, endTime, ...rest }: ITimetableDay["peri
             </span>
           </Badge>
         </div>
-        {subject?.subjectName && <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />}
-        {/* {status === "active" && subject?.subjectName && (
+        {/* {subject?.subjectName && ( */}
+        {subject?.subjectName && status === "active" && (
           <JoinClass subject={subject} startTime={startTime} endTime={endTime} {...rest} />
-        )} */}
+        )}
       </CardContent>
     </Card>
   );
@@ -171,7 +171,7 @@ function CustomRadio({ value, setValue, data }: RadioProps) {
     <RadioGroup
       defaultValue={data?.[0]?.value || ""}
       onValueChange={(e) => setValue(e)}
-      className="flex w-fit rounded-[100px] p-[2px] border border-grey-200 bg-transparent"
+      className="flex flex-wrap w-fit rounded-[100px] px-4 py-[2px] border border-grey-200 bg-transparent"
     >
       {data?.map((item) => (
         <div className="flex items-center relative" key={item?.value}>

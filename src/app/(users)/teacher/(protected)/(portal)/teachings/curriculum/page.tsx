@@ -1,4 +1,3 @@
-import CurriculumNotification from "@/components/teacher/portal/teachings/curriculum/CurriculumNotification";
 import CurriculumTabs from "@/components/teacher/portal/teachings/curriculum/CurriculumTabs";
 
 const Page = () => {
@@ -9,7 +8,8 @@ const Page = () => {
         <p className="font-normal text-base text-black">View, upload, and manage curriculum materials</p>
       </header>
       <main className="space-y-6">
-        <CurriculumNotification />
+        {/* TODO */}
+        {/* <CurriculumNotification /> */}
         <CurriculumTabs />
       </main>
     </div>

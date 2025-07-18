@@ -1,21 +1,20 @@
 "use client";
 
 import ClassInfo from "@/components/teacher/portal/teachings/ClassInfo";
+import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
+import useUserInfo from "@/hooks/useUserInfo";
+import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import dynamic from "next/dynamic";
 
 const LiveClass = dynamic(() => import("@/components/teacher/portal/teachings/liveClass/LiveClass"), {
   ssr: false,
-  loading: () => <div>Loading live class...</div>
+  loading: () => <div>Loading live class...</div>,
 });
-import { useTeacherAssignedClass } from "@/hooks/graphql/queries/teacher/useTeacherAssignedClass";
-import useUserInfo from "@/hooks/useUserInfo";
-import { useLiveClassStore } from "@/store/teacher-live-class-store";
 // import { useLiveClassStore } from "@/store/teacher-live-class-store";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
 const Page = () => {
-  const [channelName, setChannelName] = useState("");
   const { isLiveClass, setIsLiveClass } = useLiveClassStore();
   const { classArms } = useTeacherAssignedClass();
   const params = useParams();
@@ -45,7 +44,7 @@ const Page = () => {
 
         <div className="flex flex-col xl:flex-row items-start gap-4">
           {/* <ClassroomPage /> */}
-            <LiveClass channelName={channelName} uid={user?.userId || ""} userName="Teacher" onLeave={onLeave} />
+          <LiveClass />
         </div>
       </div>
     );

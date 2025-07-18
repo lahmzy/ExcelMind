@@ -14,7 +14,7 @@ import { useTeacherCurrentAcademicSession } from "@/hooks/graphql/queries/teache
 import { useTeacherAssignedSubjects } from "@/hooks/graphql/queries/teacher/useTeacherAssignedSubjects";
 import { useTeacherClassLevels } from "@/hooks/graphql/queries/teacher/useTeacherClassLevels";
 import { GET_TEACHER_CURRICULUM } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
-import { useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
+import { useTeacherTerms } from "@/hooks/graphql/queries/teacher/useTeacherTerms";
 import useFileUpload from "@/hooks/useFileUpload";
 import useUserInfo from "@/hooks/useUserInfo";
 import { cn, formatFileSize } from "@/lib/utils";
@@ -44,6 +44,8 @@ const FormSchema = z.object({
   subjectId: z.string(),
   file: typeof window === "undefined" ? z.any() : z.union([z.instanceof(File), z.null()]).optional(),
   link_url: z.string().optional(),
+  type: z.enum(["CURRICULUM", "SCHEME_OF_WORK"]),
+  termId: z.string().optional(),
 });
 
 type FormType = z.infer<typeof FormSchema>;
@@ -54,12 +56,15 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   const user = useUserInfo();
 
   const { academicYear, isLoading: isAcademicYearLoading } = useTeacherCurrentAcademicSession();
+  const { terms, isLoading: isTermsLoading } = useTeacherTerms();
 
   const form = useForm<FormType>({
     defaultValues: {
       title: "",
       description: "",
       resources: [],
+      type: "SCHEME_OF_WORK",
+      link_url: "",
     },
     resolver: zodResolver(FormSchema),
   });
@@ -69,13 +74,18 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   const { classLevels, isLoading } = useTeacherClassLevels();
   const { subjects, isLoading: isSubjectLoading } = useTeacherAssignedSubjects({ classLevelId: selectedClass });
 
+  const termsList = terms?.map((term) => ({
+    label: term.name,
+    value: term.id,
+  }));
+
   const classList = classLevels?.map((cls) => ({
     label: cls.className,
     value: cls.id,
   }));
 
   const subjectsList = subjects.map((subject) => ({
-    label: subject.subjectName,
+    label: subject?.subjectName || "",
     value: subject.id,
   }));
 
@@ -87,6 +97,7 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
   async function handleUpload() {
     if (file) {
       const response = await initiateFileUpload(file);
+      console.log({ response, file });
       if (response) {
         const resources = form.getValues("resources");
 
@@ -172,6 +183,8 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
       resources: val.resources,
       subjectId: val.subjectId,
       title: val.title,
+      termId: val.termId,
+      type: val.type,
     };
     if (link) {
       const resources = [...val.resources];
@@ -184,7 +197,10 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
       payload.resources = resources;
     }
 
-    console.log({ payload });
+    if (payload.resources.length < 1) {
+      toast.error("Unable to Proceed", { description: "Either upload a file or attach a link" });
+      return;
+    }
     // mutate
     createCurriculum({
       variables: {
@@ -192,6 +208,8 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
       },
     });
   }
+
+  console.log(form.formState.errors)
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -255,6 +273,21 @@ const TeachingCurriculumCreate = ({ children }: PropsWithChildren) => {
                     placeholder="Select Subject"
                     className="py-3 lg:py-4"
                     options={subjectsList || []}
+                  />
+                )}
+              </div>
+
+              <div className="">
+                {isTermsLoading ? (
+                  <Loader2 className="animate-spin" size={14} />
+                ) : (
+                  <SelectField
+                    control={form.control}
+                    name="termId"
+                    label="Term"
+                    placeholder="Select Term"
+                    className="py-3 lg:py-4"
+                    options={termsList || []}
                   />
                 )}
               </div>

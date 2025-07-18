@@ -6,8 +6,6 @@ import useClassWithArms from "@/hooks/graphql/queries/admin/useClassWithArms";
 import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { Notification } from "iconsax-react";
 import { useState } from "react";
-import ApproveCurriculum from "./ApproveCurriculum";
-import RejectCurriculum from "./RejectCurriculum";
 import RequestCurriculum from "./RequestCurriculum";
 import TeacherCurriculumTable from "./TeacherCurriculumTable";
 
@@ -54,8 +52,8 @@ const TeacherCurriculum = () => {
   const transformedSchoolSubjects = schoolSubjects.map((item) => ({ label: item?.subjectName, value: item?.id }));
 
   const { data, loading } = useAdminGetTeacherCurriculum({
-    ...(filterOptions?.subject !=="" && { subjectId: filterOptions.subject }),
-    ...(filterOptions?.class !=="" && { classLevel: filterOptions.class }),
+    ...(filterOptions?.subject !== "" && { subjectId: filterOptions.subject }),
+    ...(filterOptions?.class !== "" && { classLevel: filterOptions.class }),
     status:
       filterOptions?.status === "APPROVED"
         ? "APPROVED"
@@ -82,35 +80,40 @@ const TeacherCurriculum = () => {
       <main className="flex flex-col gap-4 mt-4">
         <div className="flex gap-3">
           <CustomSelect
-             value={filterOptions?.class}
+            value={filterOptions?.class}
             name="class"
-            options={[{label:"All", value:""},...transformedLevels]}
+            options={[{ label: "All", value: "" }, ...transformedLevels]}
             label="Class"
-              onChange={(e) => handleFilterOptions("class", e.target.value)}
+            onChange={(e) => handleFilterOptions("class", e.target.value)}
           />
           <CustomSelect
-             value={filterOptions?.subject}
+            value={filterOptions?.subject}
             name="Subject"
-            options={[ {label:"All", value:""},...transformedSchoolSubjects]}
+            options={[{ label: "All", value: "" }, ...transformedSchoolSubjects]}
             label="Subject"
-              onChange={(e) => handleFilterOptions("subject", e.target.value)}
+            onChange={(e) => handleFilterOptions("subject", e.target.value)}
           />
           <CustomSelect
-             value={filterOptions?.status}
+            value={filterOptions?.status}
             name="class"
             options={[
-              {label:"All", value:""},
+              { label: "All", value: "" },
               { label: "Approved", value: "APPROVED" },
               { label: "Pending", value: "PENDING" },
               { label: "Draft", value: "DRAFT" },
               { label: "Rejected", value: "REJECTED" },
             ]}
             label="Status"
-              onChange={(e) => handleFilterOptions("status", e.target.value)}
+            onChange={(e) => handleFilterOptions("status", e.target.value)}
           />
         </div>
         <div>
-          <TeacherCurriculumTable isLoading={loading} modals={modals} curriculums={data ||[]} handleOpenModal={handleOpenModal} />
+          <TeacherCurriculumTable
+            isLoading={loading}
+            modals={modals}
+            curriculums={data || []}
+            handleOpenModal={handleOpenModal}
+          />
         </div>
       </main>
 
@@ -118,7 +121,13 @@ const TeacherCurriculum = () => {
         className="max-h-[90vh] sm:max-w-[820px] overflow-y-scroll default-scroll"
         open={modals.requestCurriculum}
         handleOpen={(state) => handleOpenModal("requestCurriculum", state)}
-        content={<RequestCurriculum transformedSchoolSubjects={transformedSchoolSubjects} transformedLevels={transformedLevels} handleOpenModal={handleOpenModal} />}
+        content={
+          <RequestCurriculum
+            transformedSchoolSubjects={transformedSchoolSubjects}
+            transformedLevels={transformedLevels}
+            handleOpenModal={handleOpenModal}
+          />
+        }
       />
     </div>
   );

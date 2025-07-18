@@ -6,6 +6,7 @@ import FileUpload from "@/components/form/FileUpload";
 import InputField from "@/components/form/InputField";
 import SelectField from "@/components/form/SelectField";
 import StateSelector from "@/components/form/StateSelector";
+import { Calendar } from "@/components/ui/calendar";
 import { Form } from "@/components/ui/form";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
 import { useTerms } from "@/hooks/graphql/queries/admin/useTerms";
@@ -79,6 +80,7 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
           to: new Date(item.endDate).toISOString(),
         },
         id: item.id,
+        isActive: item.isActive,
       };
     });
   }, [terms?.length]);
@@ -108,8 +110,36 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
       };
       form.reset(data);
     }
-  }, [form, user, academicYear, terms.length, academicTerms, orgInfo?.logo]);
+  }, [form, user, countries, academicYear, terms.length, academicTerms, orgInfo?.logo]);
 
+  const [startYear, endYear] = sessionYear.split("/").map(Number);
+  const startDate = form.watch("sessionDuration.from");
+  const endDate = form.watch("sessionDuration.to");
+  const termsDuration = form.watch("terms");
+
+  function getNextTermDuration(index: number): { before: Date; after: Date } {
+    if (termsDuration) {
+      const previousTermFrom = termsDuration[index - 1]?.duration?.from;
+      const previousTermTo = termsDuration[index - 1]?.duration?.to;
+
+      return {
+        before: new Date(
+          new Date(previousTermTo).getFullYear(),
+          new Date(previousTermTo).getMonth(),
+          new Date(previousTermTo).getDate(),
+        ),
+        after: new Date(
+          new Date(previousTermFrom).getFullYear(),
+          new Date(previousTermFrom).getMonth(),
+          new Date(previousTermFrom).getDate(),
+        ),
+      };
+    }
+    return {
+      before: new Date(),
+      after: new Date(),
+    };
+  }
   return (
     <section className="lg:col-span-2 bg-white rounded-lg shadow-sm">
       <div className="p-4 lg:p-8 space-y-8">
@@ -121,8 +151,9 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
                 name="logo"
                 control={form.control}
                 accept="image/jpeg,image/jpg,image/png"
-                maxSize={5}
+                maxSize={1}
                 className="bg-white"
+                supportedFilesLabel="Supported Formats: JPEG, JPG, PNG.  Max Size: 1MB"
                 initialImage={currentLogo}
               />
             </div>
@@ -175,7 +206,14 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
 
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-gray-500">Session Duration</h3>
-                  <DateRangePicker control={form.control} name="sessionDuration" />
+                  <DateRangePicker
+                    disabled={!sessionYear}
+                    control={form.control}
+                    name="sessionDuration"
+                    // fromYear={startYear}
+                    toYear={endYear}
+                    startMonth={new Date(startYear, 0)}
+                  />
                 </div>
               </div>
 
@@ -200,7 +238,27 @@ const SchoolProfileForm = ({ onSubmit }: SchoolProfileProps) => {
 
                       <div className="space-y-2">
                         <p className="text-grey-500 font-medium text-base tracking-[0%]">Term Duration</p>
-                        <DateRangePicker name={`terms.${index}.duration`} control={form.control} placeholder="start" />
+                        <DateRangePicker
+                          name={`terms.${index}.duration`}
+                          control={form.control}
+                          disabled={{
+                            before:
+                              index === 0
+                                ? new Date(
+                                    new Date(startDate).getFullYear(),
+                                    new Date(startDate).getMonth(),
+                                    new Date(startDate).getDate(),
+                                  )
+                                : getNextTermDuration(index).before,
+                            after: new Date(
+                              new Date(endDate).getFullYear(),
+                              new Date(endDate).getMonth(),
+                              new Date(endDate).getDate(),
+                            ),
+                          }}
+                          startMonth={new Date(new Date(startDate).getFullYear(), new Date(startDate).getMonth())}
+                          endMonth={new Date(new Date(endDate).getFullYear(), new Date(endDate).getMonth())}
+                        />
                       </div>
                       <div className="space-y-2 flex justify-end">
                         <label className="flex items-center space-x-2">

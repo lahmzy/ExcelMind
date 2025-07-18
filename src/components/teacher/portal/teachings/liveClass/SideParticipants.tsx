@@ -30,7 +30,8 @@ const SideParticipants = () => {
     // // Add remote users
     remoteUsers.forEach((user) => {
       participants.push({
-        userName: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
+        // userName: `${getLiveUserInfo(user.uid.toString())?.firstName || ""} ${getLiveUserInfo(user.uid.toString())?.lastName || ""}`,
+        userName: user.name || user.uid,
         userProfileImage: "",
         uid: user.uid,
         isLocal: false,

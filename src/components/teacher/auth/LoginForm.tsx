@@ -1,3 +1,4 @@
+'use client';
 import FormButton from "@/components/form/FormButton";
 import InputField from "@/components/form/InputField";
 import { Form } from "@/components/ui/form";
@@ -15,7 +16,7 @@ import { z } from "zod";
 
 const FormSchema = z.object({
   email: z.string().email().toLowerCase().trim(),
-  password: z.string().min(8, "Password must be at least 8 characters long").trim(),
+  password: z.string().trim(),
 });
 
 type FormType = z.infer<typeof FormSchema>;

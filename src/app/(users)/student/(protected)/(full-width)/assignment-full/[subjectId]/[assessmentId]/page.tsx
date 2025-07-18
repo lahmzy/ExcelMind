@@ -22,13 +22,7 @@ const Page = () => {
   const [completed, setCompleted] = useState(false);
 
   // Local state for assignment result summary
-  const [assignmentResult, setAssignmentResult] = useState<{
-    progress:number
-    score: number;
-    totalQuestions: number;
-    type: string;
-    answeredQuestions: number
-  } | null>(null);
+ const { setAssignmentResult,assignmentResult } = useQuizStore()
 
   const params = useParams<{ assessmentId: string }>();
   const { data, loading } = useStudentGetAssessment({
@@ -74,7 +68,10 @@ const Page = () => {
       toast.success(data.student_createUpdateAssessmentSubmission.message);
       setCompleted(true);
       // Save the assignment result summary from the API response
-      setAssignmentResult(data.student_createUpdateAssessmentSubmission.data?.result || null);
+       setAssignmentResult({
+        ...(data.student_createUpdateAssessmentSubmission.data?.result || {}),
+        progress: data.student_createUpdateAssessmentSubmission.data?.progress ?? null,
+      });
     },
     onError: (error) => {
       toast.error(error.message);
@@ -139,7 +136,9 @@ const Page = () => {
             onFinish={handleFinish}
             completed={completed}
             questionType="SHORT_ANSWER"
-            // assignmentResult={assignmentResult}
+            submitLoading={submitLoading}
+            assignmentResult={assignmentResult}
+        
           />
         )}
 

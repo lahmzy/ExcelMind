@@ -3,6 +3,10 @@ import { useQuizStore } from "@/store/quiz-store";
 import { ArrowLeft2 } from "iconsax-react";
 import { FC, useEffect, useState } from "react";
 import AssignmentCompleted from "./AssignmentCompleted";
+import { Loader } from "lucide-react";
+import { usePathname,useSearchParams } from "next/navigation";
+import useTeacherGetAssessmentSettings from "@/hooks/graphql/queries/teacher/useTeacherGetAssessmentSettings";
+import useStudentGetAssessmentSettings from "@/hooks/graphql/queries/student/assignment/useStudentGetAssessmentSettings";
 
 interface QuestionCardProp {
   id: string;
@@ -17,6 +21,8 @@ interface QuestionCardProp {
   solution?: boolean;
   correctAnswerText?: string;
   solutionCompleted?:boolean
+  submitLoading?:boolean
+  assignmentResult?: { score: number; totalQuestions: number; type: string,progress:number,answeredQuestions:number;maxScore:number } | null;
 }
 
 const TheoryQuestionCard: FC<QuestionCardProp> = ({
@@ -31,7 +37,9 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
   questionType,
   solution,
   correctAnswerText,
-  solutionCompleted
+  solutionCompleted,
+  submitLoading,
+  assignmentResult
 }) => {
   const { submissions, upsertSubmission } = useQuizStore();
 
@@ -39,6 +47,8 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
   const answeredText = questionType === "SHORT_ANSWER" ? submission?.answerText || "" : "";
 
   const [answerText, setAnswerText] = useState(solution ? (correctAnswerText ?? "") : (submission?.answerText ?? ""));
+
+  console.log(assignmentResult)
 
   // Preload existing answerText if present
   useEffect(() => {
@@ -91,6 +101,19 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
     onFinish();
   };
 
+   const pathName = usePathname()
+  
+    const shouldShowSolution = (() => {
+    const hiddenPaths = ["exam", "test", "ca"];
+    return !hiddenPaths.some((segment) => pathName.includes(segment));
+  })();
+
+  const searchParams = useSearchParams()
+  const assessmentId = searchParams.get("assessmentId") || ""
+  
+  const { data } = useStudentGetAssessmentSettings({ assessmentId: assessmentId });
+  
+
   return (
     <div
       className={`w-full ${completed ? "bg-transparent" : "bg-background"} rounded-[25px] px-7 pt-[23px] pb-[43px] flex flex-col gap-4`}
@@ -124,7 +147,7 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
               disabled={!allAnswered || !answerText.trim()}
               className="text-background bg-[linear-gradient(90deg,_#463BC1_7.29%,_#ADA6FF_91.72%)] sm:min-w-[238px] rounded-[47px] px-[10px] h-[56px] disabled:opacity-50"
             >
-              Finish
+              {submitLoading ? <Loader className="animate-spin" /> : "Finish"}
             </Button>
           )}
           <Button
@@ -139,7 +162,7 @@ const TheoryQuestionCard: FC<QuestionCardProp> = ({
       </footer>
       {completed && (
         <div className="absolute backdrop-blur-lg sm:backdrop-blur-sm inset-0 flex flex-col justify-center items-center sm:rounded-[25px] w-full sm:min-w-[522px]">
-          <AssignmentCompleted solutionCompleted showSolution={true} questionType="SHORT_ANSWER" />
+          <AssignmentCompleted solutionCompleted={solutionCompleted} showSolution={( data?.showAnswersImmediatelyAfterSelection && shouldShowSolution)||false} assignmentResult={assignmentResult} questionType="SHORT_ANSWER" />
         </div>
       )}
     </div>

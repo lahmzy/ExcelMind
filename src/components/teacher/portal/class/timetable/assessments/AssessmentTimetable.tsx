@@ -24,7 +24,7 @@ const AssessmentTimetable = ({ assessmentTypeId, currentWeekIndex }: { assessmen
   // get assessment structure type. this will determine which structure to use
   const { data: assessmentStructure } = useTeacherAssessmentStructure();
 
-  const timetable = [...(data?.filter((item) => item.classId === myClasses[0].value) || [])];
+  const timetable = [...(data?.filter((item) => item.classId === myClasses?.[0]?.value) || [])];
 
   const currentAssessmentStructure = assessmentStructure?.filter(
     (struct) =>

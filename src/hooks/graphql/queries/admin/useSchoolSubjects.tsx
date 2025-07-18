@@ -14,7 +14,7 @@ interface AssessmentStructure {
   totalScore: number;
 }
 
-interface CompulsorySubject {
+export interface ICompulsorySubject {
   applicableClasses: {
     classArms: {
       id: string;
@@ -37,7 +37,7 @@ interface GradingScales {
 interface ResponseData {
   data: {
     assessmentStructures: AssessmentStructure[];
-    compulsorySubjects: CompulsorySubject[];
+    compulsorySubjects: ICompulsorySubject[];
     gradingScales: GradingScales[];
   };
   message: string;
@@ -67,8 +67,7 @@ export const useSchoolSubjects = () => {
     fetchPolicy: "network-only",
   });
 
-  console.log(data?.admin_getAssessmentSetup.data?.compulsorySubjects);
-  return {
+ return {
     data: data?.admin_getAssessmentSetup.data?.compulsorySubjects || [],
     message: data?.admin_getAssessmentSetup.message,
     status: data?.admin_getAssessmentSetup.status,

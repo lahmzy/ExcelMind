@@ -130,10 +130,17 @@ interface StudentCurriculum {
 interface GetCurriculumFilter {
   student_getCurriculumByFilters: StudentCurriculum;
 }
-export const useStudentClassCurriculum = () => {
+export const useStudentClassCurriculum = (filters: {
+  academicSessionId?: string;
+  subjectId?: string;
+  teacherId?: string;
+  termId?: string;
+  type?: "SCHEME_OF_WORK" | "CURRICULUM";
+}) => {
+  console.log({ filters });
   const { data, loading, error, refetch } = useQuery<GetCurriculumFilter>(QUERY, {
     variables: {
-      filters: {},
+      filters: { ...filters },
     },
   });
   return {

@@ -1,13 +1,11 @@
-
-import React from "react";
-import { AssessmentType } from "@/types/assessment";
-import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
-import Submission from "./Submission";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useParams } from "next/navigation";
 import { useAssessmentActionStore } from "@/store/teacher-assessment-store";
+import { AssessmentType } from "@/types/assessment";
+import { useParams } from "next/navigation";
+import React from "react";
+import GenericAssessmentDisplay from "./GenericAssessmentDisplay";
 import ReviewAssessment from "./ReviewAssessment";
-import GradeAssessment from "./GradeAssessment";
+import Submission from "./Submission";
 
 interface AssessmentWrapperProps {
   assessmentType: AssessmentType;
@@ -26,19 +24,33 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
   setViewSubmissions,
   showDraftsTab = true, // By default, show drafts tab
 }) => {
+  // Add refreshSubmissions state
+  const [refreshSubmissions, setRefreshSubmissions] = React.useState(0);
+  // Callback to trigger refresh
+  const triggerRefreshSubmissions = React.useCallback(() => {
+    setRefreshSubmissions((prev) => prev + 1);
+  }, []);
   const params = useParams<{ classId: string; subjectId: string }>();
   const classId = params.classId;
   const subjectId = params.subjectId;
-  const {assessmentAction} = useAssessmentActionStore()
+  const { assessmentAction } = useAssessmentActionStore();
 
   // Create tabs for assessments and drafts (if enabled)
   const tabs = [
     {
       id: "published",
-      label: assessmentType === AssessmentType.ASSIGNMENT ? "Assignments" : 
-             assessmentType === AssessmentType.QUIZ ? "Quizzes" :
-             assessmentType === AssessmentType.TEST ? "Tests" :
-             assessmentType === AssessmentType.EXAM ? "Exams" :  assessmentType === AssessmentType.CA ? "CA" :"Assessments",
+      label:
+        assessmentType === AssessmentType.ASSIGNMENT
+          ? "Assignments"
+          : assessmentType === AssessmentType.QUIZ
+            ? "Quizzes"
+            : assessmentType === AssessmentType.TEST
+              ? "Tests"
+              : assessmentType === AssessmentType.EXAM
+                ? "Exams"
+                : assessmentType === AssessmentType.CA
+                  ? "CA"
+                  : "Assessments",
       component: (
         <GenericAssessmentDisplay
           assessmentType={assessmentType}
@@ -101,9 +113,18 @@ const AssessmentWrapper: React.FC<AssessmentWrapperProps> = ({
         </Tabs>
       )}
 
-      {viewSubmissions && <Submission assessmentType={assessmentType} viewSubmissions={viewSubmissions} setViewSubmissions={setViewSubmissions} />}
+      {viewSubmissions && (
+        <Submission
+          assessmentType={assessmentType}
+          viewSubmissions={viewSubmissions}
+          setViewSubmissions={setViewSubmissions}
+          refreshSubmissions={refreshSubmissions}
+        />
+      )}
 
-      {!viewSubmissions && assessmentAction === "Review" ? <ReviewAssessment assessmentType={assessmentType}  /> : assessmentAction === "Grade" ? <ReviewAssessment assessmentType={assessmentType} /> : null }
+      {!viewSubmissions && (assessmentAction === "Review" || assessmentAction === "Grade") ? (
+        <ReviewAssessment assessmentType={assessmentType} onAssessmentReviewedOrGraded={triggerRefreshSubmissions} />
+      ) : null}
     </main>
   );
 };

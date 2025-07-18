@@ -1,9 +1,9 @@
+import { client } from "@/lib/agora-sdk";
 import type { IAgoraRTCRemoteUser, ICameraVideoTrack, ILocalVideoTrack, IMicrophoneAudioTrack } from "agora-rtc-sdk-ng";
 import { toast } from "sonner";
 import { create } from "zustand";
 
 // Don't initialize client at module level
-let client: any = null;
 let AgoraRTC: any = null;
 
 // Initialize client only on client-side
@@ -11,7 +11,6 @@ const initializeAgoraClient = async () => {
   if (typeof window !== "undefined" && !client) {
     const AgoraRTCModule = await import("agora-rtc-sdk-ng");
     AgoraRTC = AgoraRTCModule.default;
-    client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
   }
   return client;
 };
@@ -64,7 +63,8 @@ interface StoreData {
   };
   handRaised: boolean;
   roomInfo: {
-    classroomId: string;
+    // classroomId: string;
+    periodId: string;
     userUUID: string | null;
   };
   videoRoomInfo: {
@@ -73,6 +73,7 @@ interface StoreData {
     roomUUID: string | null;
     signalToken: string | null;
     token: string | null;
+    userId: string;
     whiteboardToken: string | null;
     whiteboardRoomUUID: string | null;
   };
@@ -114,7 +115,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
   const initialState: StoreData = {
     totalUnreadMessages: 0,
     roomInfo: {
-      classroomId: "",
+      periodId: "",
       userUUID: "",
     },
     videoRoomInfo: {
@@ -123,6 +124,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
       roomUUID: "",
       signalToken: "",
       token: "",
+      userId: "",
       whiteboardToken: "",
       whiteboardRoomUUID: "",
     },
@@ -208,6 +210,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
         localUser: { ...localUser, hasVideo: newState },
       }));
       if (isVirtualClass) {
+        console.log({ currentClient, localTracks });
         if (newState && localTracks.videoTrack) {
           await currentClient.publish([localTracks.videoTrack]);
         } else if (!newState && localTracks.videoTrack) {
@@ -303,6 +306,7 @@ export const useLiveClassStore = create<StoreData & StoreAction>()((set, get) =>
           await currentClient.leave();
         }
         resetState(set);
+        window.location.href = "/student/classes";
       } catch (error) {
         console.error("Error leaving meeting:", error);
         toast.error("Failed to leave meeting properly");

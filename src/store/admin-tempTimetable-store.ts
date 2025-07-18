@@ -113,6 +113,7 @@ interface StoreAction {
   setDays: (days: string[]) => void;
   setData: (data: { armId: string; data: Timetable }) => void;
   updateTimetableIds: (val: string) => void;
+  replaceTimetableIds: (val: string[]) => void;
   clearAll: VoidFunction;
   setLoading: (val: boolean) => void;
   // submitForm: (fn: VoidFunction) => void;
@@ -149,6 +150,7 @@ export const useTempTimetableStore = create<StoreType>()(
           }
           return state;
         }),
+      replaceTimetableIds: (val) => set({ timetableIds: val }),
       clearAll: () =>
         set({
           timetableIds: [],

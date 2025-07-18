@@ -13,7 +13,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
-const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClassroom }: ITimetableDay["periods"][0]) => {
+const JoinClass = ({
+  subject,
+  endTime,
+  startTime,
+  isFreePeriod,
+  id,
+  virtualClassroom,
+  subjectId,
+}: ITimetableDay["periods"][0]) => {
   const router = useRouter();
   const { setRoomInfo } = useLiveClassStore();
   const user = useUserInfo();
@@ -23,6 +31,11 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
     // Signal that this code is now running on the client
     setIsMounted(true);
   }, []);
+
+  // const now = moment();
+  // const start = moment(startTime, "HH:mm").subtract(15, "minutes");
+  // const end = moment(endTime, "HH:mm");
+  // const isWithinClassTime = now.isBetween(start, end);
 
   // Prevent SSR rendering this part until it's mounted
   if (!isMounted || !user) return null;
@@ -65,11 +78,11 @@ const JoinClass = ({ subject, endTime, startTime, isFreePeriod, id, virtualClass
                   <span className="text-xs text-[#4BB543]">{`${moment(startTime, "HH:mm").format("hh:mmA")}- ${moment(endTime, "HH:mm").format("hh:mmA")}`}</span>
                 </Badge>
               </div>
-              <p className="mb-6">Others are currently in the class</p>
+              {/* <p className="mb-6">Others are currently in the class</p> */}
               <Button
                 onClick={() => {
                   setRoomInfo({
-                    classroomId: virtualClassroom?.roomUUID,
+                    periodId: id,
                     userUUID: user?.userId,
                   });
                   router.push("classes/live");

@@ -32,7 +32,8 @@ export type AssessmentEntryType =
   | 'TEST'
   | 'ASSIGNMENT'
   | 'QUIZ'
-  | 'OTHER';
+  | 'OTHER'
+  | 'CLASSNOTE'
 
 export type AssessmentFormData = {
   assessmentStructures: AssessmentStructure[];

@@ -2,6 +2,7 @@
 
 import StepHeader from "@/components/admin/dashboard/school-setup/StepHeader";
 import ClassForm from "@/components/admin/setup-forms/ClassForm";
+import { CREATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/school-setup/mutation";
 import { UPDATE_CLASS_STRUCTURE } from "@/hooks/graphql/mutations/admin/settings/mutation";
 import { GET_CLASS_STRUCTURES } from "@/hooks/graphql/queries/admin/useClassStructure";
 import { ClassFormData } from "@/types/class_structure";
@@ -27,13 +28,35 @@ export const ClassStructureEditor = () => {
     refetchQueries: [{ query: GET_CLASS_STRUCTURES, variables: { getClassStructuresId: "" } }],
   });
 
+  const [createClassStructure, { loading: loadingCreate }] = useMutation(CREATE_CLASS_STRUCTURE, {
+    onCompleted: (data) => {
+      if (data?.admin_createClassStructure.status === "success") {
+        toast.success(data.admin_createClassStructure.message || "Class structure added successfully");
+      }
+    },
+    refetchQueries: [{ query: GET_CLASS_STRUCTURES, variables: { getClassStructuresId: "" } }],
+  });
+
   const handleSubmit = async (formData: ClassFormData) => {
     const transformedData = {
       updateClassStructureInput: formData.classStructure,
     };
 
+    const newAdditions = formData.classStructure.filter((item) => !item.id);
+    const rest = formData.classStructure.filter((item) => item.id);
+
+
+    if (newAdditions?.length > 0) {
+      await createClassStructure({
+        variables: {
+          createClassStructureInput: newAdditions,
+        },
+      });
+    }
     await updateClassStructure({
-      variables: transformedData,
+      variables: {
+        updateClassStructureInput: rest,
+      },
     });
   };
 
@@ -44,7 +67,7 @@ export const ClassStructureEditor = () => {
         formId="classStructureForm"
         submitText="Save changes"
         customLink="/admin/academic/settings?tab=class-structure"
-        isSubmitting={loading}
+        isSubmitting={loading || loadingCreate}
       />
 
       <section className="bg-[#DBE5F0] p-7 rounded-lg shadow-sm space-y-6 max-w-6xl mx-auto">

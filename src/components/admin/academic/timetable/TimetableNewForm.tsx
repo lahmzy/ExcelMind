@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const TimetableFormSchema = z.object({
-  assemblyDays: z.array(z.string()),
+  assemblyDays: z.array(z.object({ title: z.string(), value: z.string() })),
   assemblyEndTime: z.string(),
   assemblyStartTime: z.string(),
   breakPeriods: z.array(
@@ -84,7 +84,13 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
 
   const form = useForm<TimetableFormType>({
     defaultValues: {
-      assemblyDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+      assemblyDays: [
+        { value: "MONDAY", title: "monday" },
+        { value: "TUESDAY", title: "tuesday" },
+        { value: "WEDNESDAY", title: "wednesday" },
+        { value: "THURSDAY", title: "thursday" },
+        { value: "FRIDAY", title: "friday" },
+      ],
       assemblyEndTime: "",
       assemblyStartTime: "",
       breakPeriods: [{ name: "", startTime: "", endTime: "" }],
@@ -128,6 +134,7 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
   function submit(val: TimetableFormType) {
     const payload = {
       ...val,
+      assemblyDays: val.schoolDays.flatMap((day) => day.value), //for time period consistency, each school day will have an assembly
       schoolDays: val.schoolDays.flatMap((day) => day.value),
       classLevelId: selectedClassId,
     };
@@ -136,8 +143,6 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
       variables: { createTimetableStructureInput: payload },
     });
   }
-
-  console.log(form.formState.errors);
 
   return (
     <Form {...form}>
@@ -220,7 +225,6 @@ const TimetableNewForm = ({ selectedClassId }: { selectedClassId: string }) => {
                 {/* <AutoComplete
                   control={form.control}
                   name="assemblyDays"
-                  //   label="School Days Per Week"
                   placeholder=""
                   data={daysOfWeek}
                   inputStyles={{

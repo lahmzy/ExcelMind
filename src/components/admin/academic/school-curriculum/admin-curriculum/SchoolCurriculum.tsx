@@ -6,7 +6,7 @@ import CurriculumDisplay from "./CurriculumDisplay";
 
 const SchoolCurriculum = () => {
   const [filterOptions, setFilterOptions] = useState<{ class?: string }>({
-    class: undefined,
+    class:"",
   });
 
   const { academicYear } = useCurrentAcademicSession();
@@ -16,7 +16,7 @@ const SchoolCurriculum = () => {
     loading,
     refetch,
   } = useAdminGetCurriculum({
-    classLevel: filterOptions?.class ?? undefined,
+    classLevel: filterOptions?.class !=="" ? filterOptions?.class : undefined,
     academicSessionId: academicYear ? academicYear?.id : undefined,
   });
 
@@ -40,6 +40,7 @@ const SchoolCurriculum = () => {
           curriculums={adminCurriculum || []}
           filterOptions={filterOptions}
           handleFilterOptions={handleFilterOptions}
+          refetch={refetch}
         />
       ) : (
         <NoCurriculumYet />

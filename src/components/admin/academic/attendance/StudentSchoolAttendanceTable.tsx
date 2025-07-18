@@ -2,11 +2,10 @@ import SheetModal from "@/components/modal/SheetModal";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAdminGetStudentSchoolAttendance } from "@/hooks/graphql/queries/admin/academics/attendance/useAdminGetStudentSchoolAttendance";
-import { capitalizeFirstLetter } from "@/lib/utils";
+import { capitalizeFirstLetter, getInitials } from "@/lib/utils";
 import { ArrowRight2, Calendar2 } from "iconsax-react";
 import Image from "next/image";
 import { FC } from "react";
-import devon from "../../../../../public/images/johson.png";
 import DetailSheet from "./SchoolAttendanceDetailSheet";
 
 const headers = ["Student", "Log", "Days/Term"];
@@ -73,13 +72,19 @@ const StudentSchoolAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterO
                 {studentAttendance.map((student, index) => (
                   <TableRow key={index} className="items-center">
                     <TableCell className="flex items-center gap-3 py-4">
-                      <Image
-                        src={student?.student?.avatarUrl || devon}
-                        alt={"student name"}
-                        width={32}
-                        height={32}
-                        className="rounded-full"
-                      />
+                      {student.student.avatarUrl ? (
+                        <Image
+                          src={student.student.avatarUrl}
+                          alt={student.student.fullName}
+                          width={32}
+                          height={32}
+                          className="rounded-full"
+                        />
+                      ) : (
+                        <div className=" w-8 h-8 rounded-full  bg-gray-200  flex items-center justify-center text-sm font-medium text-gray-600">
+                          {getInitials(student.student.fullName)}
+                        </div>
+                      )}
                       <div className="flex flex-col gap-1">
                         <p className="font-bold text-em-black text-sm">{student.student.fullName}</p>
                         <p className="text-xs font-medium text-em-black">{`${student?.classLevel?.className || ""} ${student.classLevel.classArms?.[0].classArmName || ""}`}</p>
@@ -107,7 +112,7 @@ const StudentSchoolAttendanceTable: FC<StudentsAttendanceTableProp> = ({ filterO
                         className="lg:min-w-[649px]"
                         side="right"
                         content={
-                          <DetailSheet fullName={student.student.fullName} studentId={student.student.id} attendee="Students" />
+                          <DetailSheet avatarUrl={student.student.avatarUrl || ""} fullName={student.student.fullName} studentId={student.student.id} attendee="Students" />
                         }
                       >
                         <Button className="font-bold" variant="ghost">

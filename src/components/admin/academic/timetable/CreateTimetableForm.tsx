@@ -13,8 +13,9 @@ import {
 } from "@/hooks/graphql/queries/admin/academics/timetable/useTimetableStructure";
 import { ClassLevel, useClassLevels } from "@/hooks/graphql/queries/admin/useClassLevels";
 import { useCurrentAcademicSession } from "@/hooks/graphql/queries/admin/useCurrentAcademicSession";
-import { useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
+import { ICompulsorySubject, useSchoolSubjects } from "@/hooks/graphql/queries/admin/useSchoolSubjects";
 import { useTeachers } from "@/hooks/graphql/queries/admin/useTeachers";
+import { IClassSubject, useTeacherGetAllSubjects } from "@/hooks/graphql/queries/teacher/useTeacherGetAllSubjects";
 import { CLASS_MATCH, sortTableByDaysOfTheWeek } from "@/lib/utils";
 import { IPeriod, useTempTimetableStore } from "@/store/admin-tempTimetable-store";
 import { ApolloCache, DefaultContext, MutationFunctionOptions, OperationVariables, useMutation } from "@apollo/client";
@@ -23,7 +24,7 @@ import { Edit2, Information } from "iconsax-react";
 import { Loader2 } from "lucide-react";
 import moment from "moment";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -58,16 +59,8 @@ const FormSchema = z.object({
 
 type FormType = z.infer<typeof FormSchema>;
 
-// function sortTableByDaysOfTheWeek(data: TimetableResultData["days"]) {
-//   const sortedDays = [...data].sort((a: TimetableResultData["days"][0], b: TimetableResultData["days"][0]) => {
-//     const daysOfWeek = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-//     return daysOfWeek.indexOf(a.day.toLowerCase()) - daysOfWeek.indexOf(b.day.toLowerCase());
-//   });
-//   return sortedDays;
-// }
-
 function getDuration(endTime: string, startTime: string) {
-  const duration = moment.duration(moment(endTime, "HH:mm").diff(moment(startTime, "HH:mm"))).asMinutes();
+  const duration = moment.duration(moment(endTime, "hh:mm a").diff(moment(startTime, "hh:mm a"))).asMinutes();
   return duration >= 60 ? `${Math.floor(duration / 60)} hours` : `${duration} minutes`;
 }
 
@@ -76,6 +69,8 @@ const CreateTimetableForm = () => {
   const { academicYear } = useCurrentAcademicSession();
   const [currentClass, setCurrentClass] = useState<ClassLevel | null>(null);
   const [currentStructure, setCurrentStructure] = useState<TimetableStructureQueryData>();
+  const { subjects, isLoading: isSchoolSubjectsLoading } = useTeacherGetAllSubjects(currentClass?.id || "");
+
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -88,6 +83,7 @@ const CreateTimetableForm = () => {
     setDays,
     schoolDays,
     updateTimetableIds,
+    replaceTimetableIds,
     timetableIds,
     setLoading,
     loading: isEditing,
@@ -96,6 +92,9 @@ const CreateTimetableForm = () => {
 
   useEffect(() => {
     refetch();
+    return () => {
+      clearAll();
+    };
   }, []);
 
   useEffect(() => {
@@ -104,18 +103,21 @@ const CreateTimetableForm = () => {
     }
   }, [data, structureID]);
 
-  const { data: timetable, isLoading: isFetchingTimetable } = useAdminTimetables({
+  const {
+    data: timetable,
+    isLoading: isFetchingTimetable,
+    refetch: refetchTimetable,
+  } = useAdminTimetables({
     timetableStructureId: structureID as string,
     classArmId: selectedArm,
   });
 
+  // potential infinite render
   useEffect(() => {
-    if (classLevels) {
-      if (classId) {
-        setCurrentClass(classLevels.find((item) => item.id === classId) || null);
-      }
+    if (classLevels && classId) {
+      setCurrentClass(classLevels.find((item) => item.id === classId) || null);
     }
-  }, [classId, structureID, classLevels?.length]);
+  }, [classId, classLevels]);
 
   useEffect(() => {
     // set default class arm
@@ -126,17 +128,25 @@ const CreateTimetableForm = () => {
 
   const currentTimetable = (timetable && timetable?.[0]) || null;
 
-  const timePeriods =
-    (timetable &&
-      timetable?.[0]?.days?.[0]?.periods
-        .map((val) => ({
-          startTime: moment(val.startTime, "HH:mm"),
-          endTime: moment(val.endTime, "HH:mm"),
-          formatted: `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
-        }))
-        .sort((a, b) => a.startTime.diff(b.startTime))
-        .map((val) => val.formatted)) ||
-    [];
+  // Memoize timePeriods calculation
+  const timePeriods = useMemo(() => {
+    if (!timetable?.[0]?.days?.[0]?.periods) return [];
+
+    return timetable[0].days[0].periods
+      .map((val) => ({
+        startTime: moment(val.startTime, "HH:mm"),
+        endTime: moment(val.endTime, "HH:mm"),
+        formatted: `${moment(val.startTime, "HH:mm").format("hh:mm A")} - ${moment(val.endTime, "HH:mm").format("hh:mm A")}`,
+      }))
+      .sort((a, b) => a.startTime.diff(b.startTime))
+      .map((val) => val.formatted);
+  }, [timetable]);
+
+  // Memoize sorted timetable days
+  const sortedTimetableDays = useMemo(() => {
+    if (!currentTimetable?.days) return [];
+    return sortTableByDaysOfTheWeek(currentTimetable.days);
+  }, [currentTimetable?.days]);
 
   const form = useForm<FormType>({
     defaultValues: {
@@ -188,10 +198,9 @@ const CreateTimetableForm = () => {
     ],
   });
 
-
   useEffect(() => {
     if (isFetchingTimetable) return;
-  
+
     if (timetable && timetable.length > 0) {
       const shortened = timetable?.[0];
       updateTimetableIds(shortened.id);
@@ -308,16 +317,17 @@ const CreateTimetableForm = () => {
         />
       </div>
       <div className="space-y-8">
+        {/* TIMETABLE STRUCTURE DISPLAY */}
         <div className="p-6 rounded-[20px] border border-grey-100 shadow-sm bg-white space-y-6 ">
           <div className="flex justify-between gap-4 items-center">
             <p className="font-bold text-black ">Timetable structure</p>
-            <EditTimetableStructure selectedClassId={structureID || ""}>
+            <EditTimetableStructure refetchTimetable={refetchTimetable} selectedClassId={structureID || ""}>
               <Button className="flex gap-2 px-4 py-2.5 rounded-[5px] bg-white border border-grey-200 font-medium text-[#094989]">
                 <Edit2 size={16} color="#094989" /> Edit Structure
               </Button>
             </EditTimetableStructure>
           </div>
-          <div className="grid grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="space-y-2">
               <p className="text-sm text-black">School Days Per Week</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
@@ -333,27 +343,38 @@ const CreateTimetableForm = () => {
             <div className="space-y-2">
               <p className="text-sm text-black">Period Duration</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black">
-                {currentStructure?.schoolActivitiesEndTime
-                  ? getDuration(currentStructure?.schoolActivitiesEndTime, currentStructure?.schoolActivitiesStartTime)
+                {timePeriods && timePeriods?.length > 0
+                  ? getDuration(timePeriods?.[0]?.split("-")[1].trim(), timePeriods?.[0]?.split("-")[0].trim())
                   : "00:00"}
               </p>
             </div>
             <div className="space-y-2">
               <p className="text-sm text-black">Lunch Break</p>
               <p className="p-4 bg-[#FBFDFE] rounded-[5px] border border-grey-200 font-medium text-black space-x-1">
-                {currentStructure?.breakPeriods?.map((item, i) => <span key={i}>{`${item.startTime} - ${item.endTime}`}</span>) ||
-                  0}
+                {currentStructure?.breakPeriods?.map((item, i) => (
+                  <span key={i}>
+                    {`${moment(`${moment().format("YYYY-MM-DD")} ${item.startTime}`).format("h:mma")} - ${moment(`${moment().format("YYYY-MM-DD")} ${item.endTime}`).format("h:mma")}`}
+                    ;
+                  </span>
+                )) || 0}
               </p>
             </div>
           </div>
         </div>
+
+        {/* TIMETABLE */}
         <ScrollArea className="">
           {/* <FormProvider {...form}> */}
           <form id="timetable-form" onSubmit={submit} className="min-w-[1200px]">
             <div className="py-7 px-6 bg-grey-200 border border-grey-100 rounded-[20px]">
               <div className="rounded-[10px] bg-white">
-                <div className="grid grid-cols-6 bg-grey-100 rounded-[10px]">
-                  <div className="py-3" role="time column">
+                <div
+                  className="grid grid-cols-6 bg-grey-100 rounded-[10px]"
+                  style={{
+                    gridTemplateColumns: `repeat(${schoolDays?.length + 1 || 6}, 1fr)`,
+                  }}
+                >
+                  <div className="py-3 min-w-[200px]" role="time column">
                     <p className="text-center font-bold text-sm uppercase text-black"></p>
                   </div>
                   {schoolDays?.map((day, i) => (
@@ -363,13 +384,18 @@ const CreateTimetableForm = () => {
                   ))}
                 </div>
                 {isLoading || loading || isFetchingTimetable || isEditing ? (
-                  <div className="grid-cols-6 gap-4 grid pt-10">
+                  <div className="grid-cols-7 gap-4 grid pt-10">
                     {[...Array(42)].fill("i").map((_, i) => (
                       <Skeleton key={`skeleton-${i}`} className="h-28  w-full" />
                     ))}
                   </div>
                 ) : (
-                  <div className="bg-grey-100 grid grid-cols-6">
+                  <div
+                    className="bg-grey-100 grid grid-cols-6"
+                    style={{
+                      gridTemplateColumns: `repeat(${schoolDays?.length + 1 || 6}, 1fr)`,
+                    }}
+                  >
                     <div
                       className="border grid"
                       style={{
@@ -377,7 +403,7 @@ const CreateTimetableForm = () => {
                       }}
                     >
                       {timePeriods.map((item) => (
-                        <div className="py-3 flex items-center justify-center" key={item}>
+                        <div className="py-3 flex items-center justify-center min-w-[200px]" key={item}>
                           <p className="text-center font-bold text-sm text-black">{item}</p>
                         </div>
                       ))}
@@ -385,7 +411,7 @@ const CreateTimetableForm = () => {
 
                     {!isFetchingTimetable &&
                       currentTimetable &&
-                      sortTableByDaysOfTheWeek(currentTimetable?.days || [])?.map((day, i) => (
+                      sortedTimetableDays?.map((day, i) => (
                         <div className="" key={day.id}>
                           {[...day?.periods]
                             ?.sort((a, b) => moment(a.startTime, "HH:mm").diff(moment(b.startTime, "HH:mm")))
@@ -401,6 +427,8 @@ const CreateTimetableForm = () => {
                                   isEditing={isEditing}
                                   {...period}
                                   timetableId={currentTimetable.id}
+                                  schoolSubjects={subjects}
+                                  isSchoolSubjectsLoading={isSchoolSubjectsLoading}
                                 />
                               </div>
                             ))}
@@ -433,9 +461,11 @@ interface SelectorProps extends IPeriod {
   editTimetable: (
     options?: MutationFunctionOptions<any, OperationVariables, DefaultContext, ApolloCache<any>> | undefined,
   ) => Promise<any>;
+  schoolSubjects: IClassSubject[];
+  isSchoolSubjectsLoading: boolean;
 }
 
-function TeacherSubjectSelector({
+const TeacherSubjectSelector = React.memo(function TeacherSubjectSelector({
   subjectId,
   dayId,
   periodId,
@@ -446,6 +476,8 @@ function TeacherSubjectSelector({
   valueIndex,
   isEditing,
   teacher,
+  schoolSubjects,
+  isSchoolSubjectsLoading,
   ...rest
 }: SelectorProps) {
   // const form = useFormContext<FormType>();
@@ -456,38 +488,40 @@ function TeacherSubjectSelector({
     subjectId: subjectId || "",
   }));
 
-  const { data: schoolSubjects, isLoading } = useSchoolSubjects();
-
   const { data: allTeachers, isLoading: isTeachersLoading } = useTeachers();
 
   const { data: teachers } = useTeachers({ subjectIds: fieldValues.subjectId ? [fieldValues.subjectId] : [] });
 
-  function updateColumn(data: { [key: string]: string }) {
-    editTimetable({
-      variables: {
-        editTimetableInput: {
-          id: timetableId,
-          status: "DRAFT",
-          days: [
-            {
-              id: dayId,
-              periods: [
-                {
-                  endTime: rest.endTime,
-                  id: periodId,
-                  isFreePeriod: rest.subject?.id || data?.subjectId || teacher?.id || data.teacherId ? false : rest.isFreePeriod,
-                  startTime: rest.startTime,
-                  subjectId: rest.subject?.id,
-                  teacherId: teacher?.id,
-                  ...data,
-                },
-              ],
-            },
-          ],
+  const updateColumn = useCallback(
+    (data: { [key: string]: string }) => {
+      editTimetable({
+        variables: {
+          editTimetableInput: {
+            id: timetableId,
+            status: "DRAFT",
+            days: [
+              {
+                id: dayId,
+                periods: [
+                  {
+                    endTime: rest.endTime,
+                    id: periodId,
+                    isFreePeriod:
+                      rest.subject?.id || data?.subjectId || teacher?.id || data.teacherId ? false : rest.isFreePeriod,
+                    startTime: rest.startTime,
+                    subjectId: rest.subject?.id,
+                    teacherId: teacher?.id,
+                    ...data,
+                  },
+                ],
+              },
+            ],
+          },
         },
-      },
-    });
-  }
+      });
+    },
+    [editTimetable, timetableId, dayId, periodId, rest.endTime, rest.subject?.id, rest.isFreePeriod, rest.startTime, teacher?.id],
+  );
 
   return (
     <div className="border-[0.5px] border-grey-200 rounded-[20px] bg-white p-3 space-y-2">
@@ -513,17 +547,8 @@ function TeacherSubjectSelector({
               ))}
           </SelectContent>
         </Select>
-        {/* <FormField
-          name={`timetables.${valueIndex}.days.${dayIndex}.periods.${periodIndex}.subjectId`}
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <
-              <FormMessage />
-            </FormItem>
-          )}
-        /> */}
-        {(isEditing || isLoading) && <Loader2 size={12} className="animate-spin" />}
+
+        {(isEditing || isSchoolSubjectsLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
       <div className="flex">
         <Select
@@ -551,45 +576,9 @@ function TeacherSubjectSelector({
                 ))}
           </SelectContent>
         </Select>
-        {/* <FormField
-          name={`timetables.${valueIndex}.days.${dayIndex}.periods.${periodIndex}.teacherId`}
-          control={form.control}
-          render={({ field }) => (
-            <FormItem>
-              <Select
-                key={Date.now() + dayIndex + periodIndex + 1}
-                {...field}
-                value={field.value || ""}
-                onValueChange={(val) => {
-                  field.onChange(val);
-                  updateColumn({ teacherId: val });
-                }}
-              >
-                <FormControl>
-                  <SelectTrigger className="text-xs text-grey-500 border-[#F2F5F899]">
-                    <SelectValue placeholder="Select Teacher" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {teachers?.length > 0
-                    ? teachers?.map((item, i) => (
-                        <SelectItem key={i} value={item.id}>
-                          {item.fullName}
-                        </SelectItem>
-                      ))
-                    : allTeachers?.map((teacher, i) => (
-                        <SelectItem key={i} value={teacher?.id}>
-                          {teacher?.fullName}
-                        </SelectItem>
-                      ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        /> */}
+
         {(isEditing || isTeachersLoading) && <Loader2 size={12} className="animate-spin" />}
       </div>
     </div>
   );
-}
+});

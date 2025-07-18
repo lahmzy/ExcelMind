@@ -74,6 +74,13 @@ export const AssignmentFormSchema = z.object({
   scheduledPublishTime: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
+  settings: z
+    .object({
+      showAnswersImmediatelyAfterGrading: z.boolean().optional(),
+      showAnswersImmediatelyAfterSelection: z.boolean().optional(),
+      stopAcceptingSubmissions: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
@@ -101,6 +108,11 @@ const AssignmentMain = () => {
       questions: [],
       subjectId: "",
       termId: "",
+      settings: {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: true,
+        stopAcceptingSubmissions: false,
+      },
     },
     resolver: zodResolver(AssignmentFormSchema),
   });
@@ -108,8 +120,6 @@ const AssignmentMain = () => {
   const totalPoints = form.watch("points");
   const assessmentName = form.watch("name");
   const dueDate = form.watch("dueDate");
-
-  
 
   const { setTerm, term } = useTermSession();
 
@@ -126,13 +136,15 @@ const AssignmentMain = () => {
     }
   }, [schoolTerm, setTerm]);
 
+  console.log(form.getValues("settings"))
+
   async function submitAssignment(val: AssignmentFormType) {
     console.log(val);
 
     try {
       // Extract student IDs from assigneeIds
-      const assigneeIds = val.assigneeIds?.map(student => student.id) || [];
-      
+      const assigneeIds = val.assigneeIds?.map((student) => student.id) || [];
+
       // Get unique class arm IDs
       const uniqueClassArmIds = Array.from(new Set(val.classArmIds));
 
@@ -161,24 +173,18 @@ const AssignmentMain = () => {
         })),
       };
 
-      const settings = {
-        showAnswersImmediatelyAfterGrading: false,
-        showAnswersImmediatelyAfterSelection: false,
-        stopAcceptingSubmissions: false,
-      };
-
       const result = await createOrUpdateAssessment(
         formattedData,
         AssessmentType.ASSIGNMENT,
         params.subjectId,
         term?.termId || "",
         val.isDraft,
-        settings,
+        val.settings,
       );
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assignments`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assessments&subtab=assignments`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");

@@ -36,7 +36,7 @@ export default function Fees() {
 
   useEffect(() => {
     if (radioData.length > 0) {
-      setClassValue(radioData[0].value);
+      setClassValue(radioData?.[0]?.value);
     }
   }, [radioData]);
 

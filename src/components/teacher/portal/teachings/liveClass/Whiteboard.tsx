@@ -13,7 +13,6 @@ const Whiteboard = () => {
   const { remoteUsers, localUser, videoRoomInfo, whiteboardInstance, sendMessage, setWhiteboardRoom } = useLiveClassStore();
   const [app, setApp] = useState<any>(null);
 
-  console.log("runign");
   const {
     remoteUsers: studentRemoteUsers,
     localUser: studentLocalUser,
@@ -26,7 +25,7 @@ const Whiteboard = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   console.log({ whiteboardInstance, studentWhiteboardInstance, user });
-  
+
   useEffect(() => {
     if (whiteboardInstance || studentWhiteboardInstance || user) {
       const uid = `${user?.firstName?.toLowerCase() || ""}_${user?.lastName?.toLowerCase() || ""}`;
@@ -198,11 +197,7 @@ const Whiteboard = () => {
             <VideoTile
               videoTrack={item?.videoTrack as IRemoteVideoTrack}
               audioTrack={item?.audioTrack as IRemoteAudioTrack}
-              userName={
-                item?.uid === localUser?.uid
-                  ? `${user?.firstName} ${user?.lastName} - You`
-                  : `${getLiveUserInfo(item?.uid.toString())?.firstName} ${getLiveUserInfo(item?.uid.toString())?.lastName} ${getLiveUserInfo(item?.uid.toString())?.userType === "teacher" ? "- Teacher" : ""}`
-              }
+              userName={item?.uid === localUser?.uid ? `${user?.firstName} ${user?.lastName} - You` : item?.name || "User"}
               isLocal={item?.uid === localUser?.uid}
               isVideoEnabled={!!item?.videoTrack}
               isAudioEnabled={!!item?.audioTrack}

@@ -5,7 +5,7 @@ interface Assessment {
   type: string;
 }
 
-interface Subject {
+export interface IClassSubject {
   code: string | null;
   description: string | null;
   id: string;
@@ -19,7 +19,7 @@ interface Subject {
 interface TeacherGetAllSubjectsData {
   message: string;
   status: string;
-  data: Subject[];
+  data: IClassSubject[];
 }
 
 export interface TeacherGetAllSubjectsResponse {

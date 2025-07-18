@@ -91,6 +91,7 @@ export const STUDENT_GET_CLASS_TOKEN = gql`
         roomUUID
         signalToken
         token
+        userId
         virtualClassroom {
           attendanceSessions {
             entryTime

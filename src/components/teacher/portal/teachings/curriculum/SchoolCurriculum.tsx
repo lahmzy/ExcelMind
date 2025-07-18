@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Curriculum, useTeacherCurriculum } from "@/hooks/graphql/queries/teacher/useTeacherCurriculum";
-import { formatFileSize, formatFileType } from "@/lib/utils";
-import { ArrowDown, ClipboardText, Eye } from "iconsax-react";
+import { downloadFromLink, formatFileSize, formatFileType } from "@/lib/utils";
+import { ArrowDown, ClipboardText, Eye, Link1 } from "iconsax-react";
 import moment from "moment";
+import Link from "next/link";
 import { Options, useQueryState } from "nuqs";
 import SchoolCurriculumDetails from "./SchoolCurriculumDetails";
 
@@ -42,17 +43,22 @@ function SchoolCurriculumCard({
   createdBy,
   created_at,
   resources,
-  id
+
+  id,
 }: SchoolCurriculumCardProps) {
+  const isLinkResource = resources?.find((item) => item.type === "LINK");
+  const isFileResource = resources?.find((item) => item.type === "FILE");
   return (
     <Card className="rounded-lg border-[0.5px] border-grey-300">
       <CardContent className="p-6 ">
-        <p className="text-black text-lg font-bold">{title || subject.subjectName || ""}</p>
+        <p className="text-black text-lg font-bold">{title || subject?.subjectName || ""}</p>
         <p className="text-sm font-normal text-black">{description || ""} </p>
         <div className="mt-6 space-y-5">
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Uploaded By</p>
-            <p className="text-end text-xs font-medium text-black">{createdBy?.fullName || "Unknown"}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {(createdBy?.fullName === "null null" ? "Admin" : createdBy?.fullName) || "Unknown"}
+            </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">Upload date</p>
@@ -60,36 +66,49 @@ function SchoolCurriculumCard({
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File type</p>
-            <p className="text-end text-xs font-medium text-black">{formatFileType(resources?.[0]?.fileType)}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {isFileResource
+                ? isFileResource?.fileType
+                  ? formatFileType(isFileResource?.fileType)
+                  : isFileResource.url?.substring(isFileResource.url.lastIndexOf(".") + 1)
+                : isLinkResource
+                  ? "LINK"
+                  : "N/A"}
+            </p>
           </div>
           <div className="flex justify-between">
             <p className="text-start text-xs font-normal text-ellipsis text-grey-500">File size</p>
-            <p className="text-end text-xs font-medium text-black">{formatFileSize(resources?.[0]?.fileSize)}</p>
+            <p className="text-end text-xs font-medium text-black">
+              {isFileResource ? formatFileSize(Number(isFileResource?.fileSize || 0)) : "N/A"}
+            </p>
           </div>
         </div>
-        <div className="flex justify-end gap-5 mt-7">
+        <div className="flex flex-wrap justify-end gap-5 mt-7">
           <Button
             onClick={() => setActiveCurriculum(id)}
             className="flex items-center bg-white border-[0.9px] h-auto text-[10.794px] border-grey-200 p-2 text-custom-blue"
           >
             <Eye size={14.392} color="#094989" /> View Details
           </Button>
-          <Button
-            onClick={() => {
-              if (resources?.[0]?.url) {
-                // Create an anchor element and trigger download
-                const link = document.createElement("a");
-                link.href = resources[0].url;
-                link.download = ""; // Let browser infer filename
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              }
-            }}
-            className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
-          >
-            <ArrowDown size={14.392} color="#FFF" /> Download
-          </Button>
+          {isFileResource && (
+            <Button
+              onClick={() => {
+                if (isFileResource?.url) {
+                  downloadFromLink(isFileResource?.url);
+                }
+              }}
+              className="bg-primary-blue-300 text-white p-2 h-auto text-[10.794px]"
+            >
+              <ArrowDown size={14.392} color="#FFF" /> Download
+            </Button>
+          )}
+          {isLinkResource && (
+            <Link target="_blank" href={isLinkResource?.url}>
+              <Button className="bg-primary-blue-300 flex min-w-[50px] text-white p-2 h-auto text-[10.794px]">
+                <Link1 size={14.392} color="#FFF" /> Open Link
+              </Button>
+            </Link>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -103,6 +122,7 @@ const SchoolCurriculum = () => {
   return (
     <div>
       {activeCurriculum ? (
+        // CURRICULUM INFO
         <SchoolCurriculumDetails setActiveCurriculum={setActiveCurriculum} id={activeCurriculum} />
       ) : isLoading ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

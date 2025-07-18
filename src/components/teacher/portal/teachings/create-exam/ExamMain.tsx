@@ -75,6 +75,13 @@ export const AssignmentFormSchema = z.object({
   scheduledPublishTime: z.string().optional(),
   subjectId: z.string(),
   termId: z.string(),
+  settings: z
+      .object({
+        showAnswersImmediatelyAfterGrading: z.boolean().optional(),
+        showAnswersImmediatelyAfterSelection: z.boolean().optional(),
+        stopAcceptingSubmissions: z.boolean().optional(),
+      })
+      .optional(),
 });
 
 export type AssignmentFormType = z.infer<typeof AssignmentFormSchema>;
@@ -102,6 +109,11 @@ const ExamMain = () => {
       questions: [],
       subjectId: "",
       termId: "",
+      settings: {
+        showAnswersImmediatelyAfterGrading: false,
+        showAnswersImmediatelyAfterSelection: true,
+        stopAcceptingSubmissions: false,
+      },
     },
     resolver: zodResolver(AssignmentFormSchema),
   });
@@ -162,11 +174,7 @@ const ExamMain = () => {
         })),
       };
 
-      const settings = {
-        showAnswersImmediatelyAfterGrading: false,
-        showAnswersImmediatelyAfterSelection: false,
-        stopAcceptingSubmissions: false,
-      };
+     
 
       const result = await createOrUpdateAssessment(
         formattedData,
@@ -174,12 +182,12 @@ const ExamMain = () => {
         params.subjectId,
         term?.termId || "",
         val.isDraft,
-        settings,
+        val.settings,
       );
 
       if (result?.status === "success") {
         toast.success(result.message);
-        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=exam`);
+        router.push(`/teacher/teachings/${params.classId}/${params.subjectId}?tab=assessments&subtab=exam`);
       }
     } catch (error: any) {
       toast.error(error.message || "Failed to create assignment");
